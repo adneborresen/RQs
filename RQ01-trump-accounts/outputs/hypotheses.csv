@@ -1,0 +1,29 @@
+hypothesis,part,observed,holds
+H1,gap widens in central,+708,True
+H1,gap widens in low,+961,True
+H1,gap widens in high,+262,True
+H1,gap widens in wide,"+2,009",True
+H1,gap narrows in reversed,-418,True
+H1,gap within $50 of unchanged in equal,+1,True
+H1,gap within $50 of unchanged in automatic,-0,True
+H2,change below 5% of the no-program gap in central,+1.44%,True
+H2,change below 5% of the no-program gap in low,+1.96%,True
+H2,change below 5% of the no-program gap in high,+0.53%,True
+H2,change below 5% of the no-program gap in equal,+0.00%,True
+H2,change below 5% of the no-program gap in reversed,-0.85%,True
+H3,delay is under 25% of the lowest fifth's shortfall in central,9.3%,True
+H4,break-even cut out of reach where lowest-fifth receipt is below 0.6 of the highest,5 of 5 points,True
+H4,break-even cut within reach where it is above 0.7,8 of 9 points,False
+H5,total-order sensitivity of the contribution inputs exceeds that of the federal-deposit inputs,0.94 against 0.03,True
+H6,education-pattern money widens the gap by more than the deposit itself if new,"+12,777 against +708",True
+H6,and by less than a quarter as much if moved,20%,True
+H6,H6b: change in the gap stays positive when all of it is moved,"+3,225",True
+H6 as first coded,and by less than a quarter as much if moved,63%,False
+H7,ratio falls in at least 90% of the grid,504 of 504 cells,True
+H7,including most cells where the dollar gap widens,339 of 339 cells,True
+H8,uniform automatic grant leaves the gap within $50 of unchanged,+0,True
+H8,progressive grant narrows it by less than 5%,-3.9%,True
+H8,steep grant narrows it by less than 5%,-7.8%,False
+H9,same sign on at least 95% of market paths in central,100.0%,True
+H9,same sign on at least 95% of market paths in low,100.0%,True
+H9,same sign on at least 95% of market paths in reversed,100.0%,True

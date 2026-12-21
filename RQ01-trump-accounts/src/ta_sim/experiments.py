@@ -8,7 +8,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .engine import AGES, NO_PROGRAM, QUINTILES, Children, Scenario, apply, by_quintile, factor_tables
+from .calibrate import paid_by
+from .engine import AGES, NO_PROGRAM, QUINTILES, Children, Scenario, Terms, apply, by_quintile, factor_tables, mean_by_fifth
 from .evaluate import Result, break_even, child_level, evaluate, fifth_means, with_top
 from .setup import (World, contribution_pattern, current_design, equal_budget_designs, redirect_share, with_contributions, with_employer,
                     with_share_gift)
@@ -145,11 +146,27 @@ def experiment_saving(cfg: dict, world: World) -> tuple[pd.DataFrame, pd.DataFra
     return pd.concat(tables), pd.DataFrame(rows)
 
 
+def moved_as_first_coded(cfg: dict, world: World, pattern="education") -> float:
+    """Change in the gap when "all moved" is coded as in commit d0e8c0f, before any result was seen.
+
+    There, contributors were drawn as for new money and could move only what they had themselves planned to
+    save. Most had planned nothing, so most of the money stayed new to the child, which is not what the
+    hypothesis describes. Kept so that readers can see what the revision changed.
+    """
+    ch, sc = world.children, with_contributions(current_design(cfg), cfg, world, cfg["contributions"]["pace_per_child"], pattern)
+    o, plan, t = apply(ch, sc, world.price), ch.plan_edu + ch.plan_dep, Terms()
+    moved = o.contributes * np.minimum(by_quintile(sc.contrib_amount)[ch.quintile], plan) / 12
+    for table, x in (("C_edu", ch.plan_edu), ("C_dep", ch.plan_dep)):
+        t.window("moved_out", table, -moved * np.divide(x, plan, out=np.zeros(len(ch)), where=plan > 0), o.claim_age, ch.growth_end)
+    out = mean_by_fifth(ch, t, world.tables)["moved_out"][0]
+    return float(run(world, sc).gap_change[0] + out[-1] - out[0])
+
+
 def private_money(cfg: dict, world: World) -> pd.DataFrame:
     """New family money under each observed pattern: who gives more, and what it does to the gap."""
     c, rows = cfg["contributions"], []
     for pattern in PATTERNS:
-        weights = contribution_pattern(cfg, pattern, world.donors)
+        weights = contribution_pattern(cfg, pattern, world.education)
         for pace in (c["pace_all_children"], c["pace_per_child"], cfg["grid"]["pace"][-1]):
             r = run(world, with_contributions(current_design(cfg), cfg, world, pace, pattern))
             rows.append({"pattern": pattern, "pace_per_child": pace, "highest_to_lowest": weights[-1] / weights[0],
@@ -245,6 +262,22 @@ def break_even_curves(cfg: dict, world: World) -> pd.DataFrame:
             rows.append({"private_money": name, "receipt_gap": gap, "receipt_lowest": b["top_receipt"] - gap, "receipt_highest": b["top_receipt"],
                          "gap_change_without_cut": be.gap_change_without_cut, "break_even_cut": be.cut_per_recipient, "feasible": be.feasible,
                          "displacement_per_saver": be.displacement, "largest_feasible_cut": be.largest_feasible_cut})
+    return pd.DataFrame(rows)
+
+
+# ---------------------------------------------------------------- checks against official payments
+
+def payments(cfg: dict) -> pd.DataFrame:
+    """Children paid by month in every receipt scenario, next to the official totals."""
+    o, rows = cfg["official_payments"], []
+    for name in cfg["receipt"]["scenarios"]:
+        sc = current_design(cfg, name)
+        ever, prompt = sc.receipt.mean(), sc.prompt[0] * sc.receipt.mean()
+        for month in sorted({*np.arange(18.5, 48.1, 0.5), *o["fit"], *o["check"]}):
+            rows.append({"scenario": name, "months_since_jan_2025": month,
+                         "model": paid_by(month, prompt, sc.prompt_delay_years, ever - prompt, cfg["receipt"]["late_delay_years"], o["births_per_year"],
+                                          cfg["program"]["processing_months"]),
+                         "official": {**o["fit"], **o["check"]}.get(month), "used_in_fit": month in o["fit"]})
     return pd.DataFrame(rows)
 
 

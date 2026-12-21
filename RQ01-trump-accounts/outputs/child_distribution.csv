@@ -1,0 +1,31 @@
+scenario,income_fifth,measure,mean,share_with_nothing,p10,p25,p50,p75,p90,p99
+federal deposit only,lowest,without program,461.079,0.973542,0,0,0,0,0,980.042
+federal deposit only,lowest,with program,1728.6,0.539167,0,0,0,3109.07,3257.13,3686.08
+federal deposit only,second,without program,414.191,0.913333,0,0,0,0,0,12309
+federal deposit only,second,with program,1887.85,0.444792,0,0,1524.74,3176.21,3297.25,13621.6
+federal deposit only,middle,without program,1310.23,0.824375,0,0,0,0,1743.87,33330
+federal deposit only,middle,with program,2995.44,0.334583,0,0,2667.68,3233.29,3861.44,34624.3
+federal deposit only,fourth,without program,6279.54,0.725208,0,0,0,415.816,21029.6,105493
+federal deposit only,fourth,with program,8131.57,0.252083,0,0,3106.47,3337.87,22877.1,108671
+federal deposit only,highest,without program,49565.2,0.586458,0,0,0,23060.5,127667,732417
+federal deposit only,highest,with program,51587.1,0.165833,0,2255.02,3241,25945.9,129817,735507
+automatic,lowest,without program,461.079,0.973542,0,0,0,0,0,980.042
+automatic,lowest,with program,3693.69,0,3086.42,3176.21,3246.66,3306.33,3359.88,4148.35
+automatic,second,without program,414.191,0.913333,0,0,0,0,0,12309
+automatic,second,with program,3646.8,0,3104.17,3177.16,3249.92,3319,3368.52,15620.4
+automatic,middle,without program,1310.23,0.824375,0,0,0,0,1743.87,33330
+automatic,middle,with program,4542.84,0,3104.17,3191.49,3268.62,3343.47,4974.67,36598.6
+automatic,fourth,without program,6279.54,0.725208,0,0,0,415.816,21029.6,105493
+automatic,fourth,with program,9512.15,0,3138.19,3199.31,3287.42,3616.62,24338.5,108751
+automatic,highest,without program,49565.2,0.586458,0,0,0,23060.5,127667,732417
+automatic,highest,with program,52797.8,0,3158.05,3222.9,3327.14,26333.8,130868,735633
+combined central,lowest,without program,461.079,0.973542,0,0,0,0,0,980.042
+combined central,lowest,with program,1793.09,0.539167,0,0,0,3109.07,3257.13,5560.82
+combined central,second,without program,414.191,0.913333,0,0,0,0,0,12309
+combined central,second,with program,1929.19,0.444792,0,0,1524.74,3176.21,3291.95,16239.5
+combined central,middle,without program,1310.23,0.824375,0,0,0,0,1743.87,33330
+combined central,middle,with program,3077.87,0.334583,0,0,2666.14,3231.34,3691.79,34627.4
+combined central,fourth,without program,6279.54,0.725208,0,0,0,415.816,21029.6,105493
+combined central,fourth,with program,8864.85,0.252083,0,0,3120.2,3348.86,24775.7,109835
+combined central,highest,without program,49565.2,0.586458,0,0,0,23060.5,127667,732417
+combined central,highest,with program,59427.8,0.165833,0,2669.78,13425.3,40587.6,141470,759539

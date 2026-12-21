@@ -1,10 +1,12 @@
 import numpy as np
+import pandas as pd
 import pytest
 from conftest import children
 
 from ta_sim.engine import Assets, Scenario, apply
 from ta_sim.evaluate import evaluate
-from ta_sim.setup import World, current_design, equal_budget_designs, load_config, with_contributions, with_employer, with_share_gift
+from ta_sim.setup import (World, current_design, education_pattern, equal_budget_designs, load_config, with_contributions, with_employer,
+                          with_share_gift)
 
 CFG = load_config()
 NOW = Scenario(receipt=[.5, .55, .6, .65, .7])
@@ -13,8 +15,8 @@ NOW = Scenario(receipt=[.5, .55, .6, .65, .7])
 @pytest.fixture
 def world(same_returns):
     ch = children(plan=(0, 40, 400, 2000, 6000))
-    donors = __import__("pandas").DataFrame({"quintile": np.arange(5), "plan_edu": [1, 2, 7, 40, 400], "weight": 1.0})
-    return World(ch, donors, same_returns, np.ones(264), Assets(0, 0, 1, 1))
+    donors = pd.DataFrame({"quintile": np.arange(5), "plan_edu": [1, 2, 7, 40, 400], "weight": 1.0})
+    return World(ch, donors, education_pattern(donors), same_returns, np.ones(264), Assets(0, 0, 1, 1))
 
 
 def per_year(world, sc):

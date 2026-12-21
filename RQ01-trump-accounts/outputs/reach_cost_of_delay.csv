@@ -1,0 +1,46 @@
+scenario,income_fifth,receipt,automatic_gain,current_gain,lost_never_received,lost_to_delay,delay_share_of_shortfall,mean_age_at_deposit
+current: central,lowest,0.45,3232.61,1272.49,1777.93,182.187,0.0929467,2.27462
+current: central,second,0.54,3232.61,1527.46,1487,218.145,0.127933,2.27359
+current: central,middle,0.6,3232.61,1697.45,1293.04,242.11,0.157711,2.2716
+current: central,fourth,0.66,3232.61,1866.85,1099.09,266.666,0.195252,2.27507
+current: central,highest,0.7,3232.61,1980.34,969.782,282.486,0.22558,2.27333
+current: low,lowest,0.2,3232.61,640.106,2586.08,6.41555,0.00247466,0.520573
+current: low,second,0.42,3232.61,1344.31,1874.91,13.3835,0.00708762,0.519705
+current: low,middle,0.42,3232.61,1344.57,1874.91,13.1277,0.00695308,0.518351
+current: low,fourth,0.42,3232.61,1344.22,1874.91,13.4764,0.00713644,0.520503
+current: low,highest,0.5,3232.61,1600.62,1616.3,15.6866,0.00961193,0.518576
+current: high,lowest,0.75,3232.61,1959.73,808.151,464.721,0.365097,3.28535
+current: high,second,0.84,3232.61,2195.83,517.217,519.556,0.501128,3.28408
+current: high,middle,0.84,3232.61,2195.64,517.217,519.752,0.501222,3.28247
+current: high,fourth,0.84,3232.61,2195.39,517.217,519.999,0.501341,3.2859
+current: high,highest,0.85,3232.61,2221.92,484.891,525.799,0.520238,3.28387
+current: equal,lowest,0.6,3232.61,1688.94,1293.04,250.624,0.162356,2.33408
+current: equal,second,0.6,3232.61,1689.51,1293.04,250.057,0.162049,2.33365
+current: equal,middle,0.6,3232.61,1689.85,1293.04,249.716,0.161863,2.33101
+current: equal,fourth,0.6,3232.61,1689.51,1293.04,250.052,0.162046,2.33436
+current: equal,highest,0.6,3232.61,1689.77,1293.04,249.793,0.161905,2.33273
+current: reversed,lowest,0.65,3232.61,1814.09,1131.41,287.102,0.202396,2.4474
+current: reversed,second,0.65,3232.61,1814.78,1131.41,286.418,0.202012,2.44649
+current: reversed,middle,0.65,3232.61,1815.06,1131.41,286.136,0.201853,2.44458
+current: reversed,fourth,0.65,3232.61,1814.59,1131.41,286.606,0.202117,2.44797
+current: reversed,highest,0.5,3232.61,1396.24,1616.3,220.068,0.119838,2.44599
+current: wide,lowest,0.15,3232.61,430.234,2747.71,54.6568,0.0195038,2.08321
+current: wide,second,0.6,3232.61,1721.75,1293.04,217.816,0.144167,2.08194
+current: wide,middle,0.6,3232.61,1721.74,1293.04,217.821,0.14417,2.08036
+current: wide,fourth,0.6,3232.61,1721.27,1293.04,218.297,0.14444,2.08363
+current: wide,highest,0.85,3232.61,2439.65,484.891,308.066,0.388503,2.08113
+"current: equal, lowest fifths later",lowest,0.6,3232.61,1577.61,1293.04,361.957,0.218705,3.59873
+"current: equal, lowest fifths later",second,0.6,3232.61,1626.09,1293.04,313.469,0.195124,3.03384
+"current: equal, lowest fifths later",middle,0.6,3232.61,1694.06,1293.04,245.503,0.159568,2.2978
+"current: equal, lowest fifths later",fourth,0.6,3232.61,1738.39,1293.04,201.173,0.134634,1.86608
+"current: equal, lowest fifths later",highest,0.6,3232.61,1792.88,1293.04,146.683,0.101883,1.3963
+"current: central, late electors wait 2 years",lowest,0.45,3232.61,1347.11,1777.93,107.559,0.0570455,1.34566
+"current: central, late electors wait 2 years",second,0.54,3232.61,1616.91,1487,128.698,0.0796548,1.34424
+"current: central, late electors wait 2 years",middle,0.6,3232.61,1796.79,1293.04,142.776,0.0994388,1.34358
+"current: central, late electors wait 2 years",fourth,0.66,3232.61,1975.99,1099.09,157.527,0.125358,1.34582
+"current: central, late electors wait 2 years",highest,0.7,3232.61,2096.45,969.782,166.373,0.146435,1.34326
+"current: central, late electors wait 8 years",lowest,0.45,3232.61,1226.13,1777.93,228.545,0.113904,2.98394
+"current: central, late electors wait 8 years",second,0.54,3232.61,1471.75,1487,273.86,0.155526,2.98372
+"current: central, late electors wait 8 years",middle,0.6,3232.61,1635.81,1293.04,303.758,0.190229,2.97981
+"current: central, late electors wait 8 years",fourth,0.66,3232.61,1799.03,1099.09,334.487,0.233324,2.98425
+"current: central, late electors wait 8 years",highest,0.7,3232.61,1908.46,969.782,354.361,0.267616,2.98241

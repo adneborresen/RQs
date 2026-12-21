@@ -1,0 +1,91 @@
+private_money,receipt_gap,receipt_lowest,receipt_highest,gap_change_without_cut,break_even_cut,feasible,displacement_per_saver,largest_feasible_cut
+none,-0.2,0.9,0.7,-524.767,0,True,0,355.535
+none,-0.15,0.85,0.7,-395.892,0,True,0,356.463
+none,-0.1,0.8,0.7,-265.485,0,True,0,357.442
+none,-0.05,0.75,0.7,-133.364,0,True,0,358.458
+none,-0,0.7,0.7,0.997757,0.740436,True,0.00196106,359.606
+none,0.05,0.65,0.7,137.881,101.585,True,0.276945,360.813
+none,0.1,0.6,0.7,277.024,203.891,True,0.557357,362.124
+none,0.15,0.55,0.7,418.976,307.913,True,0.843258,363.596
+none,0.2,0.5,0.7,563.949,413.016,False,,365.297
+none,0.25,0.45,0.7,713.113,519.795,False,,366.976
+none,0.3,0.4,0.7,866.026,628.004,False,,368.827
+none,0.35,0.35,0.7,1023.42,738.135,False,,370.921
+none,0.4,0.3,0.7,1186.56,850.868,False,,373.148
+none,0.45,0.25,0.7,1355.92,966.309,False,,375.61
+none,0.5,0.2,0.7,1532.64,1084.95,False,,378.287
+"new money, equal in every fifth",-0.2,0.9,0.7,-525.117,0,True,0,355.535
+"new money, equal in every fifth",-0.15,0.85,0.7,-396.273,0,True,0,356.463
+"new money, equal in every fifth",-0.1,0.8,0.7,-265.782,0,True,0,357.442
+"new money, equal in every fifth",-0.05,0.75,0.7,-133.848,0,True,0,358.458
+"new money, equal in every fifth",-0,0.7,0.7,0.514263,0.380828,True,0.00100816,359.606
+"new money, equal in every fifth",0.05,0.65,0.7,137.484,101.292,True,0.27614,360.813
+"new money, equal in every fifth",0.1,0.6,0.7,276.32,203.37,True,0.555916,362.124
+"new money, equal in every fifth",0.15,0.55,0.7,418.346,307.446,True,0.841956,363.596
+"new money, equal in every fifth",0.2,0.5,0.7,563.237,412.495,False,,365.297
+"new money, equal in every fifth",0.25,0.45,0.7,712.557,519.389,False,,366.976
+"new money, equal in every fifth",0.3,0.4,0.7,865.74,627.797,False,,368.827
+"new money, equal in every fifth",0.35,0.35,0.7,1023.3,738.049,False,,370.921
+"new money, equal in every fifth",0.4,0.3,0.7,1186.3,850.681,False,,373.148
+"new money, equal in every fifth",0.45,0.25,0.7,1355.33,965.892,False,,375.61
+"new money, equal in every fifth",0.5,0.2,0.7,1532.53,1084.86,False,,378.287
+"like education saving, all shifted",-0.2,0.9,0.7,483.059,364.55,False,,353.213
+"like education saving, all shifted",-0.15,0.85,0.7,623.16,469.026,False,,354.149
+"like education saving, all shifted",-0.1,0.8,0.7,764.547,573.663,False,,355.144
+"like education saving, all shifted",-0.05,0.75,0.7,909.263,679.924,False,,356.18
+"like education saving, all shifted",-0,0.7,0.7,1057.15,787.727,False,,357.322
+"like education saving, all shifted",0.05,0.65,0.7,1208.3,897.045,False,,358.513
+"like education saving, all shifted",0.1,0.6,0.7,1361.14,1006.72,False,,359.817
+"like education saving, all shifted",0.15,0.55,0.7,1518.95,1118.75,False,,361.257
+"like education saving, all shifted",0.2,0.5,0.7,1682.01,1233.51,False,,362.968
+"like education saving, all shifted",0.25,0.45,0.7,1849.34,1349.81,False,,364.631
+"like education saving, all shifted",0.3,0.4,0.7,2021.62,1467.96,False,,366.485
+"like education saving, all shifted",0.35,0.35,0.7,2201.26,1589.86,False,,368.621
+"like education saving, all shifted",0.4,0.3,0.7,2388.06,1715,False,,370.904
+"like education saving, all shifted",0.45,0.25,0.7,2584.9,1844.85,False,,373.352
+"like education saving, all shifted",0.5,0.2,0.7,2790.34,1978.28,False,,376.065
+"like education saving, one tenth new",-0.2,0.9,0.7,908.728,685.646,False,,353.508
+"like education saving, one tenth new",-0.15,0.85,0.7,1051.88,791.547,False,,354.448
+"like education saving, one tenth new",-0.1,0.8,0.7,1196.57,897.63,False,,355.438
+"like education saving, one tenth new",-0.05,0.75,0.7,1344.83,1005.41,False,,356.471
+"like education saving, one tenth new",-0,0.7,0.7,1496.55,1114.9,False,,357.613
+"like education saving, one tenth new",0.05,0.65,0.7,1651.83,1226.05,False,,358.805
+"like education saving, one tenth new",0.1,0.6,0.7,1809.2,1337.83,False,,360.111
+"like education saving, one tenth new",0.15,0.55,0.7,1971.86,1452.02,False,,361.551
+"like education saving, one tenth new",0.2,0.5,0.7,2140.15,1569.16,False,,363.264
+"like education saving, one tenth new",0.25,0.45,0.7,2313.27,1688.07,False,,364.926
+"like education saving, one tenth new",0.3,0.4,0.7,2491.92,1809.1,False,,366.787
+"like education saving, one tenth new",0.35,0.35,0.7,2678.42,1934.09,False,,368.919
+"like education saving, one tenth new",0.4,0.3,0.7,2872.87,2062.7,False,,371.193
+"like education saving, one tenth new",0.45,0.25,0.7,3078.15,2196.38,False,,373.642
+"like education saving, one tenth new",0.5,0.2,0.7,3292.78,2333.96,False,,376.351
+"new money, like early sign-ups",-0.2,0.9,0.7,266.591,200.252,True,0.557243,355.535
+"new money, like early sign-ups",-0.15,0.85,0.7,401.746,301.715,True,0.842743,356.463
+"new money, like early sign-ups",-0.1,0.8,0.7,538.948,403.834,False,,357.442
+"new money, like early sign-ups",-0.05,0.75,0.7,678.196,506.427,False,,358.458
+"new money, like early sign-ups",-0,0.7,0.7,820.395,610.466,False,,359.606
+"new money, like early sign-ups",0.05,0.65,0.7,965.637,715.898,False,,360.813
+"new money, like early sign-ups",0.1,0.6,0.7,1113.53,822.464,False,,362.124
+"new money, like early sign-ups",0.15,0.55,0.7,1265.27,930.666,False,,363.596
+"new money, like early sign-ups",0.2,0.5,0.7,1420.75,1040.51,False,,365.297
+"new money, like early sign-ups",0.25,0.45,0.7,1581.47,1152.74,False,,366.976
+"new money, like early sign-ups",0.3,0.4,0.7,1747.07,1266.9,False,,368.827
+"new money, like early sign-ups",0.35,0.35,0.7,1918.25,1383.53,False,,370.921
+"new money, like early sign-ups",0.4,0.3,0.7,2096.37,1503.29,False,,373.148
+"new money, like early sign-ups",0.45,0.25,0.7,2281.89,1626.21,False,,375.61
+"new money, like early sign-ups",0.5,0.2,0.7,2477.25,1753.62,False,,378.287
+"like education saving, all new",-0.2,0.9,0.7,4757.39,3585.51,False,,355.535
+"like education saving, all new",-0.15,0.85,0.7,4928.43,3704.49,False,,356.463
+"like education saving, all new",-0.1,0.8,0.7,5103.92,3824.37,False,,357.442
+"like education saving, all new",-0.05,0.75,0.7,5284.26,3945.9,False,,358.458
+"like education saving, all new",-0,0.7,0.7,5470.85,4070.92,False,,359.606
+"like education saving, all new",0.05,0.65,0.7,5663.28,4198.61,False,,360.813
+"like education saving, all new",0.1,0.6,0.7,5862.04,4329.77,False,,362.124
+"like education saving, all new",0.15,0.55,0.7,6069.06,4464.08,False,,363.596
+"like education saving, all new",0.2,0.5,0.7,6284.45,4602.51,False,,365.297
+"like education saving, all new",0.25,0.45,0.7,6510.17,4745.32,False,,366.976
+"like education saving, all new",0.3,0.4,0.7,6746.84,4892.51,False,,368.827
+"like education saving, all new",0.35,0.35,0.7,6995.67,5045.6,False,,370.921
+"like education saving, all new",0.4,0.3,0.7,7259.48,5205.69,False,,373.148
+"like education saving, all new",0.45,0.25,0.7,7538.88,5372.65,False,,375.61
+"like education saving, all new",0.5,0.2,0.7,7838.99,5549.17,False,,378.287

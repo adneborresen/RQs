@@ -5,8 +5,7 @@ assumptions without probabilities. Robustness runs replace one data or modelling
 """
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from functools import lru_cache
 
 import numpy as np
@@ -17,8 +16,6 @@ from .engine import QUINTILES, TRUMP_ACCOUNT, Scenario, apply, baseline_terms, f
 from .experiments import FIFTHS, combined, run, summary_row
 from .markets import bootstrap, load_history
 from .setup import (World, current_design, equal_budget_designs, make_assets, make_world, with_contributions, with_employer, with_share_gift)
-
-WORKERS = 4
 
 
 # ---------------------------------------------------------------- market paths
@@ -86,18 +83,11 @@ MARKET_SETTINGS = {"main: 60-month blocks, 1926-2026": {}, "12-month blocks": di
                    "equity return 3 points lower": dict(equity_shift=-0.03), "history since 1952 only": dict(since="1952-01")}
 
 
-def _market_setting(job: tuple[str, dict, dict]) -> tuple[str, pd.DataFrame, pd.DataFrame | None]:
-    name, cfg, kw = job
+def experiment_markets(cfg: dict, setting: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Every market scenario under one market model: summary of the gap change, and percentiles by fifth."""
     world = make_world(cfg)
-    results = across_markets(world, market_scenarios(cfg, world), draw_paths(cfg, **kw))
-    return name, market_summary(results).assign(market_model=name), market_by_fifth(results) if not kw else None
-
-
-def experiment_markets(cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Summary for every market model; by-fifth percentiles for the main one."""
-    with ProcessPoolExecutor(WORKERS) as pool:
-        done = list(pool.map(_market_setting, [(name, cfg, kw) for name, kw in MARKET_SETTINGS.items()]))
-    return pd.concat([d[1] for d in done]), done[0][2]
+    results = across_markets(world, market_scenarios(cfg, world), draw_paths(cfg, **MARKET_SETTINGS[setting]))
+    return market_summary(results).assign(market_model=setting), market_by_fifth(results).assign(market_model=setting)
 
 
 # ---------------------------------------------------------------- variance decomposition
@@ -128,8 +118,7 @@ def _worlds(per_fifth: int, steps: tuple[float, ...]) -> dict[float, World]:
     return {s: make_world(cfg, per_fifth, equity_shift=s) for s in steps}
 
 
-def _evaluate_rows(job: tuple[dict, list[str], np.ndarray]) -> np.ndarray:
-    cfg, names, rows = job
+def evaluate_rows(cfg: dict, names: list[str], rows: np.ndarray) -> np.ndarray:
     steps = tuple(cfg["sensitivity"]["equity_shift_steps"])
     worlds, out = _worlds(cfg["simulation"]["children_per_fifth_sensitivity"], steps), np.empty((len(rows), len(OUTPUTS)))
     for i, row in enumerate(rows):
@@ -146,12 +135,17 @@ def _evaluate_rows(job: tuple[dict, list[str], np.ndarray]) -> np.ndarray:
     return out
 
 
-def sensitivity(cfg: dict, **narrower) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Sobol indices of the change in the gap over the ranges in config.yaml, and the sampled scenario space.
+@dataclass(frozen=True)
+class SobolDesign:
+    """Sample matrices A and B, and A with one input (or group) at a time taken from B."""
+    names: list[str]
+    subsets: dict[str, tuple[str, ...]]
+    rows: np.ndarray  # (samples x blocks, inputs), all blocks of a sample next to each other
 
-    `narrower` replaces individual ranges, to see how much the answer owes to them.
-    """
-    ranges, n = {**cfg["sensitivity"]["ranges"], **narrower}, cfg["sensitivity"]["base_samples"]
+
+def sobol_design(cfg: dict, base_samples: int | None = None, **narrower) -> SobolDesign:
+    """`narrower` replaces individual ranges, to see how much the answer owes to them."""
+    ranges, n = {**cfg["sensitivity"]["ranges"], **narrower}, base_samples or cfg["sensitivity"]["base_samples"]
     names = list(ranges)
     lo, hi = np.array(list(ranges.values()), float).T
     u = qmc.Sobol(2 * len(names), scramble=True, rng=np.random.default_rng(cfg["seed"])).random(n)
@@ -159,17 +153,19 @@ def sensitivity(cfg: dict, **narrower) -> tuple[pd.DataFrame, pd.DataFrame]:
     subsets = {name: (name,) for name in names} | GROUPS
     blocks = [a, b]
     for members in subsets.values():
-        ab = a.copy()
-        cols = [names.index(m) for m in members]
+        ab, cols = a.copy(), [names.index(m) for m in members]
         ab[:, cols] = b[:, cols]
         blocks.append(ab)
-    rows = np.concatenate(blocks)
-    with ProcessPoolExecutor(WORKERS) as pool:
-        f = np.concatenate(list(pool.map(_evaluate_rows, [(cfg, names, part) for part in np.array_split(rows, 8 * WORKERS)])))
-    f = f.reshape(len(blocks), n, len(OUTPUTS))
+    return SobolDesign(names, subsets, np.stack(blocks, axis=1).reshape(-1, len(names)))
+
+
+def sobol_indices(cfg: dict, design: SobolDesign, f: np.ndarray) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Sobol indices of the change in the gap, with bootstrap intervals, and the sampled scenario space."""
+    f = f.reshape(-1, 2 + len(design.subsets), len(OUTPUTS)).transpose(1, 0, 2)
+    n = f.shape[1]
     rng, table = np.random.default_rng(cfg["seed"]), []
     picks = rng.integers(0, n, size=(1000, n))
-    for k, (name, members) in enumerate(subsets.items()):
+    for k, (name, members) in enumerate(design.subsets.items()):
         for j, output in enumerate(OUTPUTS):
             if output == "gap_no_program":
                 continue
@@ -179,7 +175,8 @@ def sensitivity(cfg: dict, **narrower) -> tuple[pd.DataFrame, pd.DataFrame]:
             (l1, lt), (h1, ht) = np.percentile(boot, [2.5, 97.5], axis=0)
             table.append({"input": name, "inputs_in_group": len(members), "output": output, "first_order": s1, "first_low": l1, "first_high": h1,
                           "total_order": st, "total_low": lt, "total_high": ht})
-    space = pd.DataFrame(np.concatenate([a, b]), columns=names)
+    x = design.rows.reshape(n, -1, len(design.names))
+    space = pd.DataFrame(np.concatenate([x[:, 0], x[:, 1]]), columns=design.names)
     for j, output in enumerate(OUTPUTS):
         space[output] = np.concatenate([f[0, :, j], f[1, :, j]])
     return pd.DataFrame(table), space

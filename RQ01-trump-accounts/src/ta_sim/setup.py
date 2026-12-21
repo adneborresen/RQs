@@ -31,6 +31,7 @@ class World:
     """One population with the central market path: everything a scenario needs to be evaluated."""
     children: Children
     donors: pd.DataFrame
+    education: np.ndarray  # relative planned education saving by fifth, mean 1
     tables: dict
     price: np.ndarray
     assets: Assets
@@ -46,7 +47,7 @@ def make_world(cfg: dict, per_fifth: int | None = None, source: str = "scf", bas
     donors = scf_children(assets, **(baseline or {})) if source == "scf" else sipp_children(assets, **(baseline or {}))
     ch = synthetic_children(donors, per_fifth or cfg["simulation"]["children_per_fifth"], cfg["seed"], **(population or {}))
     path = central_path(cfg, equity_shift)
-    return World(ch, donors, factor_tables(path, assets), path["price"][0], assets)
+    return World(ch, donors, education_pattern(donors), factor_tables(path, assets), path["price"][0], assets)
 
 
 # ---------------------------------------------------------------- receipt of the federal deposit
@@ -79,14 +80,14 @@ def education_pattern(donors: pd.DataFrame) -> np.ndarray:
     return g / g.mean()
 
 
-def contribution_pattern(cfg: dict, pattern, donors: pd.DataFrame) -> np.ndarray:
+def contribution_pattern(cfg: dict, pattern, education: np.ndarray) -> np.ndarray:
     """Relative family contributions per child by fifth, mean 1. A number mixes equal (0) and education (1)."""
     if isinstance(pattern, str):
         if pattern == "education":
-            return education_pattern(donors)
+            return education
         w = by_quintile(cfg["contributions"]["patterns"][pattern])
         return w / w.mean()
-    return (1 - pattern) + pattern * education_pattern(donors)
+    return (1 - pattern) + pattern * education
 
 
 def redirect_share(ch: Children, sc: Scenario, target: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -103,7 +104,7 @@ def redirect_share(ch: Children, sc: Scenario, target: np.ndarray) -> tuple[np.n
     if not (target > 0).any():
         return np.zeros(QUINTILES), np.zeros(QUINTILES)
     lo, hi = np.zeros(QUINTILES), np.ones(QUINTILES)
-    for _ in range(40):
+    for _ in range(30):
         mid = (lo + hi) / 2
         short = moved(mid) < target
         lo, hi = np.where(short, mid, lo), np.where(short, hi, mid)
@@ -121,7 +122,7 @@ def with_contributions(sc: Scenario, cfg: dict, world: "World", pace: float, pat
     ceiling a higher pace means more of them, beyond it larger amounts.
     """
     c = cfg["contributions"]
-    dollars = pace * contribution_pattern(cfg, pattern, world.donors)
+    dollars = pace * contribution_pattern(cfg, pattern, world.education)
     shifted, from_parents = by_quintile(shifted), by_quintile(from_parents)
     if (shifted + from_parents > 1 + 1e-9).any():
         raise ValueError("shares of contributions taken from other saving add up to more than one")

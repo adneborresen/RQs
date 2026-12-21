@@ -24,6 +24,7 @@ from . import dsl, engine, search, suite as suites, traces
 
 ROOT = engine.ROOT
 GUIDED, BLIND = "llm-guided", "llm-no-feedback"
+SESSION = "session"  # guided prompts answered by the session that conducts the study, not by a fresh context
 
 SCHEMA = {
     "type": "object",
@@ -252,7 +253,7 @@ def failures(run: search.Run, attempt: dict) -> str:
 def prompt(run: search.Run) -> str:
     text = BASE.format(k=engine.SAMPLE, nodes=dsl.MAX_NODES, traffic=traffic_table(run.suite))
     left = search.ROUNDS - max(a["round"] for a in run.attempts)
-    if run.method == GUIDED:
+    if run.method != BLIND:
         best = run.parents()
         others = [a for a in run.distinct() if a["id"] not in {b["id"] for b in best}]
         text += (f"\n## The four best rules so far (miss ratio in percent, lower is better)\n\n{results_table(run, best)}\n"
@@ -371,7 +372,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prompts")
     p.add_argument("--suite", choices=sorted(search.SUITES), required=True)
-    p.add_argument("--arms", nargs="+", choices=[GUIDED, BLIND], required=True)
+    p.add_argument("--arms", nargs="+", choices=[GUIDED, BLIND, SESSION], required=True)
     p.add_argument("--runs", type=seeds, required=True)
     p.add_argument("--workflow", type=Path, help="also write a script that sends every prompt to a fresh context")
     p.add_argument("--effort", default="high")

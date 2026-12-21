@@ -1,0 +1,87 @@
+# Traffic
+
+All real traces come from the public cacheMon collection
+(`https://cache-datasets.s3.amazonaws.com/`, CC BY 4.0). They are not redistributed here.
+`python -m rq2.prepare <split>` streams the published files and keeps only the part that is
+replayed. The manifest holds the SHA-256 of every converted trace.
+
+| file | content |
+|---|---|
+| `data/splits.json` | which trace belongs to which split |
+| `data/sources.json` | URL, size, date and ETag of every published file, recorded before any search |
+| `data/manifest.json` | per converted trace: counts, checksum, warm-up, budgets, reason for exclusion |
+
+`prepare` refuses a file whose ETag differs from the recorded one.
+
+## Sources and splits
+
+| Source | Traffic | Unit that is never split | Use |
+|---|---|---|---|
+| Twitter 2020 | key-value caches, 10% key sample of one week | cache cluster (54) | 10 development, 10 validation, 22 test, 12 reserve |
+| CloudPhysics 2015 | block I/O of virtual machines, one week | virtual machine (106) | 30 transfer test, 30 reserve |
+| Wikimedia CDN 2016, 2019 | images and page views at one site | trace (3) | transfer test |
+| Meta key-value 2022-2024 | one production pool, sampled 1/100 to 1/125 | collection period (3) | transfer test |
+| Meta CDN 2023, Tencent Photo 2016 | CDN and photo store | trace (3 and 2) | reserve |
+
+The draw was random with fixed seeds (see the note in `data/splits.json`). Clusters 12 and
+26 had been opened to learn the file format and were therefore forced into development.
+Reserve traces are kept closed for the extension.
+
+## Window, warm-up and budgets
+
+* The first 5,000,000 requests of a trace are used. Searches replay only the first
+  2,000,000 of them to save time; warm-up and budgets stay the same. On 48 rules both
+  lengths gave the same order (Spearman 0.999) and the same best rule.
+* The first 10% of the 5,000,000 requests warm the cache and are not scored.
+* The three memory budgets are 1%, 5% and 10% of the bytes of all distinct objects in
+  that prefix. Payload and metadata share the budget (`docs/MEMORY.md`).
+
+A trace is excluded, from its request counts alone, if fewer than 500,000 reads turn up in
+its first 60,000,000 log lines, or if at least 95% of the scored reads are first-time
+reads, because no cache can do anything there. In development this removes cluster 32, where
+no key is ever read twice.
+
+## From logs to a read-only replay
+
+**Twitter.** The raw logs are used, not the published binary files, for a reason given
+below. A record holds time, key, key size, value size, client, operation and expiry time.
+
+* *Operations.* Only `get` and `gets` are replayed. Writes and deletes are dropped, except
+  that they teach us object sizes.
+* *Sizes.* An object is key plus value. A read that missed in production is logged with
+  value size 0. Its size is taken from, in this order: the value this read returned; the
+  latest value seen earlier for the key; the next value seen, which is the write that fills
+  the miss; the key alone if no value ever appears (a lookup of something absent).
+* *Changes in size.* The size found this way is fixed for the whole trace. In most
+  clusters under 8% of the reads carry another size. Cluster 49 is the exception: 84% of
+  its reads do.
+* *Expiry* is ignored.
+
+**Meta key-value.** `GET` and `GET_LEASE` rows are replayed and repeated `op_count` times,
+because a row stands for all operations of one second. Sizes are repaired as above. Of each
+collection, only the first of its files is read.
+
+**Binary sources** (Wikimedia, CloudPhysics, and the reserve traces). The published
+`oracleGeneral` records are `{time, object, size, next access}`. The converter skips the
+next access and never writes it: a converted record has 8 bytes, a dense object number and
+a size. Operations are not in these files, so reads and writes are both replayed. The size
+of the first request to an object is used throughout.
+
+Object numbers count first appearances. They carry no information about the future, and no
+policy reads them for anything but equality.
+
+## What the replay leaves out
+
+Writes, deletes and expiry. Production caches drop expired and deleted objects, so a real
+cache has more free space and more forced misses than this replay. Also left out: the
+concurrency of requests, the cost of a miss, allocator fragmentation and admission control.
+Time is measured in requests, not in seconds.
+
+## Why not the published binary Twitter files
+
+They pin every object to the size of its first record, and that record is often a missed
+read with an empty value. Such an object shrinks to the length of its key. In the first
+five million records of clusters 13, 35 and 52, 30%, 60% and 11% of the objects are listed
+at that length. The files also keep writes as if they were reads. A size-aware rule would
+see tiny objects that do not exist. Results on the published files are reported as a
+sensitivity check.

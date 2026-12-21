@@ -1,6 +1,8 @@
 // Replays a trace against one policy, checking capacity and membership after
 // every request with a ledger that is independent of the policy's own counters.
 #pragma once
+#include <time.h>
+
 #include <chrono>
 #include <memory>
 #include <type_traits>
@@ -13,9 +15,15 @@ struct Result {
   u64 requests = 0, misses = 0, bytes = 0, missed_bytes = 0;  // after warm-up
   u64 oversized = 0, evictions = 0, peak_used = 0, peak_objects = 0, decision_hash = 0;
   u32 resident_cost = 0, ghost_cost = 0;
-  double seconds = 0;
+  double seconds = 0;  // CPU time
   bool timed_out = false;
 };
+
+inline double thread_seconds() {  // CPU time of this thread, so parallel replays do not disturb it
+  timespec ts;
+  clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
+  return double(ts.tv_sec) + 1e-9 * double(ts.tv_nsec);
+}
 
 struct RunConfig {
   u64 limit = 0;    // 0 = whole trace
@@ -37,6 +45,7 @@ Result simulate(P& p, const Trace& tr, const RunConfig& cfg) {
   r.resident_cost = cost.resident;
   r.ghost_cost = cost.ghost;
   const auto t0 = std::chrono::steady_clock::now();
+  const double cpu0 = thread_seconds();
   for (u64 i = 0; i < n; ++i) {
     if (i + 24 < n) {  // simulator speed only: warm the lookup tables of upcoming requests
       led.prefetch(tr.req[i + 24].id);
@@ -79,7 +88,7 @@ Result simulate(P& p, const Trace& tr, const RunConfig& cfg) {
       }
     }
   }
-  r.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  r.seconds = thread_seconds() - cpu0;
   r.evictions = led.evictions();
   r.decision_hash = led.decision_hash();
   return r;

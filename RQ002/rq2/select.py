@@ -4,8 +4,8 @@
 
 1. Every run sends its three best distinct rules to validation.
 2. The rule with the lowest validation miss ratio becomes that run's finalist.
-3. The best validated rule of all LLM-guided runs becomes the overall candidate, and the
-   best validated baseline the comparator.
+3. The best validated rule of all guided runs, the session's own run included, becomes the
+   overall candidate, and the best validated baseline the comparator.
 
 The result goes to frozen/<study>.json. The test commands read nothing else.
 """
@@ -19,7 +19,8 @@ from . import engine, search, suite as suites
 
 ROOT = engine.ROOT
 TOP = 3
-METHODS = ("random", "gp-textbook", "gp-mixed", "llm-no-feedback", "llm-guided")
+METHODS = ("random", "gp-textbook", "gp-mixed", "llm-no-feedback", "llm-guided", "session")
+CANDIDATES = ("llm-guided", "session")
 VALIDATION_SEED = 101
 VALIDATION = {"pilot": lambda: suites.pilot("validation"),
               "development": lambda: suites.twitter("validation", seed=VALIDATION_SEED)}
@@ -66,7 +67,8 @@ def select(study: str, methods: tuple[str, ...] = METHODS) -> dict:
     table = sorted(({"name": p.name, "kind": p.kind, "args": p.args, "validation": x.omr, "validation_bmr": x.bmr}
                     for p, x in zip(ESTABLISHED, baselines)), key=lambda e: e["validation"])
     return {"study": study, "validation_suite": s.describe(),
-            "candidate": champion("llm-guided"), "comparator": table[0],
+            "candidate": min((champion(m) for m in CANDIDATES if m in runs), key=lambda e: e["validation"]),
+            "comparator": table[0],
             "best_of_method": {m: champion(m) for m in runs}, "baselines": table, "runs": runs, "validated": validated}
 
 

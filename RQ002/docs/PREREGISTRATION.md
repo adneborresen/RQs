@@ -1,0 +1,145 @@
+# Pre-registration
+
+Written and committed before any search ran on real traffic and before any validation, test,
+transfer or reserve trace was converted. Later changes are listed at the end with their
+date and reason; the text above them is not edited.
+
+## What was already known
+
+* The pilot on synthetic traffic is finished, including its test.
+* All baselines and six published scores have been measured on the nine usable development
+  clusters. GDSF is the best of them (object miss ratio 0.387; S3-FIFO 0.412, LRU 0.434).
+* On the same traffic, a clairvoyant policy that sees the next access but, like the evolved
+  rules, only compares eight sampled residents reaches 0.344. That is 11% below GDSF.
+  **The stretch goal of 10% fewer misses is therefore practically out of reach for any rule
+  in this language**, if the best baseline turns out to be GDSF.
+* The first records of some clusters in other splits (10, 13, 17, 18, 24, 29, 35, 44, 45, 50
+  and 52) were opened to study how sizes are recorded. No policy ran on them.
+* Published work suggests that the language model will know most good scores in advance
+  (`docs/RELATED_WORK.md`).
+
+## Traffic, budgets and metric
+
+As in `docs/DATA.md` and `docs/MEMORY.md`; splits in `data/splits.json`, file identities in
+`data/sources.json`. The primary metric is the **object miss ratio** (OMR): missed requests
+divided by scored requests, averaged over the three budgets of a trace, then over the traces
+of a source, then over sources. The byte miss ratio (BMR) is averaged the same way.
+
+| stage | traffic | requests per trace | sampling seed |
+|---|---|---|---|
+| search | 9 Twitter development clusters | 2 million | the number of the run |
+| validation | 10 Twitter validation clusters | 5 million | 101 |
+| test A, held-out clusters | 22 Twitter clusters | 5 million | 201-205, averaged |
+| test B, other systems | 30 CloudPhysics machines, 3 Wikimedia traces, 3 Meta key-value collections | 5 million | 201-205, averaged |
+
+Finalists of single search runs are tested with seed 201 only.
+
+## Question 2: which search method finds better policies?
+
+### Methods
+
+All start from the same eight rules and spend 32 attempts in four rounds of eight. Invalid,
+duplicate and timed-out proposals count. A duplicate is a rule that makes the same decisions
+as an earlier one on every development replay.
+
+| method | runs | proposals |
+|---|---:|---|
+| `random` | 40 | independent draws from the grammar |
+| `gp-textbook` | 40 | children of the four best distinct rules; half subtree crossover, half subtree mutation |
+| `gp-mixed` | 40 | the same, with five kinds of mutation (subtree, point, constant, hoist, growth) |
+| `llm-no-feedback` | 20 | four batches of eight, no score shown before the last batch |
+| `llm-guided` | 20 | four batches of eight; sees the four best rules, all scores by cluster, its predictions against the results, and failure cases |
+
+Both evolutionary methods choose parents in the same way: the four best distinct rules of the
+whole archive after every round. `random` and the GP variants redraw a child without cost if
+it is illegal or repeats a known text. This favours them.
+
+Every LLM call is a fresh context of the same model with the same settings and the same
+output form. It gets the prompt stored next to the archive, not the repository, and it may
+not use tools. A call that uses one, or returns nothing, is discarded and repeated; both
+cases are counted. Both LLM methods make four calls per run. Tokens and time are recorded
+per call.
+
+### Outcome
+
+From every run, the three best distinct rules by development score go to validation. The one
+with the lowest validation OMR is the finalist of the run. **The outcome of a run is the OMR
+of its finalist on test A.** Test B is reported in the same way as a secondary outcome.
+
+### Decision rule
+
+The unit is the search run. Four contrasts are tested on runs 1-20, paired by run number:
+`llm-guided` against `gp-textbook`, `gp-mixed`, `llm-no-feedback` and `random`. Each uses the
+two-sided exact Wilcoxon signed-rank test, with Holm's correction over the four.
+
+* "LLM-guided evolution finds better policies than genetic programming" needs a significant
+  advantage over **both** GP variants.
+* "Feedback helps" needs a significant advantage over `llm-no-feedback`.
+* A difference below 1% of the OMR is called negligible, significant or not. If the 95%
+  interval of a difference lies within ±1%, the methods are called equivalent.
+
+Reported with every contrast: all paired differences, number of wins, the unpaired
+Mann-Whitney test over all runs, and the probability that a random run of one method beats a
+random run of the other. Uncertainty is split three ways: over search runs with the traffic
+fixed, over clusters with the runs fixed, and over both.
+
+## Question 1: does one frozen policy beat the best baseline?
+
+### Selection
+
+* **Candidate**: the validated rule with the lowest validation OMR among all runs of
+  `llm-guided` and one extra run, `session`. In that run the proposals come from the Claude
+  Code session that conducts this project. It has the same prompts and the same 32 attempts,
+  but it knows the baseline scores listed above, so it is not part of question 2.
+* **Comparator**: the policy with the lowest validation OMR among Random, FIFO, LRU, LFU,
+  CLOCK, SIEVE, S3-FIFO, ARC, GDSF, GDSF with metadata counted as size, sampled LRU, and the
+  six published scores in `rq2/engine.py`.
+
+One configuration per policy everywhere. `frozen/development.json` is committed before the
+first test trace is downloaded, and the test command refuses to run otherwise. The best
+validated rule of every other method is frozen and reported too.
+
+### Decision rule
+
+Relative improvement is `1 - OMR(candidate) / OMR(comparator)`. Its 95% interval comes from
+20,000 bootstrap samples that redraw whole clusters or machines within each source and keep
+all budgets of a trace together. Sources with fewer than ten independent traces (Wikimedia,
+Meta) are **descriptive only**. The confirmatory average gives Twitter test clusters and
+CloudPhysics machines equal weight; the average over all four sources is reported next to it.
+
+A **practical win** needs all of the following.
+
+1. The interval lies above zero for the confirmatory average.
+2. The BMR averaged over all four sources rises by at most one percentage point, and no
+   source's OMR rises by more than two percentage points.
+3. The candidate never exceeds its memory budget, and a native implementation needs at most
+   25% more CPU time per request than the comparator's on the same machine. If this cannot
+   be measured reliably, the claim is marked unverified.
+
+Separately, and with the same interval: does the candidate beat the comparator on held-out
+Twitter clusters alone, and on CloudPhysics alone? Ten percent fewer misses is a stretch goal.
+
+Every baseline is reported on every test set, including those that beat the comparator.
+
+## Secondary and exploratory analyses
+
+Fixed in advance, but not used for the decisions above:
+
+* **More attempts for GP**: the better GP variant by median validation score, 10 runs with 320
+  attempts, and 3 runs with 1,600 if time allows. How many attempts does it need to catch up?
+* **Hidden domain**: 10 guided runs whose prompt hides that this is a cache and what the
+  numbers mean. How much of the result is prior knowledge?
+* **Tuned baselines**: S3-FIFO and two simple families of published scores, each with 40
+  configurations tried on development traffic.
+* **Predictions**: does the model foresee which clusters improve, better than always naming
+  the clusters that improve most often? How far off are its guesses of the score?
+* **Explanation**: simplify the candidate, remove each term, compare with published scores.
+  Uses development and validation traffic only; the test is not reopened for tuning.
+* **Sensitivity**: metadata free of charge; 16, 32 and 64 samples; the published binary Twitter
+  files; all operations instead of reads.
+* **Extension**, only if the score language turns out to be the limit: ghosts, promotion and
+  counter aging, on reserve traffic that is opened once.
+
+## Changes
+
+None yet.

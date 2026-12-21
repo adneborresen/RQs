@@ -1,0 +1,82 @@
+{
+ "CPIAUCNS.csv": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS",
+  "sha256": "f6db628852b6dc4cb4a7b5c881ccaba61f2ea12edbf7fb16df564b3017be4876",
+  "bytes": 25131
+ },
+ "GS10.csv": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10",
+  "sha256": "8c689104d326b3d239b5cfd4af2c6e6843aee6f8cb50d9476447a0adeaf8157a",
+  "bytes": 14238
+ },
+ "LTGOVTBD.csv": {
+  "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=LTGOVTBD",
+  "sha256": "938aedcd0f8c024713351bab0d827b514594bada0c693ed78c130e55e638703e",
+  "bytes": 14590
+ },
+ "ff_monthly.zip": {
+  "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip",
+  "sha256": "f1a8f8fbe751f733e5d4382744cbf0732160a288f10af8aba400867d8fa029ba",
+  "bytes": 13094
+ },
+ "pu2024_csv.zip": {
+  "url": "https://www2.census.gov/programs-surveys/sipp/data/datasets/2024/pu2024_csv.zip",
+  "sha256": "3a78b26988c76c02b9e206f72507390fb6ec9dac7974ec31aa90abc9d9809764",
+  "bytes": 102122301
+ },
+ "pu2025_csv.zip": {
+  "url": "https://www2.census.gov/programs-surveys/sipp/data/datasets/2025/pu2025_csv.zip",
+  "sha256": "570798a6f512c8f82af311ee01a1668d178063c9076c18a05bc3a5a0039b67ed",
+  "bytes": 88088487
+ },
+ "scf2016s.zip": {
+  "url": "https://www.federalreserve.gov/econres/files/scf2016s.zip",
+  "sha256": "79cff2a84b40fb1d0d4c866336cf0a21bc7bd7c5354128157814b1fe7e18d3b6",
+  "bytes": 11405252
+ },
+ "scf2019s.zip": {
+  "url": "https://www.federalreserve.gov/econres/files/scf2019s.zip",
+  "sha256": "09557c46bd5f7ab4433fa97aa980dd47a7b542485909219e6bd42570cb3d401d",
+  "bytes": 10676360
+ },
+ "scf2022rw1s.zip": {
+  "url": "https://www.federalreserve.gov/econres/files/scf2022rw1s.zip",
+  "sha256": "0135b0bcc2858bd326010ef16c1ca6c7c10f55e53c93e4f3b92fd408b342f239",
+  "bytes": 26941391
+ },
+ "scf2022s.zip": {
+  "url": "https://www.federalreserve.gov/econres/files/scf2022s.zip",
+  "sha256": "409e6811df895766d50b2f597c10b1b3c5813e7d3e0e45d910ad26c0cb07f4eb",
+  "bytes": 8856125
+ },
+ "scf2025rw1s.zip": {
+  "url": "https://www.federalreserve.gov/econres/files/scf2025rw1s.zip",
+  "sha256": "24a91e287a120e82fc1a1fa5521951dc173c72923ae5ed4d7e5c41d3ccc5c6e4",
+  "bytes": 25593603
+ },
+ "scf2025s.zip": {
+  "url": "https://www.federalreserve.gov/econres/files/scf2025s.zip",
+  "sha256": "c4010bd5decaa13d5d027862ed4b6c41b4106925089290f879749f8f5a467741",
+  "bytes": 8497215
+ },
+ "scfp2016s.zip": {
+  "url": "https://www.federalreserve.gov/econres/files/scfp2016s.zip",
+  "sha256": "162e3091aa7e80666a6fc77ad0f5d47d89f16d0648f1b1cd89286b660ddfcaa6",
+  "bytes": 4657182
+ },
+ "scfp2019s.zip": {
+  "url": "https://www.federalreserve.gov/econres/files/scfp2019s.zip",
+  "sha256": "0369f67772931692acf2313221f6207e469d96548f54ce142f7b4729d2415ce9",
+  "bytes": 4236900
+ },
+ "scfp2022s.zip": {
+  "url": "https://www.federalreserve.gov/econres/files/scfp2022s.zip",
+  "sha256": "474753142e74a474a93a46de2a3ffa3c11ba716fef6467006fe2413f31d23e79",
+  "bytes": 3668441
+ },
+ "scfp2025s.zip": {
+  "url": "https://www.federalreserve.gov/econres/files/scfp2025s.zip",
+  "sha256": "cd8db59099db8f7bc4b0ee46ba1dbbfa3f463aff80f2f3d5ef35560e3cd7a067",
+  "bytes": 2810720
+ }
+}

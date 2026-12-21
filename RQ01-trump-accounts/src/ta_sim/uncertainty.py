@@ -13,7 +13,7 @@ import pandas as pd
 from scipy.stats import qmc
 
 from .engine import QUINTILES, TRUMP_ACCOUNT, Scenario, apply, baseline_terms, factor_tables, group_loadings, group_means, total
-from .experiments import FIFTHS, combined, run, summary_row
+from .experiments import FIFTHS, combined, run, saving_grid, summary_row
 from .markets import bootstrap, load_history
 from .setup import (World, current_design, equal_budget_designs, make_assets, make_world, with_contributions, with_employer, with_share_gift)
 
@@ -204,6 +204,18 @@ def baseline_variants(cfg: dict) -> dict[str, dict]:
         "Trump Account fee at the 0.1% cap": dict(assets=make_assets(cfg, fee_ta=0.001)),
         "equity return 3 points lower": dict(equity_shift=-0.03),
     }
+
+
+GRID_CHECKS = ("main", "SIPP child-specific 529 accounts", "donors aged 13-17 only", "income rank persists for 70%")
+
+
+def grid_check(cfg: dict, name: str) -> pd.DataFrame:
+    """The whole scenario grid under another baseline: in how many combinations do the gap and the ratio rise or fall?"""
+    g = saving_grid(cfg, make_world(cfg, **baseline_variants(cfg)[name]))
+    up = g.ratio_after >= g.ratio_no_program
+    return pd.DataFrame([{"baseline": name, "combinations": len(g), "ratio_no_program": g.ratio_no_program.iloc[0], "gap_narrows": (g.gap_change < 0).sum(),
+                          "gap_narrows_over_50": (g.gap_change < -50).sum(), "gap_widens_over_50": (g.gap_change > 50).sum(), "ratio_rises": up.sum(),
+                          "ratio_rises_only_with": ", ".join(sorted(g.pattern[up].unique()))}])
 
 
 def robustness(cfg: dict) -> pd.DataFrame:

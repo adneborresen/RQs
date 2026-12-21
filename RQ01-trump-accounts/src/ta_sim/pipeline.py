@@ -31,23 +31,23 @@ def illustration() -> pd.DataFrame:
 
 def _reach(cfg):
     by_fifth, rows, delay = ex.experiment_reach(cfg, w := make_world(cfg))
-    return {"reach_by_fifth": by_fifth, "reach_summary": rows, "reach_cost_of_delay": delay, "value_by_deposit_age": ex.value_by_deposit_age(w, un.draw_paths(cfg)),
+    return {"combinations": ex.combinations(cfg, w), "reach_by_fifth": by_fifth, "reach_summary": rows, "reach_cost_of_delay": delay, "value_by_deposit_age": ex.value_by_deposit_age(w, un.draw_paths(cfg)),
             "payments": ex.payments(cfg), "child_distribution": ex.child_distribution(cfg, w), "illustration": illustration()}
 
 
 def _saving(cfg):
     by_fifth, rows = ex.experiment_saving(cfg, w := make_world(cfg))
     return {"saving_by_fifth": by_fifth, "saving_summary": rows, "saving_sources": ex.experiment_sources(w), "saving_patterns": ex.private_money(cfg, w), "levers": ex.levers(cfg, w),
-            "saving_first_coding": pd.DataFrame({"scenario": ["contributions education, all moved"], "gap_change": [ex.moved_as_first_coded(cfg, w)]})}
+            "unseen_cuts": ex.unseen_cuts(cfg, w), "saving_first_coding": pd.DataFrame({"scenario": ["contributions education, all moved"], "gap_change": [ex.moved_as_first_coded(cfg, w)]})}
 
 
 def _designs(cfg):
-    by_fifth, rows = ex.experiment_designs(cfg, make_world(cfg))
-    return {"designs_by_fifth": by_fifth, "designs_summary": rows}
+    by_fifth, rows = ex.experiment_designs(cfg, w := make_world(cfg))
+    return {"designs_by_fifth": by_fifth, "designs_summary": rows, "designs_patterns": ex.design_patterns(cfg, w)}
 
 
 def _break_even(cfg):
-    return {"break_even": ex.break_even_curves(cfg, make_world(cfg))}
+    return {"break_even": ex.break_even_curves(cfg, w := make_world(cfg)), "break_even_limits": ex.break_even_limits(cfg, w)}
 
 
 def _grid(cfg):
@@ -59,20 +59,22 @@ def _robustness(cfg):
 
 
 STEPS = (_grid, _break_even, _robustness, _designs, _reach, _saving)
-SENSITIVITY = {"sensitivity": {}, "sensitivity_low_pace": dict(base_samples=512, contribution_pace=[0, 50])}
 
 
 def run_all(log=print) -> dict[str, pd.DataFrame]:
     """All tables by file name. Independent jobs share one pool; each uses its own fixed seed."""
     cfg, tables, start = load_config(), {}, time.perf_counter()
     done = lambda what: log(f"{time.perf_counter() - start:6.1f} s  {what}")
-    designs = {name: un.sobol_design(cfg, **kw) for name, kw in SENSITIVITY.items()}
+    narrower = cfg["sensitivity"]["narrower"]
+    designs = {"sensitivity": un.sobol_design(cfg)} | {name: un.sobol_design(cfg, narrower["base_samples"], **ranges) for name, ranges in narrower["runs"].items()}
     with ProcessPoolExecutor(WORKERS) as pool:
         steps = [pool.submit(step, cfg) for step in STEPS]
+        checks = [pool.submit(un.grid_check, cfg, name) for name in un.GRID_CHECKS]
         markets = [pool.submit(un.experiment_markets, cfg, setting) for setting in un.MARKET_SETTINGS]
         chunks = {name: [pool.submit(un.evaluate_rows, cfg, d.names, part) for part in np.array_split(d.rows, 32)] for name, d in designs.items()}
         for f in steps:
             tables |= f.result()
+        tables["grid_checks"] = pd.concat([f.result() for f in checks])
         done("experiments 1-3, break-even boundary, scenario grid and robustness runs")
         summaries, by_fifth = zip(*(f.result() for f in markets))
         tables["market_summary"], tables["market_by_fifth"] = pd.concat(summaries), by_fifth[0]

@@ -1,4 +1,7 @@
 pattern,pace_per_child,highest_to_lowest,dollars_lowest,dollars_highest,difference_per_year,gap_change,gap_change_pct,ratio_after
+top_stays_out,45,0,56.25,0,-56.25,-927.976,-1.88981,15.2982
+top_stays_out,100,0,125,0,-125,-2923.97,-5.95464,9.60704
+top_stays_out,200,0,250,0,-250,-6553.25,-13.3456,5.73067
 equal,45,1,45,45,0,707.152,1.44011,17.3724
 equal,100,1,100,100,0,707.967,1.44177,11.735
 equal,200,1,200,200,0,711.264,1.44848,7.60467

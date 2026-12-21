@@ -66,9 +66,11 @@ def compare(old: dict[str, pd.DataFrame], new: dict[str, pd.DataFrame]) -> list[
         for col in a:
             x, y = a[col], b[col]
             if pd.api.types.is_float_dtype(x) or pd.api.types.is_float_dtype(y):
+                if (x.isna() != y.isna()).any():
+                    out.append(f"{name}.{col}: a number is missing in one of the two")
                 # differences below a hundredth of a cent or of a percentage point are rounding, not results
-                apart = np.where(x.isna() & y.isna(), 0, (x - y).abs() / np.maximum(np.maximum(x.abs(), y.abs()), 1e-4))
-                largest = max(largest, (float(np.max(apart, initial=0)), f"{name}.{col}"))
+                apart = ((x - y).abs() / np.maximum(np.maximum(x.abs(), y.abs()), 1e-4)).fillna(0)
+                largest = max(largest, (float(apart.max()) if len(apart) else 0.0, f"{name}.{col}"))
             elif not x.astype(str).equals(y.astype(str)):
                 out.append(f"{name}.{col}: different text")
     return [f"largest relative difference in any number: {largest[0]:.1e}" + (f" ({largest[1]})" if largest[0] else ""), *out]
@@ -102,12 +104,13 @@ def main() -> None:
     log(f"tests of the model: {tests(*(f'--ignore={path}' for path in OUTPUT_TESTS))}")
     after = update(pipeline.run_all(log), pipeline.OUT, log)
     figures.draw(after)
-    report.update_readme(after)
-    log(f"{len(figures.ALL)} figures and {len(report.TABLES)} README tables redrawn from outputs/")
+    report.update(after, report.README, report.TABLES)
+    report.update(after, report.RESULTS, report.MORE)
+    log(f"{len(figures.ALL)} figures, {len(report.TABLES)} tables in README.md and {len(report.MORE)} in docs/RESULTS.md redrawn from outputs/")
     for name, model in followups.MODELS.items():
         after = update(model.run(), model.HERE / "outputs", log)
         model.draw(after)
-        report.update_readme(after, model.HERE / "README.md", model.TABLES)
+        report.update(after, model.HERE / "README.md", model.TABLES)
     log(f"tests of outputs, follow-ups and README files: {tests(*OUTPUT_TESTS)}")
     log(f"finished in {time.perf_counter() - start:.0f} s")
 

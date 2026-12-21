@@ -6,7 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import brentq
 
-from .engine import QUINTILES, TRUMP_ACCOUNT, Children, Outcome, Scenario, apply, baseline_terms, child_values, family_total, mean_by_fifth, total
+from .engine import AGES, QUINTILES, TRUMP_ACCOUNT, Children, Outcome, Scenario, apply, baseline_terms, child_values, family_total, mean_by_fifth, total
 
 
 @dataclass
@@ -62,6 +62,18 @@ def child_level(ch: Children, sc: Scenario, tables, price=None, seed: int = 0, p
     """Each child's assets at 18 without the program, and the change with it, once it is settled who takes part."""
     draw = np.random.default_rng(seed).uniform(size=len(ch))
     return (total(child_values(ch, baseline_terms(ch), tables, path)), total(child_values(ch, apply(ch, sc, price, draw).terms, tables, path)))
+
+
+def gain_after_full_offset(ch: Children, sc: Scenario, tables, price=None, path: int = 0) -> np.ndarray:
+    """Mean gain by fifth, deposit only, if savers cut until the child has no more at 18 than without the deposit.
+
+    A family can give up at most what it still planned to save after the deposit arrives.
+    """
+    o = apply(ch, sc, price)
+    deposit = child_values(ch, o.terms, tables, path)["federal"]
+    still = lambda table: tables[table][path, ch.birth, AGES] - tables[table][path, ch.birth, o.deposit_age]
+    planned = ch.plan_edu / 12 * still("C_edu") + ch.plan_dep / 12 * still("C_dep")
+    return fifth_means(ch, deposit - np.minimum(deposit, o.receives * planned))
 
 
 def with_top(x, value: float) -> np.ndarray:

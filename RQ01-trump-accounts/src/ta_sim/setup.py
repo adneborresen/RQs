@@ -10,7 +10,8 @@ import yaml
 
 from .baseline import scf_children, sipp_children, synthetic_children
 from .calibrate import fit_prompt, prompt_by_fifth
-from .engine import QUINTILES, Assets, Children, Scenario, by_quintile, factor_tables, family_flows
+from .engine import QUINTILES, Assets, Children, Scenario, apply, by_quintile, factor_tables, family_flows
+from .evaluate import fifth_means
 from .fetch import ROOT
 from .markets import deterministic, load_history
 
@@ -68,8 +69,8 @@ def current_design(cfg: dict, receipt="central", late_delay=None) -> Scenario:
     late = by_quintile(cfg["receipt"]["late_delay_years"] if late_delay is None else late_delay)
     rate, delay = _fit(float(ever.mean()), float(late.mean()), pay["births_per_year"], tuple(pay["fit"].items()), prog["processing_months"])
     return Scenario(grant=prog["federal_deposit"], receipt=ever, prompt=prompt_by_fifth(ever, rate), prompt_delay_years=delay,
-                    late_delay_years=late, processing_months=prog["processing_months"], contribution_limit=prog["contribution_limit"],
-                    employer_limit=prog["employer_limit"])
+                    late_delay_years=late, processing_months=prog["processing_months"], saver_odds=cfg["receipt"]["saver_odds"],
+                    contribution_limit=prog["contribution_limit"], employer_limit=prog["employer_limit"])
 
 
 # ---------------------------------------------------------------- private money
@@ -133,6 +134,17 @@ def with_contributions(sc: Scenario, cfg: dict, world: "World", pace: float, pat
     amount = np.maximum(c["amount_per_contributing_child"], rest / np.maximum(ceiling, 1e-12))
     return sc.but(contrib_share=rest / amount, contrib_amount=amount, contrib_saver_odds=c["saver_odds"], redirect=redirect,
                   from_parents=np.clip(np.divide(own, rest, out=np.zeros(QUINTILES), where=rest > 1e-9), 0, 1))
+
+
+def with_drawn_in(sc: Scenario, cfg: dict, world: "World", fifths) -> Scenario:
+    """The deposit draws in new money from parents, as found in Canada: so much per $1 received, spread evenly over the years left.
+
+    `fifths` marks the income fifths whose recipients respond.
+    """
+    ch, receipt = world.children, by_quintile(sc.receipt)
+    o = apply(ch, sc, world.price)
+    deposit, years = fifth_means(ch, o.ledger["federal_real"]) / receipt, fifth_means(ch, (ch.growth_end - o.claim_age) / 12)
+    return sc.but(contrib_share=receipt * np.asarray(fifths), contrib_amount=cfg["contributions"]["drawn_in_per_dollar"] * deposit / years)
 
 
 def with_employer(sc: Scenario, cfg: dict, coverage: float, graded: bool = True) -> Scenario:

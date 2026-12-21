@@ -23,6 +23,7 @@ Everything was opened on 21 December 2026 unless noted. Keys such as [S4] are th
 | S15 | Family money in UK Child Trust Funds by income | [HMRC, *Detailed Distributional Analysis*, Table 2](https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/255881/dda.pdf); withdrawn from publication in March 2022 | February 2013, tax year 2011–12 |
 | S16 | Family money beside Pennsylvania's automatic $100 accounts | [Keystone Scholars annual report, p. 14](https://www.pa529.com/keystone/pdf/2025-Keystone%20Scholars-Annual-Report.pdf) | Year to June 2025 |
 | S17 | Actual stock share of 529 accounts by age | [Vanguard, *Saving and Investing in 529s*](https://nast.org/wp-content/uploads/investor-behavior-research-general-2.6.24.pdf), p. 12, read from a chart | End of 2022 |
+| S18 | Parents' own money drawn in by a grant: $720 per $642, or $1.12 per $1, among low-income children in British Columbia followed to age 17 | [Arbour, Renée and Saltiel, IZA Discussion Paper 19113](https://docs.iza.org/dp19113.pdf) (working paper) | November 2026 |
 
 `tests/test_config.py` recomputes the numbers that were derived by hand from S3, S7, S15 and S16.
 

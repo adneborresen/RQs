@@ -7,15 +7,17 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import brentq
 
 from .calibrate import paid_by
 from .engine import AGES, NO_PROGRAM, QUINTILES, Children, Scenario, Terms, apply, by_quintile, factor_tables, mean_by_fifth
-from .evaluate import Result, break_even, child_level, evaluate, fifth_means, with_top
-from .setup import (World, contribution_pattern, current_design, equal_budget_designs, redirect_share, with_contributions, with_employer,
-                    with_share_gift)
+from .evaluate import Result, break_even, child_level, evaluate, fifth_means, gain_after_full_offset, with_top
+from .setup import (World, contribution_pattern, current_design, equal_budget_designs, redirect_share, with_contributions, with_drawn_in,
+                    with_employer, with_share_gift)
 
 FIFTHS = ["lowest", "second", "middle", "fourth", "highest"]
 PATTERNS = ("equal", "signups", "uk_trust_fund", "pennsylvania", "education")
+ALL_PATTERNS = ("top_stays_out", *PATTERNS)  # the first was added after review and is run for new money only
 
 
 # ---------------------------------------------------------------- summaries
@@ -55,6 +57,27 @@ def summary_row(name: str, r: Result, **extra) -> dict:
         "contributions_per_child_year": yearly("family_total"), "of_which_moved_from_child_accounts": yearly("family_redirected"),
         "of_which_from_parents_saving": yearly("family_from_parents"),
     }
+
+
+# ---------------------------------------------------------------- the main question: receipt x family response
+
+def family_responses(cfg: dict, world: World, now: Scenario, pace: float) -> dict[str, Scenario]:
+    """What families might do besides claiming the deposit, one response at a time; `pace` is the average added a year per child."""
+    give = lambda pattern, shifted=0.0: with_contributions(now, cfg, world, pace, pattern, shifted=shifted)
+    return {"nothing else changes": now,
+            "savers cut other saving": now.but(displacement=cfg["displacement"]["per_saver"]["high"]),
+            "deposit draws in money, lowest fifth": with_drawn_in(now, cfg, world, [1, 0, 0, 0, 0]),
+            "deposit draws in money, every fifth": with_drawn_in(now, cfg, world, np.ones(QUINTILES)),
+            **{f"{pattern}, new": give(pattern) for pattern in ALL_PATTERNS},
+            **{f"{pattern}, moved": give(pattern, 1.0) for pattern in PATTERNS}}
+
+
+def combinations(cfg: dict, world: World) -> pd.DataFrame:
+    """Change in the gap for every receipt scenario and every family response, at the pace seen so far and at the central pace."""
+    c = cfg["contributions"]
+    return pd.DataFrame([summary_row(name, run(world, sc), receipt=receipt, pace=pace) for receipt in cfg["receipt"]["scenarios"]
+                         for pace in (c["pace_all_children"], c["pace_per_child"])
+                         for name, sc in family_responses(cfg, world, current_design(cfg, receipt), pace).items()])
 
 
 # ---------------------------------------------------------------- experiment 1: reaching eligible children
@@ -132,10 +155,10 @@ def saving_scenarios(cfg: dict, world: World, receipt="central") -> dict[str, tu
     return out
 
 
-def combined(cfg: dict, world: World, sc: Scenario, pattern="education") -> Scenario:
-    """Central displacement plus family money at the central pace, financed as in the central split."""
+def combined(cfg: dict, world: World, sc: Scenario, pattern="education", pace: float | None = None) -> Scenario:
+    """Central displacement plus family money, by default at the central pace, financed as in the central split."""
     c = cfg["contributions"]
-    return with_contributions(sc.but(displacement=cfg["displacement"]["per_saver"]["central"]), cfg, world, c["pace_per_child"], pattern,
+    return with_contributions(sc.but(displacement=cfg["displacement"]["per_saver"]["central"]), cfg, world, pace or c["pace_per_child"], pattern,
                               shifted=c["shifted_central"], from_parents=c["from_parents_central"])
 
 
@@ -167,7 +190,7 @@ def moved_as_first_coded(cfg: dict, world: World, pattern="education") -> float:
 def private_money(cfg: dict, world: World) -> pd.DataFrame:
     """New family money under each observed pattern: who gives more, and what it does to the gap."""
     c, rows = cfg["contributions"], []
-    for pattern in PATTERNS:
+    for pattern in ALL_PATTERNS:
         weights = contribution_pattern(cfg, pattern, world.education)
         for pace in (c["pace_all_children"], c["pace_per_child"], cfg["grid"]["pace"][-1]):
             r = run(world, with_contributions(current_design(cfg), cfg, world, pace, pattern))
@@ -231,6 +254,19 @@ def levers(cfg: dict, world: World) -> pd.DataFrame:
     return out
 
 
+def unseen_cuts(cfg: dict, world: World) -> pd.DataFrame:
+    """What cuts in savings that the survey does not show would do to the gap, by who cuts and what the savings would have earned."""
+    ch, t, now, per_dollar = world.children, world.tables, current_design(cfg), cfg["displacement"]["unseen_per_dollar"]
+    o, before, rows = apply(ch, now, world.price), run(world, now).gap_change[0], []
+    for label, x in (("as in a 529 plan", "edu"), ("as in a bank account", "dep")):
+        lost = fifth_means(ch, o.ledger["federal_real"] * t[f"V_{x}"][0, ch.birth, o.deposit_age])  # per $1 cut for every $1 received
+        for who, sign in (("lowest", 1), ("highest", -1)):
+            value = lost[0 if who == "lowest" else -1]
+            rows.append({"fifth_that_cuts": who, "savings_would_have_grown": label, "cut_per_dollar": per_dollar, "gap_change": before + sign * per_dollar * value,
+                         "added_to_gap_change": sign * per_dollar * value, "cut_per_dollar_that_gives_zero": before / value if who == "highest" else np.nan})
+    return pd.DataFrame(rows)
+
+
 # ---------------------------------------------------------------- experiment 3: designs with the same federal deposits
 
 def experiment_designs(cfg: dict, world: World) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -250,6 +286,13 @@ def experiment_designs(cfg: dict, world: World) -> tuple[pd.DataFrame, pd.DataFr
                                         pv_deposit_per_child=pv_of_deposits(cfg, world, design)))
                 tables.append(by_fifth_table(name, r).assign(receipt=receipt, behavior=behavior))
     return pd.concat(tables), pd.DataFrame(rows)
+
+
+def design_patterns(cfg: dict, world: World) -> pd.DataFrame:
+    """The same designs, central receipt, with family money that follows each giving pattern at two paces."""
+    now, c = current_design(cfg), cfg["contributions"]
+    return pd.DataFrame([summary_row(name, run(world, design), pace=pace, pattern=pattern) for pace in (c["pace_all_children"], c["pace_per_child"])
+                         for pattern in ALL_PATTERNS for name, design in equal_budget_designs(cfg, combined(cfg, world, now, pattern, pace)).items()])
 
 
 def pv_of_deposits(cfg: dict, world: World, sc: Scenario) -> float:
@@ -280,10 +323,31 @@ def break_even_curves(cfg: dict, world: World) -> pd.DataFrame:
             sc = current_design(cfg, tuple(receipt_from_gap(gap, b["top_receipt"])))
             if private["pace"]:
                 sc = with_contributions(sc, cfg, world, private["pace"], private["pattern"], shifted=private["shifted"])
-            be = break_even(world.children, sc, world.tables, world.price)
+            be = break_even(world.children, sc, world.tables, world.price, b["max_cut_per_dollar"])
             rows.append({"private_money": name, "receipt_gap": gap, "receipt_lowest": b["top_receipt"] - gap, "receipt_highest": b["top_receipt"],
                          "gap_change_without_cut": be.gap_change_without_cut, "break_even_cut": be.cut_per_recipient, "feasible": be.feasible,
                          "displacement_per_saver": be.displacement, "largest_feasible_cut": be.largest_feasible_cut})
+    return pd.DataFrame(rows)
+
+
+def break_even_limits(cfg: dict, world: World) -> pd.DataFrame:
+    """The widest receipt gap that cuts by highest-fifth savers can offset, by how far they cut and how likely savers are to claim."""
+    b, rows = cfg["break_even"], []
+
+    def dollar_for_dollar(sc):
+        return run(world, sc.but(displacement=with_top(0.0, b["max_cut_per_dollar"]))).gap_change[0]
+
+    def no_better_off(sc):
+        return gain_after_full_offset(world.children, sc, world.tables, world.price)[-1] - run(world, sc).gain[0, 0]
+
+    for rule, change in (("$1 per $1 of deposit", dollar_for_dollar), ("until the child has no more at 18", no_better_off)):
+        for odds in b["limit_saver_odds"]:
+            at = lambda gap: current_design(cfg, tuple(receipt_from_gap(gap, b["top_receipt"]))).but(saver_odds=odds)
+            now = current_design(cfg).but(saver_odds=odds)
+            o, top = apply(world.children, now, world.price), world.children.quintile == QUINTILES - 1
+            rows.append({"highest_fifth_savers_cut": rule, "saver_odds": odds,
+                         "savers_among_highest_fifth_recipients": o.receives[top & world.children.saver].sum() / o.receives[top].sum(),
+                         "receipt_gap_offset": brentq(lambda gap: change(at(gap)), 0, b["top_receipt"] - 0.01, xtol=1e-4), "gap_change_central": change(now)})
     return pd.DataFrame(rows)
 
 
@@ -314,6 +378,8 @@ def child_distribution(cfg: dict, world: World) -> pd.DataFrame:
         for q, label in enumerate(FIFTHS):
             m = ch.quintile == q
             for measure, x in (("without program", base[m]), ("with program", (base + gain)[m])):
+                held = lambda share: np.sort(x)[-round(share * len(x)):].sum() / x.sum()  # by the children with most
                 rows.append({"scenario": name, "income_fifth": label, "measure": measure, "mean": x.mean(), "share_with_nothing": (x < 1).mean(),
+                             "held_by_top_1pct": held(0.01), "held_by_top_10pct": held(0.10),
                              **{f"p{p}": np.percentile(x, p) for p in (10, 25, 50, 75, 90, 99)}})
     return pd.DataFrame(rows)

@@ -56,6 +56,21 @@ BASELINES = {
     )
 }
 
+# Published eviction scores that the rule language can express. They run on the same
+# eight sampled residents as the evolved rules (sources in docs/RELATED_WORK.md).
+PUBLISHED_SCORES = {
+    p.name: p
+    for p in (
+        rule("res / (hits + 1)", "Hyperbolic"),
+        rule("res * size / (hits + 1)", "Hyperbolic-size"),
+        rule("age * size", "Size-adjusted LRU"),
+        rule("age * size / (hits + 1)", "LRU-SP"),
+        rule("size / (hits + 1)", "Frequency per byte"),
+        rule("if(hits > 0, age + gap, 100000000 + age)", "LRU-2, no history"),
+    )
+}
+GDSF_FOOTPRINT = Policy("GDSF-footprint", "gdsf", "footprint")  # size includes metadata
+
 
 @dataclasses.dataclass(frozen=True)
 class Job:

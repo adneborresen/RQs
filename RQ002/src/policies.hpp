@@ -353,6 +353,9 @@ class Arc : public PolicyBase {
       }
       forget(g);
     }
+    // The published order: ghosts that no longer fit the limits go first, so they do
+    // not take up memory while a victim is chosen. A ghost hit leaves both sums as is.
+    if (par_.bounded && !in_b1 && !in_b2) trim(f);
     while (total() + f > C_) {
       if (l_[T1].n + l_[T2].n == 0)
         forget(l_[B2].n ? l_[B2].tail : l_[B1].tail);
@@ -366,10 +369,7 @@ class Arc : public PolicyBase {
     pool_[s].tag = where;
     l_[where].push_head(pool_, s, f);
     slot_[id] = s;
-    if (par_.bounded) {
-      while (l_[B1].n && l_[T1].bytes + l_[B1].bytes > C_) forget(l_[B1].tail);
-      while (l_[B2].n && lists() > 2 * C_) forget(l_[B2].tail);
-    }
+    if (par_.bounded) trim(0);
   }
 
  private:
@@ -385,6 +385,12 @@ class Arc : public PolicyBase {
     slot_[pool_[s].id] = NIL;
     l_[pool_[s].tag].unlink(pool_, s, fp(pool_[s].size));
     pool_.release(s);
+  }
+  void trim(u64 incoming) {  // T1+B1 <= C and T1+T2+B1+B2 <= 2C, counting the new object
+    const auto l1 = [&] { return l_[T1].bytes + l_[B1].bytes + incoming; };
+    while (l_[B1].n && l1() > C_) forget(l_[B1].tail);
+    // If T1 alone is too large, the eviction will bring it back to C; B2 need not pay.
+    while (l_[B2].n && std::min(l1(), C_) + l_[T2].bytes + l_[B2].bytes > 2 * C_) forget(l_[B2].tail);
   }
   void replace(bool ghost_hit_b2, u64 t, Ledger& led) {
     const double t1 = double(l_[T1].bytes);

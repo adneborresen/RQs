@@ -108,7 +108,7 @@ Operators, each evaluated in double precision without fused operations:
 | `a + b`, `a - b`, `a * b` | arithmetic |
 | `a / b` | safe division: if `b` is exactly 0 the result is `a`, otherwise `a / b` |
 | `a < b`, `a > b` | 1 if true, otherwise 0 |
-| `min(a, b)`, `max(a, b)` | smaller, larger |
+| `min(a, b)`, `max(a, b)` | `b` if `b < a`, otherwise `a`; `b` if `a < b`, otherwise `a` |
 | `if(c, a, b)` | `a` when `c > 0`, otherwise `b` |
 
 Every operand and operator counts as one node. A rule has at most 31 nodes.
@@ -172,24 +172,28 @@ Every operand and operator counts as one node. A rule has at most 31 nodes.
   * REPLACE: if `T1` is not empty and (`size(T1) > p`, or `size(T1) = p` and the
     ghost hit is from `B2`), or if `T2` is empty: move the tail of `T1` to the head
     of `B1`. Otherwise move the tail of `T2` to the head of `B2`.
+  * TRIM(i), which restores the two limits of the published algorithm. With
+    `L1 = size(T1) + size(B1) + i`: while `L1 > C` and `B1` is not empty, drop the tail
+    of `B1`. Then, while `min(L1, C) + size(T2) + size(B2) > 2 * C` and `B2` is not
+    empty, drop the tail of `B2`. (`L1` is recomputed after every drop.)
+  * On a miss that is not a ghost hit, first TRIM(f(x)).
   * Evict with REPLACE until the object fits. If no resident is left and the ghosts
     alone keep the object from fitting, drop tails of `B2`, then of `B1`, until it
     fits.
-  * Insert at the head of `T2` on a ghost hit, otherwise at the head of `T1`.
-  * Then restore the two limits of the published algorithm: while
-    `size(T1) + size(B1) > C` and `B1` is not empty, drop the tail of `B1`; while
-    `size(T1) + size(B1) + size(T2) + size(B2) > 2 * C` and `B2` is not empty, drop
-    the tail of `B2`. An object that is evicted and dropped from `B1` within the same
-    request was simply not remembered.
+  * Insert at the head of `T2` on a ghost hit, otherwise at the head of `T1`. Then
+    TRIM(0). An object that is evicted and dropped from `B1` within the same request
+    was simply not remembered.
 
-  With objects of one size this is the published algorithm, decision for decision.
+  With objects of size 1 and metadata off this is the published algorithm, decision for
+  decision. All steps on `p` are rounded one by one, without fused operations.
   Two variants exist for cross-checks only. `unscaled` replaces `f(x)` in the target
   update by 1. `libcachesim` also uses 1, and follows libCacheSim's eviction path,
   which drops at most one ghost per eviction whatever its size: on a miss without
   ghost hit, if `size(T1) + size(B1) + f(x) > C`, drop the tail of `B1` and REPLACE,
-  or evict the tail of `T1` without remembering it if `B1` is empty; otherwise, if the
-  four lists add up to at least `2 * C`, drop the tail of `B2` (if any) and REPLACE.
-  The last step of the main version is skipped. With objects of different sizes that
+  or evict the tail of `T1` without remembering it if `B1` is empty; otherwise drop the
+  tail of `B2` (if any) when the four lists add up to at least `2 * C`, and REPLACE in
+  either case. "Drop and REPLACE" is one step: the eviction happens even if the dropped
+  ghost alone made enough room. TRIM is never used. With objects of different sizes that
   version does not keep the published limits (see docs/REFERENCE_CHECKS.md).
 * **Sampled LRU**: the sampled rule `age`.
 

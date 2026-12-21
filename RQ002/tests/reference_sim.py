@@ -88,10 +88,8 @@ BINARY = {
     "/": lambda a, b: a if b == 0 else a / b,  # safe division
     "<": lambda a, b: 1.0 if a < b else 0.0,
     ">": lambda a, b: 1.0 if a > b else 0.0,
-    # The text leaves NaN operands open: here the first operand stays unless the second
-    # one really is smaller (larger).
-    "min": lambda a, b: b if b < a else a,
-    "max": lambda a, b: b if b > a else a,
+    "min": lambda a, b: b if b < a else a,  # a if one of the two is NaN
+    "max": lambda a, b: b if a < b else a,  # likewise
 }
 
 
@@ -336,9 +334,9 @@ class Gdsf(Policy):
     insertion.
     """
 
-    def __init__(self, C, R, footprint):
+    def __init__(self, C, R, by_footprint):
         super().__init__(C, R)
-        self.extra = R if footprint else 0
+        self.extra = R if by_footprint else 0
         self.L = 0.0
         self.size = {}
         self.hits = {}
@@ -499,8 +497,8 @@ class Arc(Policy):
 
     variant ""             the main version
             "unscaled"     the target moves in steps of 1 instead of f(x)
-            "libcachesim"  like "unscaled", with an eviction path that drops at most one ghost
-                           per eviction, and without the trimming after the insertion
+            "libcachesim"  like "unscaled", but TRIM is never used and the eviction path drops
+                           at most one ghost per eviction
     """
 
     def __init__(self, C, R, variant):
@@ -516,7 +514,8 @@ class Arc(Policy):
         self.T2.push_head(key, source.remove(key))
 
     def miss(self, key, footprint):
-        """Adapt p with the list sizes before removal, then forget the ghost."""
+        """Ghost hit: adapt p with the list sizes before removal, then forget the ghost.
+        Any other miss: TRIM(f(x)) before the evictions."""
         step = footprint if self.variant == "" else 1
         self.ghost_hit = ""
         if key in self.B1:
@@ -529,6 +528,21 @@ class Arc(Policy):
             self.p = max(self.p - ratio * step, 0.0)
             self.B2.remove(key)
             self.ghost_hit = "B2"
+        elif self.variant != "libcachesim":
+            self.trim(footprint)
+
+    def trim(self, incoming):
+        """TRIM(i): drop ghosts until the two limits of the published algorithm hold, with i
+        more bytes in T1. What T1 has above C cannot stay, so L1 counts as C at most when the
+        second limit is checked."""
+
+        def L1():
+            return self.T1.size() + self.B1.size() + incoming
+
+        while L1() > self.C and self.B1:
+            self.B1.pop_tail()
+        while min(L1(), self.C) + self.T2.size() + self.B2.size() > 2 * self.C and self.B2:
+            self.B2.pop_tail()
 
     def replace(self):
         """REPLACE: the tail of T1 or of T2 becomes a ghost."""
@@ -548,16 +562,16 @@ class Arc(Policy):
         return self.replace()
 
     def evict_like_libcachesim(self, footprint):
-        """One eviction without ghost hit. The ghost is dropped first, and the eviction follows
-        even if the object would fit without it. The text does not say what happens while the
-        four lists add up to less than 2 * C; here it is REPLACE alone."""
+        """One eviction on a miss without ghost hit. Dropping a ghost and evicting is one step:
+        the eviction happens even if the dropped ghost alone made enough room."""
         if self.T1.size() + self.B1.size() + footprint > self.C:
             if self.B1:
                 self.B1.pop_tail()
                 return self.replace()
             victim, _ = self.T1.pop_tail()  # not remembered
             return victim
-        if self.size_of_all_lists() >= 2 * self.C and self.B2:
+        all_lists = self.T1.size() + self.B1.size() + self.T2.size() + self.B2.size()
+        if all_lists >= 2 * self.C and self.B2:
             self.B2.pop_tail()
         return self.replace()
 
@@ -571,17 +585,7 @@ class Arc(Policy):
         target = self.T2 if self.ghost_hit else self.T1
         target.push_head(key, size + self.R)
         if self.variant != "libcachesim":
-            self.restore_limits()
-
-    def restore_limits(self):
-        """The two limits of the published algorithm, on T1 + B1 and on all four lists."""
-        while self.T1.size() + self.B1.size() > self.C and self.B1:
-            self.B1.pop_tail()
-        while self.size_of_all_lists() > 2 * self.C and self.B2:
-            self.B2.pop_tail()
-
-    def size_of_all_lists(self):
-        return self.T1.size() + self.B1.size() + self.T2.size() + self.B2.size()
+            self.trim(0)
 
     def residents(self):
         return list(self.T1) + list(self.T2)
@@ -744,7 +748,7 @@ def build(policy, args, budget, metadata, seed):
     elif policy == "rule":
         cache = SampledRule(C, R, K, rule, seed)
     elif policy == "gdsf":
-        cache = Gdsf(C, R, footprint=args == "footprint")
+        cache = Gdsf(C, R, by_footprint=args == "footprint")
     elif policy == "arc":
         cache = Arc(C, R, variant=args)
     else:

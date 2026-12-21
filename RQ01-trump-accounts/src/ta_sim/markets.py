@@ -1,6 +1,6 @@
 """Market paths by calendar month from January 2025.
 
-Months already observed at the research date use realised returns on every path. Later months are either
+Months already observed at the research date use realized returns on every path. Later months are either
 constant (deterministic model) or drawn as historical blocks, taking equity, bond, bill and inflation
 from the same months so that their joint history is preserved.
 """
@@ -20,7 +20,7 @@ def load_history() -> pd.DataFrame:
     return pd.read_csv(ROOT / "data" / "processed" / "market_monthly.csv", index_col=0)
 
 
-def annualised(monthly: np.ndarray) -> float:
+def annualized(monthly: np.ndarray) -> float:
     return float(np.exp(12 * np.log1p(monthly).mean()) - 1)
 
 
@@ -37,13 +37,13 @@ def _finish(sim: dict[str, np.ndarray], equity_shift: float) -> dict[str, np.nda
     return sim
 
 
-def deterministic(hist: pd.DataFrame, equity_shift: float = 0.0, use_realised: bool = True,
+def deterministic(hist: pd.DataFrame, equity_shift: float = 0.0, use_realized: bool = True,
                   annual: dict[str, float] | None = None) -> dict[str, np.ndarray]:
     """One path with constant monthly returns: historical geometric means, or the annual rates given."""
-    known = hist.loc[START:] if use_realised else hist.iloc[:0]
+    known = hist.loc[START:] if use_realized else hist.iloc[:0]
     sim = {"n_known": len(known)}
     for s in SERIES:
-        rate = annual[s] if annual else annualised(hist[s].values)
+        rate = annual[s] if annual else annualized(hist[s].values)
         x = np.full((1, CALENDAR), (1 + rate) ** (1 / 12) - 1)
         x[0, : len(known)] = known[s].values
         sim[s] = x

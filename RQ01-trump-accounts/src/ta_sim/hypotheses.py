@@ -55,7 +55,7 @@ def verdicts(t: dict[str, pd.DataFrame]) -> pd.DataFrame:
     part("H7", "ratio falls in at least 90% of the grid", f"{falls.sum()} of {len(g)} cells", falls.mean() >= 0.9)
     part("H7", "including most cells where the dollar gap widens", f"{(falls & wider).sum()} of {wider.sum()} cells", falls[wider].mean() > 0.5)
 
-    d = t["designs_summary"].query("receipt == 'central' and behaviour == 'deposit only'").set_index("scenario")
+    d = t["designs_summary"].query("receipt == 'central' and behavior == 'deposit only'").set_index("scenario")
     part("H8", "uniform automatic grant leaves the gap within $50 of unchanged", f"{d.gap_change['uniform']:+,.0f}", abs(d.gap_change["uniform"]) <= WITHIN)
     for name in ("progressive", "steep"):
         part("H8", f"{name} grant narrows it by less than 5%", f"{d.gap_change_pct[name]:+.1f}%", -5 < d.gap_change_pct[name] < 0)

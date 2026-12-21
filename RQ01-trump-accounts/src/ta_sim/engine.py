@@ -96,7 +96,7 @@ class Children:
         return AGES - self.birth % 12
 
 
-# ---------------------------------------------------------------- policy and behaviour
+# ---------------------------------------------------------------- policy and behavior
 
 def by_quintile(x) -> np.ndarray:
     return np.broadcast_to(np.asarray(x, float), (QUINTILES,)).copy()
@@ -104,7 +104,7 @@ def by_quintile(x) -> np.ndarray:
 
 @dataclass(frozen=True)
 class Scenario:
-    """Policy design plus behaviour. Scalars apply to every fifth; lists run from lowest to highest fifth."""
+    """Policy design plus behavior. Scalars apply to every fifth; lists run from lowest to highest fifth."""
     grant: np.ndarray | float = 1000.0  # nominal federal deposit per recipient
     automatic: bool = False  # pay every eligible child at the earliest date, whether or not parents act
     receipt: np.ndarray | float = 1.0  # share of children whose parents ever claim the account and elect the deposit

@@ -1,7 +1,7 @@
 """Uncertainty across market paths, variance decomposition over assumptions, and robustness of the inputs.
 
-The three are kept apart on purpose. Market paths are draws from history. Behavioural ranges are
-assumptions without probabilities. Robustness runs replace one data or modelling choice at a time.
+The three are kept apart on purpose. Market paths are draws from history. Behavioral ranges are
+assumptions without probabilities. Robustness runs replace one data or modeling choice at a time.
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def market_scenarios(cfg: dict, world: World) -> dict[str, Scenario]:
 
 
 def across_markets(world: World, scenarios: dict[str, Scenario], paths: dict[str, np.ndarray], batch: int = 125) -> dict[str, dict[str, np.ndarray]]:
-    """Group means of every scenario on every market path. Behaviour is the same on all paths."""
+    """Group means of every scenario on every market path. Behavior is the same on all paths."""
     ch = world.children
     base_load = group_loadings(ch, baseline_terms(ch))
     loads = {k: group_loadings(ch, apply(ch, sc, world.price).terms) for k, sc in scenarios.items()}

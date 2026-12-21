@@ -154,7 +154,7 @@ def with_share_gift(sc: Scenario, cfg: dict, scale: float = 1.0) -> Scenario:
 def equal_budget_designs(cfg: dict, current: Scenario) -> dict[str, Scenario]:
     """Current design and automatic designs that spend the same expected federal deposits per eligible child.
 
-    Claiming, family, employer and donor behaviour is the same in every design.
+    Claiming, family, employer and donor behavior is the same in every design.
     """
     budget = float((by_quintile(current.receipt) * by_quintile(current.grant)).mean())
     out = {"current": current, "uniform": current.but(automatic=True, grant=budget)}

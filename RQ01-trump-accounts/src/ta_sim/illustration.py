@@ -1,6 +1,6 @@
 """The hand-checkable example. Kept apart from the policy simulation on purpose.
 
-Identical timing, one constant real return, no fees, no other behaviour. Every number can be
+Identical timing, one constant real return, no fees, no other behavior. Every number can be
 reproduced with a calculator: 1.04**18 = 2.02582.
 """
 from __future__ import annotations

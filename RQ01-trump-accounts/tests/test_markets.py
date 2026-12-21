@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from ta_sim.engine import CALENDAR, PROGRAM_START
-from ta_sim.markets import SERIES, annualised, bootstrap, deterministic, load_history
+from ta_sim.markets import SERIES, annualized, bootstrap, deterministic, load_history
 
 HIST = load_history()
 
@@ -45,7 +45,7 @@ def test_seed_fixes_the_paths():
     assert np.array_equal(a, b) and not np.array_equal(a, c)
 
 
-def test_bootstrap_is_centred_on_history():
+def test_bootstrap_is_centerd_on_history():
     paths = bootstrap(HIST, 4000, 60, seed=5)
     known = len(HIST.loc["2025-01":])
     for s in SERIES:
@@ -54,6 +54,6 @@ def test_bootstrap_is_centred_on_history():
 
 def test_deterministic_path_uses_geometric_means():
     path = deterministic(HIST)
-    assert annualised(path["r_equity"][0, 100:112]) == pytest.approx(annualised(HIST.r_equity.values))
+    assert annualized(path["r_equity"][0, 100:112]) == pytest.approx(annualized(HIST.r_equity.values))
     low = deterministic(HIST, equity_shift=-0.03)
-    assert np.log1p(annualised(path["r_equity"][0, 100:112])) - np.log1p(annualised(low["r_equity"][0, 100:112])) == pytest.approx(0.03)
+    assert np.log1p(annualized(path["r_equity"][0, 100:112])) - np.log1p(annualized(low["r_equity"][0, 100:112])) == pytest.approx(0.03)

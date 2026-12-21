@@ -178,18 +178,36 @@ def private_money(cfg: dict, world: World) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def rule_of_thumb(levers: pd.DataFrame, receipt_gap, new_money, moved_money, cut, receipt_highest: float) -> float:
+    """Linear approximation of the change in the gap, built from the four levers.
+
+    All arguments are highest-minus-lowest differences per eligible child: receipt (0 to 1), dollars a year that are
+    new to the child, dollars a year moved in from the child's other accounts, and dollars cut once from other child
+    saving. `receipt_highest` is the receipt at which the last lever, stated per recipient, was measured.
+    """
+    per_unit = (levers.change_in_gap / levers.step_size).set_axis(levers.lever)
+    return (100 * receipt_gap * per_unit["receipt gap"] + new_money * per_unit["new family money, highest fifth"]
+            + moved_money * per_unit["family money moved from 529s, highest fifth"] + cut * per_unit["other child saving, highest fifth"] / receipt_highest)
+
+
 def saving_grid(cfg: dict, world: World) -> pd.DataFrame:
-    """Full factorial over receipt, displacement, contribution pace, distribution and source."""
-    rows = []
+    """Full factorial over receipt, displacement, contribution pace, distribution and source, next to the rule of thumb."""
+    rows, lever, highest = [], levers(cfg, world), current_design(cfg).receipt[-1]
+    apart = lambda x: x[-1] - x[0]
     for receipt in cfg["receipt"]["scenarios"]:
         now = current_design(cfg, receipt)
         for pace in cfg["grid"]["pace"]:
             for pattern in (("none",) if pace == 0 else ("equal", "signups", "education")):
+                given = pace * contribution_pattern(cfg, pattern, world.education) if pace else np.zeros(QUINTILES)
                 for shift in ((0.0,) if pace == 0 else cfg["grid"]["shifted"]):
                     sc = with_contributions(now, cfg, world, pace, pattern, shifted=shift) if pace else now
                     for disp in cfg["grid"]["displacement"]:
                         r = run(world, sc.but(displacement=disp))
-                        rows.append(summary_row(receipt, r, displacement=disp, pace=pace, pattern=pattern, shifted=shift))
+                        flows = r.ledger
+                        moved = given * np.divide(flows["family_redirected"], flows["family_total"], out=np.zeros(QUINTILES), where=flows["family_total"] > 0)
+                        differ = {"receipt_gap": apart(r.receives), "new_money_gap": apart(given - moved), "moved_money_gap": apart(moved), "cut_gap": apart(flows["displaced"])}
+                        rows.append(summary_row(receipt, r, displacement=disp, pace=pace, pattern=pattern, shifted=shift, **differ,
+                                                rule_of_thumb=rule_of_thumb(lever, *differ.values(), highest)))
     return pd.DataFrame(rows)
 
 
@@ -219,18 +237,18 @@ def experiment_designs(cfg: dict, world: World) -> tuple[pd.DataFrame, pd.DataFr
     tables, rows = [], []
     for receipt in cfg["receipt"]["scenarios"]:
         now = current_design(cfg, receipt)
-        behaviours = {"deposit only": now, "with displacement": now.but(displacement=cfg["displacement"]["per_saver"]["central"]),
+        behaviors = {"deposit only": now, "with displacement": now.but(displacement=cfg["displacement"]["per_saver"]["central"]),
                       "with family saving": combined(cfg, world, now)}
-        for behaviour, sc in behaviours.items():
+        for behavior, sc in behaviors.items():
             designs = equal_budget_designs(cfg, sc)
             budget = run(world, designs["current"]).federal_nominal.mean()
             for name, design in designs.items():
                 r = run(world, design)
                 per_child = r.federal_nominal.mean()
-                rows.append(summary_row(name, r, receipt=receipt, behaviour=behaviour, extra_deposit_per_child=per_child - budget,
+                rows.append(summary_row(name, r, receipt=receipt, behavior=behavior, extra_deposit_per_child=per_child - budget,
                                         extra_cost_billion=(per_child - budget) * cfg["program"]["eligible_children"] / 1e9,
                                         pv_deposit_per_child=pv_of_deposits(cfg, world, design)))
-                tables.append(by_fifth_table(name, r).assign(receipt=receipt, behaviour=behaviour))
+                tables.append(by_fifth_table(name, r).assign(receipt=receipt, behavior=behavior))
     return pd.concat(tables), pd.DataFrame(rows)
 
 

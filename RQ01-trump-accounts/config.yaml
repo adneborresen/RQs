@@ -62,7 +62,7 @@ contributions:
     # Added after registration, when this evidence arrived. Money actually paid in, zeros included, regrouped into fifths:
     uk_trust_fund: [23.3, 35.9, 90.7, 90.7, 90.7]     # UK Child Trust Fund tax records, 2011-12, pounds a year [S15]
     pennsylvania:  [5.0, 66.8, 102.8, 102.8, 102.8]   # automatic $100 accounts, ages 0-6, 2024-25, dollars a year [S16]
-  # Where the contributed money comes from. ASSUMPTION; direction supported by several studies, values are judgement.
+  # Where the contributed money comes from. ASSUMPTION; direction supported by several studies, values are judgment.
   shifted_central:      [0.15, 0.25, 0.325, 0.375, 0.45]   # from the child's other planned saving
   from_parents_central: [0.15, 0.25, 0.325, 0.375, 0.45]   # from the parents' own saving; the rest is new
   stock_transfer: 0.25                # ASSUMPTION: share of existing child balances moved in at claim

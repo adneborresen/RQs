@@ -58,15 +58,15 @@ def balances(t: dict[str, pd.DataFrame]) -> None:
     panels = {"federal deposit only": ("a  Federal deposit only", "current: central"),
               "contributions education, all moved": ("b  Plus money moved from\n    other child accounts", "contributions education, all moved"),
               "contributions education, new": ("c  Plus the same amount\n    of new saving", "contributions education, new")}
-    centre, spread = t["saving_by_fifth"], t["market_by_fifth"]
+    center, spread = t["saving_by_fifth"], t["market_by_fifth"]
     fig, axes = plt.subplots(1, 3, figsize=(7.4, 4.0))
     x, w = np.arange(5), 0.36
     for ax, (key, (title, market)) in zip(axes, panels.items()):
-        c, m = centre[centre.scenario == key], spread[spread.scenario == market]
+        c, m = center[center.scenario == key], spread[spread.scenario == market]
         same = np.allclose(c.trump_account_balance, c.gain_in_child_assets, rtol=1e-3)
-        for k, (col, measure, colour) in enumerate((("trump_account_balance", "account", BLUE), ("gain_in_child_assets", "gain", ORANGE))):
+        for k, (col, measure, color) in enumerate((("trump_account_balance", "account", BLUE), ("gain_in_child_assets", "gain", ORANGE))):
             at, v, q = x + (k - 0.5) * (w + 0.04), c[col].values, m[m.measure == measure]
-            ax.bar(at, v, w, color=colour, zorder=2)
+            ax.bar(at, v, w, color=color, zorder=2)
             ax.vlines(at, q.p10, q.p90, color=INK, lw=0.9, zorder=3)
             for i in ((0, 4) if same and k == 0 else () if same else (4,)):
                 beside = not same and k == 1  # keep clear of the taller bar on the left
@@ -81,7 +81,7 @@ def balances(t: dict[str, pd.DataFrame]) -> None:
         ax.set_ylim(0, 6000 if key == "federal deposit only" else 30000)
     axes[0].set_ylabel("Per eligible child at 18, July 2026 dollars")
     save(fig, "fig1_balances_vs_gains", "A larger account balance is not the same as a larger gain", (
-        "Simulated. Panel a has its own scale. Bars: central market path. Vertical lines: 10th to 90th percentile of 2,000 market paths, with behaviour held fixed. "
+        "Simulated. Panel a has its own scale. Bars: central market path. Vertical lines: 10th to 90th percentile of 2,000 market paths, with behavior held fixed. "
         "Assumed receipt of the federal deposit by fifth: 45, 54, 60, 66 and 70%. Panels b and c add $100 a year per eligible child, given in proportion to planned "
         "education saving (Survey of Consumer Finances, 2022 and 2025)."),
         [Patch(color=BLUE, label="Trump Account balance"), Patch(color=ORANGE, label="Gain in all assets set aside for the child")])
@@ -111,9 +111,9 @@ def break_even(t: dict[str, pd.DataFrame]) -> None:
     ax.set_title("a  Federal deposit only")
     ax = axes[1]
     curves = {"none": BLUE, "new money, like early sign-ups": ORANGE, "like education saving, all shifted": AQUA}
-    for name, colour in curves.items():
+    for name, color in curves.items():
         c = d[d.private_money == name]
-        ax.plot(100 * c.receipt_gap, c.break_even_cut, color=colour, lw=2, zorder=3)
+        ax.plot(100 * c.receipt_gap, c.break_even_cut, color=color, lw=2, zorder=3)
     least = d[d.private_money == "like education saving, all new"].break_even_cut.min()
     ax.text(49, 25, f"New money spread like\neducation saving: above\n{money(100 * np.floor(least / 100))} (not shown)", fontsize=7, color=MUTED, ha="right", linespacing=1.3)
     ax.set_title("b  With $45 a year of private money")
@@ -136,10 +136,10 @@ def break_even(t: dict[str, pd.DataFrame]) -> None:
 
 
 def designs(t: dict[str, pd.DataFrame]) -> None:
-    """Figure 3: allocation of the same federal deposits; market ranges apart from behavioural scenarios."""
+    """Figure 3: allocation of the same federal deposits; market ranges apart from behavioral scenarios."""
     s, m = t["designs_summary"], t["market_summary"]
     m = m[m.market_model.str.startswith("main")].set_index("scenario")
-    row = s[(s.receipt == "central") & (s.behaviour == "deposit only")].set_index("scenario")
+    row = s[(s.receipt == "central") & (s.behavior == "deposit only")].set_index("scenario")
     names = {"current": "Current election:\n$1,000 if elected", "uniform": f"Uniform, automatic:\n{money(row.federal_deposit_per_child['uniform'])} for every child",
              "progressive": "Progressive, automatic:\n1.5 to 0.5 times the average", "steep": "Steeper, automatic:\n2 to 0 times the average",
              "universal_1000": f"Larger budget: $1,000 for every\nchild ({signed(row.extra_deposit_per_child['universal_1000'])} per child)"}
@@ -154,15 +154,15 @@ def designs(t: dict[str, pd.DataFrame]) -> None:
     ax.set_title("a  Deposit only, across market paths")
     ax.set_xlim(-9800, 3000)
     ax, handles = axes[1], []
-    for k, (behaviour, colour, label) in enumerate((("deposit only", BLUE, "Deposit only"), ("with displacement", ORANGE, "Savers cut $0.50 per $1 of deposit"),
+    for k, (behavior, color, label) in enumerate((("deposit only", BLUE, "Deposit only"), ("with displacement", ORANGE, "Savers cut $0.50 per $1 of deposit"),
                                                     ("with family saving", AQUA, "Same, plus $100 a year of family money"))):
-        b = s[s.behaviour == behaviour]
+        b = s[s.behavior == behavior]
         for name, y in at.items():
             v, yy = b[b.scenario == name], y + 0.24 - 0.24 * k
-            ax.plot([v.gap_change.min(), v.gap_change.max()], [yy, yy], color=colour, lw=2, alpha=0.45, zorder=2)
-            ax.plot(v.gap_change[v.receipt == "central"], [yy], "o", color=colour, ms=6, mec="white", mew=1.2, zorder=3)
-        handles.append(Line2D([], [], marker="o", color=colour, ms=5, lw=2, label=label))
-    ax.set_title("b  One market path, across behaviour")
+            ax.plot([v.gap_change.min(), v.gap_change.max()], [yy, yy], color=color, lw=2, alpha=0.45, zorder=2)
+            ax.plot(v.gap_change[v.receipt == "central"], [yy], "o", color=color, ms=6, mec="white", mew=1.2, zorder=3)
+        handles.append(Line2D([], [], marker="o", color=color, ms=5, lw=2, label=label))
+    ax.set_title("b  One market path, across behavior")
     ax.set_xlim(-6200, 11200)
     for ax in axes:
         ax.axvline(0, color=MUTED, lw=0.9, zorder=1)
@@ -187,12 +187,12 @@ def sensitivity(t: dict[str, pd.DataFrame]) -> None:
               "displacement_per_saver": "Cuts in other saving", "employer_coverage": "Employer matches", "share_gift": "Donated shares"}
     fig, ax = plt.subplots(figsize=(7.4, 3.7))
     y = np.arange(len(labels))[::-1]
-    for k, (name, colour, label) in enumerate((("sensitivity_indices", BLUE, "$0 to 200 a year per child"), ("sensitivity_low_pace_indices", ORANGE, "$0 to 50 a year per child"))):
+    for k, (name, color, label) in enumerate((("sensitivity_indices", BLUE, "$0 to 200 a year per child"), ("sensitivity_low_pace_indices", ORANGE, "$0 to 50 a year per child"))):
         d = t[name].query("output == 'gap_change'").set_index("input").loc[list(labels)]
         yy = y + 0.14 - 0.28 * k
-        ax.hlines(yy, 0, d.total_order, color=colour, lw=5, zorder=2)
+        ax.hlines(yy, 0, d.total_order, color=color, lw=5, zorder=2)
         ax.hlines(yy, d.total_low, d.total_high, color=INK, lw=0.9, zorder=3)
-        ax.plot([], [], color=colour, lw=5, label=label)
+        ax.plot([], [], color=color, lw=5, label=label)
     ax.set_yticks(y, list(labels.values()), color=INK)
     ax.tick_params(length=0)
     ax.set_xlim(0, 0.62)
@@ -209,21 +209,22 @@ def payments(t: dict[str, pd.DataFrame]) -> None:
     d = t["payments"]
     fig, ax = plt.subplots(figsize=(7.4, 3.5))
     year = lambda m: 2025 + m / 12
-    for name, colour, label in (("high", AQUA, "82% ever elect"), ("central", BLUE, "59%"), ("low", ORANGE, "40%")):
+    for name, color, label in (("high", AQUA, "82% ever elect"), ("central", BLUE, "59%"), ("low", ORANGE, "40%")):
         x = d[d.scenario == name]
-        ax.plot(year(x.months_since_jan_2025), x.model / 1e6, color=colour, lw=2, zorder=2)
+        ax.plot(year(x.months_since_jan_2025), x.model / 1e6, color=color, lw=2, zorder=2)
         ax.annotate(label, (year(48), x.model.values[-1] / 1e6), xytext=(6, 0), textcoords="offset points", va="center", fontsize=7.5)
     o = d[(d.scenario == "central") & d.official.notna()]
     fit = o.used_in_fit.astype(bool)
-    ax.plot(year(o.months_since_jan_2025[fit]), o.official[fit] / 1e6, "o", color=INK, ms=6, mec="white", mew=1.2, zorder=4, label="Treasury outlays ÷ $1,000 (used in the fit)")
-    ax.plot(year(o.months_since_jan_2025[~fit]), o.official[~fit] / 1e6, "D", color="white", mec=INK, mew=1.2, ms=5, zorder=4, label="Reported by the White House, 21 December 2026 (not used)")
-    ax.set(xlim=(2026.5, 2029.35), ylim=(0, 10.5), ylabel="Children paid, millions")
+    ax.plot(year(o.months_since_jan_2025[fit]), o.official[fit] / 1e6, "o", color=INK, ms=6, mec="white", mew=1.2, zorder=4)
+    ax.plot(year(o.months_since_jan_2025[~fit]), o.official[~fit] / 1e6, "D", color="white", mec=INK, mew=1.2, ms=5, zorder=4)
+    ax.set(xlim=(2026.5, 2029.35), ylim=(0, 7.4), ylabel="Children paid, millions")
     ax.set_xticks([2027, 2028, 2029], ["Jan 2027", "Jan 2028", "Jan 2029"])
     ax.grid(axis="y")
     ax.tick_params(length=0)
-    ax.legend(loc="upper left")
+    legend = [Line2D([], [], marker="o", color=INK, ls="", ms=5, label="Treasury outlays ÷ $1,000 (used in the fit)"),
+              Line2D([], [], marker="D", color="white", mec=INK, mew=1.2, ls="", ms=5, label="White House, 21 December 2026, via press (not used)")]
     save(fig, "fig5_payments", "Payments so far fit very different futures", (
-        "Lines: modelled children paid under three assumed shares of parents who ever elect the deposit. All three reproduce the official totals of July to September 2026."))
+        "Lines: modeled children paid under three assumed shares of parents who ever elect the deposit. All three reproduce the official totals of July to September 2026."), legend)
 
 
 ALL = (balances, break_even, designs, sensitivity, payments)

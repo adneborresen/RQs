@@ -1,4 +1,4 @@
-scenario,income_fifth,share_receiving_federal,expected_federal_deposit,child_assets_no_program,trump_account_balance,gain_in_child_assets,gain_in_family_wealth,share_invested_no_program,share_invested,cut_per_recipient,part_federal,part_donor,part_employer,part_family,part_moved_in,part_moved_out,part_stock_out,part_stock_in,part_parents,part_displaced,receipt,behaviour
+scenario,income_fifth,share_receiving_federal,expected_federal_deposit,child_assets_no_program,trump_account_balance,gain_in_child_assets,gain_in_family_wealth,share_invested_no_program,share_invested,cut_per_recipient,part_federal,part_donor,part_employer,part_family,part_moved_in,part_moved_out,part_stock_out,part_stock_in,part_parents,part_displaced,receipt,behavior
 current,lowest,0.45,450,461.079,1272.49,1272.49,1272.49,0.005,0.45275,0,1272.49,0,0,0,0,0,0,0,0,0,central,deposit only
 current,second,0.54,540,414.191,1527.46,1527.46,1527.46,0.010625,0.544887,0,1527.46,0,0,0,0,0,0,0,0,0,central,deposit only
 current,middle,0.6,600,1310.23,1697.45,1697.45,1697.45,0.0452083,0.618083,0,1697.45,0,0,0,0,0,0,0,0,0,central,deposit only

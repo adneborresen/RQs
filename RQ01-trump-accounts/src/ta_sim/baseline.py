@@ -8,7 +8,7 @@ Mapping from households to children (SCF)
    asset is ever attributed to a child.
 3. The survey reports household totals. Siblings are assumed to have received the same real contribution
    per year of life, so an older child holds a larger share of the household's balance.
-4. That contribution is backed out from the balance using the returns that were actually realised over
+4. That contribution is backed out from the balance using the returns that were actually realized over
    the children's lives, then repeated for the simulated child from birth to 18 under the simulated
    market. Balances are therefore not extrapolated from one unusually good or bad period.
 5. Donors are children aged 7-17, when account ownership has stopped rising with age.
@@ -44,7 +44,7 @@ def fifths(income: np.ndarray, w: np.ndarray) -> np.ndarray:
 
 @lru_cache(maxsize=None)
 def past_annuity(age_years: float, month: str, kind: str, assets: Assets) -> float:
-    """Real value in `month` of $1 a year saved monthly since birth, at realised returns net of fees."""
+    """Real value in `month` of $1 a year saved monthly since birth, at realized returns net of fees."""
     hist = load_history()
     end, n = hist.index.get_loc(month), int(round(12 * age_years))
     k = np.arange(n)  # months before the survey

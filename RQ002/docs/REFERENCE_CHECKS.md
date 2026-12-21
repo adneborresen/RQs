@@ -1,0 +1,59 @@
+# Checks against libCacheSim
+
+Two builds were compared with this engine: the cacheMon repository named in the brief
+(commit `f7c85f8a`, August 2024, "snapshot") and the maintained upstream repository
+(v0.3.5, commit `7f5efb59`, December 2026, "upstream").
+
+`scripts/check_libcachesim.py` replays the first million reads of four development
+clusters at two capacities, once with every object counted as one unit and once with
+real sizes. Metadata is off on both sides, because the simulators charge for it
+differently. libCacheSim prints four decimals, so "agree" means within 0.00005.
+
+| Algorithm | Policy here | Agreement with snapshot | Agreement with upstream |
+|---|---|---|---|
+| FIFO, LRU, LFU, CLOCK, SIEVE | same | 16/16 each | 16/16 each |
+| S3-FIFO | default `s3fifo` | not compared | 16/16 |
+| S3-FIFO | `s3fifo 0.1,0.9,2,1` (as published) | 16/16 | not compared |
+| GDSF | default `gdsf` (evict, then insert) | 16/16 | not compared |
+| GDSF | `gdsf insert_first` | not compared | 16/16 |
+| ARC | `arc libcachesim` | 16/16 | 16/16 |
+| ARC | default `arc` | 8/8 unit sizes, 0/8 real sizes (intended) | not compared |
+
+Raw numbers: `results/libcachesim.json`.
+
+## What the comparison revealed
+
+**ARC's ghost lists are not bounded when object sizes differ.** ARC promises that its
+two resident and two ghost lists together describe at most twice the cache size.
+libCacheSim drops at most one ghost per eviction, whatever its size, so the promise
+only holds for objects of one size. On Twitter cluster 51, with a cache of 49 KB, the
+lists had grown to 189 cache sizes after 5 million reads, with more than 40,000 ghosts.
+At 8 bytes each they would occupy 6.7 times the cache itself. Nothing in the
+simulator's output shows this.
+
+* Once ghosts are paid for from the budget, that version collapses: object miss ratio
+  0.968, against 0.483 for LRU.
+* The leak also hurts when metadata is free: 0.467, against 0.432 for the version that
+  keeps the published limits.
+
+This project therefore uses the bounded version as its ARC baseline. With objects of
+one size it equals a transcription of the published pseudocode, eviction for eviction
+(`tests/test_published_arc.py`).
+
+**ARC's target barely moves.** libCacheSim adds a plain ratio (about 1) to a target
+that is measured in bytes. The baseline here moves the target by the size of the
+object that was found among the ghosts.
+
+**The two builds disagree about GDSF.** Upstream inserts the new object before it
+looks for a victim, so an object can be evicted by its own insertion. That is a form
+of admission control. The snapshot evicts first. The brief asks to keep selective
+admission separate, so the evict-first version is the baseline and the other one is
+reported next to it.
+
+**The two builds disagree about S3-FIFO** while the cache fills for the first time:
+upstream puts new objects into the main queue once the small queue is full. Both
+versions refuse objects larger than the small queue; this engine admits everything
+that fits, as the brief requires.
+
+**The published binary Twitter traces carry wrong object sizes** in some clusters. See
+docs/DATA.md.

@@ -1,0 +1,9 @@
+{
+  "note": "Drawn once with Python's random.Random(20261221) before any policy was run on any real trace. Clusters 12 and 26 had been opened to learn the file format, so they were forced into development.",
+  "twitter": {
+    "development": [12, 19, 25, 26, 29, 32, 33, 34, 49, 51],
+    "validation": [1, 8, 11, 13, 21, 37, 40, 44, 47, 48],
+    "test": [2, 3, 6, 7, 10, 15, 18, 20, 22, 23, 24, 27, 28, 30, 35, 36, 39, 41, 42, 43, 45, 50],
+    "reserve": [4, 5, 9, 14, 16, 17, 31, 38, 46, 52, 53, 54]
+  }
+}

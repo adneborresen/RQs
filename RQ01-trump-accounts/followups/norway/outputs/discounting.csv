@@ -1,0 +1,4 @@
+discount_rate,basis,equal_cost_payment_at_25,same_paid_to_all_residents,present_value_of_50000_paid_at_25,birth_deposit_at_25_low_return,birth_deposit_at_25_central_return,birth_deposit_at_25_high_return
+0.022,government bond yield,86147.4,73141,29020,72547.3,104689,150272
+0.03,return expected of the oil fund,104689,88883.1,23880.3,72547.3,104689,150272
+0.04,public project rate,133292,113168,18755.8,72547.3,104689,150272

@@ -48,8 +48,10 @@ def _get(item: tuple[str, str]) -> tuple[str, str]:
     name, url = item
     out = RAW / name
     if not out.exists():
-        # curl honours the usual proxy and CA environment variables
-        subprocess.run(["curl", "-sSfL", "--retry", "3", "-m", "600", "-o", str(out), url], check=True)
+        # curl honors the usual proxy and CA environment variables
+        part = out.with_name(out.name + ".part")
+        subprocess.run(["curl", "-sSfL", "--retry", "3", "-m", "600", "-o", str(part), url], check=True)
+        part.rename(out)  # a broken download is never mistaken for a revised file
     return name, sha256(out)
 
 

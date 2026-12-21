@@ -87,11 +87,11 @@ def run_all(log=print) -> dict[str, pd.DataFrame]:
     return tables
 
 
-def write(tables: dict[str, pd.DataFrame]) -> None:
-    OUT.mkdir(exist_ok=True)
+def write(tables: dict[str, pd.DataFrame], out: Path = OUT) -> None:
+    out.mkdir(exist_ok=True)
     for name, d in tables.items():
-        d.to_csv(OUT / f"{name}.csv", index=False, float_format="%.6g")
+        d.to_csv(out / f"{name}.csv", index=False, float_format="%.6g")
 
 
-def read() -> dict[str, pd.DataFrame]:
-    return {p.stem: pd.read_csv(p) for p in sorted(OUT.glob("*.csv"))}
+def read(out: Path = OUT) -> dict[str, pd.DataFrame]:
+    return {p.stem: pd.read_csv(p) for p in sorted(out.glob("*.csv"))}

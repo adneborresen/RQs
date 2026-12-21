@@ -43,7 +43,7 @@ def statements() -> list[str]:
     reach, saving, market = scenario("reach_summary"), scenario("saving_summary"), report._main_market(T)
     now = reach.loc["current: central"]
     late = T["reach_cost_of_delay"].query("scenario == 'current: central' and income_fifth == 'lowest'").iloc[0]
-    kids = T["child_distribution"].query("income_fifth == 'lowest' and measure == 'with program'").set_index("scenario").p50
+    kids, highest = (T["child_distribution"].query(f"income_fifth == '{q}' and measure == 'with program'").set_index("scenario").p50 for q in ("lowest", "highest"))
     family = lambda pattern, source: saving.gap_change[f"contributions {pattern}, {source}"]
     top = T["saving_by_fifth"].query("income_fifth == 'highest'").set_index("scenario")
     moved, new = top.loc["contributions education, all moved"], top.loc["contributions education, new"]
@@ -67,7 +67,8 @@ def statements() -> list[str]:
         f"it widens by {hundreds(family('education', 'new'))}, or by {hundreds(family('education', 'all moved'))} if the money is only moved",
         f"{reach.ratio_after['automatic']:.0f} times as much as the lowest instead of {now.ratio_no_program:.0f} times",
         f"involved in {pct(total_order('sensitivity_indices', 'family money'))} of the variation in the result and the deposit in {pct(total_order('sensitivity_indices', 'federal'))}",
-        f"with automatic payment that child would have about {hundreds(kids['automatic'])}",
+        f"the median child would have about {hundreds(highest['federal deposit only'])} in the highest fifth and still nothing in the lowest",
+        f"With automatic payment both would have about {hundreds(kids['automatic'])} to {hundreds(highest['automatic'])}",
         f"costs an average of {money(late.lost_never_received)} per child and receiving it late costs {money(late.lost_to_delay)}",
         f"the gap would still widen by {money(reach.gap_change['current: equal, lowest fifths later'])}",
         f"Treasury had paid {paid:,} deposits by 30 September 2026, about {pct(paid / births)} of children born",

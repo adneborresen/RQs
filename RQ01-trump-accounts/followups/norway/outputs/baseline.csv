@@ -1,0 +1,16 @@
+case,rank_correlation,income_fifth,liquid_savings_at_25
+low,0.1,lowest,133469
+low,0.1,second,149792
+low,0.1,middle,160807
+low,0.1,fourth,172563
+low,0.1,highest,193654
+central,0.2,lowest,108033
+central,0.2,second,136154
+central,0.2,middle,157094
+central,0.2,fourth,180959
+central,0.2,highest,228040
+high,0.3,lowest,85815.2
+high,0.3,second,121557
+high,0.3,middle,151027
+high,0.3,fourth,186950
+high,0.3,highest,264921

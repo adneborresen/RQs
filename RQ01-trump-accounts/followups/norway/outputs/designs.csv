@@ -1,0 +1,7 @@
+design,weights,paid_lowest,paid_highest,value_at_25_lowest,value_at_25_highest,gap_change,gap_change_market_p10,gap_change_market_p90,gap_closed_pct,gap_closed_pct_if_gap_small,gap_closed_pct_if_gap_large,ratio_before,ratio_after,gap_change_if_parents_cut,gap_change_one_year_later,present_value_per_birth,market_risk_carried_by
+Birth deposit,flat,50000,50000,104689,104689,0,0,0,-0,-0,-0,2.11083,1.56415,-16750.2,23031.6,50000,the young adult
+Birth deposit,progressive,75000,25000,157033,52344.4,-104689,-179793,-60957.6,87.2357,173.945,58.4508,2.11083,1.05779,-79040.1,-47110,50000,the young adult
+Birth deposit,steeper,100000,0,209378,0,-209378,-359587,-121915,174.471,347.89,116.902,2.11083,0.718438,-141330,-117252,50000,the young adult
+Payment at 25,flat,104689,104689,104689,104689,0,0,0,-0,-0,-0,2.11083,1.56415,-16750.2,23031.6,50000,the state
+"Payment at 25, all residents",flat,88883.1,88883.1,88883.1,88883.1,0,0,0,-0,-0,-0,2.11083,1.60943,-14221.3,19554.3,50000,the state
+Payment at 25,progressive,157033,52344.4,157033,52344.4,-104689,-104689,-104689,87.2357,173.945,58.4508,2.11083,1.05779,-79040.1,-47110,50000,the state

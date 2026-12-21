@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import textwrap
+from pathlib import Path
 
 import matplotlib
 
@@ -35,7 +36,7 @@ def signed(x: float) -> str:
     return "$0" if abs(x) < 0.5 else f"{'+' if x > 0 else '−'}${abs(x):,.0f}"
 
 
-def save(fig, name: str, title: str, note: str, legend: list | None = None, legend_title: str = "") -> None:
+def save(fig, name: str, title: str, note: str, legend: list | None = None, legend_title: str = "", out: Path = OUT) -> None:
     """Title and legend above, note below, all outside the axes; PNG for reading and PDF for print."""
     h, lines = fig.get_figheight(), textwrap.wrap(note, 154)
     fig.text(0.01, 1 - 0.10 / h, title, fontsize=10.5, fontweight="bold", va="top")
@@ -47,9 +48,9 @@ def save(fig, name: str, title: str, note: str, legend: list | None = None, lege
                    handlelength=1.6, columnspacing=1.6)
     above = 0.36 + (0.26 if legend else 0) + (0.16 if legend_title else 0)
     fig.tight_layout(rect=(0, (0.10 + 0.135 * len(lines)) / h, 1, 1 - above / h))
-    OUT.mkdir(exist_ok=True)
-    fig.savefig(OUT / f"{name}.png", metadata={"Software": None})
-    fig.savefig(OUT / f"{name}.pdf", metadata={"CreationDate": None, "Producer": None, "Creator": None})
+    out.mkdir(exist_ok=True)
+    fig.savefig(out / f"{name}.png", metadata={"Software": None})
+    fig.savefig(out / f"{name}.pdf", metadata={"CreationDate": None, "Producer": None, "Creator": None})
     plt.close(fig)
 
 

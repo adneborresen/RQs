@@ -141,13 +141,13 @@ TABLES = {"by_fifth": by_fifth, "reach": reach, "financing": financing, "sources
 BLOCK = r"(<!-- table:{0} -->\n)(?:(?!<!-- table:).)*?(<!-- /table -->)"
 
 
-def fill(text: str, t: dict[str, pd.DataFrame]) -> str:
-    for name, make in TABLES.items():
+def fill(text: str, t: dict[str, pd.DataFrame], tables: dict = TABLES) -> str:
+    for name, make in tables.items():
         text, n = re.subn(BLOCK.format(name), lambda m: m[1] + make(t) + "\n" + m[2], text, flags=re.S)
         if n != 1:
-            raise ValueError(f"README.md needs exactly one block for table {name!r}, found {n}")
+            raise ValueError(f"the README needs exactly one block for table {name!r}, found {n}")
     return text
 
 
-def update_readme(t: dict[str, pd.DataFrame]) -> None:
-    README.write_text(fill(README.read_text(), t))
+def update_readme(t: dict[str, pd.DataFrame], readme: Path = README, tables: dict = TABLES) -> None:
+    readme.write_text(fill(readme.read_text(), t, tables))

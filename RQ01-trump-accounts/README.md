@@ -10,7 +10,7 @@
 
 - **The deposit alone changes the dollar gap very little.** It widens the gap if children in the highest fifth receive it more often than children in the lowest, and narrows it if they receive it less often. If 45% of the lowest fifth and 70% of the highest receive it, the gap at 18 grows by $708. That is 1.4% of the $49,104 gap without the program.
 - **Two things could narrow the gap:** more frequent receipt in the lowest fifth, or high-income families cutting their other saving for the child in response. The second can make up for a receipt gap of about 18 percentage points at most, because most families have no such savings to cut.
-- **New family money can outweigh the deposit.** Suppose families add $100 a year per child on average. Given equally, it changes nothing. Given as in comparable UK and Pennsylvania programs, the gap widens by $3,700 to $4,400. Given the way families now save for education, it widens by $13,500, or by $3,200 if the money is only moved from the child's other accounts.
+- **New family money can outweigh the deposit.** Suppose families add $100 a year per child on average. Given equally, it changes nothing. Given as in comparable UK and Pennsylvania programs, the gap widens by $3,700 to $4,400. Given the way families now save for education, it widens by $13,500, or by $3,200 if the money is only moved from the child's other accounts. At the pace seen so far, $44 a year, family money would add a little less than half as much.
 - **Paying every child automatically leaves the dollar gap unchanged but shrinks the relative gap.** The highest fifth would have 14 times as much as the lowest instead of 107 times.
 
 These are simulated outcomes of stated assumptions, not a forecast and not an estimate of cause and effect.
@@ -45,7 +45,7 @@ Highest fifth ÷ lowest fifth: 107× without the program, 30× with it, 14× wit
 <!-- /table -->
 
 - **Every fifth gains on average.** The question is only whether the highest gains more.
-- **Averages hide that most children start with nothing.** Without the program the median child has no such savings in any fifth. With the assumed receipt, the median child in the lowest fifth still has none; with automatic payment that child would have about $3,200.
+- **Medians tell a different story.** Without the program the median child has no such savings in any fifth. With the assumed receipt, the median child would have about $3,200 in the highest fifth and still nothing in the lowest, where fewer than half receive the deposit. With automatic payment both would have about $3,200 to $3,300.
 - **The ratio is far less certain than the dollar gap.** Only five surveyed families in the lowest fifth hold a 529 account. Across alternative data choices the starting ratio runs from 10 to more than 1,000, while the change in the dollar gap stays at $708 in almost all of them.
 
 ### 2. Reaching eligible children

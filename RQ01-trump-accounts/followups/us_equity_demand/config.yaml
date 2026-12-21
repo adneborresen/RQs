@@ -1,0 +1,40 @@
+# US equity demand follow-up. Billion dollars unless stated. Tags as in the main study. Sources: README.md.
+# Receipt of the federal deposit, payment timing, births and market history come from the main study.
+
+so_far:                             # 4 July to 21 December 2026
+  federal: 2.4                      # OBSERVED floor, "more than" [E1]
+  family: 1.5                       # OBSERVED floor [E1]
+  gifts_cash: 6.31                  # OBSERVED: Dell foundation 6.25, others 0.06 [E2]
+  gifts_new_shares: 1.40            # OBSERVED: 9.2 million new SpaceX shares at $151.77 [E3]
+  gifts_existing_shares: 1.71       # OBSERVED: Musk 1.40, Shotwell 0.31 [E3]
+
+children:
+  under_18_million: 73.4            # OBSERVED [S3 in the main study]
+  births_million: 3.6064            # OBSERVED for 2025, assumed for later years [S6 in the main study]
+
+ahead:                            # yearly purchases from 2027; constant prices of July 2026
+  low:    {receipt: low,     family_per_child: 44}    # ASSUMPTION: family money stays at the pace of the first months
+  middle: {receipt: central, family_per_child: 100}   # ASSUMPTION: central value of the main study
+  high:   {receipt: high,    family_per_child: 200}   # ASSUMPTION: top of the main study's range
+  sold_at_18: 0.5                 # ASSUMPTION, range 0 to 1: share of an account sold in the year the child turns 18
+
+us_share_of_equities: 0.8         # ASSUMPTION: US stocks as a share of the equities held in household portfolios
+transfers:                        # share of each dollar that would otherwise have been invested in US stocks
+  # Family money: share taken from portfolios that hold equities, and the equity share of those portfolios.
+  # 0.16 is the share of intending givers who would use money meant for other investments [E4].
+  # Equity shares: 0.71 of new workplace-plan contributions, 0.486 of all household financial assets [E5, E6].
+  family:
+    fewest: {from_portfolios: 0.0, equity_share: 0.0}
+    middle: {from_portfolios: 0.5, equity_share: 0.60}
+    most:   {from_portfolios: 1.0, equity_share: 0.71}
+  # Federal money: equity share of what is given up by whoever buys the Treasury debt that pays for it. Not measured anywhere.
+  federal: {fewest: 0.0, middle: 0.243, most: 0.486}
+  # Cash gifts: share raised by selling US stocks. 0.22 = Dell shares the foundation disposed of in 2026, over its gift;
+  # the filings do not say that the sale paid for the gift [E7].
+  gifts: {fewest: 0.0, middle: 0.22, most: 1.0}
+
+market:                           # OBSERVED yardsticks
+  us_equities: 78288              # value of US listed companies, fund shares excluded, 30 September 2026 [E6]
+  trading_per_day: 1011           # average, 6 July to 18 December 2026 [E8]
+  household_net_purchases: 953    # 2025 [E6]
+  buybacks: 1020                  # S&P 500 companies, year to September 2025 [E9]

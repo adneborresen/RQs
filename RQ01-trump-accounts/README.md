@@ -182,14 +182,14 @@ These shares describe the ranges tested. If family money is limited to $0–50 a
 
 ## Claims from the public debate, against these results
 
+Paraphrased. The [evidence notes](docs/EVIDENCE.md#5-earlier-analyses-and-both-sides-of-the-argument) name who holds each view.
+
 | Claim | Here |
 |---|---|
-| "An equal deposit reduces inequality" | In relative terms, yes: the ratio falls in all 504 combinations tested. In dollars, no: at best the gap stays the same |
-| "The benefits will go mainly to better-off families" | Not from the deposit alone ($1,980 against $1,272 on average). Yes, if families add new money the way they now save for education |
-| "Better-off families will not bother, or will only move money" | If they add nothing, the change stays below 5% of the gap. If they only move money, family contributions add a fifth of what new money would |
-| "It is too small to matter" | For the dollar gap, the deposit alone is small. For a child with no savings, it is the difference between nothing and about $3,200 |
-
-The [evidence notes](docs/EVIDENCE.md#5-earlier-analyses-and-both-sides-of-the-argument) give the sources for each side.
+| An equal deposit reduces inequality | In relative terms, yes: the ratio falls in all 504 combinations tested. In dollars, not by itself: the gap stays the same, and narrows only if high-income families save less in response |
+| The benefits will go mainly to better-off families | Not from the deposit alone: the highest fifth gains more than the lowest ($1,980 against $1,272 on average), but not most of the total. Yes, if families add new money the way they now save for education |
+| Better-off families will not bother, or will only move money | If they add nothing, the change stays below 5% of the gap. If they only move money, family contributions add a fifth of what new money would |
+| It is too small to matter | For the dollar gap, the deposit alone is small. For a child with no savings, it is the difference between nothing and about $3,200 |
 
 ## Hypotheses
 

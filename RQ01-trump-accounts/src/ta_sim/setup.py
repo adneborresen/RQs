@@ -115,7 +115,7 @@ def with_share_gift(sc: Scenario, cfg: dict, scale: float = 1.0) -> Scenario:
     """Announced share gifts to claimed accounts of children born before 2027 (none for 2027-28 births)."""
     g = cfg["share_gift"]
     return sc.but(donor_share=sc.receipt, donor_gift=scale * g["value"], donor_births=(0, g["birth_months_covered"]),
-                  donor_from=g["first_month"])
+                  donor_from=g["first_month"], donor_claim_by=g["claim_by"])
 
 
 # ---------------------------------------------------------------- designs with the same federal deposits

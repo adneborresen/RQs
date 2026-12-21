@@ -1,0 +1,121 @@
+# Every number the simulation uses. Tags:
+#   OBSERVED    published figure or survey estimate (source key -> docs/SOURCES.md)
+#   CALIBRATED  chosen so the model reproduces an OBSERVED total
+#   ASSUMPTION  not observed; the range explored is given
+# Lists by income fifth run from the lowest to the highest fifth of parental income.
+
+research_date: 2026-12-21
+seed: 20261221
+
+simulation:
+  children_per_fifth: 4800            # 100 per birth month
+  children_per_fifth_sensitivity: 960
+  market_paths: 2000
+  block_months: 60                    # ASSUMPTION; 12 and 120 also run
+  budget_discount_rate: 0.016         # OBSERVED real return on 10-year Treasuries, 1926-2026 [market file]
+
+program:                              # rules: docs/RULES.md
+  federal_deposit: 1000               # OBSERVED, nominal, not indexed [S1]
+  processing_months: 2                # ASSUMPTION: Social Security number, election and transfer
+  contribution_limit: 5000            # OBSERVED, indexed after 2027, so treated as constant in real terms [S1]
+  employer_limit: 2500                # OBSERVED, same [S1]
+  eligible_children: 14425600         # four years at the 2025 number of births [S6]
+
+official_payments:                    # children paid = Treasury outlays / $1,000 [S5]
+  births_per_year: 3606400            # OBSERVED for 2025, assumed for 2026-28 [S6]
+  fit: {19: 1680838, 20: 1836250, 21: 1985037}   # months since 1 Jan 2025: end of July, August, September 2026
+  check: {23.67: 2400000}             # "more than $2.4 billion" by 21 Dec 2026; press report, not used in the fit
+
+receipt:
+  # Share of eligible children whose parents ever claim the account and elect the deposit. ASSUMPTION.
+  # Not one official figure splits pilot recipients by income. Anchors in docs/EVIDENCE.md.
+  scenarios:
+    central:  [0.45, 0.54, 0.60, 0.66, 0.70]
+    low:      [0.20, 0.42, 0.42, 0.42, 0.50]   # stalls near today's level
+    high:     [0.75, 0.84, 0.84, 0.84, 0.85]   # assisted sign-up becomes normal
+    equal:    [0.60, 0.60, 0.60, 0.60, 0.60]
+    reversed: [0.65, 0.65, 0.65, 0.65, 0.50]   # high earners stay out
+    wide:     [0.15, 0.60, 0.60, 0.60, 0.85]   # stress test
+  # Prompt electors: number and speed CALIBRATED to official_payments. Late electors: ASSUMPTION, 2-8 years.
+  late_delay_years: 5.0
+  delay_gradient: [2.0, 1.5, 1.0, 0.75, 0.5]   # used only in "equal, lowest fifths later"
+
+displacement:
+  # Cut in the child's other planned saving per $1 of federal deposit, among families that have any. ASSUMPTION.
+  # Two trials disagree: SEED OK about 0 on average (0.02, 95% CI -0.19 to 0.24 per recipient, about 1 at the top of
+  # the saving distribution); MI SEED 0.55-0.75 [S11, S12].
+  per_saver: {low: 0.0, central: 0.5, high: 1.0}
+
+contributions:
+  # Real dollars per eligible child per year, averaged over all children in the cohort. ASSUMPTION, range 0-200.
+  # Anchors: $1.5 billion in 170 days over 73.4 million children = $44; the same money per claimed account times
+  # 59% claiming = $207. Central value is close to their geometric mean.
+  pace_per_child: 100
+  pace_all_children: 45
+  amount_per_contributing_child: 600  # ASSUMPTION; published mean is $333 per giver over five months [S7]
+  max_share_of_recipients: 0.6        # ASSUMPTION
+  saver_odds: 5                       # ASSUMPTION: families already saving are likelier to contribute
+  patterns:
+    equal:   [1, 1, 1, 1, 1]
+    signups: [3.66, 7.18, 8.54, 10.04, 8.68]   # early Forms 4547 per 100 children, all ages, regrouped by income [S3]
+    # "education" is computed: each fifth's share of planned education saving in the SCF
+  # Where the contributed money comes from. ASSUMPTION; direction supported by several studies, values are judgement.
+  shifted_central:      [0.15, 0.25, 0.325, 0.375, 0.45]   # from the child's other planned saving
+  from_parents_central: [0.15, 0.25, 0.325, 0.375, 0.45]   # from the parents' own saving; the rest is new
+  stock_transfer: 0.25                # ASSUMPTION: share of existing child balances moved in at claim
+
+employer:
+  match: 1000                         # OBSERVED typical offer [S9]
+  coverage: 0.05                      # ASSUMPTION: share of children, range 0-0.15
+  weights_by_fifth: [0.45, 0.77, 1.01, 1.24, 1.53]   # proxy: access to dependent-care accounts by wage quarter [S10]
+
+share_gift:                           # two SpaceX shares per claimed account, births to end of 2026 [S8]
+  value: 303.54                       # OBSERVED at the 21 Dec 2026 close; given index-fund returns here
+  birth_months_covered: 24
+  first_month: 23
+  claim_by: 47                        # December 2028
+
+designs:
+  progressive_weights:                # published weights, rescaled to the current design's expected deposits
+    progressive: [1.5, 1.25, 1.0, 0.75, 0.5]
+    steep:       [2.0, 1.5, 1.0, 0.5, 0.0]
+
+assets:
+  fee_trump_account: 0.0002           # OBSERVED: default fund 0.02%, no account fee; legal cap 0.1% also run [S13]
+  fee_education: 0.0043               # OBSERVED: average age-based 529 portfolio, 2025 [S14]
+  education_equity_at_birth: 0.80     # OBSERVED average holdings by child age in the SCF, smoothed [S4]
+  education_equity_at_18: 0.66
+  education_equity_glide: [0.92, 0.18]   # OBSERVED average 529 glide path, run as an alternative [S14]
+
+break_even:
+  top_receipt: 0.70
+  gap_min: -0.20
+  gap_max: 0.50
+  gap_step: 0.05
+  private_money:                      # pace uses the lower, all-children anchor
+    none:                                    {pace: 0,  pattern: equal,     shifted: 0}
+    new money, equal in every fifth:         {pace: 45, pattern: equal,     shifted: 0}
+    like education saving, all shifted:      {pace: 45, pattern: education, shifted: 1}
+    like education saving, one tenth new:    {pace: 45, pattern: education, shifted: 0.9}
+    new money, like early sign-ups:          {pace: 45, pattern: signups,   shifted: 0}
+    like education saving, all new:          {pace: 45, pattern: education, shifted: 0}
+
+grid:
+  displacement: [0, 0.5, 1]
+  pace: [0, 45, 100, 200]
+  shifted: [0, 0.5, 1]
+
+sensitivity:                          # uniform ranges for the variance decomposition; not probability statements
+  base_samples: 1024
+  equity_shift_steps: [-0.04, -0.03, -0.02, -0.01, 0.0, 0.01]
+  ranges:
+    receipt_mean: [0.40, 0.82]
+    receipt_gap: [-0.15, 0.45]        # highest minus lowest fifth, linear in rank
+    late_delay_years: [2, 8]
+    displacement_per_saver: [0, 1]
+    contribution_pace: [0, 200]
+    contribution_concentration: [0, 1]   # 0 = equal in every fifth, 1 = like education saving
+    contribution_shifted: [0, 1]
+    employer_coverage: [0, 0.15]
+    share_gift: [0, 1]
+    equity_return_shift: [-0.04, 0.01]

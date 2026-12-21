@@ -77,6 +77,15 @@ def sources(t) -> str:
     return markdown(["Who gives", "Highest : lowest fifth", "All new to the child", "Half moved", "All moved from the child's other accounts"], rows)
 
 
+def financing(t) -> str:
+    """The same yearly contribution from three sources."""
+    d = t["saving_sources"]
+    names = {"moved from the child's 529": "Moved from the child's 529 plan", "moved from the parents' own saving": "Moved from the parents' own saving",
+             "extra saving: the family spends less": "New saving: the family spends less"}
+    rows = [[names[r.source_of_500_a_year], money(r.account_at_18), signed(r.change_in_child_assets), signed(r.change_in_family_wealth)] for r in d.itertuples()]
+    return markdown(["Source of $500 a year", "Trump Account at 18", "Change in child assets", "Change in the family's total"], rows)
+
+
 def levers(t) -> str:
     names = {"receipt gap": "Receipt gap between the fifths 10 points wider", "new family money, highest fifth": "$10 more new family money a year per highest-fifth child",
              "new family money, lowest fifth": "$10 more new family money a year per lowest-fifth child", "family money moved from 529s, highest fifth": "$10 a year moved from 529s per highest-fifth child",
@@ -117,7 +126,8 @@ CLAIMS = {"H1": "With the deposit only, the receipt gap decides whether the gap 
 
 def scorecard(t) -> str:
     v, parts = t["hypotheses_summary"].set_index("hypothesis").verdict, t["hypotheses"]
-    failed = lambda h: "; ".join(f"“{p.part}” fails ({p.observed})" for p in parts[(parts.hypothesis == h) & ~parts.holds.astype(bool)].itertuples())
+    minus = lambda text: re.sub(r"-(?=\d)", "−", text)
+    failed = lambda h: "; ".join(f"“{p.part}” fails ({minus(p.observed)})" for p in parts[(parts.hypothesis == h) & ~parts.holds.astype(bool)].itertuples())
     rows = []
     for h, claim in CLAIMS.items():
         note = failed(h)
@@ -127,13 +137,13 @@ def scorecard(t) -> str:
     return markdown(["", "Hypothesis", "Verdict", "What failed"], rows, left=4)
 
 
-TABLES = {"by_fifth": by_fifth, "reach": reach, "sources": sources, "levers": levers, "designs": designs, "scorecard": scorecard}
-BLOCK = r"(<!-- table:{0} -->\n).*?(\n<!-- /table -->)"
+TABLES = {"by_fifth": by_fifth, "reach": reach, "financing": financing, "sources": sources, "levers": levers, "designs": designs, "scorecard": scorecard}
+BLOCK = r"(<!-- table:{0} -->\n)(?:(?!<!-- table:).)*?(<!-- /table -->)"
 
 
 def fill(text: str, t: dict[str, pd.DataFrame]) -> str:
     for name, make in TABLES.items():
-        text, n = re.subn(BLOCK.format(name), lambda m: m[1] + make(t) + m[2], text, flags=re.S)
+        text, n = re.subn(BLOCK.format(name), lambda m: m[1] + make(t) + "\n" + m[2], text, flags=re.S)
         if n != 1:
             raise ValueError(f"README.md needs exactly one block for table {name!r}, found {n}")
     return text

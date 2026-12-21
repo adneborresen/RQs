@@ -16,7 +16,7 @@ def test_unequal_receipt_widens_gap_by_608():
     assert round(gap_change(TOP, BOTTOM)) == 608
 
 
-def test_one_third_displacement_at_the_top_equalises_gains():
+def test_one_third_displacement_at_the_top_equalizes_gains():
     cut = break_even_reduction(0.9, 0.6)
     assert cut == pytest.approx(1000 / 3)
     assert gap_change(Group(0.9, reduction=cut), BOTTOM) == pytest.approx(0, abs=1e-9)

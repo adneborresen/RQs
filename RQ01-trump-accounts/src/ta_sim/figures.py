@@ -206,11 +206,11 @@ def sensitivity(t: dict[str, pd.DataFrame]) -> None:
 
 def payments(t: dict[str, pd.DataFrame]) -> None:
     """Figure 5: what official payments can and cannot tell us about eventual receipt."""
-    d = t["payments"]
+    d, ever = t["payments"], t["reach_summary"].set_index("scenario").receipt_mean
     fig, ax = plt.subplots(figsize=(7.4, 3.5))
     year = lambda m: 2025 + m / 12
-    for name, color, label in (("high", AQUA, "82% ever elect"), ("central", BLUE, "59%"), ("low", ORANGE, "40%")):
-        x = d[d.scenario == name]
+    for name, color, more in (("high", AQUA, " ever elect"), ("central", BLUE, ""), ("low", ORANGE, "")):
+        x, label = d[d.scenario == name], f"{100 * ever[f'current: {name}']:.0f}%{more}"
         ax.plot(year(x.months_since_jan_2025), x.model / 1e6, color=color, lw=2, zorder=2)
         ax.annotate(label, (year(48), x.model.values[-1] / 1e6), xytext=(6, 0), textcoords="offset points", va="center", fontsize=7.5)
     o = d[(d.scenario == "central") & d.official.notna()]

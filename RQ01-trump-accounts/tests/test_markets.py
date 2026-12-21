@@ -45,7 +45,7 @@ def test_seed_fixes_the_paths():
     assert np.array_equal(a, b) and not np.array_equal(a, c)
 
 
-def test_bootstrap_is_centerd_on_history():
+def test_bootstrap_is_centered_on_history():
     paths = bootstrap(HIST, 4000, 60, seed=5)
     known = len(HIST.loc["2025-01":])
     for s in SERIES:

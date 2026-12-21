@@ -55,6 +55,8 @@ Two kinds of parents elect: **prompt** ones, soon after birth or after January 2
 
 When a scenario asks a fifth to move more than its children have, the rest comes from the parents' saving and is counted as new to the child. The yearly limit of $5,000 applies.
 
+The yearly amount runs from the month the account is claimed until the end of the year before the child turns 18. Averaged over all 18 years, $100 a year is therefore $85.
+
 **Employer matches** and **donated shares** are one-off amounts for some account holders, run separately. Donated shares are given index-fund returns.
 
 ## Experiments

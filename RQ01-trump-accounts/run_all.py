@@ -1,7 +1,7 @@
 """Reproduce every table, figure and README number of this study: python run_all.py
 
-Order: unit tests, all experiments, comparison with the committed tables, figures, README tables, tests of the
-outputs, run log. Options:
+Order: unit tests, all experiments, comparison with the committed tables, figures, README tables, the same for the
+two follow-ups, tests of the outputs, run log. Options:
 
   --rebuild-data          download the public source files again (about 300 MB) and rebuild data/processed/
   --accept-revised-data   go on if an agency has revised a source file since 21 December 2026
@@ -23,14 +23,16 @@ from importlib.metadata import version
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "src"))
+sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
 
 import numpy as np
 import pandas as pd
 
+import followups
 from ta_sim import figures, pipeline, report
 
 PACKAGES = ("numpy", "pandas", "scipy", "matplotlib", "PyYAML", "pytest")
+OUTPUT_TESTS = ("tests/test_outputs.py", "tests/test_followups.py")
 
 
 def tests(*args: str) -> str:
@@ -72,6 +74,17 @@ def compare(old: dict[str, pd.DataFrame], new: dict[str, pd.DataFrame]) -> list[
     return [f"largest relative difference in any number: {largest[0]:.1e}" + (f" ({largest[1]})" if largest[0] else ""), *out]
 
 
+def update(tables: dict[str, pd.DataFrame], out: Path, log) -> dict[str, pd.DataFrame]:
+    """Write the tables and log how they differ from the committed ones. Figures and texts use the files, not memory."""
+    before = pipeline.read(out)
+    pipeline.write(tables, out)
+    after = pipeline.read(out)
+    log(f"{len(after)} tables written to {out.relative_to(ROOT)}/")
+    for line in compare(before, after) if before else ["no committed tables to compare with"]:
+        log(line)
+    return after
+
+
 def main() -> None:
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("--rebuild-data", action="store_true")
@@ -86,17 +99,16 @@ def main() -> None:
     if opt.rebuild_data:
         rebuild_data(opt.accept_revised_data)
         log("data/processed/ rebuilt from the original files; checksums " + ("not enforced" if opt.accept_revised_data else "match data/raw_manifest.json"))
-    log(f"tests of the model: {tests('--ignore=tests/test_outputs.py')}")
-    before = pipeline.read()
-    pipeline.write(pipeline.run_all(log))
-    after = pipeline.read()
-    log(f"{len(after)} tables written to outputs/")
-    for line in compare(before, after) if before else ["no committed tables to compare with"]:
-        log(line)
+    log(f"tests of the model: {tests(*(f'--ignore={path}' for path in OUTPUT_TESTS))}")
+    after = update(pipeline.run_all(log), pipeline.OUT, log)
     figures.draw(after)
     report.update_readme(after)
     log(f"{len(figures.ALL)} figures and {len(report.TABLES)} README tables redrawn from outputs/")
-    log(f"tests of outputs and README: {tests('tests/test_outputs.py')}")
+    for name, model in followups.MODELS.items():
+        after = update(model.run(), model.HERE / "outputs", log)
+        model.draw(after)
+        report.update_readme(after, model.HERE / "README.md", model.TABLES)
+    log(f"tests of outputs, follow-ups and README files: {tests(*OUTPUT_TESTS)}")
     log(f"finished in {time.perf_counter() - start:.0f} s")
 
     head = ["# Run log", "", "Written by `run_all.py`. Shows the last complete run; times differ between machines.", "",

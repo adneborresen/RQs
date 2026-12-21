@@ -14,7 +14,7 @@ import yaml
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
-from ta_sim.engine import COHORTS, ELECTIONS_OPEN
+from ta_sim.calibrate import paid_by
 from ta_sim.figures import AQUA, BLUE, INK, ORANGE, STYLE, save
 from ta_sim.markets import bootstrap, deterministic, load_history
 from ta_sim.report import markdown
@@ -53,22 +53,19 @@ def so_far(cfg: dict) -> pd.DataFrame:
 
 # ---------------------------------------------------------------- purchases ahead
 
-def federal_by_year(main: dict, receipt: str) -> np.ndarray:
-    """Federal deposits per calendar year from 2027, billion July 2026 dollars, for the births the pilot covers."""
+def children_paid(main: dict, receipt: str, month: float) -> float:
+    """Children whose $1,000 has been paid, `month` months after 1 January 2025, with the main study's timing."""
     sc = current_design(main, receipt)
-    births = main["official_payments"]["births_per_year"] / 12
-    ever, prompt = np.asarray(sc.receipt), np.asarray(sc.prompt)
-    late = np.broadcast_to(sc.late_delay_years, 5)
-    wait_from = np.maximum(np.arange(COHORTS) + 0.5, ELECTIONS_OPEN) + sc.processing_months
+    prompt = float(np.mean(sc.receipt * sc.prompt))
+    return paid_by(month, prompt, sc.prompt_delay_years, float(np.mean(sc.receipt)) - prompt, float(np.mean(sc.late_delay_years)),
+                   main["official_payments"]["births_per_year"], sc.processing_months)
 
-    def paid(month: float) -> float:
-        waited = np.maximum(month - wait_from, 0)[:, None] / 12
-        share = ever * (prompt * (1 - np.exp(-waited / sc.prompt_delay_years)) + (1 - prompt) * (1 - np.exp(-waited / late)))
-        return births * share.mean(axis=1).sum()
 
-    ends = [paid(12 * (y - 2025)) for y in range(2027, YEARS[-1] + 2)]
+def federal_by_year(main: dict, receipt: str) -> np.ndarray:
+    """Federal deposits per calendar year from 2027, billion July 2026 dollars."""
+    paid = np.diff([children_paid(main, receipt, 12 * (y - 2025)) for y in range(YEARS[1], YEARS[-1] + 2)])
     prices = deterministic(load_history())["price"][0].reshape(-1, 12).mean(axis=1)[YEARS[1:] - 2025]
-    return main["program"]["federal_deposit"] / prices * np.diff(ends) / 1e9
+    return main["program"]["federal_deposit"] / prices * paid / 1e9
 
 
 def cohort_size(cfg: dict, birth_year: int) -> float:

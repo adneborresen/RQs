@@ -12,7 +12,7 @@ from ta_sim.setup import load_config, make_assets
 
 CFG, T = load_config(), pipeline.read()
 README = report.README.read_text()
-DOCS = [report.README, ROOT / "HYPOTHESES.md", *sorted((ROOT / "docs").glob("*.md"))]
+DOCS = [report.README, ROOT / "HYPOTHESES.md", *sorted((ROOT / "docs").glob("*.md")), *sorted((ROOT / "followups").glob("*/README.md"))]
 money, signed, pct = report.money, report.signed, report.pct
 hundreds = lambda x: money(round(x, -2))
 
@@ -36,6 +36,14 @@ def furthest_offset() -> float:
     i = np.flatnonzero((short[:-1] < 0) & (short[1:] >= 0))[-1]
     gap = d.receipt_gap.values
     return 100 * (gap[i] - short[i] * (gap[i + 1] - gap[i]) / (short[i + 1] - short[i]))
+
+
+def followup_statements() -> list[str]:
+    norway, stocks = (pipeline.read(ROOT / "followups" / name / "outputs") for name in ("norway", "us_equity_demand"))
+    progressive = norway["designs"].query("design == 'Birth deposit' and weights == 'progressive'").gap_change.iloc[0]
+    first, share = stocks["so_far"].set_index("source").loc["total"], stocks["yardsticks"].set_index("flow").pct_of_us_equities["first 24 weeks, bought"]
+    return [f"An equally costly progressive deposit narrows it by NOK {round(-progressive, -2):,.0f}.",
+            f"in 24 weeks they bought about ${first.bought:.1f} billion, {share:.3f}% of what US stocks are worth. Between ${first.net_most:.1f} billion and all of it is additional demand"]
 
 
 def statements() -> list[str]:
@@ -94,6 +102,7 @@ def statements() -> list[str]:
         f"the central change is {money(robust.query("baseline == 'equity return 3 points lower' and scenario == 'federal deposit only'").gap_change.iloc[0])} instead of",
         f"by about {hundreds(T['saving_first_coding'].gap_change.iloc[0])} instead of {money(family('education', 'all moved'))}",
         f"moved money would have {pct(share_moved(target))} of the effect of new money",
+        *followup_statements(),
     ]
 
 
@@ -149,6 +158,11 @@ def test_survey_table_in_the_evidence_notes(row, statistic, scale, rounding):
     assert np.abs(shown - exact).max() <= rounding
 
 
+def test_family_money_in_the_methods():
+    added = scenario("saving_summary").contributions_per_child_year["contributions equal, new"]
+    assert f"$100 a year is therefore {money(added)}." in (ROOT / "docs/METHODS.md").read_text()
+
+
 def test_source_keys_in_the_configuration_are_documented():
     used = set(re.findall(r"\[(S\d+(?:, S\d+)*)\]", (ROOT / "config.yaml").read_text()))
     listed = (ROOT / "docs/SOURCES.md").read_text()
@@ -160,7 +174,7 @@ def anchor(heading: str) -> str:
     return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
 
 
-@pytest.mark.parametrize("path", DOCS, ids=lambda p: p.name)
+@pytest.mark.parametrize("path", DOCS, ids=lambda p: str(p.relative_to(ROOT)))
 def test_links_between_files(path):
     for target in re.findall(r"\]\((?!https?:)([^)]+)\)", path.read_text()):
         name, _, section = target.partition("#")

@@ -29,10 +29,10 @@ Three things need to be kept apart:
 | **Total** | 13.3 | 10.2 | 2.1 | 8.0 | 10.2 |
 <!-- /table -->
 
-- **$3.1 billion was never a purchase.** It arrived as SpaceX shares. SpaceX issued part of them, which raises supply as much as holdings. Elon Musk and Gwynne Shotwell gave the rest from their own.
+- **$3.1 billion was never a purchase.** It arrived as SpaceX shares. SpaceX issued $1.4 billion of them for the gift, so the supply of shares rose as much as the accounts' holdings. Elon Musk and Gwynne Shotwell gave the rest from their own holdings.
 - **The largest unknown is the Dell gift,** $6.25 billion in cash. How it was raised has not been published. The Michael & Susan Dell Foundation disposed of about $1.35 billion of Dell shares in 2026, but no filing says that this paid for the gift [E7].
 - **The change in value so far is small and probably negative.** The accounts' fund stood 2.6% lower on 18 December than at launch, before dividends [E10]. Official totals count deposits, not market value.
-- **All money flowing into that fund is not a measure of the program.** Other investors put in more than the accounts did, and even more in the six months before launch [E10].
+- **The fund's total inflow does not measure the program.** Other investors put in three times as much as the accounts did, and more still in the six months before launch [E10].
 
 What would have happened to the money otherwise is assumed as follows:
 

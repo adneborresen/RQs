@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.optimize import least_squares
 
-from .engine import ELECTIONS_OPEN, by_quintile
+from .engine import COHORTS, ELECTIONS_OPEN, by_quintile
 
 
 def paid_by(month: float, prompt_rate: float, prompt_delay: float, late_rate: float, late_delay: float, births: float,
@@ -18,8 +18,9 @@ def paid_by(month: float, prompt_rate: float, prompt_delay: float, late_rate: fl
     """Children (all fifths together) whose election has been paid by calendar time `month`.
 
     Time runs in months from 1 January 2025; `births` is per year; rates are shares of all children.
+    Births after December 2028 are not eligible.
     """
-    n = int(np.ceil(month))
+    n = min(int(np.ceil(month)), COHORTS)
     birth = np.arange(n) + 0.5  # mid-month births
     size = np.minimum(np.maximum(month - np.arange(n), 0), 1) * births / 12
     waited = np.maximum(month - processing - np.maximum(birth, ELECTIONS_OPEN), 0)

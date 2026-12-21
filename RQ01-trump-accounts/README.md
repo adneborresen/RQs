@@ -238,6 +238,13 @@ Written down and committed before any policy scenario was run ([plan](HYPOTHESES
 4. **Extra checks added:** market history since 1952, waiting times of 2 and 8 years, two observed 529 investment mixes, and a sensitivity run with less family money. With one of those mixes, moved money would have 28% of the effect of new money, just above the 25% limit in H6.
 5. **Two technical limits in the sensitivity analysis:** receipt is capped at 100%, and stock returns are interpolated between six simulated levels.
 
+## Two follow-up questions
+
+Kept apart from the results above, each with its own inputs, outputs, figure and sources.
+
+- **[A birth deposit in Norway](followups/norway/README.md).** Would NOK 50,000 at birth, locked until 25, close the gap in liquid savings at 25? No. The same amount for everyone leaves the gap in kroner unchanged, whether it is paid at birth or at 25. An equally costly progressive deposit narrows it by NOK 104,700. How large that gap is today has not been published and is assumed.
+- **[Demand for US stocks](followups/us_equity_demand/README.md).** How much do the accounts add? Little, compared with the market: in 24 weeks they bought about $10.2 billion, 0.013% of what US stocks are worth. Between $2.1 billion and all of it is additional demand. This does not show an effect on prices or a political intent.
+
 ---
 
 ## Reproduce
@@ -250,7 +257,7 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-This runs the tests, recomputes every table from the extracts in `data/processed/`, compares the tables with the committed ones, and redraws the figures and the tables above. It takes about a minute on four CPU cores, with no download. `python run_all.py --rebuild-data` starts from the original public files (about 300 MB) instead.
+This runs the tests, recomputes every table from the extracts in `data/processed/`, compares the tables with the committed ones, and redraws the figures and the tables above. It does the same for the two follow-ups. It takes about a minute on four CPU cores, with no download. `python run_all.py --rebuild-data` starts from the original public files (about 300 MB) instead.
 
 **Commands run and checks passed:** see [run log](outputs/run_log.md).
 
@@ -262,6 +269,7 @@ This runs the tests, recomputes every table from the extracts in `data/processed
 | `src/ta_sim/` | Model (`engine.py`), experiments, uncertainty, figures, data preparation |
 | `tests/` | Tests, including the hand-checked example, which is kept apart from the policy simulation |
 | `outputs/`, `figures/` | Every result as CSV; figures as PNG and PDF |
+| `followups/` | The two follow-up questions: [Norway](followups/norway/README.md), [US equity demand](followups/us_equity_demand/README.md) |
 
 ## For the human reviewer
 

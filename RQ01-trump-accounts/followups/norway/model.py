@@ -141,6 +141,7 @@ def budget(cfg: dict) -> pd.DataFrame:
     cost = cfg["deposit"] * cfg["births"] / 1e9
     facts = {
         "cost of one year of births, NOK billion": cost,
+        "same cost as payments at 25, NOK billion, 25 years later": cost * growth(r, years),
         "as % of planned use of the oil fund in 2027": 100 * cost / b["planned_fund_use_billion"],
         "as % of the oil fund": 100 * cost / b["fund_value_billion"],
         "planned use, % of the fund": 100 * b["planned_fund_use_billion"] / b["fund_value_billion"],

@@ -32,7 +32,7 @@ Two responses could change this. Neither has been measured in Norway for a depos
 
 ## What it costs and who pays
 
-One year of births costs NOK 2.82 billion. Any one of these changes would pay for it:
+A deposit for one year of births costs NOK 2.82 billion. Any one of these changes would pay for it:
 
 - **More oil money.** 0.46% more than the planned use in 2027, which would rise from 2.716% to 2.729% of the fund. The fund then gives up about NOK 85 million of income every year, permanently, for each year of births.
 - **Lower child benefit.** NOK 217 less a month per child, a cut of 11%.
@@ -53,7 +53,7 @@ One year of births costs NOK 2.82 billion. Any one of these changes would pay fo
 
 *What each fifth receives minus what it pays today. For taxes, the fifths rank the whole population by its own income. Oil money looks free here only because the cost falls on later budgets.*
 
-**In present value** all designs cost NOK 50,000 per birth. How large a payment at 25 that buys depends on the discount rate:
+**In present value** every design costs the same: NOK 50,000 per birth, or NOK 2.82 billion for a year of births. A birth deposit is paid now. A payment at 25 is a promise that falls due 25 years later, as NOK 5.91 billion. How large a payment the same budget buys depends on the discount rate:
 
 <!-- table:discounting -->
 | Discount rate, real | Payment at 25 with the same cost, NOK per person | Same, if all residents aged 25 are paid |
@@ -63,7 +63,7 @@ One year of births costs NOK 2.82 billion. Any one of these changes would pay fo
 | 4.0% (public project rate) | 133,300 | 113,200 |
 <!-- /table -->
 
-The main case uses 3%, the return expected of the oil fund, both to discount and as the return in the accounts. A birth deposit and a payment at 25 are then worth the same. With returns of 1.5% or 4.5%, the birth deposit would be worth NOK 72,500 or 150,300 at 25.
+The main case uses 3%, the return expected of the oil fund, both to discount and as the return in the accounts. A birth deposit and a payment at 25 are then worth the same by construction. With returns of 1.5% or 4.5%, the birth deposit would be worth NOK 72,500 or 150,300 at 25. Paying NOK 50,000 at 25 instead of at birth would cost less than half as much, NOK 23,900 in present value.
 
 ## Public and private assets
 
@@ -80,7 +80,7 @@ The main case uses 3%, the return expected of the oil fund, both to discount and
 
 *Change for one year of births, compared with no program, at the expected return.*
 
-A birth deposit adds nothing to the country's total assets. It moves them from the state, or from other families, to children. After 25 years of births the accounts would hold about NOK 103 billion. With a payment at 25 the money stays in the oil fund until then, and the state carries the market risk.
+By itself, a birth deposit adds nothing to the country's total assets. It moves them from the state, or from other families, to children. After 25 years of births the accounts would hold about NOK 103 billion. With a payment at 25 the money stays in the oil fund until then, and the state carries the market risk.
 
 ## Observed, assumed and calculated
 

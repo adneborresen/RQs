@@ -4,9 +4,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from scipy.optimize import brentq
 
-from .engine import (QUINTILES, TRUMP_ACCOUNT, Children, Outcome, Scenario, apply, baseline_terms, child_values, family_total,
-                     group_loadings, group_means, total)
+from .engine import QUINTILES, TRUMP_ACCOUNT, Children, Outcome, Scenario, apply, baseline_terms, child_values, family_total, mean_by_fifth, total
 
 
 @dataclass
@@ -51,16 +51,17 @@ def share_invested(ch: Children, o: Outcome) -> np.ndarray:
 
 def evaluate(ch: Children, sc: Scenario, tables: dict[str, np.ndarray], price: np.ndarray | None = None) -> Result:
     o = apply(ch, sc, price)
-    base = total(group_means(group_loadings(ch, baseline_terms(ch)), tables))
-    parts = group_means(group_loadings(ch, o.terms), tables)
+    base = total(mean_by_fifth(ch, baseline_terms(ch), tables))
+    parts = mean_by_fifth(ch, o.terms, tables)
     return Result(base, total(parts), total(parts, TRUMP_ACCOUNT), family_total(parts), parts, fifth_means(ch, o.receives),
                   fifth_means(ch, o.federal_nominal), share_invested(ch, o),
                   fifth_means(ch, (ch.plan_edu > 0).astype(float)), {k: fifth_means(ch, v) for k, v in o.ledger.items()})
 
 
-def child_gain(ch: Children, sc: Scenario, tables, price=None, path: int = 0) -> tuple[np.ndarray, np.ndarray]:
-    """Child-level no-program assets and gains on one path, for distributions and audits."""
-    return (total(child_values(ch, baseline_terms(ch), tables, path)), total(child_values(ch, apply(ch, sc, price).terms, tables, path)))
+def child_level(ch: Children, sc: Scenario, tables, price=None, seed: int = 0, path: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Each child's assets at 18 without the program, and the change with it, once it is settled who takes part."""
+    draw = np.random.default_rng(seed).uniform(size=len(ch))
+    return (total(child_values(ch, baseline_terms(ch), tables, path)), total(child_values(ch, apply(ch, sc, price, draw).terms, tables, path)))
 
 
 def with_top(x, value: float) -> np.ndarray:
@@ -71,17 +72,19 @@ def with_top(x, value: float) -> np.ndarray:
 
 @dataclass(frozen=True)
 class BreakEven:
-    cut_per_recipient: float  # average realised cut in other saving per top-fifth recipient, deposit-date real dollars
-    displacement: float  # cut requested per $1 of grant from families that can cut; nan if out of reach
+    cut_per_recipient: float  # average cut in other child saving per top-fifth recipient, real dollars at deposit
+    displacement: float  # cut per $1 of grant asked of families that can cut; nan if out of reach
     feasible: bool
+    largest_feasible_cut: float  # average per recipient when every saver cuts dollar for dollar
+    gap_change_without_cut: float
 
 
 def break_even(ch: Children, sc: Scenario, tables, price=None, max_displacement: float = 1.0) -> BreakEven:
     """Cut in other saving by top-fifth recipients that leaves the dollar gap unchanged.
 
-    First with the cap (families cut at most `max_displacement` dollars per grant dollar and never more than
-    they planned to save). If the cap binds, the required average cut is extrapolated at the value per
-    dollar of the largest feasible cut and flagged as infeasible.
+    Families cut at most `max_displacement` dollars per grant dollar and never more than they planned to
+    save. If that is not enough, the required average cut is extrapolated at the value per dollar of the
+    largest feasible cut and flagged as infeasible.
     """
     top = QUINTILES - 1
 
@@ -89,15 +92,11 @@ def break_even(ch: Children, sc: Scenario, tables, price=None, max_displacement:
         r = evaluate(ch, sc.but(displacement=with_top(sc.displacement, d)), tables, price)
         return float(r.gap_change[0]), float(r.ledger["displaced"][top] / max(r.receives[top], 1e-12))
 
-    gap0, _ = f(0.0)
+    (gap0, _), (gap1, most) = f(0.0), f(max_displacement)
     if gap0 <= 0:
-        return BreakEven(0.0, 0.0, True)
-    gap1, cut1 = f(max_displacement)
+        return BreakEven(0.0, 0.0, True, most, gap0)
     if gap1 > 0:
-        value = (gap0 - gap1) / cut1 if cut1 > 0 else np.nan
-        return BreakEven(gap0 / value, np.nan, False)
-    lo, hi = 0.0, max_displacement
-    for _ in range(40):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if f(mid)[0] > 0 else (lo, mid)
-    return BreakEven(f(hi)[1], hi, True)
+        value = (gap0 - gap1) / most if most > 0 else np.nan
+        return BreakEven(gap0 / value, np.nan, False, most, gap0)
+    d = brentq(lambda x: f(x)[0], 0.0, max_displacement, xtol=1e-6)
+    return BreakEven(f(d)[1], float(d), True, most, gap0)

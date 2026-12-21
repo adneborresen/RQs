@@ -37,10 +37,13 @@ class Assets:
     fee_edu: float
     edu_equity_birth: float  # equity share of education accounts at birth ...
     edu_equity_18: float  # ... and at 18, linear in between
+    edu_equity_by_age: tuple[float, ...] | None = None  # or one share per year of age, 0 to 17
 
-    def edu_equity(self) -> np.ndarray:
-        age = (np.arange(AGES) + 0.5) / AGES
-        return self.edu_equity_birth + (self.edu_equity_18 - self.edu_equity_birth) * age
+    def edu_equity(self, age_years: np.ndarray) -> np.ndarray:
+        """Equity share of education accounts at the given ages; the rest is in bonds."""
+        if self.edu_equity_by_age is not None:
+            return np.asarray(self.edu_equity_by_age)[np.clip(age_years, 0, 17).astype(int)]
+        return self.edu_equity_birth + (self.edu_equity_18 - self.edu_equity_birth) * age_years / 18
 
 
 def factor_tables(paths: dict[str, np.ndarray], assets: Assets) -> dict[str, np.ndarray]:
@@ -51,7 +54,7 @@ def factor_tables(paths: dict[str, np.ndarray], assets: Assets) -> dict[str, np.
     """
     cal = np.arange(COHORTS)[:, None] + np.arange(AGES)[None, :]
     eq, bd, bl = (paths[k][:, cal] for k in ("r_equity", "r_bond", "r_bill"))
-    w = assets.edu_equity()
+    w = assets.edu_equity((np.arange(AGES) + 0.5) / 12)
     growth = {
         "ta": 1 + eq - assets.fee_ta / 12,
         "edu": 1 + w * eq + (1 - w) * bd - assets.fee_edu / 12,
@@ -111,11 +114,11 @@ class Scenario:
     processing_months: int = 2  # election to deposit; also birth to deposit when payment is automatic
     saver_odds: float = 1.0  # odds of claiming for children with planned saving, relative to those without
     displacement: np.ndarray | float = 0.0  # cut in other child saving per $1 of federal deposit
-    contrib_share: np.ndarray | float = 0.0  # share of all children with family contributions (needs a claimed account)
-    contrib_amount: np.ndarray | float = 0.0  # real dollars a year per contributing child
+    contrib_share: np.ndarray | float = 0.0  # share of all children whose family adds money that is new to the child
+    contrib_amount: np.ndarray | float = 0.0  # real dollars a year per such child
     contrib_saver_odds: float = 1.0
-    shifted: np.ndarray | float = 0.0  # share of family contributions meant to replace the child's planned saving
-    from_parents: np.ndarray | float = 0.0  # share taken from the parents' own saving, not earmarked for the child
+    from_parents: np.ndarray | float = 0.0  # share of that money taken from the parents' own saving
+    redirect: np.ndarray | float = 0.0  # share of the child's other planned saving that account holders pay in here instead
     parent_offset: np.ndarray | float = 0.0  # cut in the parents' own saving per $1 of federal deposit
     stock_transfer: np.ndarray | float = 0.0  # share of existing child assets moved in at claim
     employer_share: np.ndarray | float = 0.0  # share of all children with a one-off employer match
@@ -135,21 +138,28 @@ class Scenario:
 NO_PROGRAM = Scenario(receipt=0.0)
 
 
-def split_by_saver(target: np.ndarray, saver: np.ndarray, quintile: np.ndarray, odds: float) -> np.ndarray:
-    """Child-level probabilities that average to `target` in each fifth with the given saver odds ratio."""
+def split_by_saver(target: np.ndarray, saver: np.ndarray, quintile: np.ndarray, odds: float, cap: np.ndarray | None = None) -> np.ndarray:
+    """Child-level probabilities that average to `target` in each fifth with the given saver odds ratio.
+
+    With `cap` (a probability per child, the same for all savers and for all non-savers of a fifth) nobody
+    exceeds it, and the other children make up the difference as far as their own cap allows.
+    """
+    if odds == 1 and cap is None:
+        return np.asarray(target, float)[quintile]
     out = np.empty(len(quintile))
     for q in range(QUINTILES):
         m = quintile == q
         t, s = float(target[q]), float(saver[m].mean()) if m.any() else 0.0
-        if odds == 1 or s in (0.0, 1.0) or t <= 0 or t >= 1:
-            out[m] = t
+        c1, c0 = (1.0, 1.0) if cap is None else (cap[m & saver].max(initial=0), cap[m & ~saver].max(initial=0))
+        if t <= 0 or t >= s * c1 + (1 - s) * c0:
+            out[m] = np.where(saver[m], c1, c0) if t > 0 else 0.0
             continue
-        lo, hi = 0.0, 1.0  # solve s*f(p0) + (1-s)*p0 = t for the non-saver probability p0
-        for _ in range(60):
+        lo, hi = 0.0, 1.0  # solve s*p1(p0) + (1-s)*p0 = t for the non-saver probability p0
+        for _ in range(50):
             p0 = (lo + hi) / 2
-            p1 = odds * p0 / (1 - p0 + odds * p0)
-            lo, hi = (p0, hi) if s * p1 + (1 - s) * p0 < t else (lo, p0)
-        out[m] = np.where(saver[m], p1, p0)
+            p1 = min(odds * p0 / (1 - p0 + odds * p0), c1)
+            lo, hi = (p0, hi) if s * p1 + (1 - s) * min(p0, c0) < t else (lo, p0)
+        out[m] = np.where(saver[m], p1, min(p0, c0))
     return out
 
 
@@ -197,27 +207,40 @@ class Outcome:
     receives: np.ndarray  # probability of ever receiving the federal deposit
     contributes: np.ndarray
     deposit_age: np.ndarray  # federal deposit
-    claim_age: np.ndarray  # first month family, employer or donor money can arrive
+    claim_age: np.ndarray  # first month family, employer, donor or moved money can arrive
     federal_nominal: np.ndarray  # expected nominal federal deposit per child
     ledger: dict[str, np.ndarray]  # expected undiscounted real flows, for accounting checks
 
 
-def apply(ch: Children, sc: Scenario, price_at_deposit: np.ndarray | None = None) -> Outcome:
+def family_flows(ch: Children, sc: Scenario, draw: np.ndarray | None = None) -> tuple[np.ndarray, ...]:
+    """Probabilities of holding an account and of contributing, and monthly amounts within the annual limit.
+
+    Returns claims, contributors, new money of a contributor, and planned saving redirected by a contributor
+    and by any other account holder. With a uniform `draw` per child the probabilities become 0 or 1.
+    """
+    q, limit = ch.quintile, sc.contribution_limit
+    claims = split_by_saver(by_quintile(sc.receipt), ch.saver, q, sc.saver_odds)
+    gives = split_by_saver(by_quintile(sc.contrib_share), ch.saver, q, sc.contrib_saver_odds, cap=claims)
+    if draw is not None:
+        claims, gives = (draw < claims).astype(float), (draw < gives).astype(float)
+    amount = np.minimum(by_quintile(sc.contrib_amount)[q], limit)
+    wish = by_quintile(sc.redirect)[q] * (ch.plan_edu + ch.plan_dep)
+    return claims, gives, amount / 12, np.minimum(wish, limit - amount) / 12, np.minimum(wish, limit) / 12
+
+
+def apply(ch: Children, sc: Scenario, price_at_deposit: np.ndarray | None = None, draw: np.ndarray | None = None) -> Outcome:
     """Expected change in each child's assets relative to the same child without the program.
 
-    Receipt and contribution enter as probabilities, so group means carry no receipt-lottery noise.
+    Receipt and contribution enter as probabilities, so group means carry no receipt-lottery noise. For
+    distributions across children pass `draw`, a uniform number per child that settles who takes part.
     `price_at_deposit` (calendar month -> price level) turns the nominal grant into the real amount
     families respond to when they cut other saving.
     """
     q, n = ch.quintile, len(ch)
     grant, disp = by_quintile(sc.grant)[q], by_quintile(sc.displacement)[q]
-    amount = np.minimum(by_quintile(sc.contrib_amount)[q], sc.contribution_limit)
-    employer = np.minimum(min(sc.employer_match, sc.employer_limit), sc.contribution_limit - amount)
-    shifted = by_quintile(sc.shifted)[q]
-
-    claims = split_by_saver(by_quintile(sc.receipt), ch.saver, q, sc.saver_odds)
-    s = split_by_saver(by_quintile(sc.contrib_share), ch.saver, q, sc.contrib_saver_odds)
-    s = np.minimum(s, claims)  # only claimed accounts can take family money
+    claims, s, monthly, moved_s, moved_o = family_flows(ch, sc, draw)
+    moved = s * moved_s + (claims - s) * moved_o  # expected redirected saving per month
+    employer = np.minimum(min(sc.employer_match, sc.employer_limit), sc.contribution_limit - 12 * monthly)
     e = np.minimum(by_quintile(sc.employer_share)[q], claims)
     d = claim_age(ch, sc)
     covered = (ch.birth >= sc.donor_births[0]) & (ch.birth < sc.donor_births[1]) & (ch.birth + d <= sc.donor_claim_by)
@@ -241,28 +264,25 @@ def apply(ch: Children, sc: Scenario, price_at_deposit: np.ndarray | None = None
     stock = by_quintile(sc.stock_transfer)[q]
     stock = np.minimum(stock, np.divide(sc.contribution_limit, saved, out=np.ones(n), where=saved > 0))
 
-    # Family contributions: `redirect` replaces the child's planned saving month by month.
-    monthly = amount / 12
-    redirect = np.minimum(shifted * monthly, total)
     t.window("family", "C_ta", s * monthly, d, end)
+    t.window("moved_in", "C_ta", moved, d, end)
     for x in plan:
-        t.window("redirected", f"C_{x}", -s * redirect * share[x], d, end)
+        t.window("moved_out", f"C_{x}", -moved * share[x], d, end)
         t.add("stock_out", f"C_{x}", -claims * stock * plan[x], d)
         t.add("stock_in", f"T_{x}", claims * stock * plan[x], d)
 
     # Outside the child's assets: what the parents' own saving loses, valued at the Trump Account's return
-    # so that the family total shows new money only. A shift the child's plan cannot cover falls here too.
-    shares = shifted + by_quintile(sc.from_parents)[q]
-    if (shares > 1 + 1e-9).any():
-        raise ValueError("shares of contributions taken from other saving add up to more than one")
-    own = shares * monthly - redirect
-    t.window("parents", "C_ta", -s * own, d, end)
+    # so that the family total shows new money only.
+    own = by_quintile(sc.from_parents)[q]
+    if (own > 1 + 1e-9).any():
+        raise ValueError("more than the whole contribution is taken from the parents' own saving")
+    t.window("parents", "C_ta", -s * own * monthly, d, end)
     t.add("parents", "N_ta", -p * by_quintile(sc.parent_offset)[q] * grant, f)
 
     # Displacement by the federal deposit: planned saving stops from the deposit date until the cut has
     # been made. It cannot exceed what the family still planned to save.
     cut = np.zeros(n)
-    for prob, left in ((p - s, total), (s, total - redirect)):
+    for prob, left in ((s, total - moved_s), (claims - s, total - moved_o), (p - claims, total)):
         want = disp * real_grant
         made = np.minimum(want, left * (AGES - f))
         months = np.divide(made, left, out=np.zeros(n), where=left > 0)
@@ -273,10 +293,10 @@ def apply(ch: Children, sc: Scenario, price_at_deposit: np.ndarray | None = None
     span = end - d
     ledger = {
         "federal_real": p * real_grant,
-        "family_total": s * monthly * span,
-        "family_new": s * (1 - shares) * monthly * span,
-        "family_from_parents": s * own * span,
-        "family_redirected": s * redirect * span,
+        "family_total": (s * monthly + moved) * span,
+        "family_new": s * (1 - own) * monthly * span,
+        "family_from_parents": s * own * monthly * span,
+        "family_redirected": moved * span,
         "displaced": cut,
         "wanted_cut": p * disp * real_grant,
         "stock_moved": claims * stock * total * d,
@@ -324,7 +344,15 @@ def group_means(loadings: dict[tuple[str, str], np.ndarray], tables: dict[str, n
     return out
 
 
-TRUMP_ACCOUNT = ("federal", "donor", "family", "employer", "stock_in")
+def mean_by_fifth(ch: Children, terms: Terms, tables: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Same as `group_means` of the loadings, but quicker when there is only one market path."""
+    if len(tables["V_ta"]) > 1:
+        return group_means(group_loadings(ch, terms), tables)
+    size = np.bincount(ch.quintile, minlength=QUINTILES)
+    return {k: (np.bincount(ch.quintile, weights=v, minlength=QUINTILES) / size)[None] for k, v in child_values(ch, terms, tables).items()}
+
+
+TRUMP_ACCOUNT = ("federal", "donor", "family", "employer", "moved_in", "stock_in")
 OUTSIDE_CHILD = ("parents",)
 
 

@@ -52,8 +52,7 @@ def past_annuity(age_years: float, month: str, kind: str, assets: Assets) -> flo
     if kind == "dep":
         r = bl
     else:
-        age = (age_years - (k + 0.5) / 12) / 18
-        w = assets.edu_equity_birth + (assets.edu_equity_18 - assets.edu_equity_birth) * age
+        w = assets.edu_equity(age_years - (k + 0.5) / 12)
         r = w * eq + (1 - w) * bd - assets.fee_edu / 12
     return float(np.cumprod(1 + r).sum() / 12)
 
@@ -106,8 +105,9 @@ def synthetic_children(donors: pd.DataFrame, per_fifth: int, seed: int, persiste
     """Equal-weight children: donors drawn within fifths with probability proportional to weight.
 
     Systematic sampling on donors sorted by planned saving keeps group means close to the weighted survey
-    means. `persistence` < 1 draws that share's complement from the whole population instead of the
-    child's own fifth. `scale` multiplies planned saving (survey under-coverage check).
+    means; a small proportional adjustment then makes them equal. `persistence` < 1 draws that share's
+    complement from the whole population instead of the child's own fifth. `scale` multiplies planned
+    saving (survey under-coverage check).
     """
     rng = np.random.default_rng(seed)
     parts = []
@@ -115,13 +115,15 @@ def synthetic_children(donors: pd.DataFrame, per_fifth: int, seed: int, persiste
     pools = [p.sort_values(["plan_edu", "plan_dep"], kind="stable") for p in pools]
     for q in range(QUINTILES):
         n_own = int(round(per_fifth * persistence))
-        picks = []
+        picks, target = [], np.zeros(2)
         for pool, n in ((pools[q], n_own), (pools[-1], per_fifth - n_own)):
             if n:
-                edges = np.cumsum(pool.weight.values) / pool.weight.sum()
+                plans, edges = pool[["plan_edu", "plan_dep"]].values, np.cumsum(pool.weight.values) / pool.weight.sum()
                 points = (np.arange(n) + rng.uniform()) / n
-                picks.append(pool.iloc[np.minimum(np.searchsorted(edges, points), len(pool) - 1)][["plan_edu", "plan_dep"]].values)
-        plan = np.concatenate(picks) * scale
+                picks.append(plans[np.minimum(np.searchsorted(edges, points), len(pool) - 1)])
+                target += n / per_fifth * np.average(plans, axis=0, weights=pool.weight.values)
+        plan = np.concatenate(picks)
+        plan = plan * scale * np.divide(target, plan.mean(axis=0), out=np.ones(2), where=plan.mean(axis=0) > 0)
         birth = rng.permutation(np.arange(per_fifth) % COHORTS)
         lag = rng.permutation((np.arange(per_fifth) + 0.5) / per_fifth)
         parts.append((np.full(per_fifth, q), birth, plan[:, 0], plan[:, 1], lag))

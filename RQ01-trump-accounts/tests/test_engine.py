@@ -3,7 +3,8 @@ import pytest
 from conftest import children, flat_paths
 
 from ta_sim.engine import (AGES, CALENDAR, NO_PROGRAM, PROGRAM_START, TRUMP_ACCOUNT, Assets, Children, Scenario, apply,
-                           baseline_terms, child_values, claim_age, factor_tables, family_total, group_loadings, group_means, split_by_saver, total)
+                           baseline_terms, child_values, claim_age, factor_tables, family_total, group_loadings, group_means, mean_by_fifth, split_by_saver, total)
+from ta_sim.evaluate import child_level
 
 AT_BIRTH = Scenario(processing_months=0)  # with birth >= PROGRAM_START the deposit lands on the birth month
 
@@ -45,10 +46,10 @@ def test_uniform_grant_leaves_the_dollar_gap_unchanged(same_returns):
 
 def test_moving_500_adds_nothing_and_saving_500_more_does(same_returns):
     ch = children(per_fifth=1, birth=20, plan=(500,) * 5)
-    contribute = AT_BIRTH.but(grant=0, contrib_share=1, contrib_amount=500)
-    moved, new = gains(ch, contribute.but(shifted=1), same_returns), gains(ch, contribute, same_returns)
+    moved = gains(ch, AT_BIRTH.but(grant=0, redirect=1), same_returns)
+    new = gains(ch, AT_BIRTH.but(grant=0, contrib_share=1, contrib_amount=500), same_returns)
     assert np.allclose(total(moved), 0, atol=1e-8)
-    assert np.allclose(moved["family"], new["family"])  # the account balance is the same either way
+    assert np.allclose(total(moved, TRUMP_ACCOUNT), total(new, TRUMP_ACCOUNT))  # the account balance is the same either way
     assert np.allclose(total(new), new["family"]) and (total(new) > 0).all()
 
 
@@ -61,15 +62,21 @@ def test_money_from_parents_own_saving_raises_child_assets_but_not_family_wealth
     assert (total(grant) > 0).all() and np.allclose(family_total(grant), 0, atol=1e-8)
 
 
-def test_a_shift_the_child_plan_cannot_cover_comes_from_the_parents(same_returns):
-    sc = AT_BIRTH.but(grant=0, contrib_share=1, contrib_amount=600, shifted=1)
-    ch = children(per_fifth=1, birth=20, plan=(0, 150, 300, 600, 900))
-    o = apply(ch, sc)
-    span = o.ledger["family_total"] / 600
-    assert np.allclose(o.ledger["family_redirected"] / span, [0, 150, 300, 600, 600])
-    assert np.allclose(o.ledger["family_from_parents"] / span, [600, 450, 300, 0, 0])
-    assert np.allclose(o.ledger["family_new"], 0)
-    assert np.allclose(family_total(gains(ch, sc, same_returns)), 0, atol=1e-8)
+def test_redirected_saving_is_a_share_of_the_plan_and_respects_the_annual_limit():
+    ch = children(per_fifth=1, birth=20, plan=(0, 150, 1000, 9000, 40_000))
+    o = apply(ch, AT_BIRTH.but(grant=0, redirect=0.6))
+    span = ch.growth_end - o.claim_age
+    assert np.allclose(o.ledger["family_redirected"] / span * 12, [0, 90, 600, 5000, 5000])
+    both = apply(ch, AT_BIRTH.but(grant=0, redirect=0.6, contrib_share=1, contrib_amount=4500))
+    assert np.allclose(both.ledger["family_redirected"] / span * 12, [0, 90, 500, 500, 500])
+    assert (both.ledger["family_total"] / span * 12 <= 5000 + 1e-9).all()
+
+
+def test_only_account_holders_redirect_saving(same_returns):
+    ch = children(plan=(900,) * 5)
+    half, full = (gains(ch, AT_BIRTH.but(grant=0, redirect=.5, receipt=r), same_returns)["moved_in"] for r in (.4, 1))
+    assert np.allclose(half, .4 * full)
+    assert np.allclose(gains(ch, NO_PROGRAM.but(redirect=1), same_returns)["moved_in"], 0)
 
 
 def test_moving_existing_balances_respects_the_annual_limit(same_returns):
@@ -78,9 +85,9 @@ def test_moving_existing_balances_respects_the_annual_limit(same_returns):
     assert np.allclose(moved, [150, 1500, 5000, 5000, 5000])
 
 
-def test_sources_of_a_contribution_cannot_exceed_the_contribution():
+def test_parents_cannot_finance_more_than_the_contribution():
     with pytest.raises(ValueError):
-        apply(children(), Scenario(contrib_share=1, contrib_amount=100, shifted=.6, from_parents=.6))
+        apply(children(), Scenario(contrib_share=1, contrib_amount=100, from_parents=1.2))
 
 
 def test_employer_match_respects_both_annual_limits():
@@ -114,20 +121,20 @@ def test_transfer_of_existing_assets_is_neutral_at_equal_returns(same_returns):
 def test_transfer_gains_only_the_return_difference():
     tables = factor_tables(flat_paths(real=0.06, bond=0.01), Assets(0, 0, 0, 0))  # education account all in bonds
     ch = children(per_fifth=1, birth=20, plan=(500,) * 5)
-    g = gains(ch, AT_BIRTH.but(grant=0, contrib_share=1, contrib_amount=500, shifted=1), tables)
+    g = gains(ch, AT_BIRTH.but(grant=0, redirect=1), tables)
     assert (total(g) > 0).all()
 
 
 @pytest.mark.parametrize("plan,displacement", [(0, 1.0), (10, 1.0), (30, 0.5), (6000, 1.0)])
 def test_reduction_never_exceeds_planned_saving(plan, displacement, same_returns):
     ch = children(plan=(plan,) * 5, dep=plan / 10)
-    sc = Scenario(displacement=displacement, contrib_share=1, contrib_amount=plan / 2, shifted=1)
+    sc = Scenario(displacement=displacement, contrib_share=.4, contrib_amount=plan / 2, redirect=.5)
     o = apply(ch, sc)
     left = (ch.plan_edu + ch.plan_dep) / 12 * (AGES - o.deposit_age)
     assert (o.ledger["displaced"] + o.ledger["family_redirected"] <= left + 1e-9).all()
     base = child_values(ch, baseline_terms(ch), same_returns)
     g = child_values(ch, o.terms, same_returns)
-    other = total(base) + g["redirected"] + g["displaced"] + g["stock_out"]
+    other = total(base) + g["moved_out"] + g["displaced"] + g["stock_out"]
     assert (other >= -1e-8).all()
 
 
@@ -142,9 +149,9 @@ def test_nothing_to_displace_without_planned_saving(same_returns):
 def ledger_simulation(plan, birth, sc, q, paths, assets, d):
     """Balances of one recipient who also contributes, recomputed without factor tables."""
     pick = lambda x: float(np.broadcast_to(np.asarray(x, float), (5,))[q])
-    glide = assets.edu_equity_birth + (assets.edu_equity_18 - assets.edu_equity_birth) * (np.arange(AGES) + 0.5) / AGES
+    glide = assets.edu_equity((np.arange(AGES) + 0.5) / 12)
     ta = edu = base = 0.0
-    redirect = min(pick(sc.shifted) * pick(sc.contrib_amount) / 12, plan / 12)
+    redirect = min(pick(sc.redirect) * plan, sc.contribution_limit - pick(sc.contrib_amount)) / 12
     to_cut = min(pick(sc.displacement) * pick(sc.grant), (plan / 12 - redirect) * (AGES - d))
     end = AGES - birth % 12
     for a in range(AGES):
@@ -154,7 +161,7 @@ def ledger_simulation(plan, birth, sc, q, paths, assets, d):
             ta, edu = ta + moved + pick(sc.grant) / paths["price"][0, t], edu - moved
         flow = plan / 12
         if d <= a < end:
-            ta, flow = ta + pick(sc.contrib_amount) / 12, flow - redirect
+            ta, flow = ta + pick(sc.contrib_amount) / 12 + redirect, flow - redirect
         if a >= d and to_cut > 1e-12:
             cut = min(to_cut, plan / 12 - redirect)
             flow, to_cut = flow - cut, to_cut - cut
@@ -175,7 +182,7 @@ def test_engine_matches_an_independent_monthly_ledger():
         q, birth, plan = rng.integers(5), rng.integers(48), rng.choice([0, 60, 900, 7000])
         sc = Scenario(grant=1000, prompt=rng.uniform(0, 1), prompt_delay_years=rng.uniform(0, 1),
                       late_delay_years=rng.uniform(1, 6), displacement=rng.uniform(0, 1), contrib_share=1,
-                      contrib_amount=rng.uniform(0, 3000), shifted=rng.uniform(0, 1), stock_transfer=rng.uniform(0, .5), contribution_limit=1e9)
+                      contrib_amount=rng.uniform(0, 3000), redirect=rng.uniform(0, 1), stock_transfer=rng.uniform(0, .5), contribution_limit=1e9)
         ch = Children(np.array([q]), np.array([birth]), np.array([float(plan)]), np.zeros(1), np.array([rng.uniform()]))
         o = apply(ch, sc)  # families respond to the nominal grant here, as in the ledger
         g = child_values(ch, o.terms, tables)
@@ -212,7 +219,7 @@ def test_prompt_and_late_electors_have_the_stated_shares_and_waits():
 def test_automatic_payment_changes_the_deposit_and_nothing_else(same_returns):
     ch = children(dep=40)
     claim = Scenario(receipt=[.5, .55, .6, .65, .7], prompt=.6, prompt_delay_years=.2, late_delay_years=4, contrib_share=.2,
-                     contrib_amount=700, shifted=.3, stock_transfer=.1, employer_share=.05, employer_match=1000, donor_share=.4, donor_gift=300)
+                     contrib_amount=700, redirect=.3, stock_transfer=.1, employer_share=.05, employer_match=1000, donor_share=.4, donor_gift=300)
     now, auto = apply(ch, claim), apply(ch, claim.but(automatic=True))
     assert np.allclose(auto.receives, 1) and (auto.deposit_age <= now.deposit_age).all()
     a, b = (child_values(ch, o.terms, same_returns) for o in (now, auto))
@@ -247,14 +254,15 @@ def test_group_means_equal_average_of_children():
     paths["r_equity"] = rng.normal(.005, .04, paths["r_equity"].shape)
     tables = factor_tables(paths, Assets(0.001, 0.005, .8, .6))
     ch = children(dep=50)
-    sc = Scenario(receipt=[.4, .5, .6, .7, .8], prompt=.6, prompt_delay_years=.2, late_delay_years=3, displacement=.3, contrib_share=.2, contrib_amount=900, shifted=.5,
+    sc = Scenario(receipt=[.4, .5, .6, .7, .8], prompt=.6, prompt_delay_years=.2, late_delay_years=3, displacement=.3, contrib_share=.2, contrib_amount=900, redirect=.5,
                   stock_transfer=.1, saver_odds=2)
     terms = apply(ch, sc).terms
     fast = group_means(group_loadings(ch, terms), tables)
     for path in range(4):
         slow = child_values(ch, terms, tables, path)
+        one = mean_by_fifth(ch, terms, {k: v[path:path + 1] for k, v in tables.items()})
         for k in slow:
-            assert np.allclose(fast[k][path], by_fifth(ch, slow[k]))
+            assert np.allclose(fast[k][path], by_fifth(ch, slow[k])) and np.allclose(fast[k][path], one[k][0])
 
 
 def test_inflation_erodes_the_nominal_grant_once():
@@ -264,13 +272,12 @@ def test_inflation_erodes_the_nominal_grant_once():
     assert np.allclose(g, 1000 / 1.03 ** ((30 + 2 - 18) / 12))
 
 
-def test_expected_receipt_matches_drawn_receipt(same_returns):
-    ch = children(per_fifth=4800)
-    sc = Scenario(receipt=[.5, .6, .7, .8, .9])
+def test_expected_values_match_children_drawn_one_by_one(same_returns):
+    ch = children(per_fifth=9600, dep=60)
+    sc = Scenario(receipt=[.5, .6, .7, .8, .9], displacement=.5, contrib_share=.2, contrib_amount=900, redirect=.3, stock_transfer=.1)
     expected = by_fifth(ch, total(gains(ch, sc, same_returns)))
-    full = total(gains(ch, sc.but(receipt=1), same_returns))
-    drawn = np.random.default_rng(3).uniform(size=len(ch)) < np.array([.5, .6, .7, .8, .9])[ch.quintile]
-    assert np.allclose(by_fifth(ch, full * drawn), expected, rtol=0.03)
+    drawn = np.mean([by_fifth(ch, child_level(ch, sc, same_returns, seed=k)[1]) for k in range(6)], axis=0)
+    assert np.allclose(drawn, expected, rtol=0.02)
 
 
 def test_saver_odds_keep_the_target_rate():
@@ -283,3 +290,11 @@ def test_saver_odds_keep_the_target_rate():
         assert p[m].mean() == pytest.approx(target[k], abs=1e-9)
         a, b = p[m & saver][0], p[m & ~saver][0]
         assert (a / (1 - a)) / (b / (1 - b)) == pytest.approx(3, rel=1e-6)
+
+
+def test_capped_probabilities_still_reach_the_target():
+    q, saver = np.repeat(np.arange(5), 1000), np.tile(np.arange(1000) < 300, 5)
+    cap = np.full(5000, .5)
+    p = split_by_saver(np.array([.1, .3, .45, .5, .8]), saver, q, odds=8, cap=cap)
+    assert np.allclose([p[q == k].mean() for k in range(5)], [.1, .3, .45, .5, .5]) and (p <= .5 + 1e-12).all()
+    assert p[(q == 1) & saver][0] > p[(q == 1) & ~saver][0]

@@ -10,7 +10,7 @@ import yaml
 
 from .baseline import scf_children, sipp_children, synthetic_children
 from .calibrate import fit_prompt, prompt_by_fifth
-from .engine import Assets, Children, Scenario, by_quintile, factor_tables
+from .engine import QUINTILES, Assets, Children, Scenario, by_quintile, factor_tables, family_flows
 from .fetch import ROOT
 from .markets import deterministic, load_history
 
@@ -89,19 +89,49 @@ def contribution_pattern(cfg: dict, pattern, donors: pd.DataFrame) -> np.ndarray
     return (1 - pattern) + pattern * education_pattern(donors)
 
 
-def with_contributions(sc: Scenario, cfg: dict, donors: pd.DataFrame, pace: float, pattern="education", shifted=0.0,
-                       from_parents=0.0) -> Scenario:
-    """Add family contributions averaging `pace` real dollars per eligible child per year.
+def redirect_share(ch: Children, sc: Scenario, target: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Share of their planned child saving that account holders must redirect to move `target` dollars a year.
 
-    Contributing families are a share of those who hold the account. Up to that ceiling a higher pace means
-    more contributors; beyond it, larger amounts.
+    `target` is per eligible child, by fifth. Returns the share (at most 1) and the dollars actually moved.
+    """
+    claims, plan = family_flows(ch, sc.but(contrib_share=0.0))[0], ch.plan_edu + ch.plan_dep
+    size = np.bincount(ch.quintile, minlength=QUINTILES)
+
+    def moved(share):
+        return np.bincount(ch.quintile, weights=claims * np.minimum(share[ch.quintile] * plan, sc.contribution_limit), minlength=QUINTILES) / size
+
+    if not (target > 0).any():
+        return np.zeros(QUINTILES), np.zeros(QUINTILES)
+    lo, hi = np.zeros(QUINTILES), np.ones(QUINTILES)
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        short = moved(mid) < target
+        lo, hi = np.where(short, mid, lo), np.where(short, hi, mid)
+    share = np.where(target > 0, hi, 0.0)
+    return share, moved(share)
+
+
+def with_contributions(sc: Scenario, cfg: dict, world: "World", pace: float, pattern="education", shifted=0.0, from_parents=0.0) -> Scenario:
+    """Add family money averaging `pace` real dollars a year per eligible child while accounts are open.
+
+    `shifted` is the share meant to come out of the child's other planned saving. Families holding an
+    account redirect the same share of what they planned to save. Where their plans are too small, the rest
+    comes from the parents' own saving and is therefore new to the child. `from_parents` adds to that.
+    Everything else is new saving. Families adding new money are a share of account holders: up to a
+    ceiling a higher pace means more of them, beyond it larger amounts.
     """
     c = cfg["contributions"]
-    per_child = pace * contribution_pattern(cfg, pattern, donors)
+    dollars = pace * contribution_pattern(cfg, pattern, world.donors)
+    shifted, from_parents = by_quintile(shifted), by_quintile(from_parents)
+    if (shifted + from_parents > 1 + 1e-9).any():
+        raise ValueError("shares of contributions taken from other saving add up to more than one")
+    redirect, moved = redirect_share(world.children, sc, shifted * dollars)
+    rest = np.maximum(dollars - moved, 0)
+    own = from_parents * dollars + np.maximum(shifted * dollars - moved, 0)
     ceiling = c["max_share_of_recipients"] * by_quintile(sc.receipt)
-    amount = np.maximum(c["amount_per_contributing_child"], per_child / np.maximum(ceiling, 1e-12))
-    return sc.but(contrib_share=per_child / amount, contrib_amount=amount, contrib_saver_odds=c["saver_odds"], shifted=shifted,
-                  from_parents=from_parents)
+    amount = np.maximum(c["amount_per_contributing_child"], rest / np.maximum(ceiling, 1e-12))
+    return sc.but(contrib_share=rest / amount, contrib_amount=amount, contrib_saver_odds=c["saver_odds"], redirect=redirect,
+                  from_parents=np.clip(np.divide(own, rest, out=np.zeros(QUINTILES), where=rest > 1e-9), 0, 1))
 
 
 def with_employer(sc: Scenario, cfg: dict, coverage: float, graded: bool = True) -> Scenario:

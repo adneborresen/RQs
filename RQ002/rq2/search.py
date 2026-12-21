@@ -4,13 +4,14 @@ Every method starts from the same eight rules and gets 32 attempts in four round
 eight. An attempt is spent when it is proposed. Invalid rules, duplicates and timeouts
 are kept in the archive and count like any other attempt.
 
-    python -m rq2.search gp 1 20          # seeds 1..20 on the development clusters
+    python -m rq2.search gp-mixed 1 20    # seeds 1..20 on the development clusters
     python -m rq2.search random 1 20
-    python -m rq2.search gp 1 5 --suite pilot
+    python -m rq2.search gp-textbook 1 5 --suite pilot
 """
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import random
 import time
@@ -77,10 +78,10 @@ class Run:
         self.save()
         return new
 
-    def spend(self, proposals: list[dict]) -> list[dict]:
+    def spend(self, proposals: list[dict], budget: int = ROUNDS * CHILDREN) -> list[dict]:
         """Evaluate the next round of proposals. The budget cannot be exceeded."""
         spent = len(self.attempts) - len(START)
-        if spent + len(proposals) > ROUNDS * CHILDREN and self.method in STRICT_METHODS:
+        if spent + len(proposals) > budget:
             raise ValueError(f"{self.method}: {spent} attempts spent, {len(proposals)} more do not fit the budget")
         return self._spend(proposals, self.attempts[-1]["round"] + 1)
 
@@ -121,14 +122,11 @@ class Run:
     @classmethod
     def load(cls, path: Path, suite: suites.Suite) -> "Run":
         d = json.loads(Path(path).read_text())
-        if d["suite"]["id"] != suite.id:
-            raise ValueError(f"{path} was scored on another suite or engine ({d['suite']['id']} != {suite.id})")
+        if (d["suite"]["id"], d["suite"]["seed"]) != (suite.id, suite.seed):
+            raise ValueError(f"{path} was scored on another suite, engine or sampling seed ({d['suite']['id']} != {suite.id})")
         run = cls.__new__(cls)
         run.method, run.seed, run.suite, run.path, run.attempts = d["method"], d["seed"], suite, Path(path), d["attempts"]
         return run
-
-
-STRICT_METHODS = {"random", "gp", "llm-guided", "llm-no-feedback"}
 
 
 def dump(body: dict) -> str:
@@ -241,15 +239,27 @@ def search(method: str, seed: int, suite: suites.Suite, path: Path | None, round
     rng = random.Random(f"{method}-{seed}")
     run = Run(method, seed, suite, path)
     for _ in range(rounds):
-        run.spend(GENERATORS[method](run, rng))
+        run.spend(GENERATORS[method](run, rng), rounds * CHILDREN)
     return run
 
 
-def development() -> suites.Suite:
+@functools.cache
+def _development() -> suites.Suite:
     return suites.twitter("development", limit=DEVELOPMENT_READS)
 
 
-SUITES = {"development": development, "pilot": lambda: suites.pilot("development")}
+@functools.cache
+def _pilot() -> suites.Suite:
+    return suites.pilot("development")
+
+
+# What run i is scored on. On real traffic, run i of every method uses sampling seed i, so
+# runs with the same number share the evaluator's randomness and the average over runs is
+# not tied to one draw of samples. The pilot uses seed 1 throughout.
+SUITES: dict[str, Callable[[int], suites.Suite]] = {
+    "development": lambda run: _development().seeded(run),
+    "pilot": lambda run: _pilot(),
+}
 
 
 def main() -> None:
@@ -261,11 +271,10 @@ def main() -> None:
     ap.add_argument("--rounds", type=int, default=ROUNDS)
     ap.add_argument("--out", default=None, help="directory for the archives")
     a = ap.parse_args()
-    suite = SUITES[a.suite]()
     out = Path(a.out) if a.out else ROOT / "results" / a.suite / a.method
     for seed in range(a.first, a.last + 1):
         t = time.time()
-        run = search(a.method, seed, suite, out / f"run-{seed:03d}.json", a.rounds)
+        run = search(a.method, seed, SUITES[a.suite](seed), out / f"run-{seed:03d}.json", a.rounds)
         best = run.distinct()[0]
         print(f"{a.method} {seed}: {best['omr']:.5f}  {best['rule']}  ({time.time() - t:.0f}s)", flush=True)
 

@@ -21,7 +21,7 @@ A policy is given a budget of `B` bytes. Three constants describe its overhead.
 | `R` | bytes charged for each resident object in addition to its payload |
 | `G` | bytes charged for each remembered evicted key ("ghost") |
 
-`C = B - F` is the usable capacity. At any moment
+`C = B - F` is the usable capacity. A budget of `F` bytes or less is an error. At any moment
 
     used = sum over residents of (size + R) + G * (number of ghosts)
 
@@ -135,8 +135,8 @@ Every operand and operator counts as one node. A rule has at most 31 nodes.
   Evict the smallest `H`; among equals, the smallest `last`. On every eviction set
   `L` to the priority of the victim. `H` is computed as
   `L + (1 + hits) * 1000000.0 / size` in double precision (multiply first, then
-  divide, then add). Evictions happen before the incoming object's priority is
-  computed.
+  divide, then add). On a hit, `hits` is increased first, so the current hit counts.
+  Evictions happen before the incoming object's priority is computed.
 * **GDSF-footprint**: identical, with `size` replaced by `f(x) = size + R`.
 * **S3-FIFO**: small queue `S`, main queue `M`, ghost queue `Q`, all FIFO.
   `capS = floor(0.10 * C)`, `capM = C - capS`, `capQ = floor(0.90 * C)`. Queue
@@ -146,7 +146,8 @@ Every operand and operator counts as one node. A rule has at most 31 nodes.
   * On a miss: if the key is in `Q`, remove it from `Q` and mark the request as a
     ghost hit. Then evict until the object fits. Then insert with counter 0: at the
     head of `M` on a ghost hit; otherwise at the head of `S`, except that if nothing
-    has ever been evicted and `size(S) >= capS`, it goes to the head of `M`.
+    has ever been evicted, during this request included, and `size(S) >= capS`, it goes
+    to the head of `M`.
   * One eviction: if `size(M) > capM` or `S` is empty, evict from `M`, else from
     `S`. If that call ends without evicting anything because its queue ran empty,
     the choice is made again.

@@ -3,7 +3,8 @@
 Every policy gets the same total budget `B`. Payload, index, counters, queues,
 sampling structures and records of evicted keys are all paid from it.
 
-    used = F + sum over residents (size + R) + G * ghosts   <=   B      after every request
+    used = sum over residents (size + R) + G * ghosts
+    F + used <= B      after every request
 
 `F = 64` bytes covers the fixed header (pointers, counters, random state, targets).
 
@@ -49,8 +50,9 @@ Sampling itself needs no structure beyond the dense array of residents.
 ## Where the charges lean
 
 When in doubt the baselines get the cheaper number. S3-FIFO and ARC pay 8 bytes per
-ghost, the figure given by the authors of S3-FIFO (4-byte fingerprint, 4-byte time
-stamp), even though exact byte-sized ghost queues need more. LFU's frequency nodes are
+ghost: the authors of S3-FIFO describe a table of 4-byte fingerprints with an insertion
+time stamp (section 4.2 of their paper), and 4 bytes is the smallest practical stamp.
+Exact byte-sized ghost queues need more. LFU's frequency nodes are
 free. Sampled rules pay for the fields that their native implementation really has.
 
 Left out for everyone alike: allocator fragmentation, locks, and expiry times.

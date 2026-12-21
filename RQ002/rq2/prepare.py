@@ -1,7 +1,8 @@
 """Download and convert public traces. Nothing here runs a cache policy.
 
-    python -m rq2.prepare twitter development          # one split
-    python -m rq2.prepare twitter validation --jobs 4
+    python -m rq2.prepare pin                          # record size and ETag of every source file, download nothing
+    python -m rq2.prepare development                  # every source with that split
+    python -m rq2.prepare transfer --source wikimedia metakv
 
 Each trace becomes traces/<source>/<name>.rqt plus a manifest entry with the source
 object, its ETag, what was kept and the checksum of the result.
@@ -18,10 +19,12 @@ import urllib.request
 from pathlib import Path
 
 from . import engine, traces
+from .suite import excluded, trace_name
 
 ROOT = engine.ROOT
 TRACES = ROOT / "traces"
 MANIFEST = ROOT / "data" / "manifest.json"
+PINS = ROOT / "data" / "sources.json"
 BUCKET = "https://cache-datasets.s3.amazonaws.com/"
 
 READS = 5_000_000       # requests kept per trace
@@ -57,47 +60,75 @@ def describe(path: Path) -> dict:
             "budgets": [int(s["prefix_bytes"] * f) for f in FRACTIONS], "stats": s}
 
 
-def kv_log(name: str, key: str, out: Path, fmt: str) -> dict:
-    """Stream a raw key-value log through prep_kv, keeping the first READS reads."""
+# source -> (log format, object key in the bucket); {} is the entry of data/splits.json
+SOURCES = {
+    "twitter": ("twitter", "cache_trace_twitter_memcache/sample10/cluster{}.sort.sample10.zst"),
+    "metakv": ("metakv", "cache_dataset_txt/2022_metaKV/kvcache_{}/kvcache_traces_1.csv.zst"),
+    "wikimedia": ("oracle", "cache_dataset_oracleGeneral/2019_wiki/wiki_{}.oracleGeneral.zst"),
+    "cloudphysics": ("oracle", "cache_dataset_oracleGeneral/2015_cloudphysics/w{:02d}.oracleGeneral.bin.zst"),
+    "metacdn": ("oracle", "cache_dataset_oracleGeneral/2022_metaCDN/meta_{}.oracleGeneral.zst"),
+    "tencentphoto": ("oracle", "cache_dataset_oracleGeneral/2018_tencentPhoto/tencent_photo{}.oracleGeneral.zst"),
+}
+KEPT = {"twitter": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+        "metakv": "reads (GET, GET_LEASE) only, repeated op_count times, sizes repaired, see docs/DATA.md",
+        "oracle": "every record; next_access_vtime skipped; size of the first request to a key"}
+
+
+def pin(splits: dict) -> None:
+    """Fix the identity of every file named in the splits without opening any of them."""
+    todo = {trace_name(s, w): SOURCES[s][1].format(w) for s in SOURCES for ids in splits.get(s, {}).values() for w in ids}
+    with cf.ThreadPoolExecutor(8) as ex:
+        found = dict(zip(todo, ex.map(head, todo.values())))
+    PINS.write_text("{\n" + ",\n".join(f' "{k}": {json.dumps(v)}' for k, v in sorted(found.items())) + "\n}\n")
+    print(f"{len(found)} files, {sum(v['bytes'] for v in found.values()) / 1e9:.0f} GB")
+
+
+def prepare(source: str, which) -> str:
+    """Stream one log through build/prep, keeping the first READS reads."""
+    fmt, pattern = SOURCES[source]
+    name = trace_name(source, which)
+    out = TRACES / source / f"{name}.rqt"
     out.parent.mkdir(parents=True, exist_ok=True)
-    src = head(key)
+    src = head(pattern.format(which))
+    pinned = json.loads(PINS.read_text())[name]
+    if src != pinned:
+        raise RuntimeError(f"{name}: the published file changed: {src} instead of {pinned}")
     t0 = time.time()
     curl = subprocess.Popen(["curl", "-sS", "--retry", "5", src["url"]], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-    conv = subprocess.run([str(engine.BUILD / "prep_kv"), "--format", fmt, "--reads", str(READS), "--max-lines",
+    conv = subprocess.run([str(engine.BUILD / "prep"), "--format", fmt, "--reads", str(READS), "--max-lines",
                            str(MAX_LINES), "--out", str(out)], stdin=curl.stdout, capture_output=True, text=True)
     curl.stdout.close()
     curl.wait()
     if conv.returncode:
         raise RuntimeError(f"{name}: {conv.stderr.strip()}")
     kept = json.loads(conv.stdout)
-    entry = {"source": src, "conversion": {"kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md", **kept},
-             "seconds": round(time.time() - t0, 1)}
+    entry = {"source": src, "conversion": {"kept": KEPT[fmt], **kept}, "seconds": round(time.time() - t0, 1)}
     if kept["reads"] < MIN_READS:
         entry["excluded"] = f"only {kept['reads']} reads in {kept['lines']} lines"
         out.unlink()
     else:
         entry.update(describe(out))
-    return entry
-
-
-def twitter(cluster: int) -> str:
-    name = f"twitter-{cluster:02d}"
-    out = TRACES / "twitter" / f"{name}.rqt"
-    entry = kv_log(name, f"cache_trace_twitter_memcache/sample10/cluster{cluster}.sort.sample10.zst", out, "twitter")
+        if reason := excluded(entry):  # nothing but first-time reads
+            entry["excluded"] = reason
     record(name, entry)
     return f"{name}: {entry.get('excluded') or entry['stats']['requests']} ({entry['seconds']}s)"
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("source", choices=["twitter"])
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("split")
+    ap.add_argument("--source", nargs="*", choices=sorted(SOURCES), default=sorted(SOURCES))
     ap.add_argument("--jobs", type=int, default=4)
     a = ap.parse_args()
     subprocess.run(["make", "-s", "-C", str(ROOT), "all", f"BUILD={engine.BUILD}"], check=True)
-    names = json.loads((ROOT / "data" / "splits.json").read_text())[a.source][a.split]
+    splits = json.loads((ROOT / "data" / "splits.json").read_text())
+    if a.split == "pin":
+        return pin(splits)
+    todo = [(s, w) for s in a.source for w in splits.get(s, {}).get(a.split, [])]
+    if not todo:
+        raise SystemExit(f"no trace has the split {a.split!r}")
     with cf.ThreadPoolExecutor(a.jobs) as ex:
-        for f in cf.as_completed([ex.submit(twitter, c) for c in names]):
+        for f in cf.as_completed([ex.submit(prepare, *t) for t in todo]):
             print(f.result(), flush=True)
 
 

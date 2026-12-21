@@ -4,16 +4,16 @@ CXX ?= g++
 CXXFLAGS ?= -std=c++20 -O3 -march=native -ffp-contract=off -Wall -Wextra -Wshadow -pthread
 
 .PHONY: all engine test clean
-all: engine $(BUILD)/prep_kv
+all: engine $(BUILD)/prep
 engine: $(BUILD)/rqsim
 
 $(BUILD)/rqsim: src/rqsim.cpp src/simulate.hpp src/policies.hpp src/rule.hpp src/common.hpp
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -o $@ src/rqsim.cpp
 
-$(BUILD)/prep_kv: src/prep_kv.cpp src/common.hpp
+$(BUILD)/prep: src/prep.cpp src/common.hpp
 	@mkdir -p $(BUILD)
-	$(CXX) $(CXXFLAGS) -o $@ src/prep_kv.cpp -lzstd
+	$(CXX) $(CXXFLAGS) -o $@ src/prep.cpp -lzstd
 
 test: engine
 	python3 -m pytest -q

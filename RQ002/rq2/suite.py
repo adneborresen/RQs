@@ -5,6 +5,7 @@ memory budgets of a trace, then over the traces of a source, then over sources.
 """
 from __future__ import annotations
 
+import copy
 import dataclasses
 import hashlib
 import json
@@ -101,6 +102,12 @@ class Suite:
                 k, v = json.loads(line)
                 self._memo[k] = v
 
+    def seeded(self, seed: int) -> "Suite":
+        """The same replays with another sampling seed. Shares the memory of finished ones."""
+        other = copy.copy(self)
+        other.seed = seed
+        return other
+
     def describe(self) -> dict:
         """Everything needed to repeat the replays."""
         return {"name": self.name, "id": self.id, "limit": self.limit, "seed": self.seed, "metadata": self.metadata,
@@ -159,9 +166,19 @@ def real(name: str, trace_names: Iterable[str], **kw) -> Suite:
     return Suite(name, cells, **kw)
 
 
-def twitter(split: str, **kw) -> Suite:
-    ids = json.loads(SPLITS.read_text())["twitter"][split]
-    return real(f"twitter/{split}", [f"twitter-{i:02d}" for i in ids], **kw)
+def trace_name(source: str, which: int | str) -> str:
+    return f"{source}-{which:02d}" if isinstance(which, int) else f"{source}-{which}"
+
+
+def split(name: str, sources: Iterable[str] | None = None, **kw) -> Suite:
+    """All traces that data/splits.json assigns to one split, of every source or of some."""
+    table = {k: v for k, v in json.loads(SPLITS.read_text()).items() if isinstance(v, dict)}
+    names = [trace_name(s, w) for s, splits in table.items() if not sources or s in sources for w in splits.get(name, [])]
+    return real(f"{'+'.join(sources) if sources else 'all'}/{name}", names, **kw)
+
+
+def twitter(name: str, **kw) -> Suite:
+    return split(name, ["twitter"], **kw)
 
 
 def pilot(split: str, **kw) -> Suite:

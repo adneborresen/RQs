@@ -1,13 +1,17 @@
-// Turns a raw key-value cache log into a read-only trace. Reads zstd from stdin.
+// Turns a public request log into a read-only trace. Reads zstd from stdin.
 //
-//   curl -s URL | prep_kv --format twitter --reads 5000000 --out cluster12.rqt [--all-ops cluster12.all.rqt]
+//   curl -s URL | prep --format twitter --reads 5000000 --out cluster12.rqt [--all-ops cluster12.all.rqt]
 //
-// Formats (one request per line):
-//   twitter  timestamp,key,key_size,value_size,client,op,ttl
-//   metakv   header line, then named columns; needs key, op, size, key_size
+// Formats:
+//   twitter  one request per line: timestamp,key,key_size,value_size,client,op,ttl
+//   metakv   header line, then named columns; needs key, op, size, key_size. A row with
+//            op_count n stands for n operations within the same second and is repeated.
+//   oracle   libCacheSim's oracleGeneral records {u32 time, u64 key, u32 size, i64 next}.
+//            `next` is the time of the next access. It is skipped here and never stored.
 //
-// What is kept: get and gets only. Writes and deletes are not replayed; they only
-// teach us object sizes. A read that missed in production is logged with an empty
+// What is kept of a key-value log: get and gets only. Writes and deletes are not
+// replayed; they only teach us object sizes. The binary format has no operations, so
+// every record is kept. A read that missed in production is logged with an empty
 // value, so its size is taken, in this order, from
 //   1. the value returned by this very read,
 //   2. the latest earlier value seen for the key,
@@ -49,6 +53,7 @@ struct Record {
   u64 key_size, value_size;
   const char* op;
   std::size_t op_len;
+  u64 count = 1;
 };
 
 u64 number(const char* a, const char* b) {
@@ -99,6 +104,7 @@ class Parser {
         if (name == "op") col_op_ = i;
         if (name == "size") col_size_ = i;
         if (name == "key_size") col_ks_ = i;
+        if (name == "op_count") col_count_ = i;
       }
       RQ_CHECK(col_key_ >= 0 && col_op_ >= 0 && col_size_ >= 0 && col_ks_ >= 0, "header lacks a needed column");
       return false;
@@ -111,10 +117,14 @@ class Parser {
     r.value_size = number(f[std::size_t(col_size_)].first, f[std::size_t(col_size_)].second);
     r.op = f[std::size_t(col_op_)].first;
     r.op_len = std::size_t(f[std::size_t(col_op_)].second - r.op);
+    r.count = 1;
+    if (col_count_ >= 0 && f.size() > std::size_t(col_count_))
+      r.count = number(f[std::size_t(col_count_)].first, f[std::size_t(col_count_)].second);
+    if (r.count == ~0ull || r.count == 0) return false;
     return r.key_size != ~0ull && r.value_size != ~0ull;
   }
   bool metakv_;
-  int col_key_ = -1, col_op_ = -1, col_size_ = -1, col_ks_ = -1;
+  int col_key_ = -1, col_op_ = -1, col_size_ = -1, col_ks_ = -1, col_count_ = -1;
 };
 
 void write_trace(const std::string& path, std::vector<Req>& reqs, u32 n_ids) {
@@ -144,7 +154,7 @@ int main(int argc, char** argv) {
     else die(__FILE__, __LINE__, "unknown option %s", a.c_str());
   }
   RQ_CHECK(!out.empty(), "--out is required");
-  RQ_CHECK(format == "twitter" || format == "metakv", "unknown format");
+  RQ_CHECK(format == "twitter" || format == "metakv" || format == "oracle", "unknown format");
   Parser parser(format == "metakv");
 
   std::unordered_map<u64, KeyState, Mix> keys;
@@ -156,20 +166,10 @@ int main(int argc, char** argv) {
   u64 lines = 0, skipped = 0, prod_miss = 0;
   std::unordered_map<std::string, u64> ops;
 
-  auto handle = [&](const char* a, const char* b) {
-    Record r;
-    if (b > a && b[-1] == '\r') --b;
-    if (!parser.parse(a, b, r)) {
-      ++skipped;
-      return;
-    }
-    ++lines;
-    const std::string op(r.op, r.op_len);
-    ++ops[op];
-    KeyState& k = keys[hash_bytes(r.key, r.key_len)];
-    const bool read = op == "get" || op == "gets" || op == "GET" || op == "GET_LEASE";
-    const u32 with_value = r.value_size ? u32(std::min<u64>(r.key_size + r.value_size, 0xFFFFFFFFull)) : 0;
-    k.key_size = u32(std::max<u64>(1, r.key_size));
+  // One operation. `with_value` is key plus value, or 0 when no value was logged.
+  auto take = [&](u64 hash, u32 key_size, u32 with_value, bool read) {
+    KeyState& k = keys[hash];
+    k.key_size = key_size;
     if (with_value && k.read_id != NIL && !k.pinned) k.pinned = with_value;  // rule 3
     if (read) {
       if (k.read_id == NIL) {
@@ -186,6 +186,33 @@ int main(int argc, char** argv) {
       all.push_back({k.any_id, 0});
     }
   };
+  auto text_line = [&](const char* a, const char* b) {
+    Record r;
+    if (b > a && b[-1] == '\r') --b;
+    if (!parser.parse(a, b, r)) {
+      ++skipped;
+      return;
+    }
+    ++lines;
+    const std::string op(r.op, r.op_len);
+    ops[op] += r.count;
+    const bool read = op == "get" || op == "gets" || op == "GET" || op == "GET_LEASE";
+    const u32 with_value = r.value_size ? u32(std::min<u64>(r.key_size + r.value_size, 0xFFFFFFFFull)) : 0;
+    const u64 hash = hash_bytes(r.key, r.key_len);
+    for (u64 i = 0; i < (read ? r.count : 1) && reads.size() < max_reads; ++i)
+      take(hash, u32(std::max<u64>(1, r.key_size)), with_value, read);
+  };
+  constexpr std::size_t RECORD = 24;
+  auto binary_record = [&](const char* a) {
+    u64 key;
+    u32 size;
+    std::memcpy(&key, a + 4, 8);
+    std::memcpy(&size, a + 12, 4);
+    ++lines;
+    ++ops["record"];
+    key *= 0x9E3779B97F4A7C15ull;  // a bijection, so keys never collide
+    take(key ^ (key >> 32), 1, size, true);
+  };
 
   ZSTD_DStream* ds = ZSTD_createDStream();
   ZSTD_DCtx_setParameter(ds, ZSTD_d_windowLogMax, 31);
@@ -199,21 +226,35 @@ int main(int argc, char** argv) {
       const std::size_t rc = ZSTD_decompressStream(ds, &ob, &ib);
       RQ_CHECK(!ZSTD_isError(rc), "zstd: %s", ZSTD_getErrorName(rc));
       const char *p = buf.data(), *e = p + ob.pos;
+      const auto enough = [&] { return reads.size() >= max_reads || lines >= max_lines; };
       while (p < e && !done) {
-        const char* nl = static_cast<const char*>(std::memchr(p, '\n', std::size_t(e - p)));
-        if (!nl) {
+        // The next unit is a line of text or a fixed-size record; it may span buffers.
+        const char* stop;
+        if (format == "oracle") {
+          const std::size_t need = RECORD - carry.size();
+          stop = std::size_t(e - p) >= need ? p + need : nullptr;
+        } else {
+          stop = static_cast<const char*>(std::memchr(p, '\n', std::size_t(e - p)));
+        }
+        if (!stop) {
           carry.append(p, e);
           break;
         }
-        if (carry.empty()) {
-          handle(p, nl);
-        } else {
-          carry.append(p, nl);
-          handle(carry.data(), carry.data() + carry.size());
-          carry.clear();
+        const char *a = p, *b = stop;
+        if (!carry.empty()) {
+          carry.append(p, stop);
+          a = carry.data();
+          b = a + carry.size();
         }
-        p = nl + 1;
-        done = reads.size() >= max_reads || lines >= max_lines;
+        if (format == "oracle") {
+          binary_record(a);
+          p = stop;
+        } else {
+          text_line(a, b);
+          p = stop + 1;
+        }
+        carry.clear();
+        done = enough();
       }
     }
   }

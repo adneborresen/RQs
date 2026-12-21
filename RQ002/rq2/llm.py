@@ -285,8 +285,8 @@ def run_path(suite_name: str, arm: str, seed: int) -> Path:
     return ROOT / "results" / suite_name / arm / f"run-{seed:03d}.json"
 
 
-def open_run(suite_name: str, arm: str, seed: int, s: suites.Suite) -> search.Run:
-    p = run_path(suite_name, arm, seed)
+def open_run(suite_name: str, arm: str, seed: int) -> search.Run:
+    p, s = run_path(suite_name, arm, seed), search.SUITES[suite_name](seed)
     return search.Run.load(p, s) if p.exists() else search.Run(arm, seed, s, p)
 
 
@@ -296,11 +296,10 @@ def next_prompt(run: search.Run) -> tuple[int, Path]:
 
 
 def cmd_prompts(suite_name: str, arms: list[str], seeds: list[int], workflow: Path | None, effort: str) -> None:
-    s = search.SUITES[suite_name]()
     calls = {}
     for arm in arms:
         for seed in seeds:
-            run = open_run(suite_name, arm, seed, s)
+            run = open_run(suite_name, arm, seed)
             round_, path = next_prompt(run)
             if round_ > search.ROUNDS:
                 print(f"{arm} {seed}: finished")
@@ -349,10 +348,9 @@ def record(run: search.Run, answer: dict, call: dict) -> list[dict]:
 
 
 def cmd_record(suite_name: str, answers: Path) -> None:
-    s = search.SUITES[suite_name]()
     for key, x in sorted(json.loads(answers.read_text()).items()):
         arm, seed, round_ = key.split("/")
-        run = open_run(suite_name, arm, int(seed), s)
+        run = open_run(suite_name, arm, int(seed))
         expected, _ = next_prompt(run)
         if expected != int(round_):
             print(f"{key}: already recorded")

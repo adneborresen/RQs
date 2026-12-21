@@ -35,6 +35,7 @@ def by_fifth_table(name: str, r: Result) -> pd.DataFrame:
         "gain_in_family_wealth": r.family[0],
         "share_invested_no_program": r.invested_before,
         "share_invested": r.invested,
+        "cut_per_recipient": r.ledger["displaced"] / np.maximum(r.receives, 1e-12),
         **{f"part_{k}": v[0] for k, v in r.parts.items()},
     })
 
@@ -50,6 +51,7 @@ def summary_row(name: str, r: Result, **extra) -> dict:
         "receipt_lowest": r.receives[0], "receipt_highest": r.receives[-1], "receipt_mean": r.receives.mean(),
         "federal_deposit_per_child": r.federal_nominal.mean(),
         "cut_per_top_recipient": r.ledger["displaced"][-1] / max(r.receives[-1], 1e-12),
+        "cut_per_dollar_of_deposit": r.ledger["displaced"].sum() / max(r.ledger["federal_real"].sum(), 1e-12),
         "contributions_per_child_year": yearly("family_total"), "of_which_moved_from_child_accounts": yearly("family_redirected"),
         "of_which_from_parents_saving": yearly("family_from_parents"),
     }
@@ -194,13 +196,15 @@ def saving_grid(cfg: dict, world: World) -> pd.DataFrame:
 def levers(cfg: dict, world: World) -> pd.DataFrame:
     """How far each lever moves the dollar gap, one at a time from the central deposit-only case."""
     now = current_design(cfg)
-    r, claims = run(world, now), now.receipt[-1]
+    r, claims = run(world, now), now.receipt
     change = lambda sc: run(world, sc).gap_change[0] - r.gap_change[0]
     redirect, _ = redirect_share(world.children, now, np.array([0, 0, 0, 0, 10.0]))
     cut = run(world, now.but(displacement=with_top(0.0, 0.5)))
     rows = [("receipt gap", "10 points wider", 10, 0.10 * r.gain[0, -1] / r.receives[-1]),
             ("new family money, highest fifth", "$10 more a year per child", 10,
-             change(now.but(contrib_share=with_top(0.0, claims), contrib_amount=10 / claims))),
+             change(now.but(contrib_share=with_top(0.0, claims[-1]), contrib_amount=10 / claims[-1]))),
+            ("new family money, lowest fifth", "$10 more a year per child", 10,
+             change(now.but(contrib_share=[claims[0], 0, 0, 0, 0], contrib_amount=10 / claims[0]))),
             ("family money moved from 529s, highest fifth", "$10 more a year per child", 10, change(now.but(redirect=redirect))),
             ("other child saving, highest fifth", "$100 less per recipient, once", 100,
              100 * (cut.gap_change[0] - r.gap_change[0]) / (cut.ledger["displaced"][-1] / cut.receives[-1]))]

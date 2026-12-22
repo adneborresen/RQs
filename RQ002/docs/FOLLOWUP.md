@@ -48,3 +48,13 @@ The second version of E and prediction 7 were added at 12:29 UTC, again before a
 request as 1/3; the grid had 1/2 and 1. On the test traffic of the extension this version has 1.9% fewer misses than GDSF, the one from the grid 1.5%.
 
 A prediction that fails is reported in the README like one that holds. No rule is changed after these tests.
+
+## What came of them
+
+Added after the replays, which ended at 15:08 UTC on the same day. All seven predictions held, in all 15 parts; the table is at the end of `results/followup/report.md`.
+Two of them held by a hair: the program has 0.98% fewer misses than the control (predicted: less than 1%), and the joint interval of prediction 6 ends at
+0.04% fewer misses. `tests/test_recheck.py` recomputes the intervals with a second analysis program.
+
+One more look, not planned: in the first test the six guided runs that measure an object's absence on the clock `L` had 0.9% fewer misses on CloudPhysics
+than the other fourteen (p = 0.13) and none fewer on Twitter. Here it is the same: 0.8% on CloudPhysics (p = 0.09), 0.0% on Twitter. The clock may help on
+disk traffic; twenty runs are too few to tell.

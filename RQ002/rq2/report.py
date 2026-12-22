@@ -70,7 +70,7 @@ PRICE = (4.0, 20.0)  # list price of the model in dollars per million input and 
 class Scores:
     """Miss ratios per trace, averaged over sampling seeds and memory budgets."""
 
-    def __init__(self, study: str):
+    def __init__(self, tests: list[dict]):
         self.traces: list[str] = []
         self.sources: list[str] = []
         self.budgets: list[int] = []  # number of budgets per trace
@@ -79,8 +79,8 @@ class Scores:
         self.single: dict[str, list[float]] = {}  # label -> per trace OMR with the one sampling seed that the runs' finalists use
         self.runs: dict[str, dict[int, list[float]]] = {}  # method -> run -> per trace OMR
         self.policy: dict[str, tuple[str, str]] = {}
-        for t in LAYOUT[study].tests:
-            self._add(json.loads((ROOT / "results" / study / "test" / f"{t}.json").read_text()))
+        for t in tests:
+            self._add(t)
         self.source = np.array(self.sources)
 
     def _add(self, d: dict) -> None:
@@ -125,6 +125,11 @@ class Scores:
     def run_means(self, method: str, sources=None, runs=None) -> np.ndarray:
         m = self.matrix(method, runs)
         return np.mean([m[:, self.source == s].mean(axis=1) for s in sources or self.names()], axis=0)
+
+
+def stored(study: str) -> Scores:
+    """The one test of a study."""
+    return Scores([json.loads((ROOT / "results" / study / "test" / f"{t}.json").read_text()) for t in LAYOUT[study].tests])
 
 
 def pct(x: float, digits: int = 2) -> str:
@@ -573,7 +578,7 @@ def predictions(archives: list[dict]) -> str:
 # ------------------------------------------------------------------ the report
 def build(study: str) -> str:
     frozen, layout = json.loads(select.frozen_path(study).read_text()), LAYOUT[study]
-    s = Scores(study)
+    s = stored(study)
     out_dir = ROOT / "results" / study
     figures = out_dir / "figures"
     figures.mkdir(parents=True, exist_ok=True)

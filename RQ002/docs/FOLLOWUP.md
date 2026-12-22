@@ -1,0 +1,40 @@
+# Follow-up tests: each study's finding on the other study's test traffic
+
+Written on 2026-12-22 at 12:10 UTC. Both tests had been opened by then, but nothing named here had been replayed on the traffic
+named here, with one exception: a trial of `rq2/sensitivity.py` ten minutes earlier had run the extension's program on two of the 19
+Twitter clusters, 02 and 03. There it had 10.4% fewer misses than GDSF. Results are therefore given without these two as well.
+`python -m rq2.followup` runs the tests and writes `results/followup/`.
+
+## Why
+
+1. **The extension was tested on 40 systems** (and 5 traces for description). The test traffic of the main study is as new to its program:
+   the program was written and committed at 00:35 UTC, the first of these traces was downloaded at 07:22. What is not new: this project knew how the established policies do on that traffic
+   when it froze the extension's finalists at 08:37. The choice among them used validation traffic only.
+2. **"The rule of the main study does not need its hit count" was noticed after the test**, in a table with 16 variants. The test
+   traffic of the extension is new to that variant.
+3. **The program got two simpler versions after the test.** The traffic of the main study is new to them, too.
+
+## What is compared
+
+Budgets, metadata charges, warm-up, averages, bootstrap and tests are those of the plans. Confirmatory sources are Twitter and
+CloudPhysics with equal weight, the others are described.
+
+| | traffic | comparison |
+|---|---|---|
+| A | main study: 19 Twitter clusters, 30 CloudPhysics machines; 3 Wikimedia, 3 Meta key-value traces | frozen program of the extension against GDSF |
+| B | the same | the frozen control without a language model, and the two simpler programs, against GDSF and against the program |
+| C | the same | finalists of the 20 LLM-guided runs against those of the 20 runs of genetic programming, paired; and against their own first eight attempts |
+| D | extension: 10 Twitter clusters, 30 CloudPhysics machines; 3 Meta CDN, 2 Tencent photo traces | main study's rule without the count, `age * (size + 30) / (3 * (res - age) / age + 0.1)`, against the full rule; five sampling seeds; metadata charged and free |
+
+## Predictions
+
+1. A: the program has 1.5 to 4.5% fewer misses than GDSF, with an interval above zero, and wins on at least 44 of the 49 systems. Its
+   miss ratio on Wikimedia and on Meta key-value is at most 1 point above that of GDSF.
+2. B: the control beats GDSF with an interval above zero, and the program has less than 1% fewer misses than the control. The
+   first simpler program is within 1% of the program.
+3. C: on Twitter the guided finalists have 0.5 to 2% fewer misses than those of genetic programming, p < 0.05. The first eight
+   attempts are as good as all 32 (difference below 0.5%). At least 18 of the 20 guided finalists beat GDSF.
+4. D: the two rules are equivalent, that is, the interval lies within plus and minus 1%, and the one without the count is not the worse one
+   in the point estimate. With free metadata the difference is closer to zero, because leaving the count out saves 4 bytes per object.
+
+A prediction that fails is reported in the README like one that holds. No rule is changed after these tests.

@@ -43,8 +43,15 @@ Reserve traces are kept closed for the extension.
 
 A trace is excluded, from its request counts alone, if fewer than 500,000 reads turn up in
 its first 60,000,000 log lines, or if at least 95% of the scored reads are first-time
-reads, because no cache can do anything there. In development this removes cluster 32, where
-no key is ever read twice.
+reads, because no cache can do anything there. The rule removes seven Twitter clusters and no other trace:
+
+| part | clusters removed | reason |
+|---|---|---|
+| development | 32 | no key is ever read twice |
+| validation | 21 | writes only |
+| test of the main study | 10, 39 | at least 99.9% first-time reads |
+| test of the main study | 15 | 59,107 reads in 60 million lines |
+| test of the extension | 31, 38 | no key is ever read twice |
 
 ## From logs to a read-only replay
 

@@ -155,7 +155,7 @@ def with_and_without(study: str, tests, points, parse) -> str:
     frozen = json.loads(select.frozen_path(study).read_text())["runs"]["llm-guided"]
     runs = sorted(map(int, frozen))
     validation = 100 * np.array([frozen[str(r)]["validation"] for r in runs])
-    test = 100 * report.Scores(study).run_means("llm-guided", report.LAYOUT[study].outcome)
+    test = 100 * report.stored(study).run_means("llm-guided", report.LAYOUT[study].outcome)
     rows = []
     for text, holds in tests:
         w = np.array([has(parse(frozen[str(r)]["rule"]), holds, points) for r in runs])

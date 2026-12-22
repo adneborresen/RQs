@@ -139,6 +139,13 @@ place of 10 (section 2.3, equation 2). Claim 3 of the patent by Sadok et al. mul
 evolved rules are that formula times the size, as in LRU-SP, with other constants. The session that wrote this page compared both formulas
 with the documents. `results/development/mechanisms.md` counts how many runs arrived there.
 
+**The same rule without a hit count.** On unseen traffic the main study's rule does no worse if `min(hits, 3 * (res - age) / age)`
+is replaced by `3 * (res - age) / age` alone, the time from admission to the last hit over the time since then
+(`results/development/ablation-test.md`). The nearest relative found so far is a predictor for processor caches:
+[Hu, Kaxiras and Martonosi (2002)](https://doi.org/10.1109/ISCA.2002.1003579) call a block dead once its generation has lasted twice
+as long as the live time of its previous generation, where live time is the time from loading the block to its last access. It uses the live time of the generation
+before, gives a yes or no, and serves prefetching.
+
 **Extension: a close relative.** The best guided run found `priority: max(prev, clock + (min(hits, c * gap * clock / now * size) + 2) / size)`.
 The count is limited to a multiple of what the object needs to survive one more gap like its last one, so a burst earns
 little. An agent looked for it in about 80 papers, patents and code bases.

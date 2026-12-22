@@ -8,6 +8,7 @@ Repeats candidate against comparator, one sampling seed, when
 * the memory budget is 0.3% or 30% of the bytes seen in the warm-up, sizes that no search used,
 * metadata costs nothing (every policy may fill the whole budget with payload),
 * sampled policies look at 16, 32 or 64 residents instead of 8,
+* GDSF inserts a new object before it looks for a victim, as in the current libCacheSim, so that it can refuse objects,
 * the Twitter test clusters come from the published binary files, phantom sizes included,
 * all operations of the raw Twitter logs count as requests, not only the reads.
 
@@ -31,6 +32,7 @@ ROOT = engine.ROOT
 SEED = final.SEEDS[0]
 SAMPLES = (16, 32, 64)
 OTHER_BUDGETS = (0.003, 0.3)
+REFUSING = engine.Policy("GDSF, inserts first", "gdsf", "insert_first")
 
 
 def traffic(study: str) -> dict[str, tuple]:
@@ -97,6 +99,9 @@ def main() -> None:
         rows.append(line(name, sources, scores, replay(registered, policies) if registered else None, "candidate", base))
         print(rows[-1], flush=True)
         if name == "as registered":
+            raw[REFUSING.name] = replay(s, {REFUSING.name: REFUSING})
+            rows.append(line("GDSF inserts before it evicts", sources, scores | raw[REFUSING.name], scores | {REFUSING.name: scores[base]}, "candidate", REFUSING.name))
+            print(rows[-1], flush=True)
             for k in SAMPLES:  # everything that samples looks at k residents; the other policies stay as they are
                 more = {p: engine.Policy(p, "rule", f"{k}|{q.args.split('|')[1]}") for p, q in policies.items() if q.kind == "rule"}
                 if study == "extension":

@@ -18,6 +18,10 @@ The published relatives (`docs/RELATIVES.md`) have a third reference, `tests/ref
 written by an AI agent from the text alone. 3,240 random cases agree in every eviction; the test
 suite repeats 240 of them.
 
+So does the rule that the PolicySmith paper prints (`tests/reference_policysmith.py`). The agent found one place where the
+text could be read in two ways, the rounding of `0.7 * n`; the text now settles it. 300 random cases and three
+sequences that separate two readings agree.
+
 ## Checks against libCacheSim
 
 Two builds were compared with this engine: the cacheMon repository named in the brief
@@ -68,8 +72,8 @@ object that was found among the ghosts.
 **The two builds disagree about GDSF.** Upstream inserts the new object before it
 looks for a victim, so an object can be evicted by its own insertion. That is a form
 of admission control. The snapshot evicts first. The brief asks to keep selective
-admission separate, so the evict-first version is the baseline and the other one is
-reported next to it.
+admission separate, so the evict-first version is the baseline. The other one is compared with the
+finalists in `results/development/sensitivity.md` and `results/extension/sensitivity.md`.
 
 **The two builds disagree about S3-FIFO** while the cache fills for the first time:
 upstream puts new objects into the main queue once the small queue is full. Both

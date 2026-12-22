@@ -17,7 +17,7 @@ def test_report_agrees_with_an_independent_analysis(study):
     layout = report.LAYOUT[study]
     if not all((engine.ROOT / "results" / study / "test" / f"{t}.json").exists() for t in layout.tests):
         pytest.skip("the test traffic has not been opened yet")
-    other, s = independent.recheck(engine.ROOT, study), report.Scores(study)
+    other, s = independent.recheck(engine.ROOT, study), report.stored(study)
     frozen = json.loads(select.frozen_path(study).read_text())
     assert not other["problems in the files"]
     for what in ("OMR", "BMR"):

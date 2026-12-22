@@ -187,6 +187,14 @@ Made before any validation score was computed and before any reserve trace was d
 * **The CPU limit** is measured as described in the changes of `docs/PREREGISTRATION.md`, on the 12 reserve
   clusters of Twitter.
 
-After the test: the variants of the candidate were also replayed on the opened test traffic (`results/extension/ablation-test.md`). The same
-holds as in the main study, see "Changes after the test" in `docs/PREREGISTRATION.md`. The rule of the PolicySmith paper was added as
-one more relative (`docs/RELATIVES.md`).
+### Changes after the test
+
+Nothing here changed a rule, a finalist or a decision.
+
+* **2026-12-22, explanation on test traffic.** The variants of the candidate were also replayed on the opened test traffic
+  (`results/extension/ablation-test.md`). The same holds as in the main study, see "Changes after the test" in `docs/PREREGISTRATION.md`.
+* **2026-12-22, two more relatives.** The rule of the PolicySmith paper (`results/extension/policysmith.md`), and GDSP with the paper's own value for a
+  first request, which the grid had missed (`results/extension/gdsp-first-request.md`).
+* **2026-12-22, follow-up tests** on the other study's test traffic, with a plan and predictions of their own: `docs/FOLLOWUP.md`.
+* **2026-12-22, sensitivity checks** (`results/extension/sensitivity.md`): other memory budgets, free metadata, GDSF that may refuse objects, the published
+  binary Twitter files, all operations instead of reads.

@@ -58,8 +58,25 @@ study's rule with 8 objects, one sampling seed.
 11. With blocks, where all sizes are equal, the program has fewer misses than GDSF and LRU, but not than the better one of S3-FIFO and ARC. That was the result with equal sizes for whole
     addresses, too.
 
+## C. Reads and writes share the cache, but only read misses count
+
+*Added at 23:40 UTC on 2026-12-22, when all new volumes and some of the old logs had been converted, but nothing had been replayed.*
+
+Parts A and B keep writes out of the cache. Many caches in front of a disk let them in, and then a missed read costs a disk access that a missed write does not. So the first 5 million requests
+of every log, reads and writes, go through the cache as in the first three tests, and only the misses of reads count, as a share of all reads. For the new volumes and for the disk logs of the
+earlier tests, if at least 500,000 of these requests are reads. The main simulator cannot tell the two apart; the [second one](REFERENCE_CHECKS.md) can, so the policies are the five that it
+has: program, control, GDSP, GDSF, LRU. This decides nothing either.
+
+**Predictions.**
+
+12. On the new volumes the program has fewer read misses than GDSF, with an interval above zero.
+13. The same holds on the old logs, average of CloudPhysics, Alibaba and Tencent.
+14. On the same logs the lead is smaller for reads than for all requests, in both groups.
+
 ## What was known when this was written
 
 The headers of the 180 disk logs of the earlier tests. Eight of these logs had been converted to try the converter (CloudPhysics 9, 35, 55, 75, Alibaba 5 and 672, Tencent 10947, MSR
-hm_0): in their first 5 million requests 30, 3, 93, 23, 0.1, 0, 2 and 36% were reads, and on CloudPhysics 1 to 16% of the requests had another number of blocks than the first one to their address. No policy had been
-replayed in any of the new readings. Of the new volumes we knew the names and the sizes of the files.
+hm_0): in their first 5 million requests 30, 3, 93, 23, 0.1, 0, 2 and 36% were reads, and on CloudPhysics 1 to 16% of the requests had another number of blocks than the first one to their
+address. No policy had been replayed in any of the new readings. Of the new volumes we knew the names and the sizes of the files. *Added after the draw:* one of them, Tencent 1351,
+appears in a paper on [3L-Cache](https://www.usenix.org/conference/fast25/presentation/zhou-wenbin) that an agent had opened, with the CPU time and the byte misses of a learned policy;
+nothing there concerns GDSF or a policy of ours.

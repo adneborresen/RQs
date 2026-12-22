@@ -102,6 +102,15 @@ let the last digit of a floating-point number break a tie. The project was wrong
 showed wording in the plan that could be read in two ways; it is now stated among the changes of the plan.
 
 `python scripts/recheck.py .` recomputes the main results of both studies from the raw counts, and
-`tests/test_recheck.py` compares them with the report.
+`tests/test_recheck.py` compares them with the report. That test also lets the same program recount the second and the third test: the program and the main
+study's rule against their rivals, and the finalists of guided search against those of genetic programming.
 
 `tests/test_readme.py` holds the tables and the most important sentences of the README and of [RESULTS.md](RESULTS.md) against the same raw counts.
+
+## Where the running times and sizes in the README come from
+
+* `make pilot`, 2 minutes: 72 s measured in a fresh clone on the machine of this project, with four cores (Intel Xeon, 2.1 GHz).
+* `make finalists`, 4 hours: the CPU times of all its replays, stored when they ran, add up to 15.1 hours. That is 3.8 hours on four cores.
+* 7.5 GB to download: an estimate. For each of its 105 logs we took the compressed bytes per line from the first 3 MB of the file, times the number of lines read.
+* 4 GB of disk: the converted traces of its three splits take 4.0 GB. The third test needs another 4.1 GB and 7.8 hours of CPU time.
+

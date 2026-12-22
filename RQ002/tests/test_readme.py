@@ -19,7 +19,7 @@ LEADERBOARDS = {
         "GDSF (1998)": "GDSF", "frozen rule of the LLM": "candidate", "control: LRU-SP with two added constants, best of 40 settings": "tuned LRU-SP", "LRU-SP (2000)": "LRU-SP",
         "S3-FIFO (2023)": "S3-FIFO", "ARC (2003)": "ARC", "SIEVE (2024)": "SIEVE", "LRU": "LRU", "LRU among eight random objects": "Sampled LRU"}),
     "extension": ("**Extension** ([all policies]", ("twitter", "cloudphysics", "metacdn", "tencentphoto"), {
-        "frozen program of the LLM": "candidate", "control: the model's ideas in simpler form, best of 40 settings": "tuned GDSF with a capped count and ghosts",
+        "frozen program of the project's AI": "candidate", "control: the model's ideas in simpler form, best of 40 settings": "tuned GDSF with a capped count and ghosts",
         "GDSP (2000), first request as in the paper": "GDSP, first request as in the paper", "best program of genetic programming": "best of gp", "GDSF (1998)": "GDSF",
         "frozen rule of the main study": "candidate of the main study", "S3-FIFO (2023)": "S3-FIFO", "ARC (2003)": "ARC", "SIEVE (2024)": "SIEVE", "LRU": "LRU"})}
 
@@ -144,10 +144,27 @@ def test_ablations(study):
 
 def test_parts_of_the_program():
     listed = {v["what"]: v["candidate_saves"] for v in json.loads((ROOT / "results/extension/ablation-test.json").read_text())}
+    s = report.Scores([json.loads((third.OUT / "raw" / "parts.json").read_text())])
+    lead = lambda other: [100 * x for x in (lambda i: (i.value, i.low, i.high))(followup.fewer(s, third.PROGRAM, other, sources=third.DECIDE))]  # noqa: E731
     table = rows("| part of the program |")
     assert len(table) == len(PARTS)
-    for part, saved, _ in table:
-        agree(saved, *(100 * x for x in listed[next(long for short, long in PARTS.items() if part.startswith(short))]))
+    for part, saved, later, _ in table:
+        without = next(long for short, long in PARTS.items() if part.startswith(short))
+        agree(saved, *(100 * x for x in listed[without]))
+        agree(later, *lead(without))
+    prose = " ".join(both_texts().split())
+    base = json.loads((third.OUT / "raw" / "counts.json").read_text())["policies"][third.BASE]
+    counts = json.loads((third.OUT / "raw" / "parts.json").read_text())
+    counts["policies"][third.BASE] = base
+    both = report.Scores([counts])
+    for pattern, values in {
+        r"The memory of evicted objects is worth more there, (.*?), and the fine": lead("no memory of evicted objects"),
+        r"The hard limit is again (\S+)% better than the smooth one": [-lead("credit with a hard limit of 17")[0]],
+        r"with it the program would have had (\S+)% fewer misses than GDSF": [100 * followup.fewer(both, "credit with a hard limit of 17", third.BASE, sources=third.DECIDE).value],
+    }.items():
+        found = re.findall(pattern, prose)
+        assert len(found) == 1, pattern
+        agree(found[0], *values)
 
 
 def test_times():
@@ -214,16 +231,14 @@ def test_second_test():
         r"Over both tests the program has (.*?) of 89 systems\. Its worst result is (.*?)% more":
             [*against(base, both), won(both), 100 * (both.per_trace(program) / both.per_trace(base) - 1).max()],
         r"The best of the 20 separate LLM-guided runs comes out the same: (.*?\])": percent(followup.fewer(both, vote, base)),
-        r"that did best on validation traffic saves (.*?)% in the first two tests together": [100 * followup.fewer(both, vote, base).value],
+        r"as judged by validation traffic, does as well: it saves (\S+)% in the first two tests together": [100 * followup.fewer(both, vote, base).value],
         r"The median run saves (.*?) and \S+% in the three tests": [median(report.Scores([first])), median(second)],
-        r"to save requests, not bytes\.\*\* In the first two tests together it misses (.*?) than ARC": [fewer_bytes(base), -fewer_bytes("S3-FIFO"), -fewer_bytes("ARC")],
-        r"That is the extension: (.*?)\. On Twitter it is only just certain, (.*?)%, and": [-100 * joint.difference["runs"].value, 29, (joint.d < 0).sum(), len(joint.d), -100 * disks["runs"].value, 60,
+        r"In the first two tests together it misses (.*?) than ARC": [fewer_bytes(base), -fewer_bytes("S3-FIFO"), -fewer_bytes("ARC")],
+        r"That is the extension: (.*?)\. On Twitter it is borderline, (.*?)%, and": [-100 * joint.difference["runs"].value, 29, (joint.d < 0).sum(), len(joint.d), -100 * disks["runs"].value, 60,
                                                                                          -100 * disks["both"].high, -100 * disks["both"].low, -100 * joint.difference["both"].high, -100 * joint.difference["both"].low],
         r"1\.0% fewer in the second test \[(.*?)\]": against(followup.CONTROL)[1:],
         r"It saves (\S+)% in the first two tests together \[(.*?)\]": percent(followup.fewer(both, followup.CONTROL, base)),
         r"beforehand, confirm it: (\S+)% on 49 systems \((.*?)%\)": against(base),
-        r"remembers evicted objects, saves (.*?)% in the first two tests": [100 * followup.fewer(both, followup.PAPER, base).value],
-        r"The program's lead over it is (.*?)\)": against(followup.PAPER, both),
         r"without them the program's lead is (.*?)%": [100 * followup.fewer(report.Scores(followup.without(raw("twitter", "transfer"), followup.SEEN)), program, base).value],
     }.items():
         found = re.findall(pattern, prose)
@@ -263,6 +278,7 @@ def test_third_test():
         signed(against_gdsp, followup.fewer(x, program, third.PAPER, sources=sources))
         keep = np.isin(x.source, sources)
         agree(wins.replace(" of", ""), int((x.per_trace(program) < x.per_trace(base))[keep].sum()), int(keep.sum()))
+    tests = [(first, BOTH), (second, BOTH), (s, three)]
     in_two = lambda label: sum(int((x.per_trace(label) < x.per_trace(base))[np.isin(x.source, BOTH)].sum()) for x in (first, second))  # noqa: E731
     gp = report.compare(s, ("gp",), three)["gp"]
     guided = 1 - s.run_means("llm-guided", three) / s.mean(base, three)
@@ -272,12 +288,13 @@ def test_third_test():
     prose = " ".join(both_texts().split())
     bytes_in_third = [100 * stats.improvement(s.by_source(program, three, "bmr"), s.by_source(other, three, "bmr")).value for other in (base, "S3-FIFO", "ARC")]
     for pattern, values in {
-        r"In the third it misses (\S+)% fewer than GDSF, (\S+)% more than S3-FIFO and (\S+)% more than ARC": [bytes_in_third[0], -bytes_in_third[1], -bytes_in_third[2]],
+        r"in the third (\S+)% fewer than GDSF, (\S+)% more than S3-FIFO and (\S+)% more than ARC": [bytes_in_third[0], -bytes_in_third[1], -bytes_in_third[2]],
+        r"evicted objects, saves (.*?)% in the three tests": [100 * followup.fewer(x, third.PAPER, base, sources=q).value for x, q in tests],
+        r"The program's lead over it is (.*?)%\.": [100 * followup.fewer(x, program, third.PAPER, sources=q).value for x, q in tests],
+        r"at worst it has (\S+)% more misses": [100 * max((x.per_trace(third.CONTROL) / x.per_trace(base) - 1)[np.isin(x.source, q)].max() for x, q in tests)],
         r"confirm it: 3\.1% on 49 systems \([^)]*\) and (.*?) systems whose disk logs nobody here had opened \((.*?)%\)": [lead(program)[0], 104, *lead(program)[1:]],
         r"In the three tests it wins on (.*?) systems": [in_two(program) + won(program), 89 + 104],
-        r"evicted objects, saves 1\.8% in the first two tests together and (.*?)% in the third": lead(third.PAPER)[:1],
-        r"The program's lead over it is 1\.3% \([^)]*\) and (.*?)%\)": lead(program, third.PAPER),
-        r"traffic saves 3\.0% in the first two tests together and (.*?)% in the third": lead("preferred")[:1],
+        r"it saves 3\.0% in the first two tests together and (\S+)% in the third": lead("preferred")[:1],
         r"The median run saves \S+ \S+ and (\S+)% in the three tests": [100 * float(np.median(guided))],
         r"In the third test it is (.*?) pairs": [*in_words, 20],
         r"in the second test \[0\.6, 1\.4\] and (\S+)% fewer in the third \[(.*?)\]": lead(program, third.CONTROL),
@@ -319,9 +336,14 @@ def test_worst_regression():
     worst = lambda s, label: max(zip(s.per_trace(label) / s.per_trace("GDSF"), s.traces))[1]  # noqa: E731
     rule = "candidate of the main study"
     assert (worst(main, "candidate"), worst(ext, rule), worst(ext, "candidate")) == ("cloudphysics-75", "twitter-53", "twitter-09")
-    single = [max(at_one_size(main, "candidate"), at_one_size(ext, rule)), max(at_one_size(ext, "candidate"), at_one_size(second, "candidate"))]
-    agree(row, more(main, "candidate", "cloudphysics-75"), 75, points(main, "candidate", "wikimedia"), more(ext, rule, "twitter-53"), 53, points(ext, rule, "metacdn"),
-          more(ext, "candidate", "twitter-09"), 9, single[0][0], int(single[0][1].rsplit("-", 1)[1]), single[1][0], int(single[1][1].rsplit("-", 1)[1]))
+    disks, eight = report.Scores([json.loads((third.OUT / "raw" / "counts.json").read_text())]), third.RULE.format(8)
+    assert more(disks, eight, "cloudphysics-35") > max(more(main, "candidate", "cloudphysics-75"), more(ext, rule, "twitter-53"))
+    assert worst(disks, eight) in ("cloudphysics-35", "msr-prxy_0") and round(more(disks, eight, "msr-prxy_0")) == round(more(disks, eight, "cloudphysics-35"))
+    assert points(ext, rule, "metacdn") > max(points(s, x, n) for s, x in ((main, "candidate"), (disks, eight)) for n in s.names())
+    single = [max(at_one_size(main, "candidate"), at_one_size(ext, rule), at_one_size(disks, eight)), max(at_one_size(s, "candidate") for s in (ext, second, disks))]
+    assert single[0][1] == "msr-prxy_0" and more(ext, "candidate", "twitter-09") == max(100 * (s.per_trace("candidate") / s.per_trace("GDSF") - 1).max() for s in (ext, second, disks))
+    agree(row.replace("prxy_0", ""), more(disks, eight, "cloudphysics-35"), 35, points(ext, rule, "metacdn"), more(main, "candidate", "cloudphysics-75"), 75, points(main, "candidate", "wikimedia"),
+          more(ext, "candidate", "twitter-09"), 9, single[0][0], single[1][0], int(single[1][1].rsplit("-", 1)[1]))
 
 
 def test_other_assumptions():
@@ -386,10 +408,10 @@ def test_times_not_asked_for():
     """The control, and all of it on CloudPhysics."""
     twitter, disks = (json.loads((ROOT / f"results/extension/native-reserve{w}-variants.json").read_text())["timings"] for w in ("", "-cloudphysics"))
     prose = " ".join(both_texts().split())
-    found = re.findall(r"It takes (\S+) times the CPU time of GDSF\.", prose)
+    found = re.findall(r"It takes (\S+) times the CPU time of GDSF, the full program (\S+) in the same measurement", prose)
     assert len(found) == 1
-    for timings in (twitter, disks):
-        agree(found[0], report.cpu_ratio(timings, "control", "GDSF"))
+    agree(" ".join(found[0]), report.cpu_ratio(twitter, "control", "GDSF"), report.cpu_ratio(twitter, "candidate", "GDSF"))
+    agree(found[0][0], report.cpu_ratio(disks, "control", "GDSF"))
     single = [report.cpu_ratio([r for r in disks if r["trace"] == t], "candidate", "GDSF") for t in dict.fromkeys(r["trace"] for r in disks)]
     found = re.findall(r"it takes \[(\S+) times as much\]\(\S+\), on (\d+) of them more than 1\.25", prose)
     assert len(found) == 1

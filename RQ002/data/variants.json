@@ -54,7 +54,7 @@
   },
   {
    "what": "LRU-SP, constants tuned on 40 settings",
-   "rule": "age * (size + 100) / (hits + 0.5)"
+   "rule": "age * (size + 32) / (hits + 0.2)"
   },
   {
    "what": "the patent's formula (2011) per byte",
@@ -63,6 +63,10 @@
   {
    "what": "GDSF, the comparator",
    "rule": "GDSF"
+  },
+  {
+   "what": "best rule of the runs in which GP continued the model's first batch",
+   "rule": "age * (size + 3290) / (res + 1.7)"
   }
  ],
  "extension": [

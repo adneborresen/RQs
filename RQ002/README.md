@@ -89,8 +89,9 @@ independent systems. With all four sources weighted equally, the frozen rule has
 | SIEVE (2024) | 52.3 | 7.1% more [4.6, 9.8] | 41.0 | 63.7 | 69.7 | 38.3 |
 | LRU | 54.0 | 10.5% more [7.9, 13.3] | 42.5 | 65.6 | 77.6 | 40.9 |
 
-LRU that looks at only eight randomly drawn objects, as the LLM's rule does, has as many misses as full LRU. So the lead over LRU comes from
-the formula, not from the sampling.
+One established policy did better than the opponent on the test, by a hair: GDSF that counts its bookkeeping as part of an object's size. It has
+0.1% fewer misses than GDSF here and 0.2% fewer in the extension. LRU that looks at only eight randomly drawn objects, as the LLM's rule does, has as many
+misses as full LRU. So the lead over LRU comes from the formula, not from the sampling.
 
 ![Rule of the main study against GDSF, by source](results/development/figures/candidate-by-source.png)
 

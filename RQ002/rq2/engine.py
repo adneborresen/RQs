@@ -160,9 +160,16 @@ def stats(trace: str, limit: int = 0, prefix: int = 0) -> dict:
     return json.loads(p.stdout)
 
 
-def diagnose(trace: str, node: dsl.Node, budget: int, warmup: int, limit: int = 0, seed: int = 1) -> dict:
-    p = subprocess.run([str(BINARY), "diagnose", trace, str(limit), str(warmup), str(budget), str(seed),
-                        dsl.rpn(node)], capture_output=True, text=True)
+def _diagnose(*args) -> dict:
+    p = subprocess.run([str(BINARY), *map(str, args)], capture_output=True, text=True)
     if p.returncode:
         raise RuntimeError(p.stderr.strip())
     return json.loads(p.stdout)
+
+
+def diagnose(trace: str, node: dsl.Node, budget: int, warmup: int, limit: int = 0, seed: int = 1) -> dict:
+    return _diagnose("diagnose", trace, limit, warmup, budget, seed, dsl.rpn(node))
+
+
+def diagnose_program(trace: str, args: str, budget: int, warmup: int, limit: int = 0) -> dict:
+    return _diagnose("diagnose-program", trace, limit, warmup, budget, args)

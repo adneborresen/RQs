@@ -4,9 +4,9 @@ import random
 
 import pytest
 
-from rq2 import dsl, engine, suite as suites, traces
+from rq2 import dsl, engine, programs, suite as suites, traces
 
-FEATURES = ("now", "clock", "prev", "hits", "size", "gap", "res", "hit", "past", "away")
+FEATURES = programs.FEATURES
 
 
 def program(priority, renew="-1", start="0", ghosts=0.0):
@@ -126,3 +126,49 @@ def test_random_programs_match_the_reference(tmp_path):
         assert got == want, (case, p, r, s, ghosts, budget)
         different.add(tuple(got))
     assert len(different) > 100
+
+
+# ------------------------------------------------------------------ language and search
+def test_text_and_back():
+    rng = random.Random(3)
+    for _, text in programs.START:
+        assert programs.parse(text).show() == text
+    a, b = (programs.parse(t) for _, t in programs.START[5::2])
+    made = 0
+    for _ in range(3000):
+        child, _ = programs.crossover(rng, a, b) if rng.random() < 0.5 else programs.mutation(rng, a)
+        try:
+            programs.check(child)
+        except dsl.RuleError:
+            continue
+        assert programs.parse(child.show()) == child
+        made += 1
+    assert made > 2000
+
+
+@pytest.mark.parametrize("text", ["", "now", "priority: ", "priority: age", "renew: 0", "priority: now; priority: now",
+                                  "priority: now; ghosts: 5", "priority: now; ghosts: many", "priority: now; extra: 1",
+                                  "priority: " + "+".join(["now"] * 16) + "; renew: " + "+".join(["now"] * 9)])
+def test_illegal_programs(text):
+    with pytest.raises(dsl.RuleError):
+        programs.parse(text)
+
+
+def test_ghosts_nobody_asks_about_are_free():
+    assert programs.parse("priority: now; ghosts: 2").args() == programs.parse("priority: now").args()
+    assert programs.parse("priority: now + past; ghosts: 2").args().startswith("2.0|")
+
+
+def test_search_is_repeatable(tmp_path):
+    s = suites.pilot("development")
+
+    def go(name):
+        run = programs.Run("gp", 1, s, tmp_path / f"{name}.json")
+        rng = random.Random("x")
+        for _ in range(2):
+            run.spend(programs.gp_children(run, rng))
+        return [(a["rule"], a["how"], a.get("misses")) for a in run.attempts]
+    one = go("a")
+    assert one == go("b") and len(one) == len(programs.START) + 16
+    again = programs.Run.load(tmp_path / "a.json", s)
+    assert [a["rule"] for a in again.attempts] == [r for r, _, _ in one]

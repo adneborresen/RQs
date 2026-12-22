@@ -32,6 +32,7 @@ class Run:
     """The archive of one search."""
 
     start, start_names = START, START_NAMES
+    shown = ("age", "res", "hits", "size", "gap")  # what a diagnosis lists for each object
 
     def __init__(self, method: str, seed: int, suite: suites.Suite, path: Path | None = None):
         self.method, self.seed, self.suite, self.path = method, seed, suite, path
@@ -43,6 +44,11 @@ class Run:
         """Canonical text, number of nodes, features and engine policy. Raises RuleError."""
         node = dsl.parse(text)
         return dsl.rpn(node), dsl.size(node), dsl.features(node), engine.rule(node, text)
+
+    def diagnose(self, attempt: dict, cell: suites.Cell) -> dict:
+        """Avoidable mistakes of one rule in one replay."""
+        return engine.diagnose(str(ROOT / cell.path), dsl.parse(attempt["rule"]), cell.budget, cell.warmup,
+                               self.suite.limit, self.suite.seed)
 
     # -------------------------------------------------------------- evaluation
     def _spend(self, proposals: list[dict], round_: int) -> list[dict]:

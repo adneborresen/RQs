@@ -216,35 +216,31 @@ def predictions_table(run: search.Run) -> str:
     return "\n".join(out)
 
 
-FEATURE_ORDER = ("age", "res", "hits", "size", "gap")
-
-
-def _show(values: list[int]) -> str:
-    return ", ".join(f"{n} {_k(v)}" for n, v in zip(FEATURE_ORDER, values))
+def _show(names: tuple[str, ...], values: list[int]) -> str:
+    return ", ".join(f"{n} {_k(v)}" for n, v in zip(names, values))
 
 
 def failures(run: search.Run, attempt: dict) -> str:
     """Avoidable mistakes of one rule on the development traces."""
-    s, node, g = run.suite, dsl.parse(attempt["rule"]), groups(run.suite)
+    g, show = groups(run.suite), functools.partial(_show, run.shown)
     cells = {}
-    for c in s.cells:
+    for c in run.suite.cells:
         cells.setdefault(c.trace, []).append(c)
     picks = {k: cells[v[0]][len(cells[v[0]]) // 2] for k, v in g.items()}  # middle cache size, first seed
     with cf.ThreadPoolExecutor(engine.THREADS) as pool:
-        found = dict(zip(picks, pool.map(lambda c: engine.diagnose(str(ROOT / c.path), node, c.budget, c.warmup, s.limit, s.seed),
-                                         picks.values())))
+        found = dict(zip(picks, pool.map(lambda c: run.diagnose(attempt, c), picks.values())))
     rows = ["| trace | misses / requests | victims that were requested again | avoidable mistakes / misses | typical victim (medians) | "
             "typical better choice (medians) |", "|---|---|---|---|---|---|"]
     for k, d in found.items():
         if not d["cases"]:
             rows.append(f"| {k} | {_pct(d['misses'] / d['requests'])}% | {d['returned'] / max(1, d['evictions']):.0%} | 0% | - | - |")
             continue
-        med = [[statistics.median(c[w][i] for c in d["cases"]) for i in range(5)] for w in ("victim", "better")]
+        med = [[statistics.median(c[w][i] for c in d["cases"]) for i in range(len(run.shown))] for w in ("victim", "better")]
         rows.append(f"| {k} | {_pct(d['misses'] / d['requests'])}% | {d['returned'] / d['evictions']:.0%} | "
-                    f"{d['avoidable'] / max(1, d['misses']):.0%} | {_show(med[0])} | {_show(med[1])} |")
+                    f"{d['avoidable'] / max(1, d['misses']):.0%} | {show(med[0])} | {show(med[1])} |")
     worst = max(found, key=lambda k: found[k]["avoidable"] / found[k]["requests"])
-    examples = [f"* evicted: {_show(c['victim'])}; it was requested again {_k(c['back_in'])} requests later. "
-                f"Also in the sample, never requested again: {_show(c['better'])}." for c in found[worst]["cases"][:4]]
+    examples = [f"* evicted: {show(c['victim'])}; it was requested again {_k(c['back_in'])} requests later. "
+                f"Also in the sample, never requested again: {show(c['better'])}." for c in found[worst]["cases"][:4]]
     text = "\n".join(rows)
     if examples:
         text += f"\n\nExamples from {worst}, the traffic with the most avoidable mistakes per request:\n\n" + "\n".join(examples)
@@ -332,7 +328,7 @@ return out.filter(Boolean)
 """
 
 
-def record(run: search.Run, answer: dict, call: dict) -> list[dict]:
+def record(run: search.Run, answer: dict, call: dict, budget: int = search.ROUNDS * search.CHILDREN) -> list[dict]:
     """Spend the attempts of one answer. `call` holds tokens and time."""
     labels = set(groups(run.suite))
     known = {a["id"] for a in run.attempts}
@@ -343,7 +339,7 @@ def record(run: search.Run, answer: dict, call: dict) -> list[dict]:
             e = e / 100  # some answers are in percent, like the tables
         proposals.append({"rule": p["rule"], "how": p["operator"], "parents": [i for i in p["parents"] if i in known],
                           "reason": p["reason"], "improves": [x for x in p["improves"] if x in labels], "expected": e})
-    new = run.spend(proposals)
+    new = run.spend(proposals, budget)
     new[0]["analysis"] = answer["analysis"]
     new[0]["call"] = call
     run.save()

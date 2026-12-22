@@ -74,7 +74,44 @@ GDSF costs 40 bytes this way, exactly as in the main study.
 | GDSF | `clock + (hits + 1) * 1000000 / size` | `-1` |
 | LRU-2 | `now - gap` | `-1` |
 
-`start` is 0 and `ghosts` 0 in all of them.
+`start` is 0 and `ghosts` 0 in all of them. The first five make the same decisions as the
+hand-written versions of the main engine, eviction for eviction (`tests/test_program.py`).
 
-The first five make the same decisions as the hand-written versions of the main engine, eviction
-for eviction (`tests/test_program.py`).
+## Plan, committed before the search
+
+**Why at all.** On the development replays used for searching, no rule of the main study gets
+below an object miss ratio of 0.397, while GDSF reaches 0.389. Two limits are visible. One is
+the sample: with 64 instead of 8 residents per eviction, LRU-SP falls from 0.400 to 0.386. The
+other is the language, which has no shared clock, no renewal and no memory of evicted objects.
+Priority programs remove both.
+
+**What was tried by hand before this plan**, on development traffic only: about 25 programs, to
+check the engine and to see whether there is room. Starting a returning object with its old
+counter helps some clusters and hurts others. The best was GDSF with one extra count for keys
+that return while remembered: 0.3869 against 0.3887 for GDSF. The `session` arm knows this.
+
+**Search.** Development suite, budget (8 starting points, 32 attempts in four rounds), choice of
+parents and archive as in the main study. Starting points are eight known policies, GDSF among
+them, so a search that finds nothing ends at GDSF.
+
+| arm | runs | proposals |
+|---|---:|---|
+| `gp` | 20 | half crossover (whole parts, or subtrees of the same part), half mutation (the five kinds of `gp-mixed`, and the number of ghosts) |
+| `llm-guided` | 20 | as in the main study, with a text that describes programs |
+| `session` | 1 | proposals by the session that conducts the project, 80 attempts in ten rounds |
+
+**Selection.** As in the main study: the three best distinct programs of every run go to the ten
+validation clusters, the best of them is the finalist of the run. Candidate: lowest validation
+OMR among `llm-guided` and `session`. Comparator: the comparator of the main study.
+`frozen/extension.json` is committed before any reserve trace is downloaded.
+
+**Test C.** The reserve split of `data/splits.json`, opened once: 12 Twitter clusters and 30
+CloudPhysics machines (confirmatory, equal weight), 3 Meta CDN and 2 Tencent photo traces
+(descriptive). Five million requests per trace.
+
+* *Does the candidate win?* The three conditions of the main study.
+* *Does the LLM search better than GP here too?* Runs 1-20 paired by number, OMR on the 12
+  Twitter clusters, exact Wilcoxon signed-rank test, one contrast. The margin of 1% applies.
+* The candidate of the main study and all baselines are replayed on the same traffic.
+
+Programs draw no random samples, so there are no sampling seeds.

@@ -152,6 +152,8 @@ trace was downloaded.
   score) then spends the other 24 attempts. Reason: `llm-guided` against GP mixes two things,
   what the model knows and how it searches. These pairs share the knowledge. Reported next to the
   four planned contrasts, outside their correction, and not used for any decision.
+* **2026-12-22, the better GP variant** is `gp-mixed`. The median finalist of its 40 runs has a validation OMR of 59.52%, that of
+  `gp-textbook` 59.95%. The longer runs and `gp-after-llm` use it.
 * **2026-12-22, longer GP runs.** They are also looked at after 32, 80 and 160 of their 320
   attempts, and after 320 and 640 of 1,600, always with the same procedure: three best rules to
   validation, one finalist to the test.

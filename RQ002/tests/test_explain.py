@@ -35,7 +35,11 @@ def test_ladder_drops_what_does_nothing():
     assert costs == sorted(costs, reverse=True)
 
 
-@pytest.mark.parametrize("candidate", ["age * (size + 100) / (hits + 0.3)", PROGRAM])
+RENEWS = ("priority: clock + min(hits + 0.5, 4.5) * 1000000 / (size + 80); renew: if((res - gap) * 6 > gap * hits, hits - 1, -1); "
+          "start: if(gap * clock * (size + 48) < now * 1500000, min(past, 3) + 1, 0); ghosts: 2")
+
+
+@pytest.mark.parametrize("candidate", ["age * (size + 100) / (hits + 0.3)", PROGRAM, RENEWS])
 def test_examples_agree_with_the_engine(candidate, tmp_path):
     """replay() asserts on every eviction that the engine's victim has the extreme score shown in the table."""
     p = programs.policy(candidate) if candidate.startswith("priority") else engine.rule(candidate)

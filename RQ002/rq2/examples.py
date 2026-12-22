@@ -13,7 +13,9 @@ Writes results/<study>/examples.md.
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
+import math
 import random
 import tempfile
 from pathlib import Path
@@ -48,10 +50,15 @@ class Rule:
             rows[k] = [*(v[n] for n in used), dsl.evaluate(self.node, v)]
         return [*used, "score"], rows
 
+    def renew(self) -> list[str]:
+        return []  # rules never spare a victim
+
     def expected(self) -> set:
         rows = self.table()[1]
         top = max(r[-1] for r in rows.values())
         return {k for k, r in rows.items() if r[-1] == top}
+
+    tied = expected  # every object with the highest score
 
     def request(self, key, size, evicted: list) -> bool:
         """`evicted`: what the engine threw out for this request, after `self.now` has moved on."""
@@ -74,17 +81,44 @@ class Program:
     def __init__(self, program: programs.Program):
         self.p = program
         self.remembers = program.ghosts > 0 and bool(program.features & {"past", "away"})
-        self.now, self.clock, self.items, self.ghosts = 0, 0.0, {}, {}
+        self.now, self.clock, self.items, self.ghosts, self.count = 0, 0.0, {}, {}, itertools.count()
 
     def _value(self, part: int, o: dict, gap, hit=0, past=0, away=0, prev=0.0) -> float:
         return dsl.evaluate(self.p.parts[part], {
             "now": self.now, "clock": self.clock, "prev": prev, "hits": o["hits"], "size": o["size"], "gap": gap,
             "res": self.now - o["in"], "hit": hit, "past": past, "away": away})
 
+    def _rank(self, o: dict, gap, hit=0, past=0, away=0) -> None:
+        p = self._value(0, o, gap, hit, past, away, o["priority"])
+        p = -math.inf if math.isnan(p) else p
+        if not hit or p != o["priority"]:  # among equals, the one that changed longest ago leaves first
+            o["priority"], o["since"] = p, next(self.count)
+
     def table(self) -> tuple[list[str], dict]:
         return ["size", "counter", "priority"], {k: [o["size"], o["hits"], o["priority"]] for k, o in self.items.items()}
 
+    def _next(self):
+        return min(self.items, key=lambda k: (self.items[k]["priority"], self.items[k]["since"]))
+
+    def renew(self) -> list[str]:
+        """Spare the next victim as long as the program asks for it."""
+        out = []
+        while True:
+            k = self._next()
+            o = self.items[k]
+            gap = self.now - o["last"]
+            back = self._value(1, o, gap, prev=o["priority"]) if o["hits"] else -1
+            if not back >= 0:
+                return out
+            before = o["hits"]
+            o["hits"] = int(min(back, before - 1))
+            self._rank(o, gap)
+            out.append(f"{k} is spared: its counter falls from {before} to {o['hits']}, its priority becomes {number(o['priority'])}.")
+
     def expected(self) -> set:
+        return {self._next()}
+
+    def tied(self) -> set:
         low = min(o["priority"] for o in self.items.values())
         return {k for k, o in self.items.items() if o["priority"] == low}
 
@@ -92,20 +126,22 @@ class Program:
         if key in self.items:
             o = self.items[key]
             o["hits"] += 1
-            o["priority"] = self._value(0, o, self.now - o["last"], 1, prev=o["priority"])
+            self._rank(o, self.now - o["last"], 1)
             o["last"] = self.now
             return True
         past, left = self.ghosts.pop(key, (0, None))
         away = 0 if left is None else self.now - left
         for k in evicted:
+            self.renew()
+            assert k == self._next(), f"request {self.now}: engine evicts {k}, expected {self._next()}"
             o = self.items.pop(k)
             self.clock = o["priority"]
             if self.remembers:
                 self.ghosts[k] = (min(o["hits"], 255), self.now)
         gap = away or self.now
-        o = self.items[key] = {"size": size, "hits": 0, "last": self.now, "in": self.now}
+        o = self.items[key] = {"size": size, "hits": 0, "last": self.now, "in": self.now, "priority": self.clock}
         o["hits"] = int(min(max(self._value(2, o, gap, 0, past, away, self.clock), 0), 255))
-        o["priority"] = self._value(0, o, gap, 0, past, away, self.clock)
+        self._rank(o, gap, 0, past, away)
         return False
 
 
@@ -114,10 +150,7 @@ def viewer(p: engine.Policy):
         return Rule(p)
     if p.kind == "gdsf":
         return Program(programs.parse(f"priority: clock + (hits + 1) * 1000000 / {'(size + 40)' if p.args == 'footprint' else 'size'}"))
-    program = programs.from_args(p.args)
-    if program.parts[1] != (-1.0,):
-        raise NotImplementedError("renewals are not shown")
-    return Program(program)
+    return Program(programs.from_args(p.args))
 
 
 def replay(p: engine.Policy, keys: list, sizes: list, budget: int, path: Path) -> list[dict]:
@@ -131,12 +164,12 @@ def replay(p: engine.Policy, keys: list, sizes: list, budget: int, path: Path) -
     for i, (k, s) in enumerate(zip(keys, sizes)):
         v.now = i + 1
         gone = by_request.get(i + 1, [])
-        before, tied = v.table() if gone else None, False
+        spared, before, tied = v.renew() if gone else [], v.table() if gone else None, False
         if gone:
             assert gone[0] in v.expected(), f"request {i + 1}: engine evicts {gone[0]}, expected {v.expected()}"
-            tied = len(v.expected()) > 1
+            tied = len(v.tied()) > 1
         clock, ghosts = getattr(v, "clock", None), dict(getattr(v, "ghosts", {}))
-        out.append({"key": k, "size": s, "evicted": gone, "before": before, "tied": tied, "clock": clock, "ghosts": ghosts, "hit": v.request(k, s, gone)})
+        out.append({"key": k, "size": s, "evicted": gone, "before": before, "spared": spared, "tied": tied, "clock": clock, "ghosts": ghosts, "hit": v.request(k, s, gone)})
     assert sum(not x["hit"] for x in out) == counters["misses"], counters
     return out
 
@@ -208,7 +241,8 @@ def describe(title: str, names: tuple[str, str], policies, found) -> str:
         (gone,), (head, rows) = r[at]["evicted"], r[at]["before"]
         clock = f" Clock: {number(r[at]['clock'])}." if r[at]["clock"] is not None else ""
         ghosts = "".join(f" It remembers {k}, thrown out at request {t} with counter {c}." for k, (c, t) in r[at]["ghosts"].items())
-        out += [f"{name[0].upper() + name[1:]} throws out {gone}. {viewer(p).order}{clock}{ghosts}", "",
+        spared = "".join(f" {x}" for x in r[at]["spared"])
+        out += [f"{name[0].upper() + name[1:]} throws out {gone}. {viewer(p).order}{clock}{spared}{ghosts}", "",
                 report.table(["object", *head], [[f"**{k}**" if k == gone else k, *map(number, v)] for k, v in sorted(rows.items())]), ""]
     later = [i for i in range(at, len(keys)) if a[i]["hit"] != b[i]["hit"]]
     out += ["Afterwards the outcome differs at " + ", ".join(

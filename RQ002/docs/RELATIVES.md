@@ -48,9 +48,11 @@ real difference: on development cluster 26 unlimited remembered counts do much w
 
 With `1|1|0|1|0|0|oldest` this is GDSF.
 
-The papers count the first request as 1/2 (GDSP) or 1 (GreedyDual*), use a half-life of two days
+The papers count the first request as 1/3 (GDSP) or 1 (GreedyDual*), use a half-life of two days
 (GDSP), estimate β online and find 0.3 to 0.7 (GreedyDual*), and drop the ghost with the lowest
-count. They bound the ghosts by 1% of the cache. Here all of this is part of the grid.
+count. They bound the ghosts by 1% of the cache. The grids cover this range, with one mistake: they have 1/2 in
+place of GDSP's 1/3. The missed settings were replayed later. The selection would not have changed, but on the test
+traffic GDSP with 1/3 is better than the setting from the grid (`results/extension/gdsp-first-request.md`).
 
 ## `lncr`: rate over the last K requests
 

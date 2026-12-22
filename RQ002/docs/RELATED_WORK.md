@@ -1,8 +1,13 @@
 # Related work
 
 Collected before the main search by three AI agents that read the papers, in some cases also
-the released code and data. Sections 6 and 7 were added by two more, during the extension. Statements marked *(abstract)* rest on
-an abstract or a bibliography entry. Nobody has checked these notes by hand.
+the released code and data (PolicySmith, Vulcan, Evolve, libCacheSim). Sections 6 and 7 were added by two more during the extension, and by
+one that searched again after the test. Statements marked *(abstract)* rest on
+an abstract or a bibliography entry. No person has checked these notes.
+
+The AI that carried out the project had read sections 1 to 5 before it wrote its first rule, and with them the rule that the PolicySmith
+paper prints and two more from its archive. All three give objects that return after an eviction a bonus. The separate model calls saw none of this,
+only the prompts stored with their answers.
 
 ## 1. Scores that were already published
 
@@ -112,18 +117,20 @@ exact, corrected with Holm's method, and reported with effect sizes
 
 ## 6. Relatives of the extension's programs
 
-The better programs of the extension are GDSF, `H = L + f / size`, with three changes. An agent looked
-for each of them in about 60 papers, patents and code bases.
+The better programs of the extension are GDSF, `H = L + f / size`, with four changes. An agent looked
+for them in about 60 papers, patents and code bases, and another one searched again after the test.
 
 | change | published | not found |
 |---|---|---|
+| count the first request less than a hit | [GDSP](https://www.cs.bu.edu/faculty/best/res/papers/icdcs00.pdf) (2000): 1/3 | |
 | cap the count | [RIPQ](https://www.usenix.org/system/files/conference/fast15/fast15-paper-tang.pdf) (2015, section 4.3): `L + c * min(cap, f) / size`; [GDS-LC](https://www.csc.lsu.edu/~bhou/publish/tos17-gdslc.pdf) (2017); TinyLFU caps its counters | the smooth form `f * c / (f + c)` |
 | remember evicted objects and let the count go on | [GDSP](https://www.cs.bu.edu/faculty/best/res/papers/icdcs00.pdf) and [GreedyDual*](https://open.bu.edu/items/bcc5800f-ce12-4518-80ee-b502bda24162) (2000); [LARA](https://arxiv.org/pdf/2611.33977) (2026) restores the count from a ghost queue | |
-| extra credit for a returning object, smaller the longer it was away | same purpose, other form: Linux compares a page's absence with the size of the active list, LeCaR discounts by `d^t` | a graded credit added to the count inside GreedyDual, with the absence measured on the clock `L` |
+| extra credit for an object that was evicted just too early | As a yes or no: the [evicted-address filter](https://doi.org/10.1145/2370816.2370868) for processor caches (2012), and [Linux](https://lkml.rescloud.iu.edu/1308.0/03313.html) (2013), which counts the pages evicted since the page left and compares that with the size of the active list. Other searches with language models, both of 2026: [MOSAIC](https://arxiv.org/abs/2611.31733) (p. 25: a quick return shows that "the prior decision was almost right but too early") and [Vulcan](https://arxiv.org/abs/2512.25065v3) (listing 3). Graded by the time away: GDSP lets the old count fade by `2^(-t/T)`, LeCaR discounts by `d^t` | a credit added to the count inside GreedyDual, graded by how far the clock `L` has moved, in units of the object's own credit |
 
-The last one has a close relative. [LNC-R](https://www.vldb.org/conf/1996/P051.PDF) (1996) ranks by the rate over the last K
+In our ablations a yes or no does as well as the graded credit (`results/extension/ablation-test.md`), so what counts in practice was
+published. The graded form has a close relative, too. [LNC-R](https://www.vldb.org/conf/1996/P051.PDF) (1996) ranks by the rate over the last K
 requests. For an object requested once before, with K = 2, that is the same curve `1 / (1 + x)`, with
-time in place of `L`. So the most that could be claimed for it is a new combination of known parts.
+time in place of `L`. So the most that could be claimed is a new combination of known parts.
 Exponents on count and size inside GDSF are also published
 ([Cherkasova and Ciardo 2001](https://shiftleft.com/mirrors/www.hpl.hp.com/personal/Lucy_Cherkasova/projects/papers/taxonomy-gdfs.pdf)).
 
@@ -144,7 +151,11 @@ is replaced by `3 * (res - age) / age` alone, the time from admission to the las
 (`results/development/ablation-test.md`). The nearest relative found so far is a predictor for processor caches:
 [Hu, Kaxiras and Martonosi (2002)](https://doi.org/10.1109/ISCA.2002.1003579) call a block dead once its generation has lasted twice
 as long as the live time of its previous generation, where live time is the time from loading the block to its last access. It uses the live time of the generation
-before, gives a yes or no, and serves prefetching.
+before, gives a yes or no, and serves prefetching. In the formula of the patent above the count cancels as well, once the limit applies: references / idle
+time times (active time / references) / idle time is active time / idle time². Outside caches the ratio is used without any count:
+[Accordion](https://pdos.csail.mit.edu/papers/accordion%3Ansdi05/paper.pdf) (2005, equation 5) drops entries of a routing table with a low `alive / (alive + since)`, and
+[SmartTime](https://rishabhpoddar.com/publications/SmartTime.pdf) (2014, rule F5) suggests it for rules in network switches. A cache that ranks objects
+this way was not found.
 
 **Extension: a close relative.** The best guided run found `priority: max(prev, clock + (min(hits, c * gap * clock / now * size) + 2) / size)`.
 The count is limited to a multiple of what the object needs to survive one more gap like its last one, so a burst earns
@@ -152,7 +163,7 @@ little. An agent looked for it in about 80 papers, patents and code bases.
 
 | part | published | not found |
 |---|---|---|
-| the gap limits what a count earns | the two sources above, with the mean gap and at eviction time; [Ma et al. 2018](https://ieeexplore.ieee.org/ielx7/6287639/8274985/08344541.pdf) multiply the count by the last gap; the first paged computer already threw out a page that was idle for longer than its last period of inactivity ([Kilburn et al. 1962](https://www.dcs.gla.ac.uk/~wpc/grcs/kilburn.pdf)) | the minimum of the count and a multiple of last gap × clock speed × size, inside GreedyDual |
+| the gap limits what a count earns | the two sources above, with the mean gap and at eviction time; a [network meter](https://www.caida.org/catalog/papers/2001_streamsflowstorrents/sft/) of 2001 drops a stream from its table once it has been idle for 20 times its mean gap; [Ma et al. 2018](https://ieeexplore.ieee.org/ielx7/6287639/8274985/08344541.pdf) multiply the count by the last gap; the first paged computer already threw out a page that was idle for longer than its last period of inactivity ([Kilburn et al. 1962](https://www.dcs.gla.ac.uk/~wpc/grcs/kilburn.pdf)) | the minimum of the count and a multiple of last gap × clock speed × size, inside GreedyDual |
 | a hit never lowers the priority | [Landlord](https://arxiv.org/pdf/cs/0205033) (1998) resets the credit "to any value between its current value and cost(g)" | |
 
 The agent could not open four older papers (WRP 2008, IATAC 2005, Phalke and Gopinath 1995, MDPP 2016), so an earlier

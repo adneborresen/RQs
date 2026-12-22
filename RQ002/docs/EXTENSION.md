@@ -158,7 +158,8 @@ Made before any validation score was computed and before any reserve trace was d
 * **2026-12-22, published relatives.** A literature search after the second LLM round found that both ideas are
   published, and three policies close to the leading programs that the language cannot express: GDSP,
   GreedyDual* and LNC-R-W3. They have their own simulator (`docs/RELATIVES.md`) and their own grids of 40
-  settings, the papers' values among them. A fourth grid covers GDSF with exponents. Same use as the other grids.
+  settings around the papers' values. (Corrected after the test: this said "the papers' values among them", but GDSP's value for
+  a first request, 1/3, is missing. See `results/extension/gdsp-first-request.md`.) A fourth grid covers GDSF with exponents. Same use as the other grids.
 * **2026-12-22, a counter that was not charged.** The engine charges the counter only if a formula reads
   `hits` or, with ghosts, `past`. A program that renews victims uses the counter anyway. For validation and
   test such a program gets the term `0 * hits`, which changes no decision and makes it pay the 4 bytes

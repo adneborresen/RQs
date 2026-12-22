@@ -22,6 +22,7 @@ PLAN = ROOT / "docs" / "FOLLOWUP.md"
 CONFIRMATORY = ("twitter", "cloudphysics")
 SEEN = ("twitter-02", "twitter-03")  # the program had been replayed on these two before the plan was written
 PROGRAM, CONTROL, GDSP = "candidate", "tuned GDSF with a capped count and ghosts", "tuned GDSP"
+PAPER = "GDSP, first request as in the paper"
 COUNT, RATIO, BASE = "full rule", "without the hit count", "GDSF"
 
 
@@ -29,6 +30,11 @@ def simpler() -> dict[str, engine.Policy]:
     """The two shorter versions of the program, from the list of ablations."""
     listed = json.loads((ROOT / "data" / "variants.json").read_text())["extension"]
     return {v["what"]: select.STUDIES["extension"].policy(v["rule"]) for v in listed if v["what"].startswith("simplified")}
+
+
+def published() -> dict[str, engine.Policy]:
+    """GDSP with the paper's value for a first request, which the grid had missed. Constants from scripts/gdsp_first_request.py."""
+    return {PAPER: engine.Policy(PAPER, "greedydual", f"1|1|40|{1 / 3}|300000|1|oldest")}
 
 
 def committed() -> None:
@@ -92,9 +98,9 @@ def comparison(s: report.Scores, names: dict[str, str], base: str, digits: int =
 
 
 def with_programs(s: suites.Suite) -> dict:
-    """Everything that the extension's test replays, and the two shorter programs."""
+    """Everything that the extension's test replays, the two shorter programs and GDSP as in the paper."""
     d = final.measure(s, "extension")
-    d["policies"] |= plain(s, simpler())["policies"]
+    d["policies"] |= plain(s, simpler() | published())["policies"]
     return d
 
 
@@ -105,21 +111,22 @@ def with_and_without_count(s: suites.Suite) -> dict:
     return plain(s, {COUNT: engine.rule(rule), RATIO: engine.rule(rule.replace(counted, ratio)), BASE: engine.BASELINES[BASE]})
 
 
-def write_up(tests: list[dict], charged_: dict, free_: dict) -> str:
+def write_up(tests: list[dict], gdsp: dict, charged_: dict, free_: dict) -> str:
     s, rest, base = report.Scores(tests), report.Scores(without(tests, SEEN)), BASE
     first = json.loads((ROOT / "results" / "extension" / "test" / "reserve.json").read_text())
+    first["policies"] |= gdsp["policies"]
     both = report.Scores([first, *tests])  # only for labels that both tests have
     charged, free = report.Scores([charged_]), report.Scores([free_])
     shorter, size = list(simpler()), {n: int((s.source == n).sum()) for n in CONFIRMATORY}
     names = {PROGRAM: "**the program of the extension**", "best of llm-guided": "best LLM-guided run", shorter[0]: "simpler program 1", shorter[1]: "simpler program 2",
-             CONTROL: "control without a language model", GDSP: "GDSP (2000), best of 40 settings", base: "GDSF", "candidate of the main study": "evolved rule of the main study", "S3-FIFO": "S3-FIFO", "LRU": "LRU"}
+             CONTROL: "control, best of 40 settings", PAPER: "GDSP (2000), first request as in the paper", GDSP: "GDSP, best of 40 settings", base: "GDSF", "candidate of the main study": "evolved rule of the main study", "S3-FIFO": "S3-FIFO", "LRU": "LRU"}
     names = {k: v for k, v in names.items() if k in s.cell}
     guided = s.matrix("llm-guided")
     keep, gdsf = np.isin(s.source, CONFIRMATORY), s.by_source(base, CONFIRMATORY)
     of_runs = [stats.improvement({n: m[s.source == n] for n in CONFIRMATORY}, gdsf) for m in guided]
-    against = {k: fewer(s, PROGRAM, k) for k in (GDSP, CONTROL, *shorter)}
+    against = {k: fewer(s, PROGRAM, k) for k in (PAPER, GDSP, CONTROL, *shorter)}
     joint = report.compare(both, ("gp",), ("twitter",))["gp"].difference["both"]
-    known = {k: names[k] for k in (PROGRAM, "best of llm-guided", CONTROL, GDSP, base)}
+    known = {k: names[k] for k in (PROGRAM, "best of llm-guided", CONTROL, PAPER, GDSP, base)}
     twitter = report.compare(s, ("gp",), ("twitter",))["gp"]
     batch = report.compare(s, ("llm-guided@8",), ("twitter",))["llm-guided@8"]
     a, d, won = fewer(s, PROGRAM, base), fewer(charged, RATIO, COUNT), int((s.per_trace(PROGRAM) < s.per_trace(base))[keep].sum())
@@ -139,6 +146,7 @@ def write_up(tests: list[dict], charged_: dict, free_: dict) -> str:
          sum(x.value > 0 for x in of_runs) >= 18),
         ("C", "both tests together: interval over runs and Twitter clusters excludes zero", f"{100 * joint.value:+.2f} [{100 * joint.low:+.2f}, {100 * joint.high:+.2f}] % more misses", joint.high < 0),
         ("E", "0.5 to 2.5% fewer misses than GDSP, interval above zero", span(against[GDSP]), against[GDSP].low > 0 and 0.005 <= against[GDSP].value <= 0.025),
+        ("E", "0.3 to 2% fewer misses than GDSP with the paper's first request, interval above zero", span(against[PAPER]), against[PAPER].low > 0 and 0.003 <= against[PAPER].value <= 0.02),
         ("D", "equivalent: interval within 1% on both sides", span(d, 2), -0.01 < d.low and d.high < 0.01),
         ("D", "without the count not worse in the point estimate", span(d, 2), d.value >= 0),
         ("D", "closer to zero with free metadata", span(d_free, 2), abs(d_free.value) < abs(d.value)),
@@ -151,7 +159,7 @@ def write_up(tests: list[dict], charged_: dict, free_: dict) -> str:
             f"{100 * (s.mean(PROGRAM, None, 'bmr') - s.mean(base, None, 'bmr')):+.2f} points against GDSF.", "",
             "The program against the shorter versions and the control, fewer misses in %: " + ", ".join(f"{names[k]} {span(v)}" for k, v in against.items()) + ".", "",
             "Both tests of the program together:", "", comparison(both, known, base), "",
-            f"The program against GDSP, both tests together: {span(fewer(both, PROGRAM, GDSP))}, against the control {span(fewer(both, PROGRAM, CONTROL))}.", "",
+            f"The program against GDSP with the paper's first request, both tests together: {span(fewer(both, PROGRAM, PAPER))}, against GDSP from the grid {span(fewer(both, PROGRAM, GDSP))}, against the control {span(fewer(both, PROGRAM, CONTROL))}.", "",
             "## C. Search methods, finalists of single runs on the test traffic of the main study", "",
             f"{size['twitter']} Twitter clusters:", "", report.question2(s, ("gp",), ("twitter",)), "",
             f"{size['cloudphysics']} CloudPhysics machines:", "", report.question2(s, ("gp",), ("cloudphysics",)), "",
@@ -171,7 +179,8 @@ def main() -> None:
     committed()
     final.frozen_commits("extension")
     tests = [save(name, with_programs(s)) for name, s in (("twitter", suites.twitter("test")), ("transfer", suites.split("transfer")))]
-    text = write_up(tests, save("reserve", with_and_without_count(suites.split("reserve"))),
+    text = write_up(tests, save("reserve-gdsp", plain(suites.split("reserve"), published())),
+                    save("reserve", with_and_without_count(suites.split("reserve"))),
                     save("reserve-metadata-free", with_and_without_count(suites.split("reserve", metadata=False))))
     (OUT / "report.md").write_text(text)
     print(text)

@@ -145,7 +145,7 @@ def label_of(label: str) -> str:
             **{f"tuned {n}": f"{n}, best of 40 settings" for n in (
                 "GDSF with a capped count", "GDSF with ghosts", "GDSF with a capped count and ghosts", "GDSF with exponents", "GreedyDual*", "GDSP", "LNC-R-W3")},
             "candidate of the main study": "candidate of the main study (rule on 8 samples)",
-            **{f"best of {m}": f"best rule of {v}" for m, v in METHOD.items()}}.get(label, label)
+            **{f"best of {m}": f"best rule of {v.replace('This', 'this')}" for m, v in METHOD.items()}}.get(label, label)
 
 
 # ------------------------------------------------------------------ question 1

@@ -21,6 +21,7 @@ BOOTSTRAP_SAMPLES = 20_000
 
 CONFIRMATORY = ("twitter", "cloudphysics")  # equal weight, whatever their numbers of traces
 ENOUGH_TRACES = 10  # a source with fewer is descriptive only
+MIN_READS, MAX_FIRST_TIME = 500_000, Fraction(95, 100)  # docs/DATA.md leaves out what lies beyond these
 MAX_BMR_RISE = 1.0  # condition 2a, in points, average over all sources
 MAX_OMR_RISE = 2.0  # condition 2b, in points, every single source
 PAIRED_RUNS = range(1, 21)
@@ -184,11 +185,24 @@ def question_2(runs, rivals, claims):
             "claims": {claim: {"supported": all(better[r] for r in needed)} for claim, needed in claims.items()}}
 
 
-def problems_in(study, blocks, frozen, splits):
+def left_out(entry):
+    """The rule of docs/DATA.md applied to the request counts of a trace; None if the trace stays."""
+    reads = entry["conversion"]["reads"]
+    if reads < MIN_READS:
+        return {"reads": reads, "first-time reads": ""}
+    s = entry["stats"]
+    first = Fraction(s["first_requests_after_prefix"], s["requests"] - s["prefix_requests"])
+    return {"reads": reads, "first-time reads": percent(first)} if first >= MAX_FIRST_TIME else None
+
+
+def planned_traces(study, splits):
+    return [f"{source}-{item:02d}" if isinstance(item, int) else f"{source}-{item}"
+            for source, parts in splits.items() if source != "note"
+            for split in STUDIES[study]["splits"] for item in parts.get(split, [])]
+
+
+def problems_in(study, blocks, frozen, planned):
     """Whatever would make the numbers answer another question than the plan's."""
-    planned = {f"{source}-{item:02d}" if isinstance(item, int) else f"{source}-{item}"
-               for source, parts in splits.items() if source != "note"
-               for split in STUDIES[study]["splits"] for item in parts.get(split, [])}
     budgets = Counter(cell["trace"] for block in blocks for cell in block["suite"]["cells"])
     policies, runs, validated = blocks[0]["policies"], blocks[0]["runs"], frozen["validated"]
     candidate, comparator = frozen["candidate"], frozen["comparator"]
@@ -221,7 +235,9 @@ def recheck(root, study):
     plan = STUDIES[study]
     blocks = [json.loads((root / name).read_text()) for name in plan["files"]]
     frozen = json.loads((root / f"frozen/{study}.json").read_text())
-    splits = json.loads((root / "data/splits.json").read_text())
+    planned = planned_traces(study, json.loads((root / "data/splits.json").read_text()))
+    manifest = json.loads((root / "data/manifest.json").read_text())
+    dropped = {name: why for name in planned if (why := left_out(manifest[name]))}
     policies = {name: {metric: ratios_by_trace([block["policies"][name] for block in blocks], blocks, metric)
                        for metric in METRICS} for name in blocks[0]["policies"]}
     groups = groups_of(policies["candidate"]["OMR"])
@@ -231,7 +247,8 @@ def recheck(root, study):
             for method, finalists in blocks[0]["runs"].items()}
     outcomes = {method: list(map(mean, finalists.values())) for method, finalists in runs.items()}
     return {
-        "problems in the files": problems_in(study, blocks, frozen, splits),
+        "problems in the files": problems_in(study, blocks, frozen, set(planned) - set(dropped)),
+        "traces left out by the rule in docs/DATA.md": dropped,
         **{metric: {name: {"seeds": len(blocks[0]["policies"][name]["misses"]),
                            **{group: percent(average(policies[name][metric], members))
                               for group, members in groups.items()}} for name in ranking} for metric in METRICS},

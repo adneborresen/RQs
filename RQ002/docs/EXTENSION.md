@@ -125,14 +125,14 @@ Made before any validation score was computed and before any reserve trace was d
 
 * **2026-12-22, validation** has nine clusters, not ten. Cluster 21 holds only writes; see the
   changes in `docs/PREREGISTRATION.md`, whose choice of interval also applies here.
-* **2026-12-22, more text in the model's calls.** After a restart of the machine the harness puts the
-  request that started this project in front of every prompt, and again as a note behind it: 1,213
+* **2026-12-22, more text in the calls of round two.** After a restart of the machine the harness put the
+  request that started this project in front of these 20 prompts, and again as a note behind them: 1,213
   characters, no results, the same in all calls. It asks to carry out the research in the assignment
   and contains the sentences "Act as the LLM responsible for proposing evolutionary mutations yourself
   wherever practical" and "Prioritize genuine discoveries, scientific rigor and reproducibility". The harness
-  adds that the request wins where it conflicts with the task. Rounds two to four of `llm-guided` carry this, round one
-  does not. It favours no single run, but it confounds the comparison of round one with the later
-  rounds: what looks like the value of feedback could in part be the value of this text.
+  adds that the request wins where it conflicts with the task. The calls of the other rounds carry nothing
+  of the kind (`other_user_characters` in the archives). It favours no single run, but it confounds the
+  comparison of round one with the later rounds: what looks like the value of feedback could in part be the value of this text.
 * **2026-12-22, first batch.** `llm-guided` is also looked at after its first eight attempts, as in the
   main study.
 * **2026-12-22, grids as a further control.** The first LLM round had shown that most runs arrive at the

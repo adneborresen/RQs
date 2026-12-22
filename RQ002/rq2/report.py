@@ -54,8 +54,8 @@ EXPLORATORY = [
     ("llm-guided", ("gp-after-llm",), "The same first eight proposals. Who makes more of them, the model with knowledge and feedback or GP's blind operators?"),
     ("llm-guided", ("llm-hidden",), "The same loop with a prompt that calls the task a selection of items and the features u, v, w, x and y. The disguise failed: DISGUISED."),
 ]
-RELAYED = ("These rounds bring 24 more attempts, and their calls also carried the request that started this project (see the changes in\n"
-           "docs/EXTENSION.md). So the difference is not the effect of feedback alone.")
+RELAYED = ("These rounds bring 24 more attempts, and the calls of round two also carried the request that started this project (see the\n"
+           "changes in docs/EXTENSION.md). So the difference is not the effect of feedback alone.")
 FORMULAS = ("LRU-SP", "tuned LRU-SP")  # published scores that the finalists of all runs are held against
 PAIRED_RUNS = 20
 MARGIN = 0.01  # a smaller relative difference between methods is called negligible

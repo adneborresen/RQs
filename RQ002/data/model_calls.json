@@ -26,8 +26,8 @@
  },
  "extension": {
   "llm-guided": {
-   "started": 60,
-   "answered": 60
+   "started": 80,
+   "answered": 80
   }
  },
  "effort": "high",

@@ -19,7 +19,7 @@ def program():
 
 def test_same_counts_as_the_engine(tmp_path, program):
     policies = {n: p for n, p in (final.policies("extension") | followup.published()).items() if n in second.NAMES.values()}
-    assert len(policies) == 4
+    assert len(policies) == 5
     evicted = 0
     for number in range(90):
         rng = random.Random(number)

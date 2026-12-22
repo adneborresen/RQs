@@ -129,8 +129,10 @@ compare with the usual setting on the same clusters: 3.0% fewer misses for the p
 
 **What the program's memory costs** matters on Twitter. Every evicted object that it remembers is charged 8 bytes: time, count and three bytes of the key, as in
 our native cache. The whole key and a link would take 20. At that price the program's lead over GDSF on Twitter shrinks from 3.3 to 1.3% in the first test
-[-1.2, 3.8] and from 3.0 to 1.7% in the second [0.0, 3.4]; over both sources 2.3 and 2.5% remain. GDSP, at the same price, is then as good on Twitter (0.0 and
-0.5% apart, neither certain). On disks nothing changes. We had expected a loss of half a point at most ([all numbers](../results/second-simulator.md)).
+[-1.2, 3.8] and from 3.0 to 1.7% in the second [0.04, 3.4]; over the 29 clusters of both tests it is 1.6% [0.2, 3.0]. Together with CloudPhysics 2.3 and 2.5%
+remain. GDSP, at the same price, is then as good on Twitter (0.0 and 0.5% apart, neither certain). So is the control: it falls from 2.6 to 1.6% there [0.5,
+2.8], and the program has 0.04% more misses than it [-0.58, 0.66]. On disks nothing changes. We had expected a loss of half a point at most ([all
+numbers](../results/second-simulator.md)).
 
 ### Two faults in the Meta CDN logs
 

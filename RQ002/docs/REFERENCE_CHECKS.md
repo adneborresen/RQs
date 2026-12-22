@@ -28,13 +28,18 @@ author of the first. 150 random cases agree in every eviction.
 ## A second simulator on the real logs
 
 The references above replay short random traces. `tests/second_simulator.cpp` is fast enough for the real ones. An AI reviewer who tried to refute
-the third test wrote it from the documents alone, for LRU, GDSF, GDSP and the frozen program of the extension. `python scripts/second_simulator.py`
-compares it with the stored results of all three tests, for every log and every cache size: misses, missed bytes, requests and bytes. All
-2,640 results agree exactly ([table](../results/second-simulator.md)). The test suite lets both replay 90 random traces.
+the third test wrote it from the documents alone, for LRU, GDSF, GDSP and the frozen program of the extension; the program's control was added later.
+`python scripts/second_simulator.py` compares it with the stored results of all three tests, for every log and every cache size: misses, missed bytes,
+requests and bytes. All 3,300 results agree exactly ([table](../results/second-simulator.md)). The test suite lets both replay 90 random traces.
 
 In the first run 36 results differed, all of them on the three Meta CDN logs. The second simulator added up bytes in 32 bits, and these logs contain objects
 of 4,294,967,295 bytes. So our simulator was right, but the size was not: it stands for "unknown" ([DATA.md](DATA.md)). None of our own checks had asked
 whether the sizes in the published files are plausible. Now 30 of the 90 random traces contain such sizes.
+
+Nor had any check asked what the published files leave out. The last reviewer did, and found that 12 to 23% of the requests in these three logs ask only for a part
+of a file ([DATA.md](DATA.md)). A check of the simulator cannot find such faults, because both simulators read the same files. The reviewer replayed these requests with
+scripts of its own, which treat files of unknown size in another way. There the program has 0.7% fewer misses than GDSF with every part as an object, and 1.0% fewer
+with pieces of 1 MB; `scripts/partial_requests.py` gives 0.8 and 1.1%.
 
 ## Checks against libCacheSim
 
@@ -117,6 +122,15 @@ showed wording in the plan that could be read in two ways; it is now stated amon
 study's rule against their rivals, and the finalists of guided search against those of genetic programming.
 
 `tests/test_readme.py` holds the tables and the most important sentences of the README and of [RESULTS.md](RESULTS.md) against the same raw counts.
+
+## All commands once more in a fresh clone
+
+Near the end the branch was cloned from GitHub into an empty folder, with its own Python packages in the pinned versions. At commit 12451f5 we ran the commands
+of the README there: `make test`, `make pilot`, `make finalists`, then `python3 -m rq2.prepare third` and `python3 -m rq2.third`. The clone downloaded and
+converted all logs of the three tests itself. Every command ended without an error, and no stored file changed.
+
+Replays are remembered in `build/memo`, so that an interrupted command can go on. The clone got the memory of the project's folder without a random 15% of its
+entries. So it repeated 703 of them, each one policy on all logs of a split: 25,143 single replays, 4.0 hours of CPU time. All counts were the same.
 
 ## Where the running times and sizes in the README come from
 

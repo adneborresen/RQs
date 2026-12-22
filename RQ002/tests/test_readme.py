@@ -295,6 +295,11 @@ def test_third_test():
     than_gdsp = stats.improvement(s.by_source(program, three, "bmr"), s.by_source(third.PAPER, three, "bmr"))
     described = {n: report.compare(s, ("gp",), (n,))["gp"] for n in ("msr", "metastorage")}
     prose += " " + " ".join((ROOT / "docs" / "THIRD_TEST.md").read_text().split())
+    more_bytes = lambda x, q, other: -100 * stats.improvement(x.by_source(program, q, "bmr"), x.by_source(other, q, "bmr")).value  # noqa: E731
+    found = re.findall(r"It misses about (\S+)% fewer bytes than GDSF, but (\d+) to (\d+)% more than S3-FIFO and ARC", prose)
+    assert len(found) == 1 and {round(-more_bytes(x, q, base)) for x, q in tests} == {int(found[0][0])}
+    others = [more_bytes(x, q, other) for x, q in tests for other in ("S3-FIFO", "ARC")]
+    agree(" ".join(found[0][1:]), min(others), max(others))
     bytes_in_third = [100 * stats.improvement(s.by_source(program, three, "bmr"), s.by_source(other, three, "bmr")).value for other in (base, "S3-FIFO", "ARC")]
     for pattern, values in {
         r"in the third (\S+)% fewer than GDSF, (\S+)% more than S3-FIFO and (\S+)% more than ARC": [bytes_in_third[0], -bytes_in_third[1], -bytes_in_third[2]],
@@ -489,7 +494,8 @@ def test_unknown_sizes():
         r"photo and (\S+)% on Meta CDN \((\S+)% ": [fewer(after, program), fewer(before, program)], r"With all four sources weighted equally that makes (\S+)%\. From": [fewer(after, program, sources=None)],
         r"on Meta CDN a miss ratio (\S+) points higher \(\[(\S+) as tested": [points(after, rule), points(before, rule)],
         r"It was (\S+) points in the test, but only (\S+) once the objects": [points(s, "the rule, 64 objects") for s in (before, after)],
-        r"The rule with 64 objects was (\S+) points above GDSF there, but only (\S+) points without": [points(s, "the rule, 64 objects") for s in (before, after)]}.items():
+        r"The rule with 64 objects was (\S+) points above GDSF there, but only (\S+) points without": [points(s, "the rule, 64 objects") for s in (before, after)],
+        r"between (\S+) points above and (\S+) below if requests for parts of files count": [points(parts, "the rule, 64 objects"), -points(pieces, "the rule, 64 objects")]}.items():
         found = re.findall(pattern, prose)
         assert len(found) == 1, (pattern, len(found))
         agree(" ".join(found[0]) if isinstance(found[0], tuple) else found[0], *values)
@@ -501,25 +507,38 @@ def test_unknown_sizes():
 def test_dearer_memory():
     """What is said about 20 instead of 8 bytes for every remembered object, and about longer requests."""
     stored, blocks = json.loads(second.OUT.with_suffix(".json").read_text()), second.tests()
-    lead = {}
-    for test, sources in second.DECIDE.items():
-        dear = stored[f"20 bytes per remembered object, {test} test"]
-        assert [d["traces"] for d in dear] == [[c["trace"] for c in b["suite"]["cells"]] for b in blocks[test]]
-        s = report.Scores([b | {"runs": {}, "policies": {n: b["policies"][n] for n in (second.PROGRAM, second.BASE)} | {"dear": {"kind": "", "args": "", "misses": {"1": d[second.PROGRAM]}, "missed_bytes": {"1": d[second.PROGRAM]}}}}
-                           for b, d in zip(blocks[test], dear)])
+    lead, both_tests, paid = {}, None, lambda counts: {"kind": "", "args": "", "misses": {"1": counts}, "missed_bytes": {"1": counts}}  # noqa: E731
+    both = (second.PROGRAM, second.CONTROL)
+    for test, members in second.GROUPS.items():
+        sources, tested = second.DECIDE[members[0]], []
+        for m in members:
+            dear = stored[f"20 bytes per remembered object, {m} test"]
+            assert [d["traces"] for d in dear] == [[c["trace"] for c in b["suite"]["cells"]] for b in blocks[m]]
+            tested += [b | {"runs": {}, "policies": {n: b["policies"][n] for n in (*both, second.BASE)} | {f"dear {n}": paid(d[n]) for n in both}} for b, d in zip(blocks[m], dear)]
+        s = report.Scores(tested)
+        both_tests = s if test == "first and second" else both_tests
         for where in (sources, *((n,) for n in sources)):
-            lead[test, where] = [[100 * x for x in (r.value, r.low, r.high)] for r in (followup.fewer(s, n, second.BASE, sources=where) for n in (second.PROGRAM, "dear"))]
-    (first8, first20), (second8, second20) = (lead[t, ("twitter",)] for t in ("first", "second"))
-    disks = [abs(x[0][0] - x[1][0]) for (_, where), x in lead.items() if len(where) == 1 and where != ("twitter",)]
-    assert len(disks) == 5 and max(disks) < 0.06 and first20[1] < 0 and second20[1] < 0.05  # "on disks nothing changes", "neither is certain any more"
+            for n in both:
+                lead[test, where, n] = [[100 * x for x in (r.value, r.low, r.high)] for r in (followup.fewer(s, name, second.BASE, sources=where) for name in (n, f"dear {n}"))]
+    (first8, first20), (second8, second20), (all8, all20) = (lead[t, ("twitter",), second.PROGRAM] for t in ("first", "second", "first and second"))
+    control8, control20 = lead["first and second", ("twitter",), second.CONTROL]
+    level = followup.fewer(both_tests, f"dear {second.PROGRAM}", f"dear {second.CONTROL}", sources=("twitter",))
+    disks = [abs(x[0][0] - x[1][0]) for (_, where, _), x in lead.items() if len(where) == 1 and where != ("twitter",)]
+    assert len(disks) == 12 and max(disks) < 0.06 and first20[1] < 0 < second20[1]  # "on disks nothing changes", "no longer certain"
     prose = " ".join(both_texts().split())
     for pattern, values in {
-        r"its lead there shrinks from (\S+) to (\S+)% in the first test and from (\S+) to (\S+)% in the second": [first8[0], first20[0], second8[0], second20[0]],
+        r"its lead there shrinks from (\S+) to (\S+)% in the first test, where it is no longer certain, and from (\S+) to (\S+)% in the second \((.*?)%\)": [first8[0], first20[0], second8[0], *second20],
+        r"Over the 29 clusters of both tests it is still (.*?)%\)": all20, r"over the 29 clusters of both tests it is (.*?)\]": all20,
         r"over GDSF on Twitter shrinks from (\S+) to (\S+)% in the first test \[(.*?)\] and from (\S+) to (\S+)% in the second \[(.*?)\]": [first8[0], *first20, second8[0], *second20],
-        r"over both sources (\S+) and (\S+)% remain": [lead[t, BOTH][1][0] for t in ("first", "second")]}.items():
+        r"the gain on the 29 Twitter clusters falls from (.*?)\]": [control8[0], *control20], r"So is the control: it falls from (.*?)\]": [control8[0], *control20],
+        r"and the program has (\S+)% more misses than it \[(.*?)\]": [-100 * level.value, -100 * level.high, -100 * level.low],
+        r"Together with CloudPhysics (\S+) and (\S+)% remain": [lead[t, BOTH, second.PROGRAM][1][0] for t in ("first", "second")]}.items():
         found = re.findall(pattern, prose)
         assert len(found) == 1, (pattern, len(found))
-        agree(" ".join(found[0]), *values)
+        agree(re.sub(r"clusters of both|there", "", " ".join(found[0]) if isinstance(found[0], tuple) else found[0]), *values)
+    assert 0.45 < all20[0] / all8[0] < 0.55 and "About half of the gain there depends on remembering an evicted object in 8 bytes" in prose
+    counted = [int(line.split("|")[3]) for line in second.OUT.with_suffix(".md").read_text().splitlines() if re.match(r"\| (first|second|third) \| \d", line)]
+    assert len(counted) == 3 and f"All {sum(counted):,} results agree exactly" in " ".join((ROOT / "docs/REFERENCE_CHECKS.md").read_text().split())
     apart = []
     for test in ("first", "second"):
         dear = stored[f"20 bytes per remembered object, {test} test"]

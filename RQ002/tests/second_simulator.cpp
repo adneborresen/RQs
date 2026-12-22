@@ -1,9 +1,10 @@
-// A second replay of LRU, GDSF, GDSP and the frozen program of the extension, fast enough for the real logs.
+// A second replay of LRU, GDSF, GDSP, the frozen program of the extension and its control, fast enough for the real logs.
 // An AI reviewer wrote it from docs/SIMULATOR_SPEC.md, docs/EXTENSION.md, docs/MEMORY.md and the formula in the README to
 // refute the third test. It shares no code with src/. Afterwards names and layout were changed, and one error was repaired: sums of
 // size and bookkeeping were taken in 32 bits, which wrapped around for the objects of 4,294,967,295 bytes in the Meta CDN logs.
+// The control was added last.
 //
-//   second_simulator <trace.rqt> <lengths.rqt or -> <warm-up> <bytes per remembered object> <policies, any of GPSL> <budget>...
+//   second_simulator <trace.rqt> <lengths.rqt or -> <warm-up> <bytes per remembered object> <policies, any of GPSLC> <budget>...
 //
 // Prints for every policy and budget: name, budget, misses, missed bytes, requests, bytes.
 // With a second file, which holds the length of every single request, a request longer than the cached copy is a miss and
@@ -78,13 +79,14 @@ struct Heap {  // the smallest key on top; four children per node; finds an obje
   }
 };
 
-enum { GDSF, PROGRAM, GDSP, LRU };
+enum { GDSF, PROGRAM, GDSP, LRU, CONTROL };
 struct Out { u64 misses = 0, missed_bytes = 0, requests = 0, bytes = 0; };
 
 static Out run(int policy, const vector<Request>& t, u32 ids, const vector<Request>* length, u64 warmup, u64 budget, u32 per_ghost) {
-  const u32 per_object[] = {40, 40, 44, 28};
-  const u64 r = per_object[policy], g = policy == PROGRAM || policy == GDSP ? per_ghost : 0;
-  const double ratio = policy == PROGRAM ? 1.5 : policy == GDSP ? 1.0 : 0.0;
+  const u32 per_object[] = {40, 40, 44, 28, 40};
+  const u64 r = per_object[policy];
+  const double ratio = policy == PROGRAM ? 1.5 : policy == GDSP || policy == CONTROL ? 1.0 : 0.0;
+  const u64 g = ratio > 0 ? per_ghost : 0;
   const u64 room = budget - 64;
   Heap H(ids);
   vector<double> count(ids, 0), old_count(ids, 0);
@@ -99,6 +101,7 @@ static Out run(int policy, const vector<Request>& t, u32 ids, const vector<Reque
     if (policy == GDSF) return L + c * 1e6 / s;
     if (policy == PROGRAM) return L + (c > 0 ? c * 25 / (c + 25) + 1 : 0.5) * 1e6 / (s + 40);
     if (policy == GDSP) return L + 1e6 * c / (s + 40);
+    if (policy == CONTROL) return L + min(c + 0.5, 16.0) * 1e6 / (s + 40);
     return 0.0;
   };
   auto forget = [&]() {
@@ -113,7 +116,7 @@ static Out run(int policy, const vector<Request>& t, u32 ids, const vector<Reque
     if (policy != LRU) L = H.k[v].p;
     H.del(v); used -= size[v] + r; --residents;
     if (ratio > 0) {
-      left[v] = now; old_count[v] = policy == PROGRAM ? min(count[v], 255.0) : count[v];
+      left[v] = now; old_count[v] = policy == GDSP ? count[v] : min(count[v], 255.0);
       ghosts.push_back({v, now}); ++remembered;
       while ((double)remembered > ratio * (double)residents) forget();
     }
@@ -150,6 +153,7 @@ static Out run(int policy, const vector<Request>& t, u32 ids, const vector<Reque
         if (policy == GDSF) count[x] = 1;
         if (policy == LRU) count[x] = 0;
         if (policy == GDSP) count[x] = away > 0 ? past * exp2(-(double)(now - last[x]) / 300000.0) + 1 : 1.0 / 3;
+        if (policy == CONTROL) count[x] = away > 0 ? floor(past / 2 + 2) : 0;
         if (policy == PROGRAM) {
           const double start = past / 2 + (away > 0 ? 1.0 : 0.0) * 6 / (1 + away * L / (double)now * ((double)want + 40) / 1e6);
           count[x] = min(floor(max(start, 0.0)), 255.0);
@@ -176,9 +180,9 @@ int main(int argc, char** argv) {
   const u64 warmup = strtoull(argv[3], nullptr, 10);
   const u32 per_ghost = atoi(argv[4]);
   const string policies = argv[5];
-  const char* names[] = {"GDSF", "program", "GDSP", "LRU"};
-  for (int p = 0; p < 4; ++p)
-    if (policies.find("GPSL"[p]) != string::npos)
+  const char* names[] = {"GDSF", "program", "GDSP", "LRU", "control"};
+  for (int p = 0; p < 5; ++p)
+    if (policies.find("GPSLC"[p]) != string::npos)
       for (int j = 6; j < argc; ++j) {
         const Out o = run(p, t, ids, two ? &lengths : nullptr, warmup, strtoull(argv[j], nullptr, 10), per_ghost);
         printf("%s\t%s\t%llu\t%llu\t%llu\t%llu\n", names[p], argv[j], (unsigned long long)o.misses, (unsigned long long)o.missed_bytes, (unsigned long long)o.requests, (unsigned long long)o.bytes);

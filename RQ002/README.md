@@ -69,7 +69,7 @@ With 32 attempts per run it does. But the lead comes from the model's first eigh
 |---|---|
 | Strongest result | The program of the extension: 3.1% fewer misses than GDSF on 40 unseen systems, with every condition of the plan met (the one on memory only in the simulator, see [below](#cpu-time-latency-and-memory)), again 3.1% on 49 others and 4.1% on 104 disk logs that nobody here had opened. The assignment's stretch goal of 10% was not reached. |
 | Worst regression | Rule of the main study with eight objects: 60% more misses than GDSF on CloudPhysics machine 35 and on volume prxy_0 of Microsoft's servers (MSR; both in the third test). In its own test it was 16% (machine 75), and on Wikimedia's web traffic a miss ratio 3.1 points higher, which breaks a condition of the plan. On the logs of Meta's content delivery network (CDN) it is 1.0 to 3.4 points higher, depending on how one reads them (8.3 in the test, which misread them). Program of the extension: 2.3% more misses on Twitter cluster 09. These are means of three cache sizes. At a single size the worst cases are 78% for the rule (prxy_0) and 5.9% for the program (cluster 09). |
-| Largest uncertainty | Whether the gain survives in a real cache. Nothing here is ever deleted or expires, and the Twitter caches typically hold only 0.2 to 3 MB. 164 of the 193 systems are disks. When we made all objects of the 104 newest ones equally large, the program still beat GDSF, but no longer S3-FIFO. Everything said about LLMs rests on a single model. |
+| Largest uncertainty | Whether the gain survives in a real cache. Nothing here is ever deleted or expires, and the Twitter caches typically hold only 0.2 to 3 MB. About half of the gain there depends on remembering an evicted object in 8 bytes. 164 of the 193 systems are disks. When we made all objects of the 104 newest ones equally large, the program still beat GDSF, but no longer S3-FIFO. Everything said about LLMs rests on a single model. |
 
 ## What was done
 
@@ -184,8 +184,8 @@ And 12 to 23% of the requests there ask only for a part of a file, but count as 
   less on Twitter than it does (next point).
 * **Other assumptions.** The program also stays ahead with smaller and larger caches, with free bookkeeping and with other ways to read the logs, by
   1.8 to 3.3% ([tables](docs/RESULTS.md#do-the-results-hold-up)). On Twitter, where objects are small, the price of its memory matters: with 20 instead of 8
-  bytes for every evicted object its lead there shrinks from 3.3 to 1.3% in the first test and from 3.0 to 1.7% in the second, and neither is certain any more.
-  On disks nothing changes.
+  bytes for every evicted object its lead there shrinks from 3.3 to 1.3% in the first test, where it is no longer certain, and from 3.0 to 1.7% in the second
+  (0.04 to 3.4%). Over the 29 clusters of both tests it is still 1.6% (0.2 to 3.0%). On disks nothing changes.
 
 ![Miss ratio by cache size](results/extension/figures/miss-ratio-curves-corrected.png)
 
@@ -260,7 +260,8 @@ where it comes from, and badly on Twitter ([details](docs/RESULTS.md#policysmith
 **What a GDSF cache could adopt.** Use `value = L + min(count + 0.5, 16) / (size + 40)`; `count` is 0 for a new object. Remember the key and the count of one
 evicted object per object in the cache. Let an object that returns start with half its old count plus 2, rounded down. This is the control of the extension. It
 saves 2.3% in the first two tests together [1.8, 2.9] and 2.7% in the third [2.2, 3.4], and wins on 181 of 193 systems; at worst it has 6.3% more misses. It
-takes 1.23 times the CPU time of GDSF, the full program 1.21 in the same measurement.
+takes 1.23 times the CPU time of GDSF, the full program 1.21 in the same measurement. All this assumes 8 bytes for every remembered object, three of them for the
+key. With the whole key, 20 bytes, the gain on the 29 Twitter clusters falls from 2.6 to 1.6% [0.5, 2.8]; on disks nothing changes.
 
 ## Two short sequences
 
@@ -352,9 +353,9 @@ runs](docs/RESULTS.md#cost-of-a-search-run).
 * Each call saw the stored prompt and about 60,000 tokens that the software around the model adds: general instructions, descriptions of tools and the name of
   the project's folder. That text is not stored here. The calls could have read files; the transcripts show that none did. One round of the extension also
   carried the user's request ([docs/EXTENSION.md](docs/EXTENSION.md)).
-* What stands in for human checks: second simulators written from the text of the documents alone, one of which repeats all three tests exactly for the program
-  and three known policies; comparisons with [libCacheSim](https://github.com/cacheMon/libCacheSim), sequences that can be checked by hand, a second analysis
-  program that recomputes the verdicts from the raw counts, and AI reviewers who tried to refute code, plan and claims
+* What stands in for human checks: second simulators written from the text of the documents alone, one of which repeats all three tests exactly for the program,
+  its control and three known policies; comparisons with [libCacheSim](https://github.com/cacheMon/libCacheSim), sequences that can be checked by hand, a second
+  analysis program that recomputes the verdicts from the raw counts, and AI reviewers who tried to refute code, plan and claims
   ([docs/REFERENCE_CHECKS.md](docs/REFERENCE_CHECKS.md)). They found real errors, also in earlier versions of this text. But all of them were instances of the
   same model as the author, so they may share its blind spots. Only libCacheSim is independent.
 * The environment in which the work was done forbids naming the model in files; the last lines of the commit messages name it. Its

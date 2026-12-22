@@ -13,6 +13,7 @@ NEW = {name: m.run() for name, m in MODELS.items()}
 README = {name: (m.HERE / "README.md").read_text() for name, m in MODELS.items()}
 no, us = MODELS["norway"], MODELS["us_equity_demand"]
 NO, US, MAIN = no.load_config(), us.load_config(), load_config()
+SEEN = "observed by parents' wealth"  # a row of the Norwegian table of halves
 
 
 @pytest.mark.parametrize("name", MODELS)
@@ -128,6 +129,7 @@ def test_periods_are_averages_of_the_years():
     years = lambda x: x[(x.case == "middle") & x.year.between(2027, 2030)]
     assert row.bought == pytest.approx(years(d).bought.mean()) and row.sold_at_18 == pytest.approx(years(h).sold_at_18.mean())
     assert np.allclose(p.after_transfers_and_sales, p.after_transfers - p.sold_at_18)
+    assert row.after_transfers_and_additional_sales == pytest.approx(row.after_transfers - years(h).sold_at_18_additional.mean())
 
 
 def test_federal_flows_reproduce_official_payments_and_end():
@@ -158,6 +160,15 @@ def test_halves_are_ranked_like_fifths():
     assert np.allclose(no.savings_at_25(NO, 0.2, groups=2), whole)  # a half is the mean of its five tenths
     even = no.savings_at_25(NO, 0.0, groups=2)
     assert even[0] == pytest.approx(even[1])
+    table = NEW["norway"]["halves"].set_index("case").upper_half_over_lower_half
+    assert table["central"] == pytest.approx(whole[1] / whole[0]) and table[SEEN] == pytest.approx(27 / 14)
+
+
+def test_spending_by_fifth_lies_within_the_observed_shares():
+    d, seen = NEW["norway"]["designs"].iloc[0], NO["spent_within_a_year"]
+    assert max(seen) > d.spent_lowest > np.mean(seen) > d.spent_highest > min(seen)  # those with little in the bank spend most
+    keep = d.value_at_25_lowest * (d.spent_lowest - d.spent_highest)
+    assert d.gap_change_one_year_later == pytest.approx(keep)  # a flat payment: the gap moves by the difference in spending
 
 
 def test_additional_sales_leave_out_what_only_replaces_other_stocks():
@@ -165,6 +176,9 @@ def test_additional_sales_leave_out_what_only_replaces_other_stocks():
     full, part = us.holdings(US, d, (ones, ones), 0.5, "low")["sold"][:, 0], us.additional_sales(US, d, (ones, ones), "low")[:, 0]
     assert part[0] == full[0] == 0 and (part[1:] < full[1:]).all()
     assert np.allclose(us.additional_sales(US, d, (ones, ones), "high"), us.holdings(US, d, (ones, ones), 0.5, "high")["sold"])  # no transfers: all of it is additional
+    zero = d.assign(federal=0.0)
+    federal = [x - y for x, y in ((full, us.holdings(US, zero, (ones, ones), 0.5, "low")["sold"][:, 0]), (part, us.additional_sales(US, zero, (ones, ones), "low")[:, 0]))]
+    assert np.allclose(federal[1], federal[0] * (1 - us.replaced(US).loc["federal", "most"]))  # each source with its own share
     none = {**US, "transfers": {**US["transfers"], "gifts": {k: 1.0 for k in US["transfers"]["gifts"]}, "federal": {k: 1.0 / US["us_share_of_equities"] for k in US["transfers"]["federal"]},
                                 "family": {k: {"from_portfolios": 1.0, "equity_share": 1.0 / US["us_share_of_equities"]} for k in US["transfers"]["family"]}}}
     only_gifted_shares = us.additional_sales(none, d, (ones, ones), "low")[:, 0]
@@ -174,9 +188,6 @@ def test_additional_sales_leave_out_what_only_replaces_other_stocks():
 
 
 # ---------------------------------------------------------------- text and tables
-
-SEEN = "observed by parents' wealth"
-
 
 def norway_statements(t) -> list[str]:
     d, kr = t["designs"].set_index(["design", "weights"]), no.kr

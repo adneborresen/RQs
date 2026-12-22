@@ -20,7 +20,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .fetch import RAW, ROOT, unzip_member
+from .fetch import ROOT, unzip_member
 
 OUT = ROOT / "data" / "processed"
 WAVES = (2016, 2019, 2022, 2025)
@@ -36,7 +36,6 @@ BANDS = {"k0_3": 3, "k4_6": 6, "k7_12": 12, "k13_17": 17, "k18_25": 25}
 
 
 def load_wave(year: int) -> pd.DataFrame:
-    yy = str(year)[2:]
     full = pd.read_stata(
         unzip_member(f"scf{year}s.zip", ".dta"), convert_categoricals=False,
         columns=["yy1", "y1", "x5729", "x7362", "x7001"] + REL + AGE + AMT + OWN + TYP + INV + PCT,

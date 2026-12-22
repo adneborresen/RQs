@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import engine, plots, search, select, stats
+from . import dsl, engine, plots, search, select, stats
 
 ROOT = engine.ROOT
 
@@ -435,6 +435,24 @@ def recognised(archives: list[dict]) -> str:
             f"{sum(said(d, range(1, 5)) for d in archives)} of {len(archives)} at some point")
 
 
+GENERAL = {"LLM-guided, first 8 attempts": ("llm-guided@8", "LLM-guided"), "LLM-guided, all 32": ("llm-guided", "LLM-guided"),
+           "no feedback, first 8": ("llm-no-feedback@8", "LLM without feedback"), "no feedback, all 32": ("llm-no-feedback", "LLM without feedback"),
+           "first 8 by the LLM, 24 by GP": ("gp-after-llm", "GP")}
+
+
+def generalisation(s: Scores, archives: dict[str, list[dict]], frozen: dict, sources: tuple[str, ...], path: Path) -> str:
+    """The finalists of the LLM arms on development, validation and test clusters, relative to LRU-SP."""
+    rule = engine.PUBLISHED_SCORES["LRU-SP"].args.split("|")[1]
+    seen = [a["omr"] for by in archives.values() for d in by for a in d["attempts"] if a["status"] == "ok" and dsl.rpn(dsl.parse(a["rule"])) == rule]
+    base = {"development": statistics.fmean(seen), "validation": next(b["validation"] for b in frozen["baselines"] if b["name"] == "LRU-SP"),
+            "test": float(np.mean([np.mean(np.array(s.single["LRU-SP"])[s.source == n]) for n in sources]))}
+    runs = lambda m: [frozen["runs"][m][r] for r in sorted(frozen["runs"][m], key=int)]  # noqa: E731
+    panels = {split: {label: (s.run_means(m, sources) if split == "test" else np.array([e[split] for e in runs(m)])) / base[split] - 1
+                      for label, (m, _) in GENERAL.items()} for split in base}
+    plots.generalisation({k.capitalize(): v for k, v in panels.items()}, {k: plots.COLOR[c] for k, (_, c) in GENERAL.items()}, "LRU-SP", path)
+    return table(["misses compared with LRU-SP, median run, %", *panels], [[label, *(f"{100 * np.median(p[label]):+.2f}" for p in panels.values())] for label in GENERAL])
+
+
 def curve(archive: dict) -> list[float]:
     """Best development score after every attempt; index 0 is the best starting rule."""
     best = min(a["omr"] for a in archive["attempts"] if a["round"] == 0)
@@ -600,6 +618,9 @@ def build(study: str) -> str:
             question2(s, layout.contrasts, outcome), "",
             *(["The sentences of the plan. Each needs a significant advantage over every method named there; below 1% a difference is negligible.", "",
                claims(compare(s, layout.contrasts, outcome)), ""] if study != "pilot" else [])]
+    if study == "development":
+        text += ["Did the searches learn the task or the development clusters? The same finalists on three sets of clusters:", "",
+                 generalisation(s, archives, frozen, outcome, figures / "generalisation.png"), "", "![Generalisation](figures/generalisation.png)", ""]
     text += ["Finalists of all runs against published formulas, more misses in % [interval over traffic], and how many runs beat them:", "",
              formula_table(s, [m for m in archives if m not in LONG and m != "session"], base, outcome), "",
              "How the children were made:", "", children_table(archives, [m for m in arms if m != "random"]), ""]

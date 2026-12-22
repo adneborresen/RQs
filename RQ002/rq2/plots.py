@@ -180,3 +180,25 @@ def finalists(values: dict[str, np.ndarray], reference: float, name: str, traffi
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     _title(fig, "One dot per search run", "Test score of the rule that won the run's validation. Bars: medians. Number of runs in brackets.")
     _save(fig, path)
+
+
+def generalisation(panels: dict[str, dict[str, np.ndarray]], colors: dict[str, str], reference: str, path: Path) -> None:
+    """The same finalists on several sets of traffic: misses relative to one published rule, one panel per set."""
+    order = list(next(iter(panels.values())))
+    fig, axes = plt.subplots(1, len(panels), figsize=(3.1 * len(panels) + 1.6, 0.5 * len(order) + 1.7), sharex=True, sharey=True)
+    rng = np.random.default_rng(0)
+    for ax, (name, values) in zip(axes, panels.items()):
+        for i, m in enumerate(order):
+            v, y = np.sort(values[m]), len(order) - 1 - i
+            ax.scatter(v, y + rng.uniform(-0.17, 0.17, len(v)), s=26, color=colors[m], alpha=0.45, linewidth=0, zorder=2)
+            ax.plot([np.median(v)] * 2, [y - 0.32, y + 0.32], color=INK, linewidth=2.5, zorder=3)
+        ax.axvline(0, color=SOFT, linewidth=1.5, linestyle=(0, (4, 2.7)), zorder=1)
+        ax.set_title(name)
+        ax.grid(axis="y", visible=False)
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{100 * v:+g}%" if v else "0%"))
+    axes[0].set_yticks(range(len(order)), order[::-1], color=INK)
+    axes[0].set_ylim(-0.6, len(order) - 0.4)
+    axes[0].set_xlabel(f"misses compared with {reference}; left of the line is better", loc="left")
+    fig.tight_layout(rect=(0, 0, 1, 0.9), w_pad=2)
+    _title(fig, "The same finalists on three sets of Twitter clusters", "One dot per run, bars: medians. The search saw only the development clusters.")
+    _save(fig, path)

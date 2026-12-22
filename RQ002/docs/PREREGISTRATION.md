@@ -212,6 +212,8 @@ They change no decision. They are here so that nobody has to wonder whether an e
    two development clusters reread 90% of their objects within about 1,200 requests. These eight are the eight worst
    guided finalists on validation (median 56.51% against 55.97% for the other twelve). They will be worse on test too
    (exact two-sided Mann-Whitney test, 5%).
+4. The guided runs will do no better on test with all 32 attempts than with their first eight, which the model made before
+   it saw any result of its own (validation 56.20% against 55.80%).
 
 Corrections to the description of the methods. The code had these properties from the start.
 

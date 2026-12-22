@@ -53,7 +53,7 @@
    "rule": "LRU-SP"
   },
   {
-   "what": "LRU-SP, constants tuned on 40 settings",
+   "what": "LRU-SP, constants tuned on 40 settings (row corrected after the test, to the constants frozen before it)",
    "rule": "age * (size + 32) / (hits + 0.2)"
   },
   {

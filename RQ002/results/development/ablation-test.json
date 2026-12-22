@@ -988,7 +988,7 @@
   }
  },
  {
-  "what": "LRU-SP, constants tuned on 40 settings",
+  "what": "LRU-SP, constants tuned on 40 settings (row corrected after the test, to the constants frozen before it)",
   "rule": "age * (size + 32) / (hits + 0.2)",
   "omr": {
    "twitter": 0.38452980506822615,

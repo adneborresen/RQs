@@ -232,3 +232,12 @@ Corrections to the description of the methods. The code had these properties fro
 
 Most of these points, and several gaps in the report, were found by AI reviewers who read the plan
 and the code before validation.
+
+### Changes after the test
+
+* **2026-12-22, explanation on test traffic.** The plan promised to use only development and validation traffic for this. The
+  variants of the candidate were replayed there (`results/development/ablation.md`), but afterwards also on the opened test traffic
+  (`ablation-test.md`), to see what each part is worth on unseen systems. So were the eight finalists without their sparing term
+  (`sparing.md`). No rule, no finalist and no decision changed. Which variants were written down before the test is marked in the table.
+* **2026-12-22, follow-up tests** on the other study's test traffic, with a plan and predictions of their own: `docs/FOLLOWUP.md`.
+* **2026-12-22, more sensitivity checks**: memory budgets of 0.3% and 30%, and the GDSF variant that may refuse objects.

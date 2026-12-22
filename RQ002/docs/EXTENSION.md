@@ -176,3 +176,7 @@ Made before any validation score was computed and before any reserve trace was d
   both are always 0. A repair that gave such children ghosts made no clear difference on the pilot (30 runs).
 * **The CPU limit** is measured as described in the changes of `docs/PREREGISTRATION.md`, on the 12 reserve
   clusters of Twitter.
+
+After the test: the variants of the candidate were also replayed on the opened test traffic (`results/extension/ablation-test.md`). The same
+holds as in the main study, see "Changes after the test" in `docs/PREREGISTRATION.md`. The rule of the PolicySmith paper was added as
+one more relative (`docs/RELATIVES.md`).

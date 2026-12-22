@@ -21,7 +21,7 @@ OUT = ROOT / "results" / "followup"
 PLAN = ROOT / "docs" / "FOLLOWUP.md"
 CONFIRMATORY = ("twitter", "cloudphysics")
 SEEN = ("twitter-02", "twitter-03")  # the program had been replayed on these two before the plan was written
-PROGRAM, CONTROL = "candidate", "tuned GDSF with a capped count and ghosts"
+PROGRAM, CONTROL, GDSP = "candidate", "tuned GDSF with a capped count and ghosts", "tuned GDSP"
 COUNT, RATIO, BASE = "full rule", "without the hit count", "GDSF"
 
 
@@ -107,15 +107,19 @@ def with_and_without_count(s: suites.Suite) -> dict:
 
 def write_up(tests: list[dict], charged_: dict, free_: dict) -> str:
     s, rest, base = report.Scores(tests), report.Scores(without(tests, SEEN)), BASE
+    first = json.loads((ROOT / "results" / "extension" / "test" / "reserve.json").read_text())
+    both = report.Scores([first, *tests])  # only for labels that both tests have
     charged, free = report.Scores([charged_]), report.Scores([free_])
     shorter, size = list(simpler()), {n: int((s.source == n).sum()) for n in CONFIRMATORY}
     names = {PROGRAM: "**the program of the extension**", "best of llm-guided": "best LLM-guided run", shorter[0]: "simpler program 1", shorter[1]: "simpler program 2",
-             CONTROL: "control without a language model", base: "GDSF", "candidate of the main study": "evolved rule of the main study", "S3-FIFO": "S3-FIFO", "LRU": "LRU"}
+             CONTROL: "control without a language model", GDSP: "GDSP (2000), best of 40 settings", base: "GDSF", "candidate of the main study": "evolved rule of the main study", "S3-FIFO": "S3-FIFO", "LRU": "LRU"}
     names = {k: v for k, v in names.items() if k in s.cell}
     guided = s.matrix("llm-guided")
     keep, gdsf = np.isin(s.source, CONFIRMATORY), s.by_source(base, CONFIRMATORY)
     of_runs = [stats.improvement({n: m[s.source == n] for n in CONFIRMATORY}, gdsf) for m in guided]
-    against = {k: fewer(s, PROGRAM, k) for k in (CONTROL, *shorter)}
+    against = {k: fewer(s, PROGRAM, k) for k in (GDSP, CONTROL, *shorter)}
+    joint = report.compare(both, ("gp",), ("twitter",))["gp"].difference["both"]
+    known = {k: names[k] for k in (PROGRAM, "best of llm-guided", CONTROL, GDSP, base)}
     twitter = report.compare(s, ("gp",), ("twitter",))["gp"]
     batch = report.compare(s, ("llm-guided@8",), ("twitter",))["llm-guided@8"]
     a, d, won = fewer(s, PROGRAM, base), fewer(charged, RATIO, COUNT), int((s.per_trace(PROGRAM) < s.per_trace(base))[keep].sum())
@@ -133,19 +137,25 @@ def write_up(tests: list[dict], charged_: dict, free_: dict) -> str:
         ("C", "all 32 attempts and the first eight differ by less than 0.5%", f"{100 * batch.difference['runs'].value:+.2f}%", abs(batch.difference["runs"].value) < 0.005),
         ("C", "at least 18 of the 20 guided finalists beat GDSF", f"{sum(x.value > 0 for x in of_runs)} of {len(of_runs)}, {sum(x.low > 0 for x in of_runs)} with an interval above zero",
          sum(x.value > 0 for x in of_runs) >= 18),
+        ("C", "both tests together: interval over runs and Twitter clusters excludes zero", f"{100 * joint.value:+.2f} [{100 * joint.low:+.2f}, {100 * joint.high:+.2f}] % more misses", joint.high < 0),
+        ("E", "0.5 to 2.5% fewer misses than GDSP, interval above zero", span(against[GDSP]), against[GDSP].low > 0 and 0.005 <= against[GDSP].value <= 0.025),
         ("D", "equivalent: interval within 1% on both sides", span(d, 2), -0.01 < d.low and d.high < 0.01),
         ("D", "without the count not worse in the point estimate", span(d, 2), d.value >= 0),
         ("D", "closer to zero with free metadata", span(d_free, 2), abs(d_free.value) < abs(d.value)),
     ]
+    held.sort(key=lambda x: x[0])
     text = ["# Follow-up tests", "", "Written by `python -m rq2.followup`. Plan and predictions: docs/FOLLOWUP.md, committed before these replays. Object miss ratios in",
             "percent. Average, interval and wins refer to Twitter and CloudPhysics.", "",
-            "## A and B. The extension's program on the test traffic of the main study", "", comparison(s, names, base), "",
+            "## A, B and E. The extension's program on the test traffic of the main study", "", comparison(s, names, base), "",
             f"Without the two clusters that had been seen before ({', '.join(SEEN)}): {span(fewer(rest, PROGRAM, base))}. Byte miss ratio of the program, all sources: "
             f"{100 * (s.mean(PROGRAM, None, 'bmr') - s.mean(base, None, 'bmr')):+.2f} points against GDSF.", "",
             "The program against the shorter versions and the control, fewer misses in %: " + ", ".join(f"{names[k]} {span(v)}" for k, v in against.items()) + ".", "",
+            "Both tests of the program together:", "", comparison(both, known, base), "",
+            f"The program against GDSP, both tests together: {span(fewer(both, PROGRAM, GDSP))}, against the control {span(fewer(both, PROGRAM, CONTROL))}.", "",
             "## C. Search methods, finalists of single runs on the test traffic of the main study", "",
             f"{size['twitter']} Twitter clusters:", "", report.question2(s, ("gp",), ("twitter",)), "",
             f"{size['cloudphysics']} CloudPhysics machines:", "", report.question2(s, ("gp",), ("cloudphysics",)), "",
+            f"Both tests together, {int((both.source == 'twitter').sum())} Twitter clusters:", "", report.question2(both, ("gp",), ("twitter",)), "",
             f"What do rounds two to four add? {size['twitter']} Twitter clusters:", "", report.question2(s, ("llm-guided@8",), ("twitter",)), "",
             "Median miss ratio of the finalists on the Twitter clusters: " + ", ".join(f"{METHOD[m]} {pct(float(np.median(s.run_means(m, ('twitter',)))))}" for m in ("llm-guided", "llm-guided@8", "gp"))
             + f", GDSF {pct(s.mean(base, ('twitter',)))}.", "",

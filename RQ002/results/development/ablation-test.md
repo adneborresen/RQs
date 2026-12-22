@@ -19,7 +19,7 @@ Unmarked variants were committed before the first replay of this traffic.
 | without the factor idle time | 38.71 | 60.56 | -0.15 [-0.77, +0.45] | +1.23 | -1.03 | 23 / 23 | 58.47 |
 | without hits: idle time x size | 41.16 | 63.21 | +4.75 [+3.76, +5.77] | +7.11 | +3.21 | 48 / 0 | 60.02 |
 | LRU-SP (2000) | 39.00 | 62.14 | +1.71 [+1.29, +2.17] | +1.98 | +1.54 | 46 / 2 | 58.46 |
-| LRU-SP, constants tuned on 40 settings | 38.45 | 61.54 | +0.58 [+0.32, +0.90] | +0.58 | +0.58 | 33 / 9 | 57.63 |
+| LRU-SP, constants tuned on 40 settings (row corrected after the test, to the constants frozen before it) | 38.45 | 61.54 | +0.58 [+0.32, +0.90] | +0.58 | +0.58 | 33 / 9 | 57.63 |
 | the patent's formula (2011) per byte | 40.36 | 62.77 | +3.61 [+2.91, +4.32] | +5.28 | +2.53 | 45 / 2 | 59.11 |
 | GDSF, the comparator | 38.32 | 59.45 | -1.68 [-2.72, -0.71] | +0.24 | -2.92 | 17 / 32 | 59.84 |
 | best rule of the runs in which GP continued the model's first batch (added after the test) | 38.17 | 60.90 | -0.35 [-0.94, +0.22] | -0.17 | -0.46 | 20 / 26 | 57.78 |

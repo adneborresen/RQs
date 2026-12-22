@@ -468,7 +468,7 @@
   }
  },
  {
-  "what": "LRU-SP, constants tuned on 40 settings",
+  "what": "LRU-SP, constants tuned on 40 settings (row corrected after the test, to the constants frozen before it)",
   "rule": "age * (size + 32) / (hits + 0.2)",
   "development": 0.39520431824417,
   "validation": 0.5578615089163238,

@@ -128,7 +128,7 @@ Money moved from a 529 still adds something, because the Trump Account is held e
 
 - **Cuts of $1 per $1 cannot offset the 25 points assumed.** If every highest-fifth family that saves for the child makes them, they offset 18 points, or 13 if spread evenly over the years to 18. Only if these families cut until the child is no better off do they offset more, 27 points ([details](docs/RESULTS.md#how-far-cuts-in-other-saving-can-go)).
 - *Held fixed:* 70% receipt in the highest fifth, receipt linear in income rank, timing fitted to official payments, no cuts in the other fifths.
-- Family money given equally leaves the line where it is. Money spread like early sign-ups or education saving lifts it, because the highest fifth then gains more to begin with.
+- **Family money can reverse the direction.** Given equally, it leaves the line where it is. Spread like early sign-ups or education saving, it lifts the line, because the highest fifth then gains more to begin with. Suppose the lowest fifth received the deposit 20 points more often. The gap would narrow by $525, but widen by $267 with new family money spread like sign-ups.
 
 ### 4. The same federal deposits, designed differently
 

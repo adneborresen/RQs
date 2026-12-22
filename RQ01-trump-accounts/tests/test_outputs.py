@@ -69,6 +69,7 @@ def followup_statements() -> list[str]:
 def readme_statements() -> list[str]:
     """Phrases of the README that contain results, rebuilt from outputs/."""
     late = T["reach_cost_of_delay"].query("scenario == 'current: central' and income_fifth == 'lowest'").iloc[0]
+    reversed_receipt = T["break_even"].query("receipt_gap == -0.2").set_index("private_money").gap_change_without_cut
     top = T["saving_by_fifth"].query("income_fifth == 'highest'").set_index("scenario")
     moved, new = top.loc["contributions education, all moved"], top.loc["contributions education, new"]
     share, ratios, ratio_automatic = ROBUST.gap_change_pct["federal deposit only"], ROBUST.loc["federal deposit only"], ROBUST.ratio_after["automatic"]
@@ -109,6 +110,7 @@ def readme_statements() -> list[str]:
         f"change the gap by {money(round(other.min()))} to {money(other.max())} in the cases tested",
         f"they offset {OFFSET[0]:.0f} points, or {OFFSET[1]:.0f} if spread evenly over the years to 18. Only if these families cut until the child is no better off do they offset more, {OFFSET[2]:.0f} points",
         f"one dollar per dollar at about {OFFSET[0]:.0f} points",
+        f"received the deposit 20 points more often. The gap would narrow by {money(-reversed_receipt['none'])}, but widen by {money(reversed_receipt['new money, like early sign-ups'])} with new family money",
         f"makes them {100 * (DESIGNS.pv_deposit_per_child['uniform'] / DESIGNS.pv_deposit_per_child['current'] - 1):.0f}% more expensive in present value",
         f"by {-DESIGNS.gap_change_pct['progressive']:.1f}% or {-DESIGNS.gap_change_pct['steep']:.1f}% of the starting gap",
         f"cost {money(DESIGNS.extra_deposit_per_child['universal_1000'])} more per child than the central case, or about ${DESIGNS.extra_cost_billion['universal_1000']:.1f} billion",

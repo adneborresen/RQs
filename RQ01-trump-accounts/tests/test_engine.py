@@ -2,11 +2,12 @@ import numpy as np
 import pytest
 from conftest import children, flat_paths
 
-from ta_sim.engine import (AGES, CALENDAR, NO_PROGRAM, PROGRAM_START, TRUMP_ACCOUNT, Assets, Children, Scenario, apply,
-                           baseline_terms, child_values, claim_age, factor_tables, family_total, group_loadings, group_means, mean_by_fifth, split_by_saver, total)
-from ta_sim.evaluate import child_level
+from ta_sim.engine import (AGES, CALENDAR, NO_PROGRAM, PROGRAM_START, TRUMP_ACCOUNT, Assets, Children, Scenario, apply, baseline_terms, child_values,
+                           claim_age, factor_tables, family_flows, family_total, group_loadings, group_means, mean_by_fifth, split_by_saver, total)
+from ta_sim.evaluate import child_level, evaluate
 
 AT_BIRTH = Scenario(processing_months=0)  # with birth >= PROGRAM_START the deposit lands on the birth month
+JANUARY_2026, JULY_2026 = 12, 18  # calendar months counted from January 2025, written out on purpose
 
 
 def gains(ch, sc, tables, path=0):
@@ -109,7 +110,8 @@ def test_donor_gift_reaches_only_the_stated_births_and_dates(same_returns):
     late = sc.but(prompt=0, late_delay_years=5, donor_claim_by=47)
     o = apply(ch, late)
     coef = next(c for name, _, c, _ in o.terms.items if name == "donor")
-    assert np.array_equal(coef > 0, (ch.birth < 24) & (ch.birth + o.claim_age <= 47)) and 0 < (coef > 0).sum() < (ch.birth < 24).sum()
+    claimed = ch.birth + o.claim_age - 2  # money follows the claim by two months; the deadline is for the claim
+    assert np.array_equal(coef > 0, (ch.birth < 24) & (claimed <= 47)) and 0 < (coef > 0).sum() < (ch.birth < 24).sum()
 
 
 def test_transfer_of_existing_assets_is_neutral_at_equal_returns(same_returns):
@@ -203,7 +205,21 @@ def test_no_deposit_before_july_2026_and_none_after_the_growth_period():
     ch = children()
     for delay in (0, 2, 60):
         d = claim_age(ch, Scenario(prompt=0.5, prompt_delay_years=delay / 10, late_delay_years=delay))
-        assert (ch.birth + d >= PROGRAM_START).all() and (d >= 2).all() and (d < ch.growth_end).all()
+        assert (ch.birth + d >= JULY_2026).all() and (d >= 2).all() and (d < ch.growth_end).all()
+    auto = apply(ch, Scenario(automatic=True, prompt=0, late_delay_years=5))
+    assert (ch.birth + auto.deposit_age == np.maximum(ch.birth + 2, JULY_2026)).all()
+
+
+def test_waiting_starts_at_birth_or_in_january_2026():
+    ch = Children(np.zeros(2, int), np.array([0, 20]), np.zeros(2), np.zeros(2), np.full(2, 0.6))
+    d = claim_age(ch, Scenario(prompt=1, prompt_delay_years=1))  # these parents wait -12 ln(0.4) = 10.995 months
+    assert list(ch.birth + d) == [JANUARY_2026 + 10 + 2, 20 + 11 + 2]  # from 1 January, and from the middle of the birth month
+
+
+def test_who_receives_does_not_depend_on_how_long_they_wait(same_returns):
+    ch, sc = children(per_fifth=4800), Scenario(receipt=0.5, prompt=0.5, late_delay_years=5)
+    drawn = np.mean([child_level(ch, sc, same_returns, seed=k)[1].mean() for k in range(4)])
+    assert drawn == pytest.approx(evaluate(ch, sc, same_returns).gain.mean(), rel=0.02)
 
 
 def test_prompt_and_late_electors_have_the_stated_shares_and_waits():
@@ -298,3 +314,17 @@ def test_capped_probabilities_still_reach_the_target():
     p = split_by_saver(np.array([.1, .3, .45, .5, .8]), saver, q, odds=8, cap=cap)
     assert np.allclose([p[q == k].mean() for k in range(5)], [.1, .3, .45, .5, .5]) and (p <= .5 + 1e-12).all()
     assert p[(q == 1) & saver][0] > p[(q == 1) & ~saver][0]
+
+
+def test_only_account_holders_contribute_and_savers_do_so_more_often():
+    q, saver = np.repeat(np.arange(5), 1000), np.tile(np.arange(1000) < 300, 5)
+    ch = Children(q, np.full(5000, 20), 1000.0 * saver, np.zeros(5000), np.full(5000, 0.5))
+    claims, gives, *_ = family_flows(ch, Scenario(receipt=0.5, contrib_share=0.35, contrib_saver_odds=50))
+    assert (gives <= claims + 1e-12).all() and gives[saver].min() > gives[~saver].max()
+
+
+def test_each_account_earns_its_own_return():
+    t = factor_tables(flat_paths(real=0.06, bond=0.02, bill=0.005), Assets(0.001, 0.004, 1, 0))
+    ch = Children(np.array([0]), np.array([0]), np.zeros(1), np.array([12.0]), np.array([0.5]))  # $1 a month in the bank
+    m = 1.005 ** (1 / 12)
+    assert child_values(ch, baseline_terms(ch), t)["dep"][0] == pytest.approx(sum(m ** k for k in range(1, AGES + 1)))

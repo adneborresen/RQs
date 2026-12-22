@@ -14,9 +14,12 @@ for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ.setdefault(name, "1")  # one thread per worker process; the pipeline starts four
 
 import argparse
+import io
 import platform
 import subprocess
 import sys
+import tarfile
+import tempfile
 import time
 from datetime import datetime, timezone
 from importlib.metadata import version
@@ -32,6 +35,7 @@ import followups
 from ta_sim import figures, pipeline, report
 
 PACKAGES = ("numpy", "pandas", "scipy", "matplotlib", "PyYAML", "pytest")
+TOLERANCE = 1e-3  # relative difference up to which a number counts as reproduced
 OUTPUT_TESTS = ("tests/test_outputs.py", "tests/test_followups.py")
 
 
@@ -54,9 +58,20 @@ def rebuild_data(accept_revised: bool) -> None:
     build_sipp.main()
 
 
-def compare(old: dict[str, pd.DataFrame], new: dict[str, pd.DataFrame]) -> list[str]:
-    """Differences between the committed tables and the ones just computed, largest first."""
-    out = [f"{name}: only in {'the committed' if name in old else 'the new'} tables" for name in sorted(old.keys() ^ new.keys())]
+def committed(out: Path) -> tuple[dict[str, pd.DataFrame], str]:
+    """The tables of the last commit, so that a second run is not compared with the first; without git, those on disk."""
+    try:
+        archive = subprocess.run(["git", "archive", "HEAD", str(out.relative_to(ROOT))], cwd=ROOT, capture_output=True, check=True).stdout
+        with tempfile.TemporaryDirectory() as tmp:
+            tarfile.open(fileobj=io.BytesIO(archive)).extractall(tmp, filter="data")
+            return pipeline.read(Path(tmp) / out.relative_to(ROOT)), "the last commit"
+    except (OSError, subprocess.CalledProcessError):
+        return pipeline.read(out), "the files on disk before this run"
+
+
+def compare(old: dict[str, pd.DataFrame], new: dict[str, pd.DataFrame]) -> tuple[bool, list[str]]:
+    """Whether two sets of tables agree to within TOLERANCE, and the differences found."""
+    out = [f"{name}: only in the {'old' if name in old else 'new'} tables" for name in sorted(old.keys() ^ new.keys())]
     largest = (0.0, "")
     for name in sorted(old.keys() & new.keys()):
         a, b = old[name], new[name]
@@ -73,18 +88,19 @@ def compare(old: dict[str, pd.DataFrame], new: dict[str, pd.DataFrame]) -> list[
                 largest = max(largest, (float(apart.max()) if len(apart) else 0.0, f"{name}.{col}"))
             elif not x.astype(str).equals(y.astype(str)):
                 out.append(f"{name}.{col}: different text")
-    return [f"largest relative difference in any number: {largest[0]:.1e}" + (f" ({largest[1]})" if largest[0] else ""), *out]
+    return not out and largest[0] <= TOLERANCE, [f"largest relative difference in any number: {largest[0]:.1e}" + (f" ({largest[1]})" if largest[0] else ""), *out]
 
 
-def update(tables: dict[str, pd.DataFrame], out: Path, log) -> dict[str, pd.DataFrame]:
-    """Write the tables and log how they differ from the committed ones. Figures and texts use the files, not memory."""
-    before = pipeline.read(out)
+def update(tables: dict[str, pd.DataFrame], out: Path, log) -> tuple[dict[str, pd.DataFrame], bool]:
+    """Write the tables, log how they differ from the committed ones, and say whether they agree."""
+    before, where = committed(out)
     pipeline.write(tables, out)
-    after = pipeline.read(out)
-    log(f"{len(after)} tables written to {out.relative_to(ROOT)}/")
-    for line in compare(before, after) if before else ["no committed tables to compare with"]:
+    after = pipeline.read(out)  # figures and texts use the files, not memory
+    same, lines = compare(before, after)
+    log(f"{len(after)} tables written to {out.relative_to(ROOT)}/ and compared with {where}")
+    for line in lines:
         log(line)
-    return after
+    return after, same
 
 
 def main() -> None:
@@ -102,16 +118,18 @@ def main() -> None:
         rebuild_data(opt.accept_revised_data)
         log("data/processed/ rebuilt from the original files; checksums " + ("not enforced" if opt.accept_revised_data else "match data/raw_manifest.json"))
     log(f"tests of the model: {tests(*(f'--ignore={path}' for path in OUTPUT_TESTS))}")
-    after = update(pipeline.run_all(log), pipeline.OUT, log)
+    after, same = update(pipeline.run_all(log), pipeline.OUT, log)
     figures.draw(after)
     report.update(after, report.README, report.TABLES)
     report.update(after, report.RESULTS, report.MORE)
     log(f"{len(figures.ALL)} figures, {len(report.TABLES)} tables in README.md and {len(report.MORE)} in docs/RESULTS.md redrawn from outputs/")
     for name, model in followups.MODELS.items():
-        after = update(model.run(), model.HERE / "outputs", log)
+        after, also = update(model.run(), model.HERE / "outputs", log)
+        same &= also
         model.draw(after)
         report.update(after, model.HERE / "README.md", model.TABLES)
     log(f"tests of outputs, follow-ups and README files: {tests(*OUTPUT_TESTS)}")
+    log("reproduced: every number agrees with the committed tables" if same else "NOT REPRODUCED: some results differ from the committed tables, see above")
     log(f"finished in {time.perf_counter() - start:.0f} s")
 
     head = ["# Run log", "", "Written by `run_all.py`. Shows the last complete run; times differ between machines.", "",
@@ -120,6 +138,8 @@ def main() -> None:
             f"- Python {platform.python_version()}, {', '.join(f'{p} {version(p)}' for p in PACKAGES)}; {platform.system()} {platform.machine()}, {os.cpu_count()} CPUs", "",
             "## Checks", ""]
     (pipeline.OUT / "run_log.md").write_text("\n".join(head + lines) + "\n")
+    if not same:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

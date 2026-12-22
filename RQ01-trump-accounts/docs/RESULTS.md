@@ -12,7 +12,7 @@ Starting from the central case:
 | One change from the central case | Effect on the gap at 18 |
 | --- | ---: |
 | Receipt gap between the fifths 10 points wider | +$283 |
-| $10 more new family money a year per highest-fifth child | +$290 |
+| $10 more new family money a year per highest-fifth child | +$291 |
 | $10 more new family money a year per lowest-fifth child | −$290 |
 | $10 a year moved from other child accounts per highest-fifth child | +$57 |
 | $100 less other child saving, once, per highest-fifth recipient | −$137 |
@@ -27,11 +27,11 @@ Change in the gap when families add $100 a year per child on average, including 
 <!-- table:giving -->
 | Who gives | Child assets, new | Child assets, half moved | Child assets, all moved | Family total, new | Family total, half moved | Family total, all moved |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Every fifth adds the same | +$708 | −$372 | −$1,541 | +$708 | +$964 | +$1,247 |
-| Like early sign-ups (US, 2026) | +$2,622 | +$1,379 | +$47 | +$2,622 | +$1,960 | +$1,326 |
-| Like the UK Child Trust Fund (2011–12) | +$3,664 | +$2,152 | +$551 | +$3,664 | +$2,545 | +$1,456 |
-| Like Pennsylvania's Keystone Scholars (2024–25) | +$4,446 | +$2,939 | +$1,373 | +$4,446 | +$2,939 | +$1,446 |
-| Like planned education saving (SCF) | +$13,484 | +$8,323 | +$3,225 | +$13,484 | +$8,323 | +$3,225 |
+| Every fifth adds the same | +$708 | −$371 | −$1,542 | +$708 | +$964 | +$1,248 |
+| Like early sign-ups (US, 2026) | +$2,623 | +$1,380 | +$47 | +$2,623 | +$1,961 | +$1,326 |
+| Like the UK Child Trust Fund (2011–12) | +$3,665 | +$2,153 | +$552 | +$3,665 | +$2,547 | +$1,457 |
+| Like Pennsylvania's Keystone Scholars (2024–25) | +$4,448 | +$2,940 | +$1,373 | +$4,448 | +$2,940 | +$1,447 |
+| Like planned education saving (SCF) | +$13,490 | +$8,327 | +$3,226 | +$13,490 | +$8,327 | +$3,226 |
 <!-- /table -->
 
 - **New** money is saved by spending less. **Moved** money comes from the child's other accounts and, where these are too small, from the parents' own savings.
@@ -44,7 +44,7 @@ Change in the gap when families add $100 a year per child on average, including 
 | --- | ---: | ---: |
 | Employers give $1,000 once to 5% of children, equally in every fifth | +$708 | $0 |
 | Same, more often at higher pay | +$861 | +$153 |
-| Two donated shares per claimed account, births to 2026 | +$799 | +$91 |
+| Two donated shares per claimed account, births to 2026 | +$800 | +$92 |
 | A quarter of existing child balances moved in at the claim | +$924 | +$216 |
 <!-- /table -->
 
@@ -76,10 +76,10 @@ Change in the gap when families add $100 a year per child on average, including 
 <!-- table:unseen -->
 | Every recipient family in this fifth cuts $0.50 per $1 | The savings would have grown | Change in the gap |
 | --- | --- | ---: |
-| Lowest fifth | As in a 529 plan | +$1,175 |
+| Lowest fifth | As in a 529 plan | +$1,176 |
 | Highest fifth | As in a 529 plan | −$20 |
 | Lowest fifth | As in a bank account | +$927 |
-| Highest fifth | As in a bank account | +$367 |
+| Highest fifth | As in a bank account | +$368 |
 <!-- /table -->
 
 ## Designs under every giving pattern
@@ -89,18 +89,18 @@ Change in the gap with cuts in other saving of $0.50 per $1 of deposit, and with
 <!-- table:design_patterns -->
 | A year | Who gives | Current opt-in | Uniform, automatic | Progressive, automatic | Steeper, automatic | Larger budget: $1,000 for every child |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| $45 | The highest fifth adds nothing, the others the same | −$1,091 | −$1,781 | −$3,567 | −$5,352 | −$1,942 |
+| $45 | The highest fifth adds nothing, the others the same | −$1,092 | −$1,781 | −$3,567 | −$5,353 | −$1,943 |
 | $45 | Every fifth adds the same | +$70 | −$619 | −$2,406 | −$4,191 | −$781 |
-| $45 | Like early sign-ups (US, 2026) | +$853 | +$163 | −$1,622 | −$3,407 | +$2 |
-| $45 | Like the UK Child Trust Fund (2011–12) | +$1,194 | +$504 | −$1,281 | −$3,066 | +$344 |
-| $45 | Like Pennsylvania's Keystone Scholars (2024–25) | +$1,511 | +$820 | −$965 | −$2,749 | +$660 |
-| $45 | Like planned education saving (SCF) | +$4,114 | +$3,424 | +$1,638 | −$146 | +$3,264 |
-| $100 | The highest fifth adds nothing, the others the same | −$3,087 | −$3,776 | −$5,563 | −$7,348 | −$3,938 |
-| $100 | Every fifth adds the same | −$508 | −$1,197 | −$2,984 | −$4,769 | −$1,359 |
-| $100 | Like early sign-ups (US, 2026) | +$1,259 | +$570 | −$1,217 | −$3,002 | +$408 |
-| $100 | Like the UK Child Trust Fund (2011–12) | +$2,059 | +$1,370 | −$417 | −$2,202 | +$1,208 |
-| $100 | Like Pennsylvania's Keystone Scholars (2024–25) | +$2,796 | +$2,106 | +$320 | −$1,464 | +$1,945 |
-| $100 | Like planned education saving (SCF) | +$8,564 | +$7,873 | +$6,088 | +$4,304 | +$7,714 |
+| $45 | Like early sign-ups (US, 2026) | +$854 | +$163 | −$1,622 | −$3,407 | +$3 |
+| $45 | Like the UK Child Trust Fund (2011–12) | +$1,195 | +$505 | −$1,281 | −$3,065 | +$344 |
+| $45 | Like Pennsylvania's Keystone Scholars (2024–25) | +$1,511 | +$821 | −$965 | −$2,749 | +$660 |
+| $45 | Like planned education saving (SCF) | +$4,116 | +$3,425 | +$1,640 | −$144 | +$3,265 |
+| $100 | The highest fifth adds nothing, the others the same | −$3,088 | −$3,778 | −$5,564 | −$7,349 | −$3,939 |
+| $100 | Every fifth adds the same | −$508 | −$1,198 | −$2,984 | −$4,769 | −$1,359 |
+| $100 | Like early sign-ups (US, 2026) | +$1,260 | +$570 | −$1,216 | −$3,001 | +$408 |
+| $100 | Like the UK Child Trust Fund (2011–12) | +$2,060 | +$1,370 | −$416 | −$2,201 | +$1,209 |
+| $100 | Like Pennsylvania's Keystone Scholars (2024–25) | +$2,797 | +$2,107 | +$321 | −$1,463 | +$1,946 |
+| $100 | Like planned education saving (SCF) | +$8,568 | +$7,877 | +$6,092 | +$4,307 | +$7,717 |
 <!-- /table -->
 
 The order of the designs is the same in every row. What changes with family money is whether a design ends up above or below zero.
@@ -126,7 +126,7 @@ One $1,000 deposit, by the child's age when it arrives:
 
 **If lower incomes also claim later.** In the main case every fifth waits equally long. Suppose instead that late-asking parents wait 10 years in the lowest fifth, falling to 2.5 years in the highest. The central change then grows from +$708 to +$905. Even if every fifth received the deposit equally often, the gap would widen by $215.
 
-**If all late-asking parents are quicker or slower,** with 2 or 8 years instead of 5 on average, the central change is +$749 or +$682.
+**If all late-asking parents are quicker or slower,** with 2 or 8 years instead of 5 on average, the central change is +$750 or +$683.
 
 ## Market uncertainty
 
@@ -135,24 +135,26 @@ The same behavior on 2,000 market paths. The spread comes only from markets.
 <!-- table:markets -->
 | Change in the gap | Central path | Mean | 10th percentile | Median | 90th percentile | Paths on which it narrows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Deposit only, central receipt | +$708 | +$885 | +$325 | +$734 | +$1,594 | 0% |
-| Deposit only, highest fifth claims less | −$418 | −$521 | −$943 | −$435 | −$193 | 100% |
-| Families that save cut $1 per $1 | +$215 | +$306 | −$12 | +$210 | +$719 | 12% |
-| $100 a year as in the UK program, new | +$3,664 | +$4,277 | +$2,129 | +$3,853 | +$6,932 | 0% |
-| $100 a year like education saving, new | +$13,484 | +$15,546 | +$8,074 | +$14,090 | +$24,631 | 0% |
-| $100 a year like education saving, all moved | +$3,225 | +$4,198 | +$209 | +$3,430 | +$9,033 | 8% |
+| Deposit only, central receipt | +$708 | +$885 | +$325 | +$735 | +$1,595 | 0% |
+| Deposit only, highest fifth claims less | −$418 | −$522 | −$944 | −$435 | −$193 | 100% |
+| Families that save cut $1 per $1 | +$216 | +$306 | −$12 | +$210 | +$720 | 12% |
+| $100 a year as in the UK program, new | +$3,665 | +$4,278 | +$2,130 | +$3,854 | +$6,935 | 0% |
+| $100 a year like education saving, new | +$13,490 | +$15,553 | +$8,078 | +$14,094 | +$24,646 | 0% |
+| $100 a year like education saving, all moved | +$3,226 | +$4,200 | +$209 | +$3,432 | +$9,039 | 8% |
 | Progressive automatic grant | −$1,907 | −$2,412 | −$4,477 | −$1,984 | −$820 | 100% |
 | Steeper automatic grant | −$3,814 | −$4,823 | −$8,954 | −$3,969 | −$1,640 | 100% |
 <!-- /table -->
 
 - **Direction.** With the deposit only, both fifths hold the same fund, so markets change the size and not the direction. That is no longer true once families cut or move other savings, because the two kinds of accounts hold different investments.
-- **Other market models.** For the deposit alone, the 10th to 90th percentile is $281 to $1,816 with blocks of 12 months, $345 to $1,476 with blocks of 120 months, $359 to $1,603 with history since 1952, and $201 to $969 with stock returns 3 points lower.
+- **Other market models.** For the deposit alone, the 10th to 90th percentile is $281 to $1,815 with blocks of 12 months, $345 to $1,477 with blocks of 120 months, $359 to $1,604 with history since 1952, and $201 to $969 with stock returns 3 points lower.
 
 ## Which assumptions matter most
 
 ![Three bar charts. With family money of up to 200 dollars a year and as uneven as education saving, family money is involved in 94 percent of the variation and the deposit in 3 percent. With at most 50 dollars, the shares are 72 and 18 percent. With at most 50 dollars and no more unevenness than in Pennsylvania, they are 33 and 55 percent.](../figures/fig4_sensitivity.png)
 
 The answer depends on the ranges, so three sets of ranges are shown. They are choices made for this study, not probabilities. The deposit's share comes almost entirely from the difference in receipt between the fifths.
+
+In all three, family money per child is the same however many children have an account. If it rose and fell with that number instead, the deposit's share in panel a would be 13 percent, because the receipt gap would then also decide who gets family money. Family money would still be involved in 92 percent.
 
 ## Other starting data and settings
 
@@ -161,30 +163,30 @@ The central case under 17 other readings of the starting data or settings:
 <!-- table:starting -->
 | Starting data or setting | Gap without the program | Lowest fifth without it | Highest ÷ lowest, no program | …current program | …automatic payment | Change in the gap, deposit only | As a share | Plus $100 a year like education saving, new | …moved |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Main case | $49,104 | $461 | 107× | 30× | 14× | +$708 | +1.4% | +$13,484 | +$3,225 |
-| 2025 survey only | $50,507 | $38 | 1314× | 40× | 16× | +$708 | +1.4% | +$13,676 | +$3,209 |
-| Four surveys, 2016–2025 | $37,887 | $365 | 105× | 25× | 12× | +$708 | +1.9% | +$13,505 | +$3,311 |
-| SIPP, which names the child of each 529 | $25,735 | $919 | 29× | 13× | 7× | +$708 | +2.8% | +$10,904 | +$2,478 |
-| All merged accounts, may include health accounts | $53,842 | $632 | 86× | 30× | 15× | +$708 | +1.3% | +$13,048 | +$3,064 |
-| Bank accounts in the child's name only | $48,308 | $419 | 116× | 30× | 14× | +$708 | +1.5% | +$13,490 | +$3,106 |
-| Older siblings share the balance | $45,599 | $425 | 108× | 28× | 13× | +$708 | +1.6% | +$13,515 | +$3,238 |
-| Ranked by usual income | $50,493 | $79 | 641× | 39× | 16× | +$708 | +1.4% | +$13,798 | +$3,306 |
-| Children aged 13–17 only | $41,779 | $711 | 60× | 22× | 12× | +$708 | +1.7% | +$13,156 | +$3,064 |
-| 30% of children change income rank | $34,376 | $3,782 | 10× | 8× | 6× | +$708 | +2.1% | +$13,471 | +$3,186 |
-| Planned saving 25% higher | $61,380 | $576 | 107× | 35× | 17× | +$708 | +1.2% | +$13,484 | +$3,225 |
-| 529s invested like actual accounts | $47,435 | $456 | 105× | 29× | 14× | +$708 | +1.5% | +$13,475 | +$3,722 |
-| 529s in age-based target portfolios | $47,270 | $456 | 105× | 29× | 14× | +$708 | +1.5% | +$13,472 | +$4,249 |
-| 529 fee equals the Trump Account fee | $49,774 | $464 | 108× | 30× | 14× | +$708 | +1.4% | +$13,487 | +$2,830 |
-| Trump Account fee at the 0.1% cap | $49,104 | $461 | 107× | 30× | 14× | +$699 | +1.4% | +$13,373 | +$3,112 |
-| Stock return 3 points lower | $39,902 | $386 | 104× | 36× | 18× | +$433 | +1.1% | +$9,957 | +$1,472 |
-| 529 saving stops at $269,000, the lowest state limit | $36,658 | $409 | 91× | 23× | 11× | +$708 | +1.9% | +$13,004 | +$3,127 |
-| 529 saving stops at $675,000, the highest state limit | $42,860 | $461 | 94× | 26× | 13× | +$708 | +1.7% | +$13,256 | +$3,176 |
+| Main case | $49,104 | $461 | 107× | 30× | 14× | +$708 | +1.4% | +$13,490 | +$3,226 |
+| 2025 survey only | $50,507 | $38 | 1314× | 40× | 16× | +$708 | +1.4% | +$13,682 | +$3,211 |
+| Four surveys, 2016–2025 | $37,887 | $365 | 105× | 25× | 12× | +$708 | +1.9% | +$13,510 | +$3,312 |
+| SIPP, which names the child of each 529 | $25,735 | $919 | 29× | 13× | 7× | +$708 | +2.8% | +$10,908 | +$2,479 |
+| All merged accounts, may include health accounts | $53,842 | $632 | 86× | 30× | 15× | +$708 | +1.3% | +$13,054 | +$3,066 |
+| Bank accounts in the child's name only | $48,308 | $419 | 116× | 30× | 14× | +$708 | +1.5% | +$13,495 | +$3,107 |
+| Older siblings share the balance | $45,599 | $425 | 108× | 28× | 13× | +$708 | +1.6% | +$13,520 | +$3,239 |
+| Ranked by usual income | $50,493 | $79 | 641× | 39× | 16× | +$708 | +1.4% | +$13,804 | +$3,307 |
+| Children aged 13–17 only | $41,779 | $711 | 60× | 22× | 12× | +$708 | +1.7% | +$13,162 | +$3,066 |
+| 30% of children change income rank | $34,376 | $3,782 | 10× | 8× | 6× | +$708 | +2.1% | +$13,476 | +$3,188 |
+| Planned saving 25% higher | $61,380 | $576 | 107× | 35× | 17× | +$708 | +1.2% | +$13,490 | +$3,226 |
+| 529s invested like actual accounts | $47,435 | $456 | 105× | 29× | 14× | +$708 | +1.5% | +$13,480 | +$3,724 |
+| 529s in age-based target portfolios | $47,270 | $456 | 105× | 29× | 14× | +$708 | +1.5% | +$13,478 | +$4,251 |
+| 529 fee equals the Trump Account fee | $49,774 | $464 | 108× | 30× | 14× | +$708 | +1.4% | +$13,492 | +$2,831 |
+| Trump Account fee at the 0.1% cap | $49,104 | $461 | 107× | 30× | 14× | +$699 | +1.4% | +$13,378 | +$3,113 |
+| Stock return 3 points lower | $39,902 | $386 | 104× | 36× | 18× | +$433 | +1.1% | +$9,961 | +$1,473 |
+| 529 saving stops at $269,000, the lowest state limit | $36,658 | $409 | 91× | 23× | 11× | +$708 | +1.9% | +$13,010 | +$3,128 |
+| 529 saving stops at $675,000, the highest state limit | $42,860 | $461 | 94× | 26× | 13× | +$708 | +1.7% | +$13,262 | +$3,178 |
 <!-- /table -->
 
 - **The change in the gap from the deposit** is $708 in all but two rows. It does not depend on what families have saved elsewhere.
 - **The gap without the program** and above all **the ratio** do depend on it. The lowest fifth averages $461 per child in the main case but $38 with the 2025 survey alone. That its average is above the second fifth's ($414) is within this noise.
 - **Few families hold the largest balances.** Two surveyed families supply 21% of the highest fifth's average. States stop accepting money for a 529 at $269,000 to $675,000 per child; with those limits the starting gap is $36,658 or $42,860.
-- **The random draw of the 24,000 simulated children matters little.** Over 40 new draws the $708 varies by about ±$1, results with new family money by up to about ±$45, and results with moved money by up to about ±$60 (95% ranges). The draw used here gives +$3,225 for moved money that follows education saving and +$47 for sign-up giving. The average draw gives +$3,150 and +$26. The last two are about zero either way.
+- **The random draw of the 24,000 simulated children matters little.** Over 40 new draws the $708 varies by about ±$1, results with new family money by up to about ±$45, and results with moved money by up to about ±$60 (95% ranges). The draw used here gives +$3,226 for moved money that follows education saving and +$47 for sign-up giving. The average draw gives +$3,150 and +$26. The last two are about zero either way.
 - **When children change income rank** the starting gap and the ratio are smaller. In that setting the ratio *rises* in 70 of the 504 combinations, all of them with giving that follows education saving. On the main data it falls in all 504.
 
 ## Claims from the public debate

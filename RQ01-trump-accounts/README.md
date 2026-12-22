@@ -33,12 +33,12 @@ Change in the gap at 18 compared with no program, with one family response at a 
 <!-- table:combinations -->
 | Receives the deposit, lowest / highest fifth | Nothing else changes, or every fifth adds the same | Families that save cut $1 per $1 of deposit | Lowest fifth adds $1.12 of its own per $1 of deposit | Only the other four fifths add money | Families add money as in the UK program | …as they save for education, all moved | …as they save for education, all new |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 65% / 50% | **−$418** | **−$760** | **−$1,691** | **−$2,029** | +$893 | +$687 | +$5,246 |
-| 60% / 60% | +$1 | **−$416** | **−$1,181** | **−$1,627** | +$1,324 | +$1,120 | +$5,721 |
-| 75% / 85% | +$262 | **−$295** | **−$1,144** | **−$1,229** | +$1,475 | +$1,258 | +$5,506 |
-| 45% / 70% (central) | +$708 | +$215 | **−$181** | **−$928** | +$2,038 | +$1,833 | +$6,458 |
-| 20% / 50% | +$961 | +$569 | +$532 | **−$924** | +$2,493 | +$2,294 | +$7,587 |
-| 15% / 85% (stress test) | +$2,009 | +$1,397 | +$1,710 | +$348 | +$3,362 | +$3,148 | +$7,856 |
+| 65% / 50% | **−$418** | **−$760** | **−$1,691** | **−$2,030** | +$893 | +$688 | +$5,249 |
+| 60% / 60% | +$1 | **−$416** | **−$1,181** | **−$1,627** | +$1,325 | +$1,120 | +$5,724 |
+| 75% / 85% | +$262 | **−$295** | **−$1,144** | **−$1,230** | +$1,476 | +$1,259 | +$5,509 |
+| 45% / 70% (central) | +$708 | +$216 | **−$181** | **−$928** | +$2,039 | +$1,834 | +$6,461 |
+| 20% / 50% | +$960 | +$569 | +$532 | **−$924** | +$2,493 | +$2,294 | +$7,587 |
+| 15% / 85% (stress test) | +$2,010 | +$1,398 | +$1,711 | +$348 | +$3,363 | +$3,149 | +$7,858 |
 <!-- /table -->
 
 **A rule of thumb.** One percentage point of difference in receipt counts about as much as $1 a year of difference in new family money. In the central case the highest fifth receives the deposit 25 points more often. The gap would stay the same if children in the lowest fifth received about $24 a year more in new family money than children in the highest.
@@ -56,12 +56,12 @@ The core case: the current program, no change in other saving, and no money from
 <!-- table:by_fifth -->
 | Income fifth | Receives $1,000 (assumed) | Child assets without the program | Mean account balance | Mean gain in child assets | Same, 10th–90th percentile of markets | Has invested assets, without → with | Mean gain if payment were automatic |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Lowest | 45% | $461 | $1,272 | $1,272 | $584 to $2,876 | 0.5% → 45% | $3,233 |
-| Second | 54% | $414 | $1,527 | $1,527 | $701 to $3,446 | 1.1% → 54% | $3,233 |
-| Middle | 60% | $1,310 | $1,697 | $1,697 | $777 to $3,832 | 4.5% → 62% | $3,233 |
-| Fourth | 66% | $6,280 | $1,867 | $1,867 | $856 to $4,219 | 15.8% → 71% | $3,233 |
-| Highest | 70% | $49,565 | $1,980 | $1,980 | $909 to $4,471 | 32.8% → 80% | $3,233 |
-| **Highest minus lowest** | **25 points** | **$49,104** | **+$708** | **+$708** | **+$325 to +$1,594** | **32 → 35 points** | **$0** |
+| Lowest | 45% | $461 | $1,273 | $1,273 | $584 to $2,877 | 0.5% → 45% | $3,233 |
+| Second | 54% | $414 | $1,528 | $1,528 | $702 to $3,448 | 1.1% → 54% | $3,233 |
+| Middle | 60% | $1,310 | $1,698 | $1,698 | $777 to $3,834 | 4.5% → 62% | $3,233 |
+| Fourth | 66% | $6,280 | $1,867 | $1,867 | $856 to $4,221 | 15.8% → 71% | $3,233 |
+| Highest | 70% | $49,565 | $1,981 | $1,981 | $909 to $4,473 | 32.8% → 80% | $3,233 |
+| **Highest minus lowest** | **25 points** | **$49,104** | **+$708** | **+$708** | **+$325 to +$1,595** | **32 → 35 points** | **$0** |
 
 Highest fifth ÷ lowest fifth: 107× without the program, 30× with it, 14× with automatic payment. Expected federal deposit per eligible child: $590, or $1,000 with automatic payment.
 <!-- /table -->
@@ -77,12 +77,12 @@ Highest fifth ÷ lowest fifth: 107× without the program, 30× with it, 14× wit
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | No program | – | $0 | 0% | – | 107× | $0 |
 | Automatic payment to every child | 100% / 100% | $0 | 0% | $0 | 14× | $1,000 |
-| Opt-in, central | 45% / 70% | +$708 | +1.4% | +$325 to +$1,594 | 30× | $590 |
-| Opt-in, low | 20% / 50% | +$961 | +2.0% | +$415 to +$2,251 | 46× | $392 |
-| Opt-in, high | 75% / 85% | +$262 | +0.5% | +$122 to +$582 | 21× | $824 |
-| Opt-in, equal receipt | 60% / 60% | +$1 | 0% | −$4 to +$6 | 24× | $600 |
-| Opt-in, highest fifth claims less | 65% / 50% | −$418 | −0.9% | −$943 to −$193 | 22× | $620 |
-| Opt-in, wide gap (stress test) | 15% / 85% | +$2,009 | +4.1% | +$916 to +$4,556 | 58× | $560 |
+| Opt-in, central | 45% / 70% | +$708 | +1.4% | +$325 to +$1,595 | 30× | $590 |
+| Opt-in, low | 20% / 50% | +$960 | +2.0% | +$415 to +$2,251 | 46× | $392 |
+| Opt-in, high | 75% / 85% | +$262 | +0.5% | +$122 to +$584 | 21× | $824 |
+| Opt-in, equal receipt | 60% / 60% | +$1 | 0% | −$4 to +$7 | 24× | $600 |
+| Opt-in, highest fifth claims less | 65% / 50% | −$418 | −0.9% | −$944 to −$193 | 22× | $620 |
+| Opt-in, wide gap (stress test) | 15% / 85% | +$2,010 | +4.1% | +$916 to +$4,556 | 58× | $560 |
 <!-- /table -->
 
 - **Never receiving the deposit costs the lowest fifth more than waiting for it.** In the central case its children average $1,960 less than with automatic payment: $1,778 from children who never receive the deposit and $182 from receiving it late.
@@ -110,12 +110,12 @@ Money moved from a 529 still adds something, because the Trump Account is held e
 <!-- table:sources -->
 | Who gives | Dollars a year at an average of $45, lowest / highest fifth | $45 a year, all new | $45, all moved | $100 a year, all new | $100, all moved | $100, all moved: gap in the family's total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| The highest fifth adds nothing, the others the same | $56 / $0 | −$928 | – | −$2,924 | – | – |
-| Every fifth adds the same | $45 / $45 | +$707 | −$256 | +$708 | −$1,541 | +$1,247 |
-| Like early sign-ups (US, 2026) | $22 / $51 | +$1,569 | +$459 | +$2,622 | +$47 | +$1,326 |
-| Like the UK Child Trust Fund (2011–12) | $16 / $62 | +$2,038 | +$686 | +$3,664 | +$551 | +$1,456 |
-| Like Pennsylvania's Keystone Scholars (2024–25) | $3 / $61 | +$2,390 | +$1,034 | +$4,446 | +$1,373 | +$1,446 |
-| Like planned education saving (SCF) | $2 / $199 | +$6,458 | +$1,833 | +$13,484 | +$3,225 | +$3,225 |
+| The highest fifth adds nothing, the others the same | $56 / $0 | −$928 | – | −$2,925 | – | – |
+| Every fifth adds the same | $45 / $45 | +$707 | −$256 | +$708 | −$1,542 | +$1,248 |
+| Like early sign-ups (US, 2026) | $22 / $51 | +$1,570 | +$460 | +$2,623 | +$47 | +$1,326 |
+| Like the UK Child Trust Fund (2011–12) | $16 / $62 | +$2,039 | +$687 | +$3,665 | +$552 | +$1,457 |
+| Like Pennsylvania's Keystone Scholars (2024–25) | $3 / $61 | +$2,391 | +$1,035 | +$4,448 | +$1,373 | +$1,447 |
+| Like planned education saving (SCF) | $2 / $199 | +$6,461 | +$1,834 | +$13,490 | +$3,226 | +$3,226 |
 <!-- /table -->
 
 - **The difference in dollars counts, not the ratio.** The UK and Pennsylvania sources separate only two income groups, so the highest fifth may have given more than shown.
@@ -137,11 +137,11 @@ Four designs that spend the same expected amount on deposits, and one that spend
 <!-- table:designs -->
 | Design | Grant by fifth, lowest to highest | Federal deposit per eligible child | Change in the gap, deposit only | Same, 10th–90th percentile of markets | With cuts and $45 a year of family money, UK pattern (range over six patterns) | Same with $100 a year | Highest ÷ lowest, deposit only |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Current opt-in | $1,000 if a parent asks | $590 | +$708 | +$325 to +$1,594 | +$1,194 (−$1,091 to +$4,114) | +$2,059 (−$3,087 to +$8,564) | 30× |
-| Uniform, automatic | $590 each | $590 | $0 | $0 | +$504 (−$1,781 to +$3,424) | +$1,370 (−$3,776 to +$7,873) | 22× |
-| Progressive, automatic | $885 / $738 / $590 / $442 / $295 | $590 | −$1,907 | −$4,477 to −$820 | −$1,281 (−$3,567 to +$1,638) | −$417 (−$5,563 to +$6,088) | 15× |
-| Steeper, automatic | $1,180 / $885 / $590 / $295 / $0 | $590 | −$3,814 | −$8,954 to −$1,640 | −$3,066 (−$5,352 to −$146) | −$2,202 (−$7,348 to +$4,304) | 12× |
-| *Larger budget: $1,000 for every child* | $1,000 each | $1,000 | $0 | $0 | +$344 (−$1,942 to +$3,264) | +$1,208 (−$3,938 to +$7,714) | 14× |
+| Current opt-in | $1,000 if a parent asks | $590 | +$708 | +$325 to +$1,595 | +$1,195 (−$1,092 to +$4,116) | +$2,060 (−$3,088 to +$8,568) | 30× |
+| Uniform, automatic | $590 each | $590 | $0 | $0 | +$505 (−$1,781 to +$3,425) | +$1,370 (−$3,778 to +$7,877) | 22× |
+| Progressive, automatic | $885 / $738 / $590 / $442 / $295 | $590 | −$1,907 | −$4,477 to −$820 | −$1,281 (−$3,567 to +$1,640) | −$416 (−$5,564 to +$6,092) | 15× |
+| Steeper, automatic | $1,180 / $885 / $590 / $295 / $0 | $590 | −$3,814 | −$8,954 to −$1,640 | −$3,065 (−$5,353 to −$144) | −$2,201 (−$7,349 to +$4,307) | 12× |
+| *Larger budget: $1,000 for every child* | $1,000 each | $1,000 | $0 | $0 | +$344 (−$1,943 to +$3,265) | +$1,209 (−$3,939 to +$7,717) | 14× |
 <!-- /table -->
 
 - **A uniform automatic grant cannot narrow the dollar gap,** because it gives every child the same amount. Grants weighted toward lower incomes narrow it, by 3.9% or 7.8% of the starting gap.
@@ -156,8 +156,8 @@ Four kinds of uncertainty, kept apart:
 
 | Kind | Effect on the central result, +$708 |
 |---|---|
-| **Markets** (2,000 paths drawn from 1926–2026) | +$325 to +$1,594 between the 10th and 90th percentile, with a median of $734 and a mean of $885. The direction does not change, because both fifths hold the same fund |
-| **Behavior** (assumptions, not probabilities) | −$418 to +$2,009 across receipt scenarios; −$2,924 to +$13,484 across giving patterns at $100 a year |
+| **Markets** (2,000 paths drawn from 1926–2026) | +$325 to +$1,595 between the 10th and 90th percentile, with a median of $735 and a mean of $885. The direction does not change, because both fifths hold the same fund |
+| **Behavior** (assumptions, not probabilities) | −$418 to +$2,010 across receipt scenarios; −$2,925 to +$13,490 across giving patterns at $100 a year |
 | **Survey data** | None on the $708 itself, which does not depend on other savings. The starting gap is uncertain, as shown above |
 | **Random draw** of the simulated children | About ±$1. Up to about ±$60 where families move money, so +$47 for sign-up giving, all moved, is about zero |
 
@@ -196,7 +196,7 @@ Mechanisms outside the main assumptions, and what each would do to the central +
 | The deposit draws in low-income parents' own money | Canada: about $1.12 of parents' money per $1 of grant among low-income families, followed to age 17 ([study](https://docs.iza.org/dp19113.pdf)) | −$181 if only the lowest fifth responds; +$1,202 if every fifth does |
 | High-income families add nothing | Education accounts are usually taxed better. In a 2026 survey 46% of parents earning $150,000–200,000 planned to add nothing, against 31% below $50,000. Planned amounts still rose with income | −$928 at $45 a year |
 | High-income families cut savings the survey does not show, such as custodial accounts | No usable data found | $0 if the highest fifth's recipients cut 49 cents per $1 on average |
-| Low-income families cut savings the survey does not show | A trial among low-income families in Michigan points that way, imprecisely | +$927 to +$1,175 if they cut 50 cents per $1 |
+| Low-income families cut savings the survey does not show | A trial among low-income families in Michigan points that way, imprecisely | +$927 to +$1,176 if they cut 50 cents per $1 |
 | Children change income rank as they grow | Assumed away in the main case | Still +$708. If 30% change rank, the starting gap falls to $34,376 and the ratio can rise |
 | Sign-up becomes automatic, or part of birth or tax forms | Being discussed for birth forms; automatic payment needs a new law | Toward $0 as receipt evens out |
 
@@ -211,7 +211,7 @@ Written down and committed before any policy scenario was run ([plan](HYPOTHESES
 | --- | --- | --- | --- |
 | H1 | With the deposit only, the receipt gap decides whether the gap widens or narrows | holds if every fifth claims equally fast (built in) | With equal receipt, but later claims in the lower fifths, the gap still widens by $215 |
 | H2 | The deposit alone changes the gap by less than 5% | holds (built in) | If all of the highest and none of the lowest fifth received it, the change would be 6.6% |
-| H3 | For the lowest fifth, never receiving the deposit costs more than receiving it late | holds | With high receipt, waiting explains 37% of the shortfall, against 9% in the central case |
+| H3 | For the lowest fifth, never receiving the deposit costs more than receiving it late | holds | With high receipt, waiting explains 36% of the shortfall, against 9% in the central case |
 | H4 | Cuts in other saving can offset a small receipt gap but not a large one | holds in part | Within reach at only 8 of 9 points where the rule expected it. The receipt gap that cuts can offset runs from 13 to 33 points, depending on how and when savers cut and how likely they are to claim |
 | H5 | Family money matters more for the size of the change than the federal deposit | holds | With at most $50 a year, spread no more unevenly than in Pennsylvania, the deposit matters more: 55% against 33% |
 | H6 | Whether family money is new or moved decides how much it matters | fails as registered, holds after a later change | Failed as registered: moved money had 63% of the effect, not under 25%. With one observed 529 mix it still has 28% |
@@ -222,12 +222,12 @@ Written down and committed before any policy scenario was run ([plan](HYPOTHESES
 
 ### Departures from the registered plan
 
-1. **How "moved" money is coded, changed after seeing results.** As first coded, contributors who had no child savings could not move any, so most "moved" money was in fact new. The gap widened by about $8,700 instead of $3,225, and H6 failed. Now account holders shift a share of what they planned to save, and any shortfall is charged to the parents' own savings. The first version is still computed (`outputs/saving_first_coding.csv`).
-2. **Two giving patterns added** when the evidence arrived: the UK Child Trust Fund and Pennsylvania.
-3. **Simulated children adjusted** so that their average saving equals the survey's. The starting gap moved from $47,785 (commit `d0e8c0f`) to $49,104.
-4. **Extra checks added:** market history since 1952, waiting times of 2 and 8 years, two observed 529 investment mixes, and narrower ranges for family money.
-5. **Sensitivity analysis:** receipt is capped at 100%, and stock returns are interpolated between six simulated levels.
-6. **Added after a review by other AI agents, with results in view:** the pattern in which the highest fifth adds nothing, the Canadian response, savings the survey does not show, other ways of cutting, later claims in the central case, state limits on 529 plans, repeated random draws, and designs under every giving pattern. No earlier result or rule changed.
+1. **How "moved" money is coded, changed after seeing results.** As first coded, contributors who had no child savings could not move any, so most "moved" money was in fact new. The gap widened by about $8,700 instead of $3,226, and H6 failed. Now account holders shift a share of what they planned to save, and any shortfall is charged to the parents' own savings. The first version is still computed (`outputs/saving_first_coding.csv`).
+2. **Simulated children adjusted** so that their average saving equals the survey's. The starting gap moved from $47,785 (commit `d0e8c0f`) to $49,104.
+3. **Added when the evidence arrived:** the UK and Pennsylvania giving patterns, market history since 1952, waiting times of 2 and 8 years, two observed 529 investment mixes, and narrower ranges for family money.
+4. **Sensitivity analysis:** receipt is capped at 100%, and stock returns are interpolated between six simulated levels.
+5. **Added after a review by other AI agents, with results in view:** the pattern in which the highest fifth adds nothing, the Canadian response, savings the survey does not show, other ways of cutting, later claims in the central case, state limits on 529 plans, family money that rises with receipt, repeated random draws, and designs under every giving pattern. No rule or verdict changed.
+6. **Two timing errors corrected after that review:** waits of children born in 2025 ran half a month too long, and the deadline for one gift was compared with the payment instead of the request. No amount moved by more than $17, the central change by 26 cents.
 
 ## Limits
 

@@ -2,8 +2,9 @@
 import numpy as np
 import pytest
 
+from ta_sim.baseline import scf_children
 from ta_sim.engine import Assets
-from ta_sim.setup import load_config
+from ta_sim.setup import contribution_pattern, education_pattern, load_config, make_assets
 
 CFG = load_config()
 PATTERNS = CFG["contributions"]["patterns"]
@@ -48,3 +49,10 @@ def test_equity_paths():
     for path in CFG["assets"]["education_equity_alternatives"].values():
         assert len(path) == 18
         assert Assets(0, 0, 0, 0, tuple(path)).edu_equity(ages).mean() == pytest.approx(np.mean(path))
+
+
+def test_the_narrower_spread_equals_pennsylvania():
+    # config: "At 0.3 the highest fifth gives as many dollars more than the lowest as in Pennsylvania's program"
+    education = education_pattern(scf_children(make_assets(CFG)))
+    spread = lambda pattern: np.ptp(contribution_pattern(CFG, pattern, education)[[0, -1]])
+    assert spread(0.3) == pytest.approx(spread("pennsylvania"), rel=0.03)

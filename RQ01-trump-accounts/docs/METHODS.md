@@ -43,7 +43,7 @@ The model follows 24,000 simulated children, 4,800 in each fifth of parental inc
 ## When the deposit arrives
 
 - **Two kinds of parents ask for the deposit:** *prompt* ones, and *late* ones, who take 5 years on average (2 to 8 in checks). Waiting times are exponential. They start at birth, or on 1 January 2026 for children born earlier.
-- **Fit to official payments.** The number and speed of the prompt group are set so that the model reproduces Treasury's payments at the end of July, August and September 2026. The simulated children receive 1–2% fewer deposits by those dates than the formula used for the fit, because waits are rounded to months. How many ever ask cannot be learned from payments so far and is assumed.
+- **Fit to official payments.** The number and speed of the prompt group are set so that the model reproduces Treasury's payments at the end of July, August and September 2026. The simulated children reproduce those totals to within 1% in the central case and 1.5% in the others. How many ever ask cannot be learned from payments so far and is assumed.
 - **Same speed in every fifth.** In two checks the late parents of the five fifths wait 10, 7.5, 5, 3.75 and 2.5 years instead, and the prompt group is fitted again.
 - **Arrival.** Money arrives two months after the request, never before July 2026. Parents still waiting on 31 December of the year the child turns 17 are assumed to ask on that day (1% of children), so that the assumed shares are reached exactly.
 - **Automatic payments** arrive two months after birth, and not before July 2026.
@@ -63,7 +63,8 @@ The model follows 24,000 simulated children, 4,800 in each fifth of parental inc
 
 - **Moved money** comes from the child's 529 and bank deposits in proportion. Every account holder whose family saves for the child moves the same share of that saving. When a scenario asks a fifth to move more than its children have, the rest comes from the parents' own saving and is counted as new to the child.
 - **Timing.** Family money runs from the month the deposit arrives until the end of the year before the child turns 18. Averaged over all 18 years, $100 a year is therefore $85.
-- **Limit.** New and moved money together cannot exceed $5,000 a year per child.
+- **Amount.** Family money is set per eligible child. It does not rise when more children have accounts; [one check](RESULTS.md#which-assumptions-matter-most) lets it do so.
+- **Limit.** New and moved money together cannot exceed $5,000 a year per child. When existing balances are moved in, the limit is applied to what the family once paid in, not to the higher value it has reached. Applying it to the value would lower that result from +$924 to +$915.
 - **Money drawn in by the deposit** (the Canadian result) is $1.12 of new parental money per $1 received, spread evenly over the remaining years.
 
 **Employer matches** and **donated shares** are one-off amounts for some account holders, run separately. Donated shares are given index-fund returns.
@@ -72,7 +73,7 @@ The model follows 24,000 simulated children, 4,800 in each fifth of parental inc
 
 1. **Reaching children:** no program, the current program under six receipt scenarios, and automatic payment.
 2. **Changes in saving:** each behavior alone, a combined case, and 504 combinations of receipt, cuts, amount, spread and source. The example of $500 a year from three sources follows one child born in January 2027.
-3. **Equal federal deposits:** the current program against automatic grants with the same expected federal deposits in nominal dollars. Published weights by fifth, lowest to highest, are rescaled to that budget: uniform (1, 1, 1, 1, 1), progressive (1.5, 1.25, 1, 0.75, 0.5) and steeper (2, 1.5, 1, 0.5, 0). A $1,000 payment to every child is shown apart, with its extra cost. Tax revenue and administration are not included, so equal deposits do not mean equal total cost. Automatic grants are also paid earlier: in present value, at 1.6% a year, they cost $568 per child instead of $527.
+3. **Equal federal deposits:** the current program against automatic grants with the same expected federal deposits in nominal dollars. Published weights by fifth, lowest to highest, are rescaled to that budget: uniform (1, 1, 1, 1, 1), progressive (1.5, 1.25, 1, 0.75, 0.5) and steeper (2, 1.5, 1, 0.5, 0). A $1,000 payment to every child is shown apart, with its extra cost. Tax revenue and administration are not included, so equal deposits do not mean equal total cost. Automatic grants are also paid earlier: in present value, at 1.6% a year, they cost $568 per child instead of $528.
 
 **Break-even.** For each receipt gap the model finds the cut in other saving per highest-fifth recipient that leaves the dollar gap unchanged. The largest cut allowed is $1 per $1, right after the deposit, by every highest-fifth family that saves. Larger cuts are marked as out of reach.
 
@@ -87,13 +88,13 @@ The model follows 24,000 simulated children, 4,800 in each fifth of parental inc
 | Survey data | Standard errors, plus 17 alternative baselines | Standard errors only |
 | Random draw of the simulated children | Spread over 40 new draws | Yes, but it says nothing about the real world |
 
-**Which assumptions matter most** is measured with a Sobol variance decomposition: 1,024 base samples, ten inputs, 14,336 model runs, intervals from 1,000 bootstrap draws. It describes the ranges in `config.yaml`. A wider range makes an input look more important, so it is repeated twice with narrower ranges for family money (512 base samples and 7,168 runs each): up to $50 a year instead of $200, and in the second repeat also spread less unevenly.
+**Which assumptions matter most** is measured with a Sobol variance decomposition: 1,024 base samples, ten inputs, 14,336 model runs, intervals from 1,000 bootstrap draws. It describes the ranges in `config.yaml`. A wider range makes an input look more important, so it is repeated twice with narrower ranges for family money (512 base samples and 7,168 runs each): up to $50 a year instead of $200, and in the second repeat also spread less unevenly. A third repeat keeps the wide ranges but lets family money in each fifth rise and fall with the share of its children who have an account.
 
 ## Checks
 
 - **By hand:** the illustration in the assignment ($1,215 against $1,823, a gap of $608, closed by a $333.33 cut) through the formula and through the engine.
 - **Conservation:** every dollar in an account is matched to a source; moved money leaves family wealth unchanged when returns are equal.
-- **Against Treasury's Table 3** for $1,000 invested at birth: past 18-year periods in the return series come within 4% of its percentiles. The random paths used for the ranges spread wider: their 10th percentile is about 29% below Treasury's.
+- **Against Treasury's Table 3,** which shows what $1,000 invested at five different ages became by 18. Calculated the same way, from periods starting each January, the return series used here comes within 3% of all 15 figures. The random paths used for the ranges spread wider: for a deposit at birth their 10th percentile is about 29% below Treasury's.
 - **Against payments not used in the fit:** the model gives 2.31 to 2.37 million payments by 21 December 2026, against a reported "more than $2.4 billion".
 - **Alternative routes:** formulas against month-by-month loops, and two ways of computing group averages.
 - **Rebuilt from these documents:** another AI agent, without access to the code, wrote its own version of the model. Where the gap moves by more than $500, its 504 combinations differ from this model's by 0.3% in the median, and nine in ten by less than 2.5%. The points it had to guess have since been added to this page.

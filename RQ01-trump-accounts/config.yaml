@@ -50,7 +50,8 @@ displacement:
   per_saver: {low: 0.0, central: 0.5, high: 1.0}
 
 contributions:
-  # Real dollars per eligible child per year, averaged over all children in the cohort. ASSUMPTION, range 0-200.
+  # Real dollars per eligible child per year while accounts are open, averaged over all children in the cohort,
+  # with or without an account. ASSUMPTION, range 0-200. Over all 18 years $100 comes to $85.
   # Anchors: $1.5 billion in 170 days over 73.4 million children = $44; the same money per claimed account times
   # 59% claiming = $207. Central value is close to their geometric mean.
   pace_per_child: 100
@@ -123,12 +124,14 @@ grid:
 sensitivity:                          # uniform ranges for the variance decomposition; not probability statements
   base_samples: 1024
   equity_shift_steps: [-0.04, -0.03, -0.02, -0.01, 0.0, 0.01]
-  narrower:                           # the same analysis with narrower ranges for family money
+  repeats:                            # the same analysis with other settings for family money
     base_samples: 512
     runs:
       sensitivity_low_pace: {contribution_pace: [0, 50]}
       # Added after review. At 0.3 the highest fifth gives as many dollars more than the lowest as in Pennsylvania's program.
       sensitivity_low_pace_and_spread: {contribution_pace: [0, 50], contribution_concentration: [0, 0.3]}
+      # Added after review. Wide ranges, but dollars per eligible child are multiplied by receipt relative to the central scenario.
+      sensitivity_money_follows_accounts: {money_follows_accounts: true}
   ranges:
     receipt_mean: [0.40, 0.82]
     receipt_gap: [-0.15, 0.45]        # highest minus lowest fifth, linear in rank

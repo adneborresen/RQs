@@ -176,9 +176,9 @@ def designs(t: dict[str, pd.DataFrame]) -> None:
         ax.tick_params(length=0)
         ax.xaxis.set_major_locator(plt.MultipleLocator(4000))
         ax.xaxis.set_major_formatter(money)
-        ax.set_xlabel("Change in the highest-minus-lowest gap at 18")
+        ax.set_xlabel("Change in the gap at 18")
     save(fig, "fig3_equal_budget_designs", "The same federal deposits, spread in different ways", (
-        "Simulated, July 2026 dollars, central receipt (45% to 70%). Panel a: dots are the central market path, lines the 10th to 90th percentile of 2,000 market paths. Panel b: each dot is one "
+        "Simulated, July 2026 dollars, central receipt (45% to 70%). The gap is the highest fifth's average minus the lowest fifth's. Panel a: dots are the central market path, lines the 10th to 90th percentile of 2,000 market paths. Panel b: each dot is one "
         "assumed pattern of giving; the large dot is the UK Child Trust Fund's. Savers cut $0.50 per $1 of deposit, and part of the family money is moved. The patterns are assumptions, "
         "not probabilities. The four designs above the rule spend the same expected federal deposits. Tax and administrative costs are not included."), handles)
 

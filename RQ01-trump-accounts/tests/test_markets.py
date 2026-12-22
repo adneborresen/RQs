@@ -2,8 +2,10 @@
 import numpy as np
 import pytest
 
+from ta_sim import uncertainty
 from ta_sim.engine import CALENDAR, PROGRAM_START
-from ta_sim.markets import SERIES, annualized, bootstrap, deterministic, load_history
+from ta_sim.markets import SERIES, START, annualized, bootstrap, deterministic, load_history
+from ta_sim.setup import load_config
 
 HIST = load_history()
 
@@ -57,3 +59,29 @@ def test_deterministic_path_uses_geometric_means():
     assert annualized(path["r_equity"][0, 100:112]) == pytest.approx(annualized(HIST.r_equity.values))
     low = deterministic(HIST, equity_shift=-0.03)
     assert np.log1p(annualized(path["r_equity"][0, 100:112])) - np.log1p(annualized(low["r_equity"][0, 100:112])) == pytest.approx(0.03)
+
+
+def test_annualized_is_a_geometric_mean():
+    assert annualized(np.array([0.5, -0.5])) == pytest.approx(0.75 ** 6 - 1)
+
+
+@pytest.mark.parametrize("shift", [0, -0.03])
+def test_past_months_are_facts_on_every_path(shift):
+    known, cpi = HIST.loc[START:], HIST.cpi.loc["2024-12":]
+    for p in (deterministic(HIST, equity_shift=shift), bootstrap(HIST, 3, 60, seed=1, equity_shift=shift)):
+        assert np.allclose(p["r_equity"][:, :len(known)], known.r_equity.values)
+        assert np.allclose(p["price"][:, :len(known)], cpi.values[:-1] / cpi["2026-06"], rtol=1e-5)  # level at the start of the month
+
+
+def test_blocks_are_runs_of_consecutive_months():
+    eq, x = HIST.r_equity.values, bootstrap(HIST, 40, 60, seed=3)["r_equity"][:, len(HIST.loc[START:]):]
+    after = dict(zip(eq, np.roll(eq, -1)))
+    assert np.mean([after[a] == b for row in x for a, b in zip(row[:-1], row[1:])]) == pytest.approx(59 / 60, abs=0.02)
+
+
+def test_market_settings_reach_the_paths():
+    new = len(HIST.loc[START:])
+    draw = lambda name: uncertainty.draw_paths(load_config(), 20, **uncertainty.MARKET_SETTINGS[name])["r_equity"][:, new:]
+    assert np.isin(draw("history since 1952 only"), HIST.r_equity.loc["1952-01":]).all()
+    main, low = draw("main: 60-month blocks, 1926-2026"), draw("equity return 3 points lower")
+    assert np.allclose(np.log1p(low), np.log1p(main) - 0.03 / 12)

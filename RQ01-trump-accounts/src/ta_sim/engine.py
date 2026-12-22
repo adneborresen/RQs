@@ -197,7 +197,8 @@ def claim_age(ch: Children, sc: Scenario) -> np.ndarray:
     rank = np.where(early, u / np.maximum(share, 1e-12), (u - share) / np.maximum(1 - share, 1e-12))
     mean = np.where(early, sc.prompt_delay_years, by_quintile(sc.late_delay_years)[ch.quintile])
     wait = -np.log1p(-rank) * mean * 12
-    elected = np.maximum(0, ELECTIONS_OPEN - ch.birth) + np.floor(wait + 0.5).astype(int)
+    start = np.where(ch.birth < ELECTIONS_OPEN, 0, 0.5)  # 1 January 2026 for earlier births, else mid-month, as in calibrate.paid_by
+    elected = np.maximum(0, ELECTIONS_OPEN - ch.birth) + np.floor(wait + start).astype(int)
     return np.minimum(np.maximum(elected + sc.processing_months, PROGRAM_START - ch.birth), ch.growth_end - 1)
 
 
@@ -243,7 +244,7 @@ def apply(ch: Children, sc: Scenario, price_at_deposit: np.ndarray | None = None
     employer = np.minimum(min(sc.employer_match, sc.employer_limit), sc.contribution_limit - 12 * monthly)
     e = np.minimum(by_quintile(sc.employer_share)[q], claims)
     d = claim_age(ch, sc)
-    covered = (ch.birth >= sc.donor_births[0]) & (ch.birth < sc.donor_births[1]) & (ch.birth + d <= sc.donor_claim_by)
+    covered = (ch.birth >= sc.donor_births[0]) & (ch.birth < sc.donor_births[1]) & (ch.birth + d - sc.processing_months <= sc.donor_claim_by)
     donor = by_quintile(sc.donor_share)[q] * covered
     p, f = (np.ones(n), earliest_age(ch, sc)) if sc.automatic else (claims, d)
     end = ch.growth_end
@@ -259,7 +260,8 @@ def apply(ch: Children, sc: Scenario, price_at_deposit: np.ndarray | None = None
     t.add("donor", "N_ta", donor * sc.donor_gift, np.maximum(d, sc.donor_from - ch.birth))
     t.add("employer", "N_ta", e * employer, d)
 
-    # Existing child balances moved in at the claim date count as a contribution, so the annual limit applies.
+    # Existing child balances moved in at the claim date count as a contribution, so the annual limit applies (to the
+    # amount saved, not to its value: outcomes stay linear in flows; docs/METHODS.md gives the size of the difference).
     saved = total * d
     stock = by_quintile(sc.stock_transfer)[q]
     stock = np.minimum(stock, np.divide(sc.contribution_limit, saved, out=np.ones(n), where=saved > 0))
@@ -298,7 +300,6 @@ def apply(ch: Children, sc: Scenario, price_at_deposit: np.ndarray | None = None
         "family_from_parents": s * own * monthly * span,
         "family_redirected": moved * span,
         "displaced": cut,
-        "wanted_cut": p * disp * real_grant,
         "stock_moved": claims * stock * total * d,
     }
     return Outcome(t, p, s, f, d, p * grant, ledger)

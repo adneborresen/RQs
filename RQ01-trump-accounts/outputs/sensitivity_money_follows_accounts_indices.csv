@@ -1,0 +1,25 @@
+input,inputs_in_group,output,first_order,first_low,first_high,total_order,total_low,total_high
+receipt_mean,1,gap_change,0.015784,-0.075881,0.102232,0.014822,0.0109577,0.0193506
+receipt_mean,1,log_ratio_change,0.132034,0.046217,0.21735,0.109695,0.0944469,0.127124
+receipt_gap,1,gap_change,0.0899942,-0.0123156,0.187856,0.104372,0.0847549,0.12897
+receipt_gap,1,log_ratio_change,0.159454,0.0739195,0.236482,0.131396,0.114488,0.151119
+late_delay_years,1,gap_change,0.00204728,-0.0804644,0.0833264,0.0022954,0.00153175,0.00321759
+late_delay_years,1,log_ratio_change,0.0298617,-0.0598236,0.116977,0.00301244,0.00250755,0.00359036
+displacement_per_saver,1,gap_change,0.00291942,-0.0806601,0.0851633,0.000988973,0.000816925,0.00118551
+displacement_per_saver,1,log_ratio_change,0.0276917,-0.0611853,0.115049,2.39303e-05,2.05871e-05,2.79515e-05
+contribution_pace,1,gap_change,0.0966327,-0.0662311,0.237194,0.332645,0.257492,0.403114
+contribution_pace,1,log_ratio_change,0.269498,0.170247,0.356515,0.342865,0.291367,0.410647
+contribution_concentration,1,gap_change,0.368169,0.261117,0.458573,0.503111,0.413736,0.607109
+contribution_concentration,1,log_ratio_change,0.387674,0.307316,0.461712,0.455519,0.400127,0.52169
+contribution_shifted,1,gap_change,0.179442,0.0871995,0.264933,0.269331,0.218129,0.330541
+contribution_shifted,1,log_ratio_change,0.0297273,-0.054487,0.119786,0.00666053,0.00546964,0.00806104
+employer_coverage,1,gap_change,0.00160788,-0.0819205,0.0860663,0.000789991,0.000651031,0.000965821
+employer_coverage,1,log_ratio_change,0.0294394,-0.0585437,0.115756,0.00125667,0.00104124,0.00150033
+share_gift,1,gap_change,-0.000418705,-0.0834052,0.0839544,3.0038e-05,2.37079e-05,3.82748e-05
+share_gift,1,log_ratio_change,0.0283059,-0.0610242,0.116436,0.00125094,0.00106452,0.00146714
+equity_return_shift,1,gap_change,0.0604075,-0.0367308,0.146696,0.0444104,0.0350493,0.05572
+equity_return_shift,1,log_ratio_change,0.0601895,-0.0283289,0.150366,0.0382975,0.0333475,0.0437404
+"family money (amount, who gives, source)",3,gap_change,0.812544,0.767206,0.847097,0.922441,0.802405,1.06256
+"family money (amount, who gives, source)",3,log_ratio_change,0.722177,0.681191,0.752978,0.704783,0.630788,0.787754
+"federal deposit (receipt level and gap, delay, displacement)",4,gap_change,0.105854,-0.0181344,0.217219,0.129142,0.105237,0.158491
+"federal deposit (receipt level and gap, delay, displacement)",4,log_ratio_change,0.264136,0.179951,0.339271,0.235982,0.209558,0.270775

@@ -15,7 +15,8 @@ from scipy.stats import qmc
 from .engine import QUINTILES, TRUMP_ACCOUNT, Scenario, apply, baseline_terms, factor_tables, group_loadings, group_means, total
 from .experiments import FIFTHS, PATTERNS, combined, run, saving_grid, summary_row
 from .markets import bootstrap, load_history
-from .setup import (World, current_design, equal_budget_designs, make_assets, make_world, with_contributions, with_employer, with_share_gift)
+from .setup import (World, contribution_pattern, current_design, equal_budget_designs, make_assets, make_world, with_contributions, with_employer,
+                    with_share_gift)
 
 
 # ---------------------------------------------------------------- market paths
@@ -103,11 +104,15 @@ def jansen(f_a: np.ndarray, f_b: np.ndarray, f_ab: np.ndarray) -> tuple[float, f
     return 1 - ((f_b - f_ab) ** 2).mean() / (2 * v), ((f_a - f_ab) ** 2).mean() / (2 * v)
 
 
-def scenario_from_inputs(cfg: dict, world: World, x: dict[str, float]) -> Scenario:
+def scenario_from_inputs(cfg: dict, world: World, x: dict[str, float], money_follows_accounts: bool = False) -> Scenario:
+    """`money_follows_accounts`: family money in a fifth rises and falls with the share of its children who have an account."""
     half = x["receipt_gap"] / 2  # capped at 100% where a high level meets a wide gap
     receipt = tuple(np.round(np.clip(np.linspace(x["receipt_mean"] - half, x["receipt_mean"] + half, QUINTILES), 0, 1), 6))
     sc = current_design(cfg, receipt, late_delay=x["late_delay_years"]).but(displacement=x["displacement_per_saver"])
-    sc = with_contributions(sc, cfg, world, x["contribution_pace"], x["contribution_concentration"], shifted=x["contribution_shifted"])
+    giving = contribution_pattern(cfg, x["contribution_concentration"], world.education)
+    if money_follows_accounts:
+        giving = giving * np.divide(receipt, cfg["receipt"]["scenarios"]["central"])
+    sc = with_contributions(sc, cfg, world, x["contribution_pace"], giving, shifted=x["contribution_shifted"])
     return with_share_gift(with_employer(sc, cfg, x["employer_coverage"]), cfg, x["share_gift"])
 
 
@@ -118,7 +123,7 @@ def _worlds(per_fifth: int, steps: tuple[float, ...]) -> dict[float, World]:
     return {s: make_world(cfg, per_fifth, equity_shift=s) for s in steps}
 
 
-def evaluate_rows(cfg: dict, names: list[str], rows: np.ndarray) -> np.ndarray:
+def evaluate_rows(cfg: dict, names: list[str], rows: np.ndarray, money_follows_accounts: bool = False) -> np.ndarray:
     steps = tuple(cfg["sensitivity"]["equity_shift_steps"])
     worlds, out = _worlds(cfg["simulation"]["children_per_fifth_sensitivity"], steps), np.empty((len(rows), len(OUTPUTS)))
     for i, row in enumerate(rows):
@@ -129,7 +134,7 @@ def evaluate_rows(cfg: dict, names: list[str], rows: np.ndarray) -> np.ndarray:
         w = (shift - lo) / (hi - lo) if hi > lo else 0.0
         # outcomes are linear in the factor tables, so mixing tables equals mixing outcomes
         world = replace(worlds[lo], tables={k: (1 - w) * v + w * worlds[hi].tables[k] for k, v in worlds[lo].tables.items()})
-        r = run(world, scenario_from_inputs(cfg, world, x))
+        r = run(world, scenario_from_inputs(cfg, world, x, money_follows_accounts))
         base, gain = r.base[0], r.gain[0]
         out[i] = gain[-1] - gain[0], base[-1] - base[0], np.log((base + gain)[-1] / (base + gain)[0]) - np.log(base[-1] / base[0])
     return out
@@ -141,9 +146,10 @@ class SobolDesign:
     names: list[str]
     subsets: dict[str, tuple[str, ...]]
     rows: np.ndarray  # (samples x blocks, inputs), all blocks of a sample next to each other
+    money_follows_accounts: bool = False
 
 
-def sobol_design(cfg: dict, base_samples: int | None = None, **narrower) -> SobolDesign:
+def sobol_design(cfg: dict, base_samples: int | None = None, money_follows_accounts: bool = False, **narrower) -> SobolDesign:
     """`narrower` replaces individual ranges, to see how much the answer owes to them."""
     ranges, n = {**cfg["sensitivity"]["ranges"], **narrower}, base_samples or cfg["sensitivity"]["base_samples"]
     names = list(ranges)
@@ -156,7 +162,7 @@ def sobol_design(cfg: dict, base_samples: int | None = None, **narrower) -> Sobo
         ab, cols = a.copy(), [names.index(m) for m in members]
         ab[:, cols] = b[:, cols]
         blocks.append(ab)
-    return SobolDesign(names, subsets, np.stack(blocks, axis=1).reshape(-1, len(names)))
+    return SobolDesign(names, subsets, np.stack(blocks, axis=1).reshape(-1, len(names)), money_follows_accounts)
 
 
 def sobol_indices(cfg: dict, design: SobolDesign, f: np.ndarray) -> tuple[pd.DataFrame, pd.DataFrame]:

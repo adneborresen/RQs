@@ -1,14 +1,14 @@
 scenario,income_fifth,measure,mean,share_with_nothing,held_by_top_1pct,held_by_top_10pct,p10,p25,p50,p75,p90,p99
 federal deposit only,lowest,without program,461.079,0.973542,0.989531,1,0,0,0,0,0,980.042
-federal deposit only,lowest,with program,1728.6,0.539167,0.272523,0.445093,0,0,0,3109.07,3257.13,3686.08
+federal deposit only,lowest,with program,1728.87,0.539167,0.272487,0.445033,0,0,0,3109.07,3257.13,3686.08
 federal deposit only,second,without program,414.191,0.913333,0.565502,1,0,0,0,0,0,12309
-federal deposit only,second,with program,1887.85,0.444792,0.134079,0.357765,0,0,1524.74,3176.21,3297.25,13621.6
+federal deposit only,second,with program,1888.25,0.444792,0.134051,0.357689,0,0,1524.74,3176.21,3297.25,13621.6
 federal deposit only,middle,without program,1310.23,0.824375,0.36913,0.963016,0,0,0,0,1743.87,33330
-federal deposit only,middle,with program,2995.44,0.334583,0.168227,0.486893,0,0,2667.68,3233.29,3861.44,34624.3
+federal deposit only,middle,with program,2995.92,0.334583,0.168197,0.486823,0,0,2671.75,3233.29,3861.44,34624.3
 federal deposit only,fourth,without program,6279.54,0.725208,0.240364,0.829855,0,0,0,415.816,21029.6,105493
-federal deposit only,fourth,with program,8131.57,0.252083,0.187757,0.663827,0,0,3106.47,3337.87,22877.1,108671
+federal deposit only,fourth,with program,8132.07,0.252083,0.187745,0.663797,0,0,3106.47,3337.87,22877.1,108671
 federal deposit only,highest,without program,49565.2,0.586458,0.309102,0.777666,0,0,0,23060.5,127667,732417
-federal deposit only,highest,with program,51587.1,0.165833,0.297461,0.750882,0,2255.02,3241,25945.9,129817,735507
+federal deposit only,highest,with program,51587.6,0.165833,0.297459,0.750875,0,2255.02,3239.86,25945.9,129817,735507
 automatic,lowest,without program,461.079,0.973542,0.989531,1,0,0,0,0,0,980.042
 automatic,lowest,with program,3693.69,0,0.132313,0.215256,3086.42,3176.21,3246.66,3306.33,3359.88,4148.35
 automatic,second,without program,414.191,0.913333,0.565502,1,0,0,0,0,0,12309
@@ -20,12 +20,12 @@ automatic,fourth,with program,9512.15,0,0.162068,0.581742,3138.19,3199.31,3287.4
 automatic,highest,without program,49565.2,0.586458,0.309102,0.777666,0,0,0,23060.5,127667,732417
 automatic,highest,with program,52797.8,0,0.290787,0.736171,3158.05,3222.9,3327.14,26333.8,130868,735633
 combined central,lowest,without program,461.079,0.973542,0.989531,1,0,0,0,0,0,980.042
-combined central,lowest,with program,1793.09,0.539167,0.297614,0.465014,0,0,0,3109.07,3257.13,5560.82
+combined central,lowest,with program,1793.41,0.539167,0.2976,0.46497,0,0,0,3109.07,3257.13,5560.82
 combined central,second,without program,414.191,0.913333,0.565502,1,0,0,0,0,0,12309
-combined central,second,with program,1929.19,0.444792,0.14344,0.372074,0,0,1524.74,3176.21,3291.95,16239.5
+combined central,second,with program,1929.6,0.444792,0.14341,0.372003,0,0,1524.74,3176.21,3291.95,16239.5
 combined central,middle,without program,1310.23,0.824375,0.36913,0.963016,0,0,0,0,1743.87,33330
-combined central,middle,with program,3077.87,0.334583,0.166908,0.502524,0,0,2666.14,3231.34,3691.79,34627.4
+combined central,middle,with program,3078.43,0.334583,0.166875,0.502471,0,0,2666.4,3231.34,3691.79,34627.4
 combined central,fourth,without program,6279.54,0.725208,0.240364,0.829855,0,0,0,415.816,21029.6,105493
-combined central,fourth,with program,8864.85,0.252083,0.179023,0.644192,0,0,3120.2,3348.86,24775.7,109835
+combined central,fourth,with program,8865.73,0.252083,0.179008,0.644161,0,0,3121.51,3348.86,24775.7,109835
 combined central,highest,without program,49565.2,0.586458,0.309102,0.777666,0,0,0,23060.5,127667,732417
-combined central,highest,with program,59427.8,0.165833,0.263729,0.680266,0,2669.78,13425.3,40587.6,141470,759539
+combined central,highest,with program,59431.5,0.165833,0.263717,0.680239,0,2671.2,13425.3,40587.6,141472,759539

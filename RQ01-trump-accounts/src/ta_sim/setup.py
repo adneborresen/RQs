@@ -98,7 +98,9 @@ def education_pattern(donors: pd.DataFrame) -> np.ndarray:
 
 
 def contribution_pattern(cfg: dict, pattern, education: np.ndarray) -> np.ndarray:
-    """Relative family contributions per child by fifth, mean 1. A number mixes equal (0) and education (1)."""
+    """Relative family contributions per child by fifth, mean 1. A number mixes equal (0) and education (1); an array is used as it is."""
+    if isinstance(pattern, np.ndarray):
+        return pattern
     if isinstance(pattern, str):
         if pattern == "education":
             return education

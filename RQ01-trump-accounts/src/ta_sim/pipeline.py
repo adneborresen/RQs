@@ -69,13 +69,13 @@ def run_all(log=print) -> dict[str, pd.DataFrame]:
     """All tables by file name. Independent jobs share one pool; each uses its own fixed seed."""
     cfg, tables, start = load_config(), {}, time.perf_counter()
     done = lambda what: log(f"{time.perf_counter() - start:6.1f} s  {what}")
-    narrower = cfg["sensitivity"]["narrower"]
-    designs = {"sensitivity": un.sobol_design(cfg)} | {name: un.sobol_design(cfg, narrower["base_samples"], **ranges) for name, ranges in narrower["runs"].items()}
+    repeats = cfg["sensitivity"]["repeats"]
+    designs = {"sensitivity": un.sobol_design(cfg)} | {name: un.sobol_design(cfg, repeats["base_samples"], **settings) for name, settings in repeats["runs"].items()}
     with ProcessPoolExecutor(WORKERS) as pool:
         steps = [pool.submit(step, cfg) for step in STEPS]
         checks = [pool.submit(un.grid_check, cfg, name) for name in un.GRID_CHECKS]
         markets = [pool.submit(un.experiment_markets, cfg, setting) for setting in un.MARKET_SETTINGS]
-        chunks = {name: [pool.submit(un.evaluate_rows, cfg, d.names, part) for part in np.array_split(d.rows, 32)] for name, d in designs.items()}
+        chunks = {name: [pool.submit(un.evaluate_rows, cfg, d.names, part, d.money_follows_accounts) for part in np.array_split(d.rows, 32)] for name, d in designs.items()}
         for f in steps:
             tables |= f.result()
         tables["grid_checks"] = pd.concat([f.result() for f in checks])

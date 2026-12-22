@@ -1,14 +1,14 @@
 scenario,redraws,gap_change_mean,gap_change_sd
-federal deposit only,40,706.995,0.421101
-equal receipt,40,-0.145996,0.452016
-combined central,40,8523.29,21.9265
-"contributions equal, new",40,708.677,7.3738
-"contributions equal, all moved",40,-1558.68,11.9713
-"contributions signups, new",40,2621.73,7.91571
-"contributions signups, all moved",40,25.5372,12.6335
-"contributions uk_trust_fund, new",40,3662.66,9.04528
-"contributions uk_trust_fund, all moved",40,525.522,14.0537
-"contributions pennsylvania, new",40,4443.52,9.13778
-"contributions pennsylvania, all moved",40,1345.47,13.7905
-"contributions education, new",40,13478.8,22.1886
-"contributions education, all moved",40,3149.82,31.6894
+federal deposit only,40,707.167,0.45202
+equal receipt,40,-0.147244,0.474134
+combined central,40,8526.49,21.9265
+"contributions equal, new",40,708.845,7.3698
+"contributions equal, all moved",40,-1559.27,11.9808
+"contributions signups, new",40,2622.6,7.9122
+"contributions signups, all moved",40,25.5348,12.6421
+"contributions uk_trust_fund, new",40,3663.91,9.04039
+"contributions uk_trust_fund, all moved",40,525.718,14.0631
+"contributions pennsylvania, new",40,4445.06,9.13207
+"contributions pennsylvania, all moved",40,1345.97,13.7987
+"contributions education, new",40,13483.6,22.1637
+"contributions education, all moved",40,3151.19,31.6754

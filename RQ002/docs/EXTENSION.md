@@ -115,3 +115,16 @@ CloudPhysics machines (confirmatory, equal weight), 3 Meta CDN and 2 Tencent pho
 * The candidate of the main study and all baselines are replayed on the same traffic.
 
 Programs draw no random samples, so there are no sampling seeds.
+
+## Changes
+
+Made before any validation score was computed and before any reserve trace was downloaded.
+
+* **2026-12-22, validation** has nine clusters, not ten. Cluster 21 holds only writes; see the
+  changes in `docs/PREREGISTRATION.md`, whose choice of interval also applies here.
+* **2026-12-22, two grids as a further control.** The first LLM round had shown that most runs
+  arrive at the same two ideas at once: cap the count in GDSF, and remember evicted objects.
+  `rq2/tuned.py extension` therefore tries 40 settings of each idea, as many attempts as a
+  search run has, with constants from a plain grid. The best setting of each is replayed
+  on the reserve traffic. It is reported next to the candidate and used for no decision. The grids
+  were chosen with hindsight, which favours them.

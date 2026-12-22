@@ -69,3 +69,32 @@ def test_method_difference_separates_the_two_kinds_of_variation():
     assert r["runs"].high - r["runs"].low > 0.02  # runs differ
     assert r["traffic"].high - r["traffic"].low < 1e-9  # every trace shifts by the same factor
     assert r["both"].low < r["both"].value < r["both"].high
+
+
+def test_sign_flip_counts_all_flips():
+    """Three traces: the exact two-sided p-value is the share of the eight sign patterns at least as extreme."""
+    base, cand = np.array([0.5, 0.4, 0.3]), np.array([0.4, 0.35, 0.28])
+    assert stats.sign_flip({"a": cand}, {"a": base}) == pytest.approx(2 / 8, abs=0.01)
+    d = base - cand - np.array([0.0, 0.0, 0.1])  # +0.10, +0.05, -0.08: the sum is 0.07
+    sums = [abs(i * 0.10 + j * 0.05 + k * 0.08) for i in (-1, 1) for j in (-1, 1) for k in (-1, 1)]
+    assert stats.sign_flip({"a": base - d}, {"a": base}) == pytest.approx(np.mean([s >= 0.07 - 1e-9 for s in sums]), abs=0.01)
+
+
+def test_verdict_uses_the_words_of_the_plan():
+    from rq2 import report
+    i = lambda low, high: stats.Interval(0.0, low, high)
+    assert report.verdict(-0.05, 0.001, i(-0.07, -0.03), 20) == "fewer misses"
+    assert report.verdict(-0.005, 0.001, i(-0.012, -0.001), 20) == "fewer misses, but below 1%"
+    assert report.verdict(-0.005, 0.001, i(-0.009, -0.001), 20) == "fewer misses, but below 1%; equivalent"
+    assert report.verdict(0.02, 0.2, i(-0.01, 0.05), 20) == "no clear difference"
+    assert report.verdict(-0.1, 0.12, None, 4) == "too few pairs for the test"
+
+
+def test_sensitivity_compares_the_same_traces():
+    from rq2 import sensitivity
+    registered = {"candidate": {"twitter": {"01": 0.4, "02": 0.2}, "cloudphysics": {"5": 0.9}},
+                  "GDSF": {"twitter": {"01": 0.5, "02": 0.2}, "cloudphysics": {"5": 0.6}}}
+    binary = {"candidate": {"twitterbin": {"01": 0.4}}, "GDSF": {"twitterbin": {"01": 0.5}}}  # cluster 02 was excluded here
+    r = sensitivity.line("published", ("twitterbin",), binary, registered, "candidate", "GDSF")
+    assert r["traces"] == {"twitterbin": 1}
+    assert r["improvement"][0] == pytest.approx(0.2) and r["registered_improvement"] == pytest.approx(0.2)

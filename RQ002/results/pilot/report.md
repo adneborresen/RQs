@@ -2,7 +2,7 @@
 
 Written by `python -m rq2.report pilot` from the raw counts in `test/`. OMR and BMR are object and byte
 miss ratios in percent. Budgets of a trace, then traces of a source, then sources weigh the same.
-All policies on all traces: `traces.csv`.
+All policies on all traces: `traces.csv`. The finalist of every search run: `runs.csv`.
 
 * candidate: `if(hits, (size + 400) * max(age, min(130, 133120 / size) - age), (size + 400) * age + 427200)` (LLM-guided, run 4, attempt 35)
 * comparator: LRU-SP, the best baseline on validation traffic
@@ -46,6 +46,11 @@ Synthetic traffic: six patterns with ten test seeds each. Intervals cover only t
 | 1. fewer misses, interval above zero | +3.11% [+3.02%, +3.20%] | yes |
 | 2a. BMR rises by at most 1 point | -1.84 points | yes |
 | 2b. no source's OMR rises by more than 2 points | worst: bursts +0.58 points | yes |
+| 3a. memory budget never exceeded | checked by the engine after every request | yes |
+| 3b. at most 25% more CPU time per request | not measured | unverified |
+| **practical win** | all of them | **unverified** |
+
+Second check of condition 1, decides nothing: a sign-flip test over traces gives p = 0.00068.
 
 By source:
 
@@ -57,6 +62,7 @@ By source:
 | reversal | 10 | 35.04 | 36.59 | +4.2 [+4.0, +4.5] | 10 of 10 |
 | loop | 10 | 6.84 | 12.26 | +44.2 [+44.2, +44.2] | 10 of 10 |
 | mixed | 10 | 66.98 | 66.40 | -0.9 [-1.1, -0.7] | 0 of 10 |
+| average of all sources | 60 | 29.56 | 30.51 | +3.1 | 25 of 60 |
 
 ![Candidate against comparator by source](figures/candidate-by-source.png)
 
@@ -75,15 +81,18 @@ The traces on which the candidate loses most (at most 8):
 
 ## Question 2: search methods
 
-Finalist of every run, on all test sources with equal weight:
+Finalist of every run. Test traffic: all patterns with equal weight.
 
-| method | runs | development, median | validation, median | test, median | test, mean | best run | worst run | standard deviation | wasted attempts per run |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| LLM-guided | 4 | 29.85 | 29.70 | 29.81 | 29.85 | 29.57 | 30.23 | 0.28 | 0.2 |
-| LLM without feedback | 4 | 29.90 | 29.77 | 29.84 | 29.91 | 29.78 | 30.19 | 0.19 | 0.0 |
-| GP, textbook | 40 | 33.43 | 33.30 | 33.40 | 33.41 | 30.59 | 34.56 | 1.14 | 11.2 |
-| GP, mixed mutations | 40 | 33.43 | 33.34 | 33.31 | 33.56 | 31.06 | 34.54 | 0.99 | 13.7 |
-| Random search | 40 | 34.18 | 34.13 | 34.02 | 33.86 | 32.08 | 34.54 | 0.79 | 11.0 |
+| method | runs | attempts per run | development, median | validation, median | test, median | test, mean | best run | worst run | standard deviation | wasted attempts per run |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| LLM-guided | 4 | 32 | 29.85 | 29.70 | 29.81 | 29.85 | 29.57 | 30.23 | 0.28 | 0.2 |
+| LLM without feedback | 4 | 32 | 29.90 | 29.77 | 29.84 | 29.91 | 29.78 | 30.19 | 0.19 | 0.0 |
+| GP, textbook | 40 | 32 | 33.43 | 33.30 | 33.40 | 33.41 | 30.59 | 34.56 | 1.14 | 11.2 |
+| GP, mixed mutations | 40 | 32 | 33.43 | 33.34 | 33.31 | 33.56 | 31.06 | 34.54 | 0.99 | 13.7 |
+| Random search | 40 | 32 | 34.18 | 34.13 | 34.02 | 33.86 | 32.08 | 34.54 | 0.79 | 11.0 |
+
+Run 1 of LLM-guided was proposed by the session that conducts this project, runs 2-4 by fresh contexts that saw nothing
+but the prompt. In the main study such a run is kept apart as `session`.
 
 Best development OMR after so many attempts, median over runs:
 
@@ -95,14 +104,28 @@ Best development OMR after so many attempts, median over runs:
 | GP, mixed mutations | 34.54 | 34.54 | 34.50 | 34.21 | 33.43 |
 | Random search | 34.54 | 34.54 | 34.54 | 34.54 | 34.18 |
 
-Planned contrasts on all test traffic. Negative differences favour LLM-guided search.
+Planned contrasts. Test traffic: all patterns with equal weight. Negative differences favour LLM-guided search. p is the exact signed-rank test over
+runs with the traffic fixed. "Equivalent": the interval over runs and traffic together lies within 1%.
 
-| LLM-guided against (runs 1-4) | misses, % | interval over runs | over traffic | over both | wins-losses | p | p, Holm | P(better) | p, unpaired, all runs |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| GP, textbook | -12.77 | [-13.96, -11.34] | [-13.28, -12.29] | [-14.15, -11.25] | 4-0 | 0.12 | 0.5 | 1.00 | 0.001 |
-| GP, mixed mutations | -10.49 | [-12.46, -8.85] | [-10.84, -10.18] | [-12.59, -8.78] | 4-0 | 0.12 | 0.5 | 1.00 | 0.00083 |
-| LLM without feedback | -0.19 | [-1.56, +1.09] | [-0.27, -0.10] | [-1.55, +1.07] | 3-1 | 0.62 | 0.62 | 0.62 | 0.69 |
-| Random search | -11.70 | [-13.01, -10.35] | [-11.80, -11.59] | [-13.06, -10.34] | 4-0 | 0.12 | 0.5 | 1.00 | 0.00077 |
+| LLM-guided against (runs 1-4) | misses, % | in words | interval over runs | over traffic | over both | wins-losses | p | p, Holm | P(better) | p, unpaired, all runs |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| GP, textbook | -12.77 | too few pairs for the test | [-13.96, -11.34] | [-13.28, -12.29] | [-14.15, -11.25] | 4-0 | 0.12 | 0.5 | 1.00 | 0.001 |
+| GP, mixed mutations | -10.49 | too few pairs for the test | [-12.46, -8.85] | [-10.84, -10.18] | [-12.59, -8.78] | 4-0 | 0.12 | 0.5 | 1.00 | 0.00083 |
+| LLM without feedback | -0.19 | too few pairs for the test | [-1.56, +1.09] | [-0.27, -0.10] | [-1.55, +1.07] | 3-1 | 0.62 | 0.62 | 0.62 | 0.69 |
+| Random search | -11.70 | too few pairs for the test | [-13.01, -10.35] | [-11.80, -11.59] | [-13.06, -10.34] | 4-0 | 0.12 | 0.5 | 1.00 | 0.00077 |
+
+<details><summary>All paired differences</summary>
+
+OMR on all patterns with equal weight in percent and differences in points; negative differences favour LLM-guided search.
+
+| run | LLM-guided, OMR | against GP, textbook | against GP, mixed mutations | against LLM without feedback | against Random search |
+|---|---:|---:|---:|---:|---:|
+| 1 | 30.23 | -4.31 | -3.05 | +0.45 | -3.49 |
+| 2 | 29.75 | -3.52 | -3.52 | -0.05 | -3.44 |
+| 3 | 29.87 | -4.67 | -4.67 | -0.01 | -4.15 |
+| 4 | 29.57 | -4.97 | -2.76 | -0.62 | -4.74 |
+
+</details>
 
 ![Search progress](figures/search-progress.png)
 

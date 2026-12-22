@@ -119,6 +119,13 @@ class Suite:
                 "cells": [{"trace": c.trace, "source": c.source, "sha256": c.sha256[:16], "budget": c.budget,
                            "warmup": c.warmup} for c in self.cells]}
 
+    def measure(self, policies: Sequence[engine.Policy], seed: int | None = None) -> list[Score]:
+        """Like `evaluate`, but refuses to return a replay that was cut off. For everything outside a search."""
+        scores = self.evaluate(policies, seed)
+        if late := [p.name for p, s in zip(policies, scores) if s.timed_out]:
+            raise RuntimeError(f"{self.name}: replays exceeded {TIMEOUT:g} seconds: {late}")
+        return scores
+
     def evaluate(self, policies: Sequence[engine.Policy], seed: int | None = None) -> list[Score]:
         """Replays are deterministic, so finished ones are remembered on disk."""
         seed = self.seed if seed is None else seed

@@ -55,6 +55,18 @@ def improvement(candidate: Mapping[str, np.ndarray], baseline: Mapping[str, np.n
     return _interval(1 - top / bottom, 1 - top_b / bottom_b)
 
 
+def sign_flip(candidate: Mapping[str, np.ndarray], baseline: Mapping[str, np.ndarray], *, samples: int = 100_000, seed: int = 1) -> float:
+    """Two-sided p-value for the mean difference over sources of equal weight, when the sign of every trace's
+    difference is as likely one way as the other. A second check next to the bootstrap; it decides nothing."""
+    rng = np.random.default_rng(seed)
+    observed, null = 0.0, np.zeros(samples)
+    for source in candidate:
+        d = np.asarray(baseline[source], float) - np.asarray(candidate[source], float)
+        observed += d.mean()
+        null += (rng.integers(0, 2, (samples, len(d))) * 2 - 1) @ d / len(d)
+    return float((np.sum(np.abs(null) >= abs(observed) * (1 - 1e-12)) + 1) / (samples + 1))
+
+
 # ------------------------------------------------------------------ comparing search methods
 def signed_rank(differences: Sequence[float]) -> float:
     """Two-sided p-value of the exact Wilcoxon signed-rank test. Zeros are dropped, ties share ranks.

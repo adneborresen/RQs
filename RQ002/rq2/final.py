@@ -23,7 +23,7 @@ TEST = {"pilot": {"synthetic": lambda: suites.pilot("test")},
         "development": {"twitter": lambda: suites.twitter("test"), "transfer": lambda: suites.split("transfer")},
         "extension": {"reserve": lambda: suites.split("reserve")}}
 # Every study replays the finalists it needs from these files.
-NEEDS = {"pilot": ("pilot",), "development": ("development", "tuned"), "extension": ("extension", "development", "tuned")}
+NEEDS = {"pilot": ("pilot",), "development": ("development", "tuned"), "extension": ("extension", "development", "tuned", "tuned-extension")}
 
 
 def frozen_commits(study: str) -> dict[str, str] | None:
@@ -53,8 +53,8 @@ def policies(study: str) -> dict[str, engine.Policy]:
         out[f"best of {m}"] = policy(c["rule"])
     if study == "extension":
         out["candidate of the main study"] = engine.rule(load("development")["candidate"]["rule"])
-    if "tuned" in NEEDS[study]:
-        for family, d in load("tuned")["families"].items():
+    for name in (n for n in NEEDS[study] if n.startswith("tuned")):
+        for family, d in load(name)["families"].items():
             out[f"tuned {family}"] = engine.Policy(*(d["winner"][k] for k in ("name", "kind", "args")))
     out |= {p.name: p for p in select.ESTABLISHED}
     out["(oracle) farthest reuse, 8 samples"] = engine.Policy("oracle", "oracle", "8|dist")
@@ -72,13 +72,13 @@ def row(p: engine.Policy, scores: dict[int, suites.Score]) -> dict:
 def measure(s: suites.Suite, study: str) -> dict:
     policy = select.STUDIES[study].policy
     main_, runs = policies(study), {(m, r): policy(e["rule"]) for m, by in load(study)["runs"].items() for r, e in by.items()}
-    by_seed = {k: s.evaluate(list(main_.values()), seed=k) for k in SEEDS}
+    by_seed = {k: s.measure(list(main_.values()), seed=k) for k in SEEDS}
     out = {"suite": s.describe(), "seeds": list(SEEDS), "requests": list(by_seed[SEEDS[0]][0].requests),
            "bytes": list(by_seed[SEEDS[0]][0].bytes), "policies": {}, "runs": {}}
     for i, (label, p) in enumerate(main_.items()):
         used = SEEDS if p.randomised else SEEDS[:1]
         out["policies"][label] = row(p, {k: by_seed[k][i] for k in used})
-    for ((m, r), p), x in zip(runs.items(), s.evaluate(list(runs.values()), seed=SEEDS[0])):
+    for ((m, r), p), x in zip(runs.items(), s.measure(list(runs.values()), seed=SEEDS[0])):
         out["runs"].setdefault(m, {})[r] = row(p, {SEEDS[0]: x})
     return out
 

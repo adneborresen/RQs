@@ -31,7 +31,7 @@ def policy(study: str, text: str) -> engine.Policy:
 def by_cluster(ps: list[engine.Policy], suite: suites.Suite) -> list[dict[str, dict[str, float]]]:
     """Mean over sampling seeds: per policy the object and byte miss ratio of every trace."""
     seeds = SEEDS if any(p.randomised for p in ps) else SEEDS[:1]
-    runs = [suite.evaluate(ps, s) for s in seeds]
+    runs = [suite.measure(ps, s) for s in seeds]
     return [{what: {t: float(np.mean([r[i].by_trace(what)[t] for r in runs])) for t in runs[0][i].by_trace(what)}
              for what in ("omr", "bmr")} for i in range(len(ps))]
 

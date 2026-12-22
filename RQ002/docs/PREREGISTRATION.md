@@ -155,3 +155,15 @@ trace was downloaded.
 * **2026-12-22, longer GP runs.** They are also looked at after 32, 80 and 160 of their 320
   attempts, and after 320 and 640 of 1,600, always with the same procedure: three best rules to
   validation, one finalist to the test.
+* **2026-12-22, which interval decides equivalence.** The plan speaks of "the 95% interval" but
+  defines three. The widest one, over runs and clusters together, decides whether two
+  methods are called equivalent. The p-values treat the test clusters as fixed.
+* **2026-12-22, run numbers.** The runs with 1,600 attempts get the numbers 11-13. A GP run depends
+  only on its method and number, so runs 1-3 would have repeated the first 320 attempts of the
+  runs with 320 attempts. For the same reason those are the first ten main runs, continued.
+* **2026-12-22, a second check for question 1.** A sign-flip test over traces is reported next to
+  the bootstrap interval and decides nothing. A simulation based on development clusters showed that the
+  interval lies above zero in 4-6% of the cases without a true advantage, not in 2.5%.
+
+These points and several gaps in the report were found by AI reviewers who read the plan and the code
+before validation.

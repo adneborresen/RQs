@@ -90,7 +90,7 @@ def miss_curves(s, comparator: str, path: Path, names: dict[str, str]) -> bool:
         ax.set_xlim(-0.15, 2.15)
         ax.yaxis.set_major_formatter(percent)
         ax.grid(axis="x", visible=False)
-    axes[0][0].set_xlabel("memory budget, share of the objects seen in the warm-up", loc="left")
+    axes[0][0].set_xlabel("memory budget, share of the bytes of all objects seen in the warm-up", loc="left")
     handles = [plt.Line2D([], [], color=c, lw=2, marker="o", ms=7, mec="white", label=t) for t, c in shown.values()]
     handles.append(plt.Line2D([], [], color=FAINT, lw=1, label="other baselines"))
     fig.tight_layout(rect=(0, 0.07, 1, 0.92))
@@ -101,7 +101,8 @@ def miss_curves(s, comparator: str, path: Path, names: dict[str, str]) -> bool:
 
 
 def by_source(rows: list[tuple[str, np.ndarray, float, float | None, float | None]], title: str, subtitle: str, path: Path) -> None:
-    """Fewer misses than the comparator. Per row: name, one value per trace (may be empty), mean, interval or None."""
+    """Fewer misses than the comparator. Per row: name, one value per trace (may be empty), one minus the ratio
+    of the mean miss ratios, interval or None."""
     fig, ax = plt.subplots(figsize=(7.6, 0.56 * len(rows) + 1.5))
     rng = np.random.default_rng(0)
     shown = np.concatenate([np.r_[v, m, low if low is not None else m, high if high is not None else m] for _, v, m, low, high in rows])
@@ -125,7 +126,7 @@ def by_source(rows: list[tuple[str, np.ndarray, float, float | None, float | Non
     ax.set_xlabel(" ")  # keeps the room; the two halves of the label meet at zero
     for text, dx, side in (("← more misses", -8, "right"), ("fewer misses than the comparator →", 8, "left")):
         ax.annotate(text, (0, 0), xycoords=("data", "axes fraction"), xytext=(dx, -30), textcoords="offset points", ha=side, color=SOFT)
-    handles = [plt.Line2D([], [], color=INK, lw=2, marker="o", ms=9, mec="white", mew=2, label="mean, 95% interval"),
+    handles = [plt.Line2D([], [], color=INK, lw=2, marker="o", ms=9, mec="white", mew=2, label="traces taken together, 95% interval"),
                plt.Line2D([], [], color=CANDIDATE, lw=0, marker="o", ms=5, alpha=0.5, label="one trace")]
     fig.tight_layout(rect=(0, 0.05, 1, 0.92))
     fig.legend(handles=handles, loc="lower left", ncols=2, bbox_to_anchor=(0.0, -0.03), labelcolor=INK)
@@ -157,7 +158,7 @@ def budgets(values: dict[int, np.ndarray], references: dict[str, float], title: 
     _save(fig, path)
 
 
-def finalists(values: dict[str, np.ndarray], reference: float, name: str, path: Path) -> None:
+def finalists(values: dict[str, np.ndarray], reference: float, name: str, traffic: str, path: Path) -> None:
     """Test score of every run's finalist."""
     order = list(values)
     fig, ax = plt.subplots(figsize=(7.6, 0.62 * len(order) + 1.3))
@@ -173,7 +174,7 @@ def finalists(values: dict[str, np.ndarray], reference: float, name: str, path: 
     ax.set_ylim(-0.6, len(order) - 0.4)
     ax.grid(axis="y", visible=False)
     ax.xaxis.set_major_formatter(percent)
-    ax.set_xlabel("object miss ratio on test traffic, all sources with equal weight")
+    ax.set_xlabel(f"object miss ratio on test traffic, {traffic}")
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     _title(fig, "One dot per search run", "Test score of the rule that won the run's validation. Bars: medians. Number of runs in brackets.")
     _save(fig, path)

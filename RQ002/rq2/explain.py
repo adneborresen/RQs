@@ -110,7 +110,7 @@ def measure(lang: Language, rules: list[str], suites: dict) -> list[dict]:
     ps = [lang.policy(lang.parse(r)) for r in rules]
     seeds = SEEDS if any(p.randomised for p in ps) else SEEDS[:1]
     for name, s in suites.items():
-        for x, *scores in zip(out, *(s.evaluate(ps, seed) for seed in seeds)):
+        for x, *scores in zip(out, *(s.measure(ps, seed) for seed in seeds)):
             x[name] = sum(y.omr for y in scores) / len(scores)
     return out
 
@@ -131,11 +131,12 @@ def main() -> None:
         print(json.dumps(rungs, indent=1))
         return
     (out / "ladder.json").write_text(json.dumps(rungs, indent=1) + "\n")
-    rows = [[f"`{r['rule']}`", f"{r['cost']:.0f}", report.pct(r["development"]), report.pct(r["validation"])] for r in rungs]
+    nodes = (lambda t: sum(map(dsl.size, programs.parse(t).parts))) if lang is PROGRAMS else (lambda t: dsl.size(dsl.parse(t)))
+    rows = [[f"`{r['rule']}`", nodes(r["rule"]), report.pct(r["development"]), report.pct(r["validation"])] for r in rungs]
     (out / "ladder.md").write_text("\n".join([
         f"# From the candidate to simpler rules: {a.study}", "", f"Written by `python -m rq2.explain {a.study}`. Object miss ratio in percent on development and",
         "validation traffic. The tool only looked at development traffic. Test traffic was not used.", "",
-        report.table(["rule", "size", "development", "validation"], rows, "lrrr"), ""]))
+        report.table(["rule", "nodes", "development", "validation"], rows, "lrrr"), ""]))
     print("wrote", (out / "ladder.md").relative_to(ROOT))
 
 

@@ -162,9 +162,7 @@ def summary(d: dict, comparator: str) -> str:
     at = {(r["policy"], r["trace"], r["repeat"]): r for r in rows}
 
     def ratio(p: str, repeat=None) -> float:
-        value = lambda q, t: (at[q, t, repeat]["ns"] if repeat is not None  # noqa: E731
-                              else statistics.median(at[q, t, k]["ns"] for k in repeats))
-        return statistics.geometric_mean(value(p, t) / value(comparator, t) for t in traces_)
+        return report.cpu_ratio(rows, p, comparator, repeat)
 
     def typical(p: str, what: str) -> float:
         return statistics.fmean(statistics.median(at[p, t, k][what] for k in repeats) for t in traces_)

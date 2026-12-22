@@ -81,8 +81,8 @@ def comparator(study: str, table: list[dict]) -> dict:
 def select(study: str) -> dict:
     s, policy = STUDIES[study].validation(), STUDIES[study].policy
     entries = [(m, run, a) for m in STUDIES[study].methods for run, d in archives(study, m) for a in best(d["attempts"], TOP)]
-    scores = s.evaluate([policy(a["rule"]) for _, _, a in entries])
-    baselines = s.evaluate(ESTABLISHED)
+    scores = s.measure([policy(a["rule"]) for _, _, a in entries])
+    baselines = s.measure(ESTABLISHED)
     validated: dict[str, dict[str, list[dict]]] = {}
     for (m, run, a), x in zip(entries, scores):
         validated.setdefault(m, {}).setdefault(str(run), []).append(

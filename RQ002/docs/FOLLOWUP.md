@@ -1,6 +1,6 @@
 # Follow-up tests: each study's finding on the other study's test traffic
 
-Written on 2026-12-22 at 12:10 UTC. Both tests had been opened by then, but nothing named here had been replayed on the traffic
+Written on 2026-12-22 at 12:08 UTC and committed at 12:14. Both tests had been opened by then, but nothing named here had been replayed on the traffic
 named here, with one exception: a trial of `rq2/sensitivity.py` ten minutes earlier had run the extension's program on two of the 19
 Twitter clusters, 02 and 03. There it had 10.4% fewer misses than GDSF. Results are therefore given without these two as well.
 `python -m rq2.followup` runs the tests and writes `results/followup/`.
@@ -41,7 +41,7 @@ CloudPhysics with equal weight, the others are described.
 5. E: the program has 0.5 to 2.5% fewer misses than GDSP, with an interval above zero.
 6. C, all Twitter clusters of both tests together (10 + 19): the interval over runs and clusters excludes zero.
 
-Test E and prediction 6 were added at 12:25 UTC, after a reviewer had pointed out that GDSP was missing; no replay had started yet. A, C and E
+Test E and prediction 6 were added at 12:16 UTC, after a reviewer had pointed out that GDSP was missing; no replay had started yet. A, C and E
 are also given for both tests together, with 29 Twitter clusters and 60 CloudPhysics machines.
 
 A prediction that fails is reported in the README like one that holds. No rule is changed after these tests.

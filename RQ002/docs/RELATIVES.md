@@ -43,6 +43,9 @@ request, and a priority `H`.
   with the smallest stored `w`, among equals the one evicted first.
 * **Memory**: `R = 40` as for GDSF, 44 if `half_life > 0` (time of the last request); `G = 8`.
 
+Weights have no upper limit, while a priority program remembers a count of at most 255. That is a
+real difference: on development cluster 26 unlimited remembered counts do much worse than plain GDSF.
+
 With `1|1|0|1|0|0|oldest` this is GDSF.
 
 The papers count the first request as 1/2 (GDSP) or 1 (GreedyDual*), use a half-life of two days

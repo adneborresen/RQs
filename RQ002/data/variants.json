@@ -1,0 +1,68 @@
+{
+ "development": [
+  {
+   "what": "the candidate",
+   "rule": "age * (size + 30) / (min(hits, 3 * (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "hits never fade",
+   "rule": "age * (size + 30) / (hits + 0.1)"
+  },
+  {
+   "what": "hits fade ten times later",
+   "rule": "age * (size + 30) / (min(hits, 30 * (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "hits fade at the published point, factor 1 instead of 3",
+   "rule": "age * (size + 30) / (min(hits, (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "no count, only the ratio of active to idle time",
+   "rule": "age * (size + 30) / (3 * (res - age) / age + 0.1)"
+  },
+  {
+   "what": "never hit counts 0.5 instead of 0.1",
+   "rule": "age * (size + 30) / (min(hits, 3 * (res - age) / age) + 0.5)"
+  },
+  {
+   "what": "never hit counts 1",
+   "rule": "age * (size + 30) / (min(hits, 3 * (res - age) / age) + 1)"
+  },
+  {
+   "what": "30 bytes of metadata not added",
+   "rule": "age * size / (min(hits, 3 * (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "100 bytes added instead of 30",
+   "rule": "age * (size + 100) / (min(hits, 3 * (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "without size",
+   "rule": "age / (min(hits, 3 * (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "without the factor idle time",
+   "rule": "(size + 30) / (min(hits, 3 * (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "without hits: idle time x size",
+   "rule": "age * (size + 30)"
+  },
+  {
+   "what": "LRU-SP (2000)",
+   "rule": "LRU-SP"
+  },
+  {
+   "what": "LRU-SP, constants tuned on 40 settings",
+   "rule": "age * (size + 100) / (hits + 0.5)"
+  },
+  {
+   "what": "the patent's formula (2011) per byte",
+   "rule": "age * size / min(hits + 1, (res - age) / age)"
+  },
+  {
+   "what": "GDSF, the comparator",
+   "rule": "GDSF"
+  }
+ ]
+}

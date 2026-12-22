@@ -1,0 +1,1531 @@
+source,trace,policy,omr,bmr,omr_by_budget
+twitter,twitter-04,candidate,0.305787,0.325052,0.423932 0.277905 0.215526
+twitter,twitter-05,candidate,0.583543,0.596625,0.673377 0.558453 0.518799
+twitter,twitter-09,candidate,0.303805,0.309924,0.531615 0.234583 0.145217
+twitter,twitter-14,candidate,0.247685,0.244573,0.355565 0.214279 0.173210
+twitter,twitter-16,candidate,0.340371,0.337317,0.515888 0.285823 0.219401
+twitter,twitter-17,candidate,0.205398,0.188276,0.331999 0.167816 0.116379
+twitter,twitter-46,candidate,0.371718,0.560095,0.399529 0.364675 0.350950
+twitter,twitter-52,candidate,0.278549,0.272649,0.365619 0.254567 0.215463
+twitter,twitter-53,candidate,0.155170,0.336253,0.234998 0.130226 0.100286
+twitter,twitter-54,candidate,0.641047,0.619466,0.797185 0.611245 0.514712
+cloudphysics,cloudphysics-03,candidate,0.635147,0.903215,0.698813 0.621227 0.585402
+cloudphysics,cloudphysics-07,candidate,0.804210,0.877977,0.866749 0.803367 0.742513
+cloudphysics,cloudphysics-27,candidate,0.877727,0.905760,0.914518 0.865808 0.852854
+cloudphysics,cloudphysics-31,candidate,0.809691,0.993258,0.834407 0.804171 0.790494
+cloudphysics,cloudphysics-32,candidate,0.660701,0.552065,0.683686 0.653832 0.644585
+cloudphysics,cloudphysics-33,candidate,0.195599,0.386578,0.202083 0.196033 0.188680
+cloudphysics,cloudphysics-34,candidate,0.835964,0.974339,0.931521 0.850011 0.726360
+cloudphysics,cloudphysics-36,candidate,0.183115,0.381407,0.189196 0.184392 0.175757
+cloudphysics,cloudphysics-37,candidate,0.796486,0.831649,0.865641 0.779428 0.744389
+cloudphysics,cloudphysics-43,candidate,0.693981,0.888320,0.756305 0.683643 0.641995
+cloudphysics,cloudphysics-45,candidate,0.156602,0.321074,0.168028 0.160604 0.141174
+cloudphysics,cloudphysics-47,candidate,0.140192,0.348819,0.152722 0.146261 0.121592
+cloudphysics,cloudphysics-49,candidate,0.623358,0.840933,0.694406 0.617117 0.558550
+cloudphysics,cloudphysics-51,candidate,0.569433,0.465470,0.630871 0.566164 0.511265
+cloudphysics,cloudphysics-57,candidate,0.263712,0.584850,0.327781 0.261380 0.201974
+cloudphysics,cloudphysics-60,candidate,0.842388,0.863004,0.873811 0.847416 0.805936
+cloudphysics,cloudphysics-68,candidate,0.505206,0.647860,0.712354 0.470748 0.332515
+cloudphysics,cloudphysics-69,candidate,0.649450,0.841847,0.761962 0.632195 0.554192
+cloudphysics,cloudphysics-71,candidate,0.505251,0.717728,0.571413 0.513256 0.431085
+cloudphysics,cloudphysics-72,candidate,0.316885,0.627957,0.403759 0.297393 0.249502
+cloudphysics,cloudphysics-82,candidate,0.321224,0.692964,0.460556 0.279982 0.223134
+cloudphysics,cloudphysics-84,candidate,0.421193,0.613296,0.504159 0.406202 0.353217
+cloudphysics,cloudphysics-86,candidate,0.960084,0.983071,0.965902 0.959156 0.955194
+cloudphysics,cloudphysics-89,candidate,0.388538,0.573642,0.448818 0.387292 0.329504
+cloudphysics,cloudphysics-92,candidate,0.805693,0.961800,0.850314 0.827932 0.738833
+cloudphysics,cloudphysics-97,candidate,0.688874,0.921129,0.715484 0.683816 0.667322
+cloudphysics,cloudphysics-98,candidate,0.683341,0.918037,0.712010 0.677923 0.660091
+cloudphysics,cloudphysics-99,candidate,0.523941,0.913925,0.606019 0.537439 0.428365
+cloudphysics,cloudphysics-100,candidate,0.686491,0.922509,0.713759 0.681108 0.664606
+cloudphysics,cloudphysics-105,candidate,0.675555,0.931167,0.790848 0.645462 0.590355
+metacdn,metacdn-reag,candidate,0.355668,0.230616,0.370483 0.350144 0.346376
+metacdn,metacdn-rnha,candidate,0.577243,0.351583,0.597285 0.569710 0.564732
+metacdn,metacdn-rprn,candidate,0.500221,0.340327,0.518247 0.493471 0.488944
+tencentphoto,tencentphoto-01,candidate,0.830462,0.879935,0.888734 0.820242 0.782409
+tencentphoto,tencentphoto-02,candidate,0.826700,0.872102,0.885430 0.816195 0.778474
+twitter,twitter-04,best of gp,0.321423,0.336173,0.450944 0.288249 0.225077
+twitter,twitter-05,best of gp,0.589795,0.602473,0.675164 0.567600 0.526620
+twitter,twitter-09,best of gp,0.297681,0.293495,0.523400 0.231397 0.138245
+twitter,twitter-14,best of gp,0.259615,0.256574,0.371593 0.225984 0.181269
+twitter,twitter-16,best of gp,0.354236,0.351515,0.525909 0.303667 0.233132
+twitter,twitter-17,best of gp,0.229153,0.209649,0.377164 0.185536 0.124761
+twitter,twitter-46,best of gp,0.375810,0.560003,0.400876 0.370127 0.356428
+twitter,twitter-52,best of gp,0.283898,0.270283,0.366454 0.262062 0.223179
+twitter,twitter-53,best of gp,0.170515,0.374073,0.262996 0.140907 0.107640
+twitter,twitter-54,best of gp,0.650236,0.630491,0.805457 0.621395 0.523856
+cloudphysics,cloudphysics-03,best of gp,0.648113,0.908110,0.709327 0.643728 0.591285
+cloudphysics,cloudphysics-07,best of gp,0.814330,0.884467,0.865787 0.819259 0.757945
+cloudphysics,cloudphysics-27,best of gp,0.878760,0.907786,0.914834 0.868594 0.852853
+cloudphysics,cloudphysics-31,best of gp,0.815260,0.994203,0.835200 0.809105 0.801476
+cloudphysics,cloudphysics-32,best of gp,0.661010,0.553866,0.681595 0.655261 0.646175
+cloudphysics,cloudphysics-33,best of gp,0.201285,0.391717,0.208564 0.198224 0.197069
+cloudphysics,cloudphysics-34,best of gp,0.879667,0.981114,0.934972 0.879717 0.824313
+cloudphysics,cloudphysics-36,best of gp,0.188571,0.385635,0.193084 0.186848 0.185782
+cloudphysics,cloudphysics-37,best of gp,0.796435,0.831593,0.848587 0.786811 0.753907
+cloudphysics,cloudphysics-43,best of gp,0.711267,0.907608,0.764291 0.713243 0.656267
+cloudphysics,cloudphysics-45,best of gp,0.164218,0.325791,0.170708 0.162507 0.159438
+cloudphysics,cloudphysics-47,best of gp,0.149263,0.350463,0.154853 0.147533 0.145402
+cloudphysics,cloudphysics-49,best of gp,0.635539,0.845614,0.695595 0.633729 0.577292
+cloudphysics,cloudphysics-51,best of gp,0.591875,0.468816,0.646334 0.578398 0.550891
+cloudphysics,cloudphysics-57,best of gp,0.275096,0.594576,0.340696 0.273760 0.210833
+cloudphysics,cloudphysics-60,best of gp,0.853952,0.877245,0.875568 0.854239 0.832050
+cloudphysics,cloudphysics-68,best of gp,0.550087,0.683196,0.736430 0.533531 0.380300
+cloudphysics,cloudphysics-69,best of gp,0.669486,0.865153,0.776703 0.659264 0.572491
+cloudphysics,cloudphysics-71,best of gp,0.530518,0.728387,0.575911 0.525487 0.490156
+cloudphysics,cloudphysics-72,best of gp,0.327513,0.644730,0.420963 0.303165 0.258413
+cloudphysics,cloudphysics-82,best of gp,0.357567,0.702659,0.473037 0.346480 0.253184
+cloudphysics,cloudphysics-84,best of gp,0.460204,0.714419,0.547840 0.447691 0.385080
+cloudphysics,cloudphysics-86,best of gp,0.960742,0.983341,0.966335 0.960007 0.955885
+cloudphysics,cloudphysics-89,best of gp,0.403126,0.578594,0.455775 0.394041 0.359561
+cloudphysics,cloudphysics-92,best of gp,0.811576,0.962424,0.850524 0.829797 0.754408
+cloudphysics,cloudphysics-97,best of gp,0.697271,0.924198,0.719542 0.695090 0.677181
+cloudphysics,cloudphysics-98,best of gp,0.692355,0.921648,0.716252 0.689758 0.671054
+cloudphysics,cloudphysics-99,best of gp,0.556728,0.919925,0.609945 0.554312 0.505928
+cloudphysics,cloudphysics-100,best of gp,0.695136,0.925628,0.718093 0.692946 0.674369
+cloudphysics,cloudphysics-105,best of gp,0.693669,0.936752,0.800485 0.661234 0.619288
+metacdn,metacdn-reag,best of gp,0.356912,0.238616,0.372727 0.351146 0.346864
+metacdn,metacdn-rnha,best of gp,0.578885,0.373274,0.600509 0.570799 0.565346
+metacdn,metacdn-rprn,best of gp,0.502132,0.353406,0.521920 0.495072 0.489406
+tencentphoto,tencentphoto-01,best of gp,0.839220,0.891486,0.899342 0.828989 0.789328
+tencentphoto,tencentphoto-02,best of gp,0.835460,0.883337,0.896656 0.824539 0.785186
+twitter,twitter-04,best of llm-guided,0.308896,0.327884,0.426686 0.280784 0.219218
+twitter,twitter-05,best of llm-guided,0.587276,0.601907,0.673998 0.563654 0.524176
+twitter,twitter-09,best of llm-guided,0.310689,0.311085,0.532136 0.245864 0.154066
+twitter,twitter-14,best of llm-guided,0.248206,0.244849,0.353461 0.216025 0.175131
+twitter,twitter-16,best of llm-guided,0.349917,0.347959,0.522470 0.296798 0.230482
+twitter,twitter-17,best of llm-guided,0.208895,0.191379,0.331707 0.173403 0.121575
+twitter,twitter-46,best of llm-guided,0.372036,0.558366,0.397958 0.365673 0.352479
+twitter,twitter-52,best of llm-guided,0.282233,0.280621,0.366323 0.259368 0.221009
+twitter,twitter-53,best of llm-guided,0.158209,0.348486,0.241569 0.131815 0.101243
+twitter,twitter-54,best of llm-guided,0.638499,0.616334,0.790896 0.608998 0.515605
+cloudphysics,cloudphysics-03,best of llm-guided,0.634169,0.903780,0.701836 0.616517 0.584154
+cloudphysics,cloudphysics-07,best of llm-guided,0.807064,0.880011,0.865267 0.806278 0.749646
+cloudphysics,cloudphysics-27,best of llm-guided,0.877944,0.906923,0.911969 0.870765 0.851099
+cloudphysics,cloudphysics-31,best of llm-guided,0.804641,0.993347,0.828266 0.797581 0.788077
+cloudphysics,cloudphysics-32,best of llm-guided,0.659016,0.551316,0.680099 0.652860 0.644091
+cloudphysics,cloudphysics-33,best of llm-guided,0.195575,0.387496,0.202607 0.195644 0.188475
+cloudphysics,cloudphysics-34,best of llm-guided,0.817122,0.973100,0.932789 0.847185 0.671391
+cloudphysics,cloudphysics-36,best of llm-guided,0.182836,0.380898,0.189290 0.183848 0.175371
+cloudphysics,cloudphysics-37,best of llm-guided,0.793753,0.829410,0.853728 0.780662 0.746871
+cloudphysics,cloudphysics-43,best of llm-guided,0.690281,0.893413,0.758092 0.679530 0.633220
+cloudphysics,cloudphysics-45,best of llm-guided,0.155732,0.323159,0.167950 0.159981 0.139266
+cloudphysics,cloudphysics-47,best of llm-guided,0.138199,0.357359,0.152580 0.141598 0.120420
+cloudphysics,cloudphysics-49,best of llm-guided,0.622307,0.844178,0.693656 0.611271 0.561996
+cloudphysics,cloudphysics-51,best of llm-guided,0.561459,0.466465,0.632698 0.559352 0.492327
+cloudphysics,cloudphysics-57,best of llm-guided,0.266018,0.585415,0.328511 0.261582 0.207960
+cloudphysics,cloudphysics-60,best of llm-guided,0.841908,0.871100,0.874929 0.847564 0.803229
+cloudphysics,cloudphysics-68,best of llm-guided,0.507651,0.648278,0.712219 0.475487 0.335246
+cloudphysics,cloudphysics-69,best of llm-guided,0.646138,0.837279,0.759527 0.626251 0.552637
+cloudphysics,cloudphysics-71,best of llm-guided,0.504464,0.717401,0.569611 0.512735 0.431047
+cloudphysics,cloudphysics-72,best of llm-guided,0.319687,0.634933,0.407530 0.302663 0.248868
+cloudphysics,cloudphysics-82,best of llm-guided,0.320383,0.693862,0.457196 0.281914 0.222039
+cloudphysics,cloudphysics-84,best of llm-guided,0.422297,0.628585,0.508057 0.404994 0.353840
+cloudphysics,cloudphysics-86,best of llm-guided,0.960304,0.983167,0.966372 0.959629 0.954910
+cloudphysics,cloudphysics-89,best of llm-guided,0.385690,0.575034,0.450188 0.383253 0.323629
+cloudphysics,cloudphysics-92,best of llm-guided,0.745384,0.957212,0.850766 0.746413 0.638973
+cloudphysics,cloudphysics-97,best of llm-guided,0.686340,0.921525,0.716029 0.685539 0.657451
+cloudphysics,cloudphysics-98,best of llm-guided,0.680774,0.918667,0.712789 0.679383 0.650150
+cloudphysics,cloudphysics-99,best of llm-guided,0.495154,0.910477,0.605408 0.466812 0.413242
+cloudphysics,cloudphysics-100,best of llm-guided,0.684004,0.922844,0.714348 0.683069 0.654595
+cloudphysics,cloudphysics-105,best of llm-guided,0.653580,0.932271,0.794297 0.628706 0.537737
+metacdn,metacdn-reag,best of llm-guided,0.355146,0.238945,0.369580 0.349924 0.345935
+metacdn,metacdn-rnha,best of llm-guided,0.576289,0.366111,0.595890 0.569310 0.563669
+metacdn,metacdn-rprn,best of llm-guided,0.499533,0.349351,0.516980 0.493089 0.488530
+tencentphoto,tencentphoto-01,best of llm-guided,0.829612,0.881112,0.888031 0.819418 0.781388
+tencentphoto,tencentphoto-02,best of llm-guided,0.825891,0.873476,0.884535 0.815612 0.777527
+twitter,twitter-04,best of session,0.305787,0.325052,0.423932 0.277905 0.215526
+twitter,twitter-05,best of session,0.583543,0.596625,0.673377 0.558453 0.518799
+twitter,twitter-09,best of session,0.303805,0.309924,0.531615 0.234583 0.145217
+twitter,twitter-14,best of session,0.247685,0.244573,0.355565 0.214279 0.173210
+twitter,twitter-16,best of session,0.340371,0.337317,0.515888 0.285823 0.219401
+twitter,twitter-17,best of session,0.205398,0.188276,0.331999 0.167816 0.116379
+twitter,twitter-46,best of session,0.371718,0.560095,0.399529 0.364675 0.350950
+twitter,twitter-52,best of session,0.278549,0.272649,0.365619 0.254567 0.215463
+twitter,twitter-53,best of session,0.155170,0.336253,0.234998 0.130226 0.100286
+twitter,twitter-54,best of session,0.641047,0.619466,0.797185 0.611245 0.514712
+cloudphysics,cloudphysics-03,best of session,0.635147,0.903215,0.698813 0.621227 0.585402
+cloudphysics,cloudphysics-07,best of session,0.804210,0.877977,0.866749 0.803367 0.742513
+cloudphysics,cloudphysics-27,best of session,0.877727,0.905760,0.914518 0.865808 0.852854
+cloudphysics,cloudphysics-31,best of session,0.809691,0.993258,0.834407 0.804171 0.790494
+cloudphysics,cloudphysics-32,best of session,0.660701,0.552065,0.683686 0.653832 0.644585
+cloudphysics,cloudphysics-33,best of session,0.195599,0.386578,0.202083 0.196033 0.188680
+cloudphysics,cloudphysics-34,best of session,0.835964,0.974339,0.931521 0.850011 0.726360
+cloudphysics,cloudphysics-36,best of session,0.183115,0.381407,0.189196 0.184392 0.175757
+cloudphysics,cloudphysics-37,best of session,0.796486,0.831649,0.865641 0.779428 0.744389
+cloudphysics,cloudphysics-43,best of session,0.693981,0.888320,0.756305 0.683643 0.641995
+cloudphysics,cloudphysics-45,best of session,0.156602,0.321074,0.168028 0.160604 0.141174
+cloudphysics,cloudphysics-47,best of session,0.140192,0.348819,0.152722 0.146261 0.121592
+cloudphysics,cloudphysics-49,best of session,0.623358,0.840933,0.694406 0.617117 0.558550
+cloudphysics,cloudphysics-51,best of session,0.569433,0.465470,0.630871 0.566164 0.511265
+cloudphysics,cloudphysics-57,best of session,0.263712,0.584850,0.327781 0.261380 0.201974
+cloudphysics,cloudphysics-60,best of session,0.842388,0.863004,0.873811 0.847416 0.805936
+cloudphysics,cloudphysics-68,best of session,0.505206,0.647860,0.712354 0.470748 0.332515
+cloudphysics,cloudphysics-69,best of session,0.649450,0.841847,0.761962 0.632195 0.554192
+cloudphysics,cloudphysics-71,best of session,0.505251,0.717728,0.571413 0.513256 0.431085
+cloudphysics,cloudphysics-72,best of session,0.316885,0.627957,0.403759 0.297393 0.249502
+cloudphysics,cloudphysics-82,best of session,0.321224,0.692964,0.460556 0.279982 0.223134
+cloudphysics,cloudphysics-84,best of session,0.421193,0.613296,0.504159 0.406202 0.353217
+cloudphysics,cloudphysics-86,best of session,0.960084,0.983071,0.965902 0.959156 0.955194
+cloudphysics,cloudphysics-89,best of session,0.388538,0.573642,0.448818 0.387292 0.329504
+cloudphysics,cloudphysics-92,best of session,0.805693,0.961800,0.850314 0.827932 0.738833
+cloudphysics,cloudphysics-97,best of session,0.688874,0.921129,0.715484 0.683816 0.667322
+cloudphysics,cloudphysics-98,best of session,0.683341,0.918037,0.712010 0.677923 0.660091
+cloudphysics,cloudphysics-99,best of session,0.523941,0.913925,0.606019 0.537439 0.428365
+cloudphysics,cloudphysics-100,best of session,0.686491,0.922509,0.713759 0.681108 0.664606
+cloudphysics,cloudphysics-105,best of session,0.675555,0.931167,0.790848 0.645462 0.590355
+metacdn,metacdn-reag,best of session,0.355668,0.230616,0.370483 0.350144 0.346376
+metacdn,metacdn-rnha,best of session,0.577243,0.351583,0.597285 0.569710 0.564732
+metacdn,metacdn-rprn,best of session,0.500221,0.340327,0.518247 0.493471 0.488944
+tencentphoto,tencentphoto-01,best of session,0.830462,0.879935,0.888734 0.820242 0.782409
+tencentphoto,tencentphoto-02,best of session,0.826700,0.872102,0.885430 0.816195 0.778474
+twitter,twitter-04,candidate of the main study,0.339530,0.289745,0.487002 0.299971 0.231617
+twitter,twitter-05,candidate of the main study,0.578800,0.577365,0.664645 0.555973 0.515781
+twitter,twitter-09,candidate of the main study,0.298920,0.284636,0.527890 0.230396 0.138474
+twitter,twitter-14,candidate of the main study,0.259441,0.246563,0.372787 0.224695 0.180840
+twitter,twitter-16,candidate of the main study,0.330497,0.324701,0.499790 0.277033 0.214667
+twitter,twitter-17,candidate of the main study,0.218804,0.195059,0.350829 0.180185 0.125398
+twitter,twitter-46,candidate of the main study,0.369311,0.485158,0.395497 0.362920 0.349517
+twitter,twitter-52,candidate of the main study,0.283449,0.254129,0.367886 0.261822 0.220639
+twitter,twitter-53,candidate of the main study,0.219158,0.362503,0.357125 0.173007 0.127341
+twitter,twitter-54,candidate of the main study,0.650048,0.626507,0.803708 0.621404 0.525032
+cloudphysics,cloudphysics-03,candidate of the main study,0.677989,0.914174,0.710911 0.679321 0.643735
+cloudphysics,cloudphysics-07,candidate of the main study,0.826408,0.891001,0.870656 0.824714 0.783854
+cloudphysics,cloudphysics-27,candidate of the main study,0.884033,0.907929,0.919753 0.874311 0.858035
+cloudphysics,cloudphysics-31,candidate of the main study,0.838523,0.994642,0.846156 0.837437 0.831976
+cloudphysics,cloudphysics-32,candidate of the main study,0.660074,0.551045,0.678826 0.656270 0.645127
+cloudphysics,cloudphysics-33,candidate of the main study,0.197234,0.376586,0.205338 0.197214 0.189150
+cloudphysics,cloudphysics-34,candidate of the main study,0.890633,0.977448,0.937790 0.891263 0.842845
+cloudphysics,cloudphysics-36,candidate of the main study,0.184661,0.363393,0.191267 0.185759 0.176959
+cloudphysics,cloudphysics-37,candidate of the main study,0.801133,0.835194,0.853497 0.789055 0.760846
+cloudphysics,cloudphysics-43,candidate of the main study,0.720106,0.896506,0.765090 0.719217 0.676012
+cloudphysics,cloudphysics-45,candidate of the main study,0.163340,0.259708,0.171881 0.160013 0.158127
+cloudphysics,cloudphysics-47,candidate of the main study,0.148162,0.304116,0.154104 0.146148 0.144232
+cloudphysics,cloudphysics-49,candidate of the main study,0.674814,0.838079,0.704338 0.675423 0.644680
+cloudphysics,cloudphysics-51,candidate of the main study,0.606569,0.470619,0.647296 0.597539 0.574871
+cloudphysics,cloudphysics-57,candidate of the main study,0.297913,0.594502,0.345791 0.289228 0.258721
+cloudphysics,cloudphysics-60,candidate of the main study,0.864825,0.838258,0.882090 0.862382 0.850002
+cloudphysics,cloudphysics-68,candidate of the main study,0.577341,0.684146,0.737504 0.569136 0.425383
+cloudphysics,cloudphysics-69,candidate of the main study,0.681779,0.852905,0.794250 0.667205 0.583883
+cloudphysics,cloudphysics-71,candidate of the main study,0.539579,0.727537,0.585203 0.538081 0.495452
+cloudphysics,cloudphysics-72,candidate of the main study,0.351291,0.612945,0.426938 0.335166 0.291770
+cloudphysics,cloudphysics-82,candidate of the main study,0.406809,0.704900,0.497574 0.381624 0.341227
+cloudphysics,cloudphysics-84,candidate of the main study,0.454005,0.579811,0.541959 0.435091 0.384966
+cloudphysics,cloudphysics-86,candidate of the main study,0.963499,0.984132,0.967320 0.963302 0.959875
+cloudphysics,cloudphysics-89,candidate of the main study,0.426438,0.566198,0.458802 0.419830 0.400683
+cloudphysics,cloudphysics-92,candidate of the main study,0.842712,0.963606,0.851192 0.842689 0.834253
+cloudphysics,cloudphysics-97,candidate of the main study,0.701432,0.922684,0.721194 0.699486 0.683618
+cloudphysics,cloudphysics-98,candidate of the main study,0.696856,0.919938,0.718004 0.694527 0.678036
+cloudphysics,cloudphysics-99,candidate of the main study,0.598815,0.922677,0.625155 0.596261 0.575029
+cloudphysics,cloudphysics-100,candidate of the main study,0.699895,0.924579,0.720137 0.697693 0.681856
+cloudphysics,cloudphysics-105,candidate of the main study,0.726670,0.938715,0.800718 0.711722 0.667571
+metacdn,metacdn-reag,candidate of the main study,0.424711,0.190179,0.455720 0.417584 0.400831
+metacdn,metacdn-rnha,candidate of the main study,0.670157,0.273877,0.703373 0.663237 0.643860
+metacdn,metacdn-rprn,candidate of the main study,0.589994,0.290262,0.627595 0.581540 0.560848
+tencentphoto,tencentphoto-01,candidate of the main study,0.844462,0.879286,0.902110 0.834470 0.796805
+tencentphoto,tencentphoto-02,candidate of the main study,0.840831,0.871566,0.899559 0.830397 0.792535
+twitter,twitter-04,tuned S3-FIFO,0.391200,0.259208,0.562108 0.341079 0.270413
+twitter,twitter-05,tuned S3-FIFO,0.607183,0.553461,0.708631 0.578679 0.534241
+twitter,twitter-09,tuned S3-FIFO,0.296321,0.265774,0.521971 0.231338 0.135653
+twitter,twitter-14,tuned S3-FIFO,0.265440,0.237751,0.377262 0.231368 0.187689
+twitter,twitter-16,tuned S3-FIFO,0.333740,0.323611,0.511449 0.277388 0.212382
+twitter,twitter-17,tuned S3-FIFO,0.220179,0.186648,0.348785 0.183231 0.128522
+twitter,twitter-46,tuned S3-FIFO,0.378277,0.418562,0.411185 0.368920 0.354728
+twitter,twitter-52,tuned S3-FIFO,0.300235,0.237166,0.393186 0.275843 0.231677
+twitter,twitter-53,tuned S3-FIFO,0.273821,0.325956,0.417852 0.228994 0.174616
+twitter,twitter-54,tuned S3-FIFO,0.629916,0.598164,0.774249 0.602833 0.512667
+cloudphysics,cloudphysics-03,tuned S3-FIFO,0.686570,0.918611,0.715260 0.693264 0.651186
+cloudphysics,cloudphysics-07,tuned S3-FIFO,0.837039,0.892915,0.942732 0.802302 0.766084
+cloudphysics,cloudphysics-27,tuned S3-FIFO,0.882271,0.897528,0.928132 0.866556 0.852123
+cloudphysics,cloudphysics-31,tuned S3-FIFO,0.831747,0.979105,0.842185 0.832665 0.820390
+cloudphysics,cloudphysics-32,tuned S3-FIFO,0.678151,0.550197,0.708826 0.670750 0.654878
+cloudphysics,cloudphysics-33,tuned S3-FIFO,0.201775,0.371299,0.209036 0.198919 0.197369
+cloudphysics,cloudphysics-34,tuned S3-FIFO,0.897031,0.962835,0.961099 0.894286 0.835708
+cloudphysics,cloudphysics-36,tuned S3-FIFO,0.189367,0.360031,0.195236 0.187184 0.185681
+cloudphysics,cloudphysics-37,tuned S3-FIFO,0.811886,0.842759,0.910105 0.788790 0.736762
+cloudphysics,cloudphysics-43,tuned S3-FIFO,0.721694,0.861180,0.764522 0.722848 0.677713
+cloudphysics,cloudphysics-45,tuned S3-FIFO,0.165445,0.214147,0.177362 0.160257 0.158716
+cloudphysics,cloudphysics-47,tuned S3-FIFO,0.150248,0.255574,0.158650 0.146766 0.145328
+cloudphysics,cloudphysics-49,tuned S3-FIFO,0.686771,0.818644,0.709130 0.684256 0.666928
+cloudphysics,cloudphysics-51,tuned S3-FIFO,0.608458,0.462483,0.660870 0.593858 0.570644
+cloudphysics,cloudphysics-57,tuned S3-FIFO,0.295933,0.583916,0.342181 0.295204 0.250415
+cloudphysics,cloudphysics-60,tuned S3-FIFO,0.872547,0.809345,0.896050 0.868168 0.853424
+cloudphysics,cloudphysics-68,tuned S3-FIFO,0.569063,0.634738,0.725410 0.549220 0.432559
+cloudphysics,cloudphysics-69,tuned S3-FIFO,0.686825,0.818016,0.786537 0.672509 0.601430
+cloudphysics,cloudphysics-71,tuned S3-FIFO,0.533774,0.701649,0.581281 0.535691 0.484350
+cloudphysics,cloudphysics-72,tuned S3-FIFO,0.380282,0.607834,0.437465 0.374723 0.328659
+cloudphysics,cloudphysics-82,tuned S3-FIFO,0.415451,0.677727,0.510261 0.381866 0.354226
+cloudphysics,cloudphysics-84,tuned S3-FIFO,0.476086,0.534119,0.553013 0.454069 0.421176
+cloudphysics,cloudphysics-86,tuned S3-FIFO,0.963554,0.982521,0.966805 0.962116 0.961740
+cloudphysics,cloudphysics-89,tuned S3-FIFO,0.431738,0.548130,0.463731 0.431587 0.399897
+cloudphysics,cloudphysics-92,tuned S3-FIFO,0.828457,0.949281,0.839791 0.827279 0.818301
+cloudphysics,cloudphysics-97,tuned S3-FIFO,0.702633,0.909146,0.721588 0.700330 0.685981
+cloudphysics,cloudphysics-98,tuned S3-FIFO,0.699005,0.905871,0.718603 0.697075 0.681336
+cloudphysics,cloudphysics-99,tuned S3-FIFO,0.590336,0.896816,0.625508 0.578475 0.567024
+cloudphysics,cloudphysics-100,tuned S3-FIFO,0.700360,0.910625,0.720263 0.697833 0.682984
+cloudphysics,cloudphysics-105,tuned S3-FIFO,0.736330,0.926284,0.781827 0.730073 0.697089
+metacdn,metacdn-reag,tuned S3-FIFO,0.461183,0.180227,0.491397 0.453978 0.438174
+metacdn,metacdn-rnha,tuned S3-FIFO,0.708844,0.264999,0.736434 0.703185 0.686913
+metacdn,metacdn-rprn,tuned S3-FIFO,0.619840,0.280896,0.650106 0.613107 0.596307
+tencentphoto,tencentphoto-01,tuned S3-FIFO,0.857060,0.843872,0.894223 0.852578 0.824379
+tencentphoto,tencentphoto-02,tuned S3-FIFO,0.853821,0.836552,0.892428 0.848393 0.820642
+twitter,twitter-04,tuned LRU-SP,0.343026,0.296683,0.492277 0.302521 0.234282
+twitter,twitter-05,tuned LRU-SP,0.588711,0.582624,0.674802 0.566427 0.524904
+twitter,twitter-09,tuned LRU-SP,0.295291,0.282451,0.522733 0.226893 0.136248
+twitter,twitter-14,tuned LRU-SP,0.263990,0.252396,0.377859 0.229201 0.184909
+twitter,twitter-16,tuned LRU-SP,0.336820,0.330878,0.505306 0.283968 0.221188
+twitter,twitter-17,tuned LRU-SP,0.220671,0.196972,0.353134 0.182105 0.126773
+twitter,twitter-46,tuned LRU-SP,0.377074,0.505510,0.402219 0.371113 0.357889
+twitter,twitter-52,tuned LRU-SP,0.288683,0.257751,0.371734 0.267659 0.226658
+twitter,twitter-53,tuned LRU-SP,0.223921,0.372628,0.366535 0.175755 0.129471
+twitter,twitter-54,tuned LRU-SP,0.649827,0.626638,0.804445 0.621003 0.524032
+cloudphysics,cloudphysics-03,tuned LRU-SP,0.691693,0.919708,0.712392 0.695632 0.667056
+cloudphysics,cloudphysics-07,tuned LRU-SP,0.818495,0.886170,0.872247 0.818360 0.764879
+cloudphysics,cloudphysics-27,tuned LRU-SP,0.882485,0.907074,0.920450 0.871539 0.855467
+cloudphysics,cloudphysics-31,tuned LRU-SP,0.838860,0.994645,0.846665 0.837791 0.832125
+cloudphysics,cloudphysics-32,tuned LRU-SP,0.666298,0.553596,0.690272 0.659633 0.648990
+cloudphysics,cloudphysics-33,tuned LRU-SP,0.201684,0.386386,0.209621 0.198533 0.196898
+cloudphysics,cloudphysics-34,tuned LRU-SP,0.894189,0.978736,0.937780 0.896205 0.848584
+cloudphysics,cloudphysics-36,tuned LRU-SP,0.189038,0.376569,0.194402 0.187169 0.185544
+cloudphysics,cloudphysics-37,tuned LRU-SP,0.798511,0.833018,0.857105 0.786276 0.752152
+cloudphysics,cloudphysics-43,tuned LRU-SP,0.726445,0.901515,0.766494 0.727332 0.685508
+cloudphysics,cloudphysics-45,tuned LRU-SP,0.164571,0.279131,0.173637 0.161141 0.158934
+cloudphysics,cloudphysics-47,tuned LRU-SP,0.149457,0.317902,0.155879 0.146900 0.145591
+cloudphysics,cloudphysics-49,tuned LRU-SP,0.673659,0.839345,0.704942 0.673985 0.642049
+cloudphysics,cloudphysics-51,tuned LRU-SP,0.609297,0.470353,0.654280 0.599295 0.574317
+cloudphysics,cloudphysics-57,tuned LRU-SP,0.303056,0.601288,0.354295 0.296657 0.258215
+cloudphysics,cloudphysics-60,tuned LRU-SP,0.862507,0.840061,0.881561 0.860929 0.845032
+cloudphysics,cloudphysics-68,tuned LRU-SP,0.591083,0.695798,0.743198 0.589570 0.440481
+cloudphysics,cloudphysics-69,tuned LRU-SP,0.686776,0.859666,0.796843 0.674115 0.589371
+cloudphysics,cloudphysics-71,tuned LRU-SP,0.543153,0.730316,0.585941 0.539868 0.503651
+cloudphysics,cloudphysics-72,tuned LRU-SP,0.356852,0.618650,0.435176 0.342044 0.293338
+cloudphysics,cloudphysics-82,tuned LRU-SP,0.408534,0.707059,0.499082 0.382210 0.344309
+cloudphysics,cloudphysics-84,tuned LRU-SP,0.467245,0.600797,0.551119 0.447383 0.403233
+cloudphysics,cloudphysics-86,tuned LRU-SP,0.961803,0.983700,0.966651 0.960917 0.957843
+cloudphysics,cloudphysics-89,tuned LRU-SP,0.430742,0.567316,0.461771 0.424048 0.406406
+cloudphysics,cloudphysics-92,tuned LRU-SP,0.839730,0.963203,0.850524 0.838114 0.830552
+cloudphysics,cloudphysics-97,tuned LRU-SP,0.706189,0.924706,0.726166 0.703533 0.688869
+cloudphysics,cloudphysics-98,tuned LRU-SP,0.701917,0.921883,0.723053 0.699150 0.683549
+cloudphysics,cloudphysics-99,tuned LRU-SP,0.596833,0.922342,0.625024 0.595167 0.570307
+cloudphysics,cloudphysics-100,tuned LRU-SP,0.705124,0.926371,0.726402 0.701848 0.687122
+cloudphysics,cloudphysics-105,tuned LRU-SP,0.727465,0.938915,0.802003 0.713181 0.667210
+metacdn,metacdn-reag,tuned LRU-SP,0.425901,0.190195,0.457790 0.418239 0.401674
+metacdn,metacdn-rnha,tuned LRU-SP,0.671365,0.274361,0.705264 0.664017 0.644814
+metacdn,metacdn-rprn,tuned LRU-SP,0.590169,0.290823,0.628170 0.581566 0.560770
+tencentphoto,tencentphoto-01,tuned LRU-SP,0.844069,0.879684,0.900704 0.834516 0.796988
+tencentphoto,tencentphoto-02,tuned LRU-SP,0.840566,0.872607,0.898322 0.830485 0.792892
+twitter,twitter-04,tuned GreedyDual without a clock,0.349859,0.329206,0.497299 0.310092 0.242187
+twitter,twitter-05,tuned GreedyDual without a clock,0.601367,0.596841,0.708770 0.568576 0.526755
+twitter,twitter-09,tuned GreedyDual without a clock,0.304050,0.310986,0.536616 0.234895 0.140641
+twitter,twitter-14,tuned GreedyDual without a clock,0.271423,0.265741,0.387999 0.233445 0.192826
+twitter,twitter-16,tuned GreedyDual without a clock,0.388910,0.387712,0.565145 0.343361 0.258224
+twitter,twitter-17,tuned GreedyDual without a clock,0.229211,0.211076,0.367425 0.189257 0.130951
+twitter,twitter-46,tuned GreedyDual without a clock,0.386040,0.507883,0.416176 0.375357 0.366588
+twitter,twitter-52,tuned GreedyDual without a clock,0.289889,0.268483,0.375180 0.264430 0.230058
+twitter,twitter-53,tuned GreedyDual without a clock,0.239619,0.386724,0.384268 0.189581 0.145007
+twitter,twitter-54,tuned GreedyDual without a clock,0.651098,0.629812,0.790809 0.620812 0.541674
+cloudphysics,cloudphysics-03,tuned GreedyDual without a clock,0.703639,0.922736,0.715251 0.708613 0.687051
+cloudphysics,cloudphysics-07,tuned GreedyDual without a clock,0.856345,0.908566,0.874964 0.853820 0.840252
+cloudphysics,cloudphysics-27,tuned GreedyDual without a clock,0.901590,0.915464,0.931290 0.893982 0.879498
+cloudphysics,cloudphysics-31,tuned GreedyDual without a clock,0.854658,0.995070,0.859954 0.853425 0.850595
+cloudphysics,cloudphysics-32,tuned GreedyDual without a clock,0.672454,0.553735,0.686268 0.670104 0.660990
+cloudphysics,cloudphysics-33,tuned GreedyDual without a clock,0.203915,0.381074,0.212581 0.200493 0.198671
+cloudphysics,cloudphysics-34,tuned GreedyDual without a clock,0.922792,0.975900,0.954695 0.925035 0.888646
+cloudphysics,cloudphysics-36,tuned GreedyDual without a clock,0.190905,0.368810,0.196594 0.188918 0.187204
+cloudphysics,cloudphysics-37,tuned GreedyDual without a clock,0.814899,0.846006,0.849432 0.803941 0.791325
+cloudphysics,cloudphysics-43,tuned GreedyDual without a clock,0.754374,0.906935,0.776918 0.752294 0.733909
+cloudphysics,cloudphysics-45,tuned GreedyDual without a clock,0.166587,0.265473,0.175664 0.163923 0.160173
+cloudphysics,cloudphysics-47,tuned GreedyDual without a clock,0.151845,0.303344,0.158923 0.149608 0.147004
+cloudphysics,cloudphysics-49,tuned GreedyDual without a clock,0.704012,0.840501,0.720204 0.700290 0.691544
+cloudphysics,cloudphysics-51,tuned GreedyDual without a clock,0.637229,0.478115,0.670222 0.629452 0.612013
+cloudphysics,cloudphysics-57,tuned GreedyDual without a clock,0.335106,0.614734,0.379474 0.319493 0.306350
+cloudphysics,cloudphysics-60,tuned GreedyDual without a clock,0.877674,0.831524,0.894650 0.872599 0.865774
+cloudphysics,cloudphysics-68,tuned GreedyDual without a clock,0.698480,0.755097,0.779970 0.707747 0.607724
+cloudphysics,cloudphysics-69,tuned GreedyDual without a clock,0.754513,0.883950,0.822077 0.767319 0.674144
+cloudphysics,cloudphysics-71,tuned GreedyDual without a clock,0.571548,0.739789,0.593752 0.568064 0.552829
+cloudphysics,cloudphysics-72,tuned GreedyDual without a clock,0.386452,0.612566,0.449378 0.378470 0.331508
+cloudphysics,cloudphysics-82,tuned GreedyDual without a clock,0.447021,0.716477,0.517540 0.420816 0.402709
+cloudphysics,cloudphysics-84,tuned GreedyDual without a clock,0.503532,0.592968,0.607194 0.469845 0.433556
+cloudphysics,cloudphysics-86,tuned GreedyDual without a clock,0.967430,0.985247,0.969407 0.966921 0.965963
+cloudphysics,cloudphysics-89,tuned GreedyDual without a clock,0.442465,0.566753,0.468849 0.433784 0.424762
+cloudphysics,cloudphysics-92,tuned GreedyDual without a clock,0.848574,0.964128,0.853990 0.846229 0.845502
+cloudphysics,cloudphysics-97,tuned GreedyDual without a clock,0.756390,0.933480,0.785644 0.753777 0.729749
+cloudphysics,cloudphysics-98,tuned GreedyDual without a clock,0.752525,0.930564,0.781944 0.750263 0.725369
+cloudphysics,cloudphysics-99,tuned GreedyDual without a clock,0.622703,0.925314,0.640428 0.614776 0.612903
+cloudphysics,cloudphysics-100,tuned GreedyDual without a clock,0.755917,0.935277,0.784702 0.753711 0.729338
+cloudphysics,cloudphysics-105,tuned GreedyDual without a clock,0.785020,0.944970,0.806752 0.777916 0.770391
+metacdn,metacdn-reag,tuned GreedyDual without a clock,0.463557,0.183682,0.490236 0.458041 0.442394
+metacdn,metacdn-rnha,tuned GreedyDual without a clock,0.704274,0.261105,0.727199 0.699333 0.686290
+metacdn,metacdn-rprn,tuned GreedyDual without a clock,0.622202,0.282129,0.645507 0.617443 0.603656
+tencentphoto,tencentphoto-01,tuned GreedyDual without a clock,0.901180,0.897316,0.954733 0.893621 0.855186
+tencentphoto,tencentphoto-02,tuned GreedyDual without a clock,0.898406,0.889028,0.952864 0.890946 0.851408
+twitter,twitter-04,tuned GDSF with a capped count,0.318374,0.339604,0.448544 0.285567 0.221011
+twitter,twitter-05,tuned GDSF with a capped count,0.587974,0.597320,0.672500 0.566176 0.525245
+twitter,twitter-09,tuned GDSF with a capped count,0.303087,0.305808,0.538547 0.233070 0.137644
+twitter,twitter-14,tuned GDSF with a capped count,0.259794,0.258776,0.375087 0.224311 0.179982
+twitter,twitter-16,tuned GDSF with a capped count,0.338420,0.334328,0.512654 0.283541 0.219064
+twitter,twitter-17,tuned GDSF with a capped count,0.214555,0.197061,0.348019 0.174727 0.120920
+twitter,twitter-46,tuned GDSF with a capped count,0.375662,0.577321,0.403010 0.368870 0.355106
+twitter,twitter-52,tuned GDSF with a capped count,0.285937,0.274526,0.369017 0.264532 0.224261
+twitter,twitter-53,tuned GDSF with a capped count,0.164960,0.356857,0.257570 0.134800 0.102509
+twitter,twitter-54,tuned GDSF with a capped count,0.668377,0.648343,0.831549 0.637677 0.535907
+cloudphysics,cloudphysics-03,tuned GDSF with a capped count,0.648517,0.907741,0.709321 0.643970 0.592260
+cloudphysics,cloudphysics-07,tuned GDSF with a capped count,0.823133,0.889897,0.865716 0.829132 0.774552
+cloudphysics,cloudphysics-27,tuned GDSF with a capped count,0.881047,0.909507,0.914116 0.870463 0.858563
+cloudphysics,cloudphysics-31,tuned GDSF with a capped count,0.816554,0.994257,0.838199 0.809701 0.801761
+cloudphysics,cloudphysics-32,tuned GDSF with a capped count,0.660068,0.553627,0.679085 0.655288 0.645830
+cloudphysics,cloudphysics-33,tuned GDSF with a capped count,0.199559,0.402060,0.207353 0.198576 0.192748
+cloudphysics,cloudphysics-34,tuned GDSF with a capped count,0.887671,0.982346,0.936276 0.895555 0.831182
+cloudphysics,cloudphysics-36,tuned GDSF with a capped count,0.186801,0.398167,0.192724 0.187305 0.180375
+cloudphysics,cloudphysics-37,tuned GDSF with a capped count,0.798386,0.833155,0.842847 0.791040 0.761272
+cloudphysics,cloudphysics-43,tuned GDSF with a capped count,0.715944,0.912091,0.765315 0.719644 0.662874
+cloudphysics,cloudphysics-45,tuned GDSF with a capped count,0.166070,0.409169,0.170534 0.165514 0.162163
+cloudphysics,cloudphysics-47,tuned GDSF with a capped count,0.150544,0.418509,0.154278 0.150517 0.146837
+cloudphysics,cloudphysics-49,tuned GDSF with a capped count,0.642604,0.847320,0.696515 0.645153 0.586143
+cloudphysics,cloudphysics-51,tuned GDSF with a capped count,0.592979,0.472174,0.641909 0.582750 0.554276
+cloudphysics,cloudphysics-57,tuned GDSF with a capped count,0.275927,0.593826,0.338042 0.275751 0.213988
+cloudphysics,cloudphysics-60,tuned GDSF with a capped count,0.858714,0.880163,0.876578 0.858040 0.841523
+cloudphysics,cloudphysics-68,tuned GDSF with a capped count,0.556569,0.690366,0.748861 0.538215 0.382630
+cloudphysics,cloudphysics-69,tuned GDSF with a capped count,0.677631,0.870621,0.780298 0.670745 0.581851
+cloudphysics,cloudphysics-71,tuned GDSF with a capped count,0.535670,0.731486,0.578726 0.529597 0.498686
+cloudphysics,cloudphysics-72,tuned GDSF with a capped count,0.328498,0.642323,0.419763 0.304686 0.261046
+cloudphysics,cloudphysics-82,tuned GDSF with a capped count,0.356292,0.705454,0.469784 0.343034 0.256058
+cloudphysics,cloudphysics-84,tuned GDSF with a capped count,0.454476,0.706163,0.544531 0.440049 0.378848
+cloudphysics,cloudphysics-86,tuned GDSF with a capped count,0.961551,0.983633,0.966835 0.961095 0.956724
+cloudphysics,cloudphysics-89,tuned GDSF with a capped count,0.404417,0.577371,0.455048 0.395231 0.362971
+cloudphysics,cloudphysics-92,tuned GDSF with a capped count,0.815807,0.962996,0.850798 0.834498 0.762124
+cloudphysics,cloudphysics-97,tuned GDSF with a capped count,0.699052,0.924557,0.721088 0.696298 0.679769
+cloudphysics,cloudphysics-98,tuned GDSF with a capped count,0.694023,0.921967,0.717536 0.691145 0.673389
+cloudphysics,cloudphysics-99,tuned GDSF with a capped count,0.564150,0.921129,0.613478 0.572068 0.506904
+cloudphysics,cloudphysics-100,tuned GDSF with a capped count,0.697084,0.926035,0.719617 0.694761 0.676873
+cloudphysics,cloudphysics-105,tuned GDSF with a capped count,0.694627,0.937286,0.793808 0.669107 0.620965
+metacdn,metacdn-reag,tuned GDSF with a capped count,0.355756,0.241789,0.371160 0.349961 0.346146
+metacdn,metacdn-rnha,tuned GDSF with a capped count,0.577530,0.370714,0.598373 0.569705 0.564510
+metacdn,metacdn-rprn,tuned GDSF with a capped count,0.500686,0.349954,0.519455 0.493688 0.488915
+tencentphoto,tencentphoto-01,tuned GDSF with a capped count,0.843844,0.895785,0.905456 0.833275 0.792802
+tencentphoto,tencentphoto-02,tuned GDSF with a capped count,0.840209,0.887852,0.903438 0.828582 0.788607
+twitter,twitter-04,tuned GDSF with ghosts,0.318274,0.323176,0.445847 0.286441 0.222534
+twitter,twitter-05,tuned GDSF with ghosts,0.584213,0.595813,0.668770 0.561929 0.521942
+twitter,twitter-09,tuned GDSF with ghosts,0.298725,0.293501,0.526311 0.230926 0.138938
+twitter,twitter-14,tuned GDSF with ghosts,0.254964,0.249260,0.366732 0.220513 0.177649
+twitter,twitter-16,tuned GDSF with ghosts,0.347115,0.343621,0.518606 0.294193 0.228547
+twitter,twitter-17,tuned GDSF with ghosts,0.227008,0.206488,0.372908 0.184357 0.123758
+twitter,twitter-46,tuned GDSF with ghosts,0.372266,0.543045,0.397375 0.366532 0.352891
+twitter,twitter-52,tuned GDSF with ghosts,0.279416,0.263515,0.362550 0.256520 0.219178
+twitter,twitter-53,tuned GDSF with ghosts,0.169144,0.361414,0.266608 0.136783 0.104041
+twitter,twitter-54,tuned GDSF with ghosts,0.650921,0.629966,0.805407 0.622269 0.525086
+cloudphysics,cloudphysics-03,tuned GDSF with ghosts,0.639949,0.904641,0.707941 0.625285 0.586620
+cloudphysics,cloudphysics-07,tuned GDSF with ghosts,0.820415,0.888021,0.865411 0.826021 0.769812
+cloudphysics,cloudphysics-27,tuned GDSF with ghosts,0.880659,0.908381,0.914278 0.869684 0.858016
+cloudphysics,cloudphysics-31,tuned GDSF with ghosts,0.815773,0.994176,0.838023 0.809382 0.799913
+cloudphysics,cloudphysics-32,tuned GDSF with ghosts,0.659149,0.552093,0.678296 0.653959 0.645190
+cloudphysics,cloudphysics-33,tuned GDSF with ghosts,0.198560,0.388833,0.203952 0.197436 0.194293
+cloudphysics,cloudphysics-34,tuned GDSF with ghosts,0.870215,0.978557,0.935196 0.882274 0.793174
+cloudphysics,cloudphysics-36,tuned GDSF with ghosts,0.186529,0.384050,0.190889 0.186283 0.182414
+cloudphysics,cloudphysics-37,tuned GDSF with ghosts,0.797032,0.832051,0.844246 0.789014 0.757836
+cloudphysics,cloudphysics-43,tuned GDSF with ghosts,0.707804,0.898722,0.762392 0.706739 0.654282
+cloudphysics,cloudphysics-45,tuned GDSF with ghosts,0.163323,0.323122,0.169836 0.161770 0.158362
+cloudphysics,cloudphysics-47,tuned GDSF with ghosts,0.147304,0.346441,0.154115 0.147027 0.140769
+cloudphysics,cloudphysics-49,tuned GDSF with ghosts,0.640925,0.842780,0.695541 0.643424 0.583809
+cloudphysics,cloudphysics-51,tuned GDSF with ghosts,0.590262,0.467653,0.643395 0.578324 0.549067
+cloudphysics,cloudphysics-57,tuned GDSF with ghosts,0.270458,0.588618,0.330573 0.269636 0.211164
+cloudphysics,cloudphysics-60,tuned GDSF with ghosts,0.857370,0.869709,0.875101 0.857396 0.839614
+cloudphysics,cloudphysics-68,tuned GDSF with ghosts,0.532528,0.670029,0.731959 0.508448 0.357176
+cloudphysics,cloudphysics-69,tuned GDSF with ghosts,0.664593,0.853845,0.774712 0.651173 0.567893
+cloudphysics,cloudphysics-71,tuned GDSF with ghosts,0.528744,0.726460,0.575880 0.526678 0.483673
+cloudphysics,cloudphysics-72,tuned GDSF with ghosts,0.325991,0.633358,0.414534 0.304886 0.258554
+cloudphysics,cloudphysics-82,tuned GDSF with ghosts,0.338740,0.699856,0.475101 0.300577 0.240543
+cloudphysics,cloudphysics-84,tuned GDSF with ghosts,0.445836,0.658603,0.527270 0.433896 0.376342
+cloudphysics,cloudphysics-86,tuned GDSF with ghosts,0.961301,0.983507,0.966624 0.960810 0.956470
+cloudphysics,cloudphysics-89,tuned GDSF with ghosts,0.402946,0.574737,0.452898 0.391219 0.364723
+cloudphysics,cloudphysics-92,tuned GDSF with ghosts,0.812112,0.962639,0.850506 0.834399 0.751430
+cloudphysics,cloudphysics-97,tuned GDSF with ghosts,0.696563,0.923529,0.718483 0.694062 0.677145
+cloudphysics,cloudphysics-98,tuned GDSF with ghosts,0.691410,0.920757,0.715105 0.689256 0.669867
+cloudphysics,cloudphysics-99,tuned GDSF with ghosts,0.547741,0.918819,0.613445 0.564709 0.465068
+cloudphysics,cloudphysics-100,tuned GDSF with ghosts,0.694686,0.925068,0.717132 0.692907 0.674019
+cloudphysics,cloudphysics-105,tuned GDSF with ghosts,0.691898,0.935842,0.794391 0.666821 0.614480
+metacdn,metacdn-reag,tuned GDSF with ghosts,0.356107,0.233814,0.370957 0.350717 0.346646
+metacdn,metacdn-rnha,tuned GDSF with ghosts,0.577515,0.356744,0.597247 0.570193 0.565104
+metacdn,metacdn-rprn,tuned GDSF with ghosts,0.500772,0.344015,0.518887 0.494291 0.489140
+tencentphoto,tencentphoto-01,tuned GDSF with ghosts,0.839698,0.888300,0.900417 0.829139 0.789537
+tencentphoto,tencentphoto-02,tuned GDSF with ghosts,0.835838,0.880128,0.897456 0.824696 0.785362
+twitter,twitter-04,tuned GDSF with a capped count and ghosts,0.309275,0.312617,0.430349 0.280650 0.216826
+twitter,twitter-05,tuned GDSF with a capped count and ghosts,0.582378,0.591623,0.670054 0.558452 0.518627
+twitter,twitter-09,tuned GDSF with a capped count and ghosts,0.299272,0.295756,0.524722 0.231034 0.142060
+twitter,twitter-14,tuned GDSF with a capped count and ghosts,0.247885,0.242936,0.356290 0.214170 0.173194
+twitter,twitter-16,tuned GDSF with a capped count and ghosts,0.337728,0.333887,0.513039 0.282785 0.217360
+twitter,twitter-17,tuned GDSF with a capped count and ghosts,0.205356,0.186985,0.332002 0.167752 0.116315
+twitter,twitter-46,tuned GDSF with a capped count and ghosts,0.369551,0.530779,0.395978 0.363008 0.349668
+twitter,twitter-52,tuned GDSF with a capped count and ghosts,0.277188,0.265651,0.362946 0.253595 0.215024
+twitter,twitter-53,tuned GDSF with a capped count and ghosts,0.167067,0.348554,0.265240 0.133958 0.102004
+twitter,twitter-54,tuned GDSF with a capped count and ghosts,0.640386,0.618274,0.799478 0.609634 0.512047
+cloudphysics,cloudphysics-03,tuned GDSF with a capped count and ghosts,0.634569,0.902854,0.700448 0.620012 0.583247
+cloudphysics,cloudphysics-07,tuned GDSF with a capped count and ghosts,0.807599,0.879763,0.865256 0.807974 0.749567
+cloudphysics,cloudphysics-27,tuned GDSF with a capped count and ghosts,0.877437,0.905200,0.912725 0.866685 0.852902
+cloudphysics,cloudphysics-31,tuned GDSF with a capped count and ghosts,0.813014,0.993862,0.835142 0.808102 0.795797
+cloudphysics,cloudphysics-32,tuned GDSF with a capped count and ghosts,0.660072,0.551687,0.680656 0.654607 0.644953
+cloudphysics,cloudphysics-33,tuned GDSF with a capped count and ghosts,0.196710,0.386493,0.202441 0.196354 0.191334
+cloudphysics,cloudphysics-34,tuned GDSF with a capped count and ghosts,0.828671,0.972832,0.933065 0.857483 0.695465
+cloudphysics,cloudphysics-36,tuned GDSF with a capped count and ghosts,0.184412,0.379599,0.189736 0.184798 0.178702
+cloudphysics,cloudphysics-37,tuned GDSF with a capped count and ghosts,0.793615,0.829229,0.853184 0.781308 0.746351
+cloudphysics,cloudphysics-43,tuned GDSF with a capped count and ghosts,0.699185,0.889363,0.760217 0.689682 0.647656
+cloudphysics,cloudphysics-45,tuned GDSF with a capped count and ghosts,0.156900,0.310867,0.168886 0.160686 0.141129
+cloudphysics,cloudphysics-47,tuned GDSF with a capped count and ghosts,0.142269,0.344231,0.153194 0.146412 0.127201
+cloudphysics,cloudphysics-49,tuned GDSF with a capped count and ghosts,0.632744,0.839154,0.694835 0.626712 0.576686
+cloudphysics,cloudphysics-51,tuned GDSF with a capped count and ghosts,0.580973,0.466250,0.632555 0.570544 0.539821
+cloudphysics,cloudphysics-57,tuned GDSF with a capped count and ghosts,0.265596,0.584986,0.328337 0.262488 0.205964
+cloudphysics,cloudphysics-60,tuned GDSF with a capped count and ghosts,0.851035,0.860545,0.874363 0.852681 0.826060
+cloudphysics,cloudphysics-68,tuned GDSF with a capped count and ghosts,0.515203,0.650548,0.716544 0.486606 0.342458
+cloudphysics,cloudphysics-69,tuned GDSF with a capped count and ghosts,0.652723,0.840688,0.765587 0.635405 0.557176
+cloudphysics,cloudphysics-71,tuned GDSF with a capped count and ghosts,0.515942,0.719412,0.572602 0.517961 0.457264
+cloudphysics,cloudphysics-72,tuned GDSF with a capped count and ghosts,0.323014,0.628260,0.412001 0.302534 0.254507
+cloudphysics,cloudphysics-82,tuned GDSF with a capped count and ghosts,0.334361,0.699689,0.466535 0.285764 0.250785
+cloudphysics,cloudphysics-84,tuned GDSF with a capped count and ghosts,0.430726,0.620915,0.514917 0.416896 0.360364
+cloudphysics,cloudphysics-86,tuned GDSF with a capped count and ghosts,0.960502,0.983228,0.966227 0.959597 0.955681
+cloudphysics,cloudphysics-89,tuned GDSF with a capped count and ghosts,0.401379,0.572367,0.449861 0.391019 0.363258
+cloudphysics,cloudphysics-92,tuned GDSF with a capped count and ghosts,0.807593,0.961938,0.850058 0.829196 0.743526
+cloudphysics,cloudphysics-97,tuned GDSF with a capped count and ghosts,0.691814,0.921408,0.716325 0.688575 0.670542
+cloudphysics,cloudphysics-98,tuned GDSF with a capped count and ghosts,0.686457,0.918233,0.712941 0.682943 0.663486
+cloudphysics,cloudphysics-99,tuned GDSF with a capped count and ghosts,0.537235,0.916829,0.612215 0.545364 0.454126
+cloudphysics,cloudphysics-100,tuned GDSF with a capped count and ghosts,0.689851,0.922837,0.714663 0.686929 0.667960
+cloudphysics,cloudphysics-105,tuned GDSF with a capped count and ghosts,0.685959,0.932805,0.795006 0.653646 0.609226
+metacdn,metacdn-reag,tuned GDSF with a capped count and ghosts,0.355673,0.227015,0.370484 0.350152 0.346382
+metacdn,metacdn-rnha,tuned GDSF with a capped count and ghosts,0.577418,0.345642,0.597510 0.569915 0.564830
+metacdn,metacdn-rprn,tuned GDSF with a capped count and ghosts,0.500407,0.336423,0.518828 0.493390 0.489003
+tencentphoto,tencentphoto-01,tuned GDSF with a capped count and ghosts,0.832080,0.878519,0.891225 0.821600 0.783415
+tencentphoto,tencentphoto-02,tuned GDSF with a capped count and ghosts,0.828245,0.870593,0.887862 0.817455 0.779419
+twitter,twitter-04,tuned GDSF with exponents,0.322024,0.342183,0.450901 0.289667 0.225503
+twitter,twitter-05,tuned GDSF with exponents,0.587230,0.601831,0.670699 0.565491 0.525498
+twitter,twitter-09,tuned GDSF with exponents,0.298649,0.298575,0.527552 0.231250 0.137144
+twitter,twitter-14,tuned GDSF with exponents,0.259823,0.257588,0.371531 0.225904 0.182036
+twitter,twitter-16,tuned GDSF with exponents,0.341737,0.338995,0.511506 0.288888 0.224818
+twitter,twitter-17,tuned GDSF with exponents,0.222203,0.203720,0.360601 0.181808 0.124200
+twitter,twitter-46,tuned GDSF with exponents,0.377337,0.586214,0.403972 0.370782 0.357256
+twitter,twitter-52,tuned GDSF with exponents,0.284328,0.272694,0.364517 0.263533 0.224934
+twitter,twitter-53,tuned GDSF with exponents,0.167437,0.367993,0.263572 0.135765 0.102974
+twitter,twitter-54,tuned GDSF with exponents,0.676294,0.658621,0.833915 0.647099 0.547868
+cloudphysics,cloudphysics-03,tuned GDSF with exponents,0.650338,0.908418,0.709657 0.647008 0.594350
+cloudphysics,cloudphysics-07,tuned GDSF with exponents,0.829677,0.893961,0.865883 0.835527 0.787621
+cloudphysics,cloudphysics-27,tuned GDSF with exponents,0.884925,0.912011,0.913481 0.880966 0.860327
+cloudphysics,cloudphysics-31,tuned GDSF with exponents,0.817372,0.994295,0.839485 0.810446 0.802185
+cloudphysics,cloudphysics-32,tuned GDSF with exponents,0.660125,0.553908,0.677966 0.655624 0.646785
+cloudphysics,cloudphysics-33,tuned GDSF with exponents,0.199362,0.390194,0.207700 0.197991 0.192394
+cloudphysics,cloudphysics-34,tuned GDSF with exponents,0.894031,0.983142,0.937444 0.897757 0.846894
+cloudphysics,cloudphysics-36,tuned GDSF with exponents,0.186607,0.385008,0.192625 0.186829 0.180368
+cloudphysics,cloudphysics-37,tuned GDSF with exponents,0.800602,0.834984,0.840985 0.793470 0.767350
+cloudphysics,cloudphysics-43,tuned GDSF with exponents,0.718141,0.912525,0.765671 0.721544 0.667208
+cloudphysics,cloudphysics-45,tuned GDSF with exponents,0.164745,0.351538,0.170626 0.163119 0.160490
+cloudphysics,cloudphysics-47,tuned GDSF with exponents,0.150124,0.390901,0.154514 0.149651 0.146206
+cloudphysics,cloudphysics-49,tuned GDSF with exponents,0.646238,0.848410,0.696837 0.651136 0.590742
+cloudphysics,cloudphysics-51,tuned GDSF with exponents,0.595808,0.471653,0.644206 0.586517 0.556700
+cloudphysics,cloudphysics-57,tuned GDSF with exponents,0.278929,0.594284,0.336227 0.279633 0.220928
+cloudphysics,cloudphysics-60,tuned GDSF with exponents,0.860357,0.881225,0.876708 0.859502 0.844862
+cloudphysics,cloudphysics-68,tuned GDSF with exponents,0.567271,0.697488,0.753134 0.557120 0.391558
+cloudphysics,cloudphysics-69,tuned GDSF with exponents,0.683358,0.874382,0.785665 0.673444 0.590965
+cloudphysics,cloudphysics-71,tuned GDSF with exponents,0.537918,0.732318,0.579498 0.533520 0.500736
+cloudphysics,cloudphysics-72,tuned GDSF with exponents,0.330569,0.640481,0.419498 0.308767 0.263444
+cloudphysics,cloudphysics-82,tuned GDSF with exponents,0.360746,0.706516,0.473099 0.351815 0.257324
+cloudphysics,cloudphysics-84,tuned GDSF with exponents,0.457362,0.704841,0.545432 0.444060 0.382595
+cloudphysics,cloudphysics-86,tuned GDSF with exponents,0.961901,0.983741,0.966961 0.961727 0.957015
+cloudphysics,cloudphysics-89,tuned GDSF with exponents,0.405255,0.576695,0.454877 0.395807 0.365080
+cloudphysics,cloudphysics-92,tuned GDSF with exponents,0.814689,0.963125,0.850948 0.838393 0.754725
+cloudphysics,cloudphysics-97,tuned GDSF with exponents,0.701026,0.925080,0.723268 0.697839 0.681970
+cloudphysics,cloudphysics-98,tuned GDSF with exponents,0.696126,0.922563,0.719668 0.693253 0.675459
+cloudphysics,cloudphysics-99,tuned GDSF with exponents,0.563932,0.921247,0.613930 0.573771 0.504095
+cloudphysics,cloudphysics-100,tuned GDSF with exponents,0.699468,0.926724,0.722457 0.696602 0.679345
+cloudphysics,cloudphysics-105,tuned GDSF with exponents,0.698117,0.937905,0.793837 0.676107 0.624406
+metacdn,metacdn-reag,tuned GDSF with exponents,0.355781,0.241815,0.371060 0.350081 0.346201
+metacdn,metacdn-rnha,tuned GDSF with exponents,0.577435,0.370791,0.598077 0.569694 0.564533
+metacdn,metacdn-rprn,tuned GDSF with exponents,0.500784,0.349241,0.519044 0.494382 0.488926
+tencentphoto,tencentphoto-01,tuned GDSF with exponents,0.848197,0.899089,0.910088 0.837802 0.796702
+tencentphoto,tencentphoto-02,tuned GDSF with exponents,0.844488,0.891589,0.907944 0.833230 0.792291
+twitter,twitter-04,tuned GreedyDual*,0.322584,0.335953,0.453203 0.289086 0.225463
+twitter,twitter-05,tuned GreedyDual*,0.586578,0.600101,0.670473 0.564808 0.524452
+twitter,twitter-09,tuned GreedyDual*,0.297013,0.292517,0.522434 0.232095 0.136511
+twitter,twitter-14,tuned GreedyDual*,0.259742,0.256079,0.372576 0.225794 0.180856
+twitter,twitter-16,tuned GreedyDual*,0.352192,0.349080,0.524351 0.300672 0.231553
+twitter,twitter-17,tuned GreedyDual*,0.231450,0.211196,0.379577 0.188141 0.126631
+twitter,twitter-46,tuned GreedyDual*,0.374567,0.556941,0.399214 0.369028 0.355460
+twitter,twitter-52,tuned GreedyDual*,0.281582,0.266517,0.363120 0.259829 0.221797
+twitter,twitter-53,tuned GreedyDual*,0.170100,0.372503,0.262421 0.140720 0.107158
+twitter,twitter-54,tuned GreedyDual*,0.656830,0.637191,0.811085 0.628212 0.531194
+cloudphysics,cloudphysics-03,tuned GreedyDual*,0.648441,0.907726,0.709379 0.643793 0.592151
+cloudphysics,cloudphysics-07,tuned GreedyDual*,0.823075,0.889878,0.865602 0.828976 0.774645
+cloudphysics,cloudphysics-27,tuned GreedyDual*,0.881081,0.909624,0.914051 0.870503 0.858688
+cloudphysics,cloudphysics-31,tuned GreedyDual*,0.816523,0.994248,0.838130 0.809694 0.801745
+cloudphysics,cloudphysics-32,tuned GreedyDual*,0.659728,0.553370,0.678541 0.654904 0.645740
+cloudphysics,cloudphysics-33,tuned GreedyDual*,0.200528,0.391012,0.207887 0.198027 0.195671
+cloudphysics,cloudphysics-34,tuned GreedyDual*,0.887406,0.982304,0.935656 0.895444 0.831120
+cloudphysics,cloudphysics-36,tuned GreedyDual*,0.187759,0.385186,0.192922 0.186702 0.183654
+cloudphysics,cloudphysics-37,tuned GreedyDual*,0.798153,0.832978,0.842866 0.790672 0.760921
+cloudphysics,cloudphysics-43,tuned GreedyDual*,0.714294,0.909137,0.764720 0.715721 0.662442
+cloudphysics,cloudphysics-45,tuned GreedyDual*,0.164238,0.326179,0.170805 0.162358 0.159550
+cloudphysics,cloudphysics-47,tuned GreedyDual*,0.149308,0.356619,0.154420 0.148002 0.145501
+cloudphysics,cloudphysics-49,tuned GreedyDual*,0.642313,0.846597,0.696021 0.644961 0.585957
+cloudphysics,cloudphysics-51,tuned GreedyDual*,0.594203,0.469641,0.647330 0.582734 0.552545
+cloudphysics,cloudphysics-57,tuned GreedyDual*,0.274796,0.593167,0.335633 0.275176 0.213580
+cloudphysics,cloudphysics-60,tuned GreedyDual*,0.858064,0.879434,0.875569 0.857350 0.841272
+cloudphysics,cloudphysics-68,tuned GreedyDual*,0.554878,0.686674,0.740628 0.540737 0.383270
+cloudphysics,cloudphysics-69,tuned GreedyDual*,0.672516,0.865725,0.778319 0.663163 0.576066
+cloudphysics,cloudphysics-71,tuned GreedyDual*,0.535347,0.730802,0.576926 0.529090 0.500025
+cloudphysics,cloudphysics-72,tuned GreedyDual*,0.328989,0.642504,0.421203 0.304562 0.261202
+cloudphysics,cloudphysics-82,tuned GreedyDual*,0.360565,0.704162,0.475041 0.348549 0.258107
+cloudphysics,cloudphysics-84,tuned GreedyDual*,0.459805,0.708687,0.546844 0.446783 0.385787
+cloudphysics,cloudphysics-86,tuned GreedyDual*,0.961488,0.983615,0.966678 0.961073 0.956713
+cloudphysics,cloudphysics-89,tuned GreedyDual*,0.404546,0.576926,0.455279 0.395368 0.362992
+cloudphysics,cloudphysics-92,tuned GreedyDual*,0.812736,0.962853,0.850654 0.834479 0.753076
+cloudphysics,cloudphysics-97,tuned GreedyDual*,0.698705,0.924480,0.720189 0.696220 0.679706
+cloudphysics,cloudphysics-98,tuned GreedyDual*,0.693677,0.921874,0.716604 0.691104 0.673323
+cloudphysics,cloudphysics-99,tuned GreedyDual*,0.563445,0.920943,0.613404 0.571807 0.505125
+cloudphysics,cloudphysics-100,tuned GreedyDual*,0.696720,0.925959,0.718663 0.694697 0.676801
+cloudphysics,cloudphysics-105,tuned GreedyDual*,0.695102,0.937196,0.795497 0.668914 0.620895
+metacdn,metacdn-reag,tuned GreedyDual*,0.356601,0.238787,0.372056 0.351010 0.346736
+metacdn,metacdn-rnha,tuned GreedyDual*,0.578245,0.370359,0.598972 0.570554 0.565210
+metacdn,metacdn-rprn,tuned GreedyDual*,0.501480,0.350979,0.520453 0.494703 0.489283
+tencentphoto,tencentphoto-01,tuned GreedyDual*,0.842890,0.894269,0.903349 0.832714 0.792607
+tencentphoto,tencentphoto-02,tuned GreedyDual*,0.839218,0.885859,0.901120 0.828089 0.788444
+twitter,twitter-04,tuned GDSP,0.321641,0.277978,0.455566 0.287136 0.222222
+twitter,twitter-05,tuned GDSP,0.583841,0.589672,0.669002 0.561213 0.521307
+twitter,twitter-09,tuned GDSP,0.301155,0.286581,0.530069 0.232317 0.141080
+twitter,twitter-14,tuned GDSP,0.249549,0.239004,0.358598 0.215989 0.174059
+twitter,twitter-16,tuned GDSP,0.343598,0.339217,0.517016 0.290623 0.223157
+twitter,twitter-17,tuned GDSP,0.218943,0.195392,0.356262 0.179060 0.121506
+twitter,twitter-46,tuned GDSP,0.369125,0.487198,0.393808 0.363433 0.350134
+twitter,twitter-52,tuned GDSP,0.276948,0.251333,0.361628 0.253433 0.215783
+twitter,twitter-53,tuned GDSP,0.175587,0.325580,0.272087 0.146084 0.108589
+twitter,twitter-54,tuned GDSP,0.643639,0.620930,0.799160 0.614280 0.517476
+cloudphysics,cloudphysics-03,tuned GDSP,0.632835,0.901256,0.693231 0.620492 0.584781
+cloudphysics,cloudphysics-07,tuned GDSP,0.818136,0.886391,0.865265 0.822563 0.766580
+cloudphysics,cloudphysics-27,tuned GDSP,0.880122,0.907625,0.912747 0.869492 0.858126
+cloudphysics,cloudphysics-31,tuned GDSP,0.814809,0.994072,0.837988 0.809073 0.797368
+cloudphysics,cloudphysics-32,tuned GDSP,0.658887,0.551567,0.677944 0.654490 0.644226
+cloudphysics,cloudphysics-33,tuned GDSP,0.197273,0.371833,0.201315 0.196831 0.193674
+cloudphysics,cloudphysics-34,tuned GDSP,0.858645,0.976557,0.934793 0.877074 0.764070
+cloudphysics,cloudphysics-36,tuned GDSP,0.185516,0.362606,0.189446 0.185513 0.181588
+cloudphysics,cloudphysics-37,tuned GDSP,0.795480,0.830756,0.843590 0.787222 0.755627
+cloudphysics,cloudphysics-43,tuned GDSP,0.706070,0.893770,0.759957 0.704926 0.653326
+cloudphysics,cloudphysics-45,tuned GDSP,0.159944,0.242041,0.167767 0.159637 0.152429
+cloudphysics,cloudphysics-47,tuned GDSP,0.144228,0.276438,0.151543 0.145808 0.135335
+cloudphysics,cloudphysics-49,tuned GDSP,0.639940,0.839047,0.695490 0.641932 0.582399
+cloudphysics,cloudphysics-51,tuned GDSP,0.587171,0.466294,0.642194 0.575627 0.543691
+cloudphysics,cloudphysics-57,tuned GDSP,0.267550,0.582938,0.327582 0.265447 0.209621
+cloudphysics,cloudphysics-60,tuned GDSP,0.856389,0.857479,0.875154 0.857213 0.836801
+cloudphysics,cloudphysics-68,tuned GDSP,0.522539,0.650132,0.726214 0.495785 0.345617
+cloudphysics,cloudphysics-69,tuned GDSP,0.659361,0.844356,0.773600 0.642553 0.561931
+cloudphysics,cloudphysics-71,tuned GDSP,0.525057,0.723070,0.575727 0.525064 0.474379
+cloudphysics,cloudphysics-72,tuned GDSP,0.324516,0.624864,0.413943 0.303066 0.256538
+cloudphysics,cloudphysics-82,tuned GDSP,0.339340,0.693373,0.483942 0.288876 0.245203
+cloudphysics,cloudphysics-84,tuned GDSP,0.439676,0.588178,0.513864 0.430940 0.374223
+cloudphysics,cloudphysics-86,tuned GDSP,0.961169,0.983470,0.966618 0.960557 0.956330
+cloudphysics,cloudphysics-89,tuned GDSP,0.403237,0.568757,0.452981 0.389850 0.366881
+cloudphysics,cloudphysics-92,tuned GDSP,0.810614,0.962504,0.850491 0.833919 0.747431
+cloudphysics,cloudphysics-97,tuned GDSP,0.695574,0.921634,0.717726 0.693265 0.675730
+cloudphysics,cloudphysics-98,tuned GDSP,0.690357,0.918681,0.714388 0.687814 0.668871
+cloudphysics,cloudphysics-99,tuned GDSP,0.541851,0.917827,0.613359 0.554654 0.457539
+cloudphysics,cloudphysics-100,tuned GDSP,0.693692,0.923286,0.716062 0.691951 0.673064
+cloudphysics,cloudphysics-105,tuned GDSP,0.688682,0.935399,0.794632 0.665771 0.605642
+metacdn,metacdn-reag,tuned GDSP,0.356986,0.209717,0.372940 0.351220 0.346798
+metacdn,metacdn-rnha,tuned GDSP,0.578187,0.335794,0.598914 0.570367 0.565278
+metacdn,metacdn-rprn,tuned GDSP,0.500989,0.332107,0.519648 0.494064 0.489257
+tencentphoto,tencentphoto-01,tuned GDSP,0.837257,0.879870,0.898068 0.826512 0.787192
+tencentphoto,tencentphoto-02,tuned GDSP,0.833383,0.872568,0.894867 0.822160 0.783124
+twitter,twitter-04,tuned LNC-R-W3,0.333659,0.356085,0.451468 0.306580 0.242927
+twitter,twitter-05,tuned LNC-R-W3,0.637890,0.641112,0.730151 0.616862 0.566656
+twitter,twitter-09,tuned LNC-R-W3,0.321506,0.338788,0.554500 0.251579 0.158438
+twitter,twitter-14,tuned LNC-R-W3,0.277147,0.280774,0.395705 0.241799 0.193935
+twitter,twitter-16,tuned LNC-R-W3,0.385375,0.384291,0.566029 0.335475 0.254619
+twitter,twitter-17,tuned LNC-R-W3,0.215455,0.200537,0.346342 0.176781 0.123244
+twitter,twitter-46,tuned LNC-R-W3,0.428976,0.620578,0.497545 0.406987 0.382396
+twitter,twitter-52,tuned LNC-R-W3,0.318122,0.323712,0.420170 0.289565 0.244631
+twitter,twitter-53,tuned LNC-R-W3,0.198723,0.383238,0.319318 0.157230 0.119623
+twitter,twitter-54,tuned LNC-R-W3,0.633993,0.612713,0.779059 0.606816 0.516103
+cloudphysics,cloudphysics-03,tuned LNC-R-W3,0.675673,0.914553,0.712819 0.676166 0.638034
+cloudphysics,cloudphysics-07,tuned LNC-R-W3,0.851287,0.907181,0.970835 0.838832 0.744192
+cloudphysics,cloudphysics-27,tuned LNC-R-W3,0.880161,0.907237,0.923065 0.874203 0.843215
+cloudphysics,cloudphysics-31,tuned LNC-R-W3,0.817317,0.992350,0.840014 0.810345 0.801592
+cloudphysics,cloudphysics-32,tuned LNC-R-W3,0.689587,0.563993,0.711995 0.685245 0.671520
+cloudphysics,cloudphysics-33,tuned LNC-R-W3,0.209815,0.405812,0.225635 0.204805 0.199006
+cloudphysics,cloudphysics-34,tuned LNC-R-W3,0.880325,0.976072,0.955187 0.874577 0.811209
+cloudphysics,cloudphysics-36,tuned LNC-R-W3,0.195223,0.397850,0.207983 0.191234 0.186453
+cloudphysics,cloudphysics-37,tuned LNC-R-W3,0.875999,0.897309,0.957532 0.877015 0.793449
+cloudphysics,cloudphysics-43,tuned LNC-R-W3,0.700114,0.888371,0.759023 0.692863 0.648457
+cloudphysics,cloudphysics-45,tuned LNC-R-W3,0.165526,0.332508,0.172446 0.163924 0.160207
+cloudphysics,cloudphysics-47,tuned LNC-R-W3,0.148899,0.357928,0.156386 0.149001 0.141309
+cloudphysics,cloudphysics-49,tuned LNC-R-W3,0.639021,0.842032,0.704620 0.634978 0.577464
+cloudphysics,cloudphysics-51,tuned LNC-R-W3,0.586870,0.467397,0.644395 0.569423 0.546792
+cloudphysics,cloudphysics-57,tuned LNC-R-W3,0.282116,0.598189,0.352989 0.273394 0.219963
+cloudphysics,cloudphysics-60,tuned LNC-R-W3,0.845937,0.841565,0.883436 0.843208 0.811166
+cloudphysics,cloudphysics-68,tuned LNC-R-W3,0.527233,0.665346,0.716663 0.489385 0.375653
+cloudphysics,cloudphysics-69,tuned LNC-R-W3,0.663237,0.850953,0.767185 0.651034 0.571491
+cloudphysics,cloudphysics-71,tuned LNC-R-W3,0.511727,0.719320,0.571006 0.513515 0.450661
+cloudphysics,cloudphysics-72,tuned LNC-R-W3,0.333882,0.633924,0.413844 0.322986 0.264816
+cloudphysics,cloudphysics-82,tuned LNC-R-W3,0.352920,0.697458,0.479327 0.342321 0.237113
+cloudphysics,cloudphysics-84,tuned LNC-R-W3,0.441457,0.637325,0.518024 0.429983 0.376363
+cloudphysics,cloudphysics-86,tuned LNC-R-W3,0.956057,0.972599,0.962572 0.956672 0.948928
+cloudphysics,cloudphysics-89,tuned LNC-R-W3,0.410304,0.569258,0.458501 0.404631 0.367779
+cloudphysics,cloudphysics-92,tuned LNC-R-W3,0.802620,0.956167,0.854749 0.814112 0.738998
+cloudphysics,cloudphysics-97,tuned LNC-R-W3,0.697018,0.920395,0.726103 0.692559 0.672392
+cloudphysics,cloudphysics-98,tuned LNC-R-W3,0.691881,0.917683,0.723236 0.686920 0.665488
+cloudphysics,cloudphysics-99,tuned LNC-R-W3,0.543199,0.908322,0.591784 0.555636 0.482177
+cloudphysics,cloudphysics-100,tuned LNC-R-W3,0.695215,0.922330,0.724824 0.691071 0.669749
+cloudphysics,cloudphysics-105,tuned LNC-R-W3,0.680075,0.923753,0.760733 0.657982 0.621510
+metacdn,metacdn-reag,tuned LNC-R-W3,0.423967,0.190029,0.451384 0.415508 0.405010
+metacdn,metacdn-rnha,tuned LNC-R-W3,0.677677,0.279657,0.709877 0.667878 0.655276
+metacdn,metacdn-rprn,tuned LNC-R-W3,0.586687,0.294701,0.617647 0.575959 0.566457
+tencentphoto,tencentphoto-01,tuned LNC-R-W3,0.840008,0.875304,0.882507 0.832484 0.805034
+tencentphoto,tencentphoto-02,tuned LNC-R-W3,0.837567,0.868049,0.880404 0.829996 0.802302
+twitter,twitter-04,Random,0.482607,0.347830,0.652839 0.449595 0.345388
+twitter,twitter-05,Random,0.639456,0.595334,0.715497 0.622022 0.580848
+twitter,twitter-09,Random,0.394670,0.369081,0.660568 0.320514 0.202929
+twitter,twitter-14,Random,0.352191,0.327391,0.488896 0.314802 0.252876
+twitter,twitter-16,Random,0.396787,0.392852,0.552172 0.357386 0.280803
+twitter,twitter-17,Random,0.306801,0.271729,0.474154 0.259630 0.186620
+twitter,twitter-46,Random,0.419954,0.531362,0.464726 0.406207 0.388928
+twitter,twitter-52,Random,0.374103,0.301891,0.470033 0.350688 0.301588
+twitter,twitter-53,Random,0.350343,0.416188,0.534200 0.297465 0.219364
+twitter,twitter-54,Random,0.766014,0.746408,0.903705 0.744904 0.649431
+cloudphysics,cloudphysics-03,Random,0.707473,0.924700,0.724956 0.707049 0.690413
+cloudphysics,cloudphysics-07,Random,0.872120,0.918330,0.907464 0.864792 0.844104
+cloudphysics,cloudphysics-27,Random,0.911322,0.923517,0.941637 0.905633 0.886696
+cloudphysics,cloudphysics-31,Random,0.858713,0.995207,0.865884 0.856807 0.853447
+cloudphysics,cloudphysics-32,Random,0.681857,0.557998,0.701863 0.677199 0.666509
+cloudphysics,cloudphysics-33,Random,0.229564,0.398558,0.264235 0.217415 0.207042
+cloudphysics,cloudphysics-34,Random,0.933365,0.978551,0.970708 0.929571 0.899815
+cloudphysics,cloudphysics-36,Random,0.210657,0.385123,0.238400 0.200828 0.192741
+cloudphysics,cloudphysics-37,Random,0.833459,0.861168,0.878775 0.821860 0.799741
+cloudphysics,cloudphysics-43,Random,0.772916,0.915743,0.809276 0.765592 0.743880
+cloudphysics,cloudphysics-45,Random,0.188163,0.294335,0.222138 0.175395 0.166956
+cloudphysics,cloudphysics-47,Random,0.170815,0.332415,0.199611 0.159926 0.152907
+cloudphysics,cloudphysics-49,Random,0.715464,0.846959,0.737953 0.710311 0.698128
+cloudphysics,cloudphysics-51,Random,0.655577,0.496322,0.697140 0.643182 0.626408
+cloudphysics,cloudphysics-57,Random,0.411355,0.646164,0.511040 0.380957 0.342068
+cloudphysics,cloudphysics-60,Random,0.885630,0.841623,0.904517 0.880587 0.871785
+cloudphysics,cloudphysics-68,Random,0.716694,0.765746,0.809320 0.718405 0.622357
+cloudphysics,cloudphysics-69,Random,0.774793,0.892227,0.844130 0.771803 0.708445
+cloudphysics,cloudphysics-71,Random,0.588776,0.748973,0.623905 0.585156 0.557267
+cloudphysics,cloudphysics-72,Random,0.416258,0.636098,0.485859 0.402322 0.360593
+cloudphysics,cloudphysics-82,Random,0.496395,0.734088,0.595172 0.461267 0.432746
+cloudphysics,cloudphysics-84,Random,0.543778,0.634136,0.655686 0.513616 0.462032
+cloudphysics,cloudphysics-86,Random,0.968559,0.985892,0.971459 0.967981 0.966236
+cloudphysics,cloudphysics-89,Random,0.455029,0.574495,0.482541 0.448832 0.433713
+cloudphysics,cloudphysics-92,Random,0.853253,0.965312,0.862152 0.850064 0.847544
+cloudphysics,cloudphysics-97,Random,0.775804,0.936844,0.812002 0.768049 0.747363
+cloudphysics,cloudphysics-98,Random,0.772301,0.934166,0.808959 0.764420 0.743525
+cloudphysics,cloudphysics-99,Random,0.628676,0.927323,0.643666 0.623935 0.618428
+cloudphysics,cloudphysics-100,Random,0.775684,0.938784,0.812082 0.767841 0.747130
+cloudphysics,cloudphysics-105,Random,0.795783,0.947322,0.827187 0.788144 0.772018
+metacdn,metacdn-reag,Random,0.477502,0.191731,0.504966 0.471560 0.455980
+metacdn,metacdn-rnha,Random,0.716585,0.275679,0.744132 0.709735 0.695887
+metacdn,metacdn-rprn,Random,0.634230,0.292196,0.661633 0.627735 0.613321
+tencentphoto,tencentphoto-01,Random,0.912251,0.906240,0.955159 0.907430 0.874163
+tencentphoto,tencentphoto-02,Random,0.910541,0.899417,0.955060 0.905309 0.871255
+twitter,twitter-04,FIFO,0.481903,0.347359,0.651958 0.452860 0.340891
+twitter,twitter-05,FIFO,0.625993,0.582745,0.698247 0.609602 0.570130
+twitter,twitter-09,FIFO,0.388892,0.363878,0.657005 0.311264 0.198407
+twitter,twitter-14,FIFO,0.350306,0.325766,0.487848 0.312534 0.250535
+twitter,twitter-16,FIFO,0.387343,0.383391,0.539386 0.346410 0.276232
+twitter,twitter-17,FIFO,0.304768,0.269894,0.472556 0.257494 0.184252
+twitter,twitter-46,FIFO,0.414258,0.529639,0.452029 0.403186 0.387559
+twitter,twitter-52,FIFO,0.370193,0.297962,0.460636 0.349879 0.300063
+twitter,twitter-53,FIFO,0.350153,0.413600,0.544061 0.292826 0.213572
+twitter,twitter-54,FIFO,0.765368,0.745793,0.903646 0.744067 0.648391
+cloudphysics,cloudphysics-03,FIFO,0.708214,0.923251,0.723494 0.712309 0.688838
+cloudphysics,cloudphysics-07,FIFO,0.858069,0.909846,0.875380 0.855687 0.843139
+cloudphysics,cloudphysics-27,FIFO,0.907990,0.920063,0.937270 0.901718 0.884982
+cloudphysics,cloudphysics-31,FIFO,0.856461,0.995105,0.862274 0.854826 0.852282
+cloudphysics,cloudphysics-32,FIFO,0.675936,0.555344,0.692294 0.672684 0.662831
+cloudphysics,cloudphysics-33,FIFO,0.227443,0.400125,0.258469 0.216244 0.207616
+cloudphysics,cloudphysics-34,FIFO,0.929111,0.977609,0.960653 0.929783 0.896896
+cloudphysics,cloudphysics-36,FIFO,0.209148,0.386985,0.233605 0.200079 0.193758
+cloudphysics,cloudphysics-37,FIFO,0.817542,0.848172,0.851176 0.807317 0.794134
+cloudphysics,cloudphysics-43,FIFO,0.772469,0.915910,0.807982 0.765672 0.743752
+cloudphysics,cloudphysics-45,FIFO,0.187821,0.298357,0.221932 0.174919 0.166611
+cloudphysics,cloudphysics-47,FIFO,0.169577,0.333444,0.196747 0.159368 0.152616
+cloudphysics,cloudphysics-49,FIFO,0.713238,0.844902,0.736086 0.706844 0.696784
+cloudphysics,cloudphysics-51,FIFO,0.653662,0.494062,0.698201 0.640463 0.622323
+cloudphysics,cloudphysics-57,FIFO,0.408583,0.646225,0.504484 0.377104 0.344160
+cloudphysics,cloudphysics-60,FIFO,0.883062,0.838762,0.903403 0.877140 0.868641
+cloudphysics,cloudphysics-68,FIFO,0.723093,0.771993,0.800960 0.737731 0.630589
+cloudphysics,cloudphysics-69,FIFO,0.775826,0.894779,0.843176 0.784666 0.699637
+cloudphysics,cloudphysics-71,FIFO,0.590425,0.749575,0.620113 0.583362 0.567798
+cloudphysics,cloudphysics-72,FIFO,0.407686,0.625205,0.480171 0.395818 0.347069
+cloudphysics,cloudphysics-82,FIFO,0.492209,0.733643,0.599372 0.454828 0.422427
+cloudphysics,cloudphysics-84,FIFO,0.547173,0.641870,0.667001 0.515482 0.459035
+cloudphysics,cloudphysics-86,FIFO,0.967847,0.985351,0.970149 0.967153 0.966238
+cloudphysics,cloudphysics-89,FIFO,0.450121,0.570421,0.481263 0.440096 0.429003
+cloudphysics,cloudphysics-92,FIFO,0.850463,0.964674,0.857492 0.847367 0.846532
+cloudphysics,cloudphysics-97,FIFO,0.774636,0.937977,0.809316 0.767461 0.747130
+cloudphysics,cloudphysics-98,FIFO,0.770736,0.934846,0.805880 0.764049 0.742278
+cloudphysics,cloudphysics-99,FIFO,0.624954,0.926051,0.645436 0.615370 0.614056
+cloudphysics,cloudphysics-100,FIFO,0.774199,0.939465,0.809293 0.767314 0.745990
+cloudphysics,cloudphysics-105,FIFO,0.785921,0.945229,0.807500 0.779627 0.770635
+metacdn,metacdn-reag,FIFO,0.473952,0.188425,0.501282 0.468031 0.452541
+metacdn,metacdn-rnha,FIFO,0.710111,0.268003,0.735988 0.703721 0.690625
+metacdn,metacdn-rprn,FIFO,0.628547,0.287198,0.653577 0.622833 0.609230
+tencentphoto,tencentphoto-01,FIFO,0.913169,0.906891,0.964151 0.904640 0.870717
+tencentphoto,tencentphoto-02,FIFO,0.911266,0.899694,0.963443 0.904045 0.866309
+twitter,twitter-04,LRU,0.442057,0.310385,0.625186 0.409585 0.291399
+twitter,twitter-05,LRU,0.613975,0.570531,0.692583 0.595803 0.553537
+twitter,twitter-09,LRU,0.349984,0.321754,0.630431 0.259508 0.160014
+twitter,twitter-14,LRU,0.311383,0.284655,0.446710 0.271081 0.216358
+twitter,twitter-16,LRU,0.359025,0.352224,0.525669 0.307524 0.243881
+twitter,twitter-17,LRU,0.262658,0.227428,0.419767 0.217123 0.151084
+twitter,twitter-46,LRU,0.398763,0.494362,0.427746 0.390892 0.377651
+twitter,twitter-52,LRU,0.342721,0.274172,0.432574 0.322392 0.273196
+twitter,twitter-53,LRU,0.310734,0.371240,0.511594 0.241189 0.179420
+twitter,twitter-54,LRU,0.734948,0.712395,0.892492 0.707083 0.605270
+cloudphysics,cloudphysics-03,LRU,0.704543,0.922455,0.718688 0.709348 0.685592
+cloudphysics,cloudphysics-07,LRU,0.856293,0.908524,0.874482 0.854122 0.840276
+cloudphysics,cloudphysics-27,LRU,0.903775,0.916477,0.935046 0.895941 0.880339
+cloudphysics,cloudphysics-31,LRU,0.855291,0.995073,0.861219 0.853684 0.850970
+cloudphysics,cloudphysics-32,LRU,0.673882,0.554363,0.689159 0.671174 0.661314
+cloudphysics,cloudphysics-33,LRU,0.209144,0.380457,0.225762 0.202258 0.199412
+cloudphysics,cloudphysics-34,LRU,0.925208,0.976579,0.957298 0.926944 0.891382
+cloudphysics,cloudphysics-36,LRU,0.193479,0.367494,0.202448 0.190355 0.187633
+cloudphysics,cloudphysics-37,LRU,0.815849,0.846772,0.851468 0.804270 0.791809
+cloudphysics,cloudphysics-43,LRU,0.757453,0.907283,0.784820 0.753356 0.734182
+cloudphysics,cloudphysics-45,LRU,0.171381,0.268635,0.188683 0.165133 0.160328
+cloudphysics,cloudphysics-47,LRU,0.154113,0.297551,0.164546 0.150530 0.147262
+cloudphysics,cloudphysics-49,LRU,0.707359,0.840643,0.727725 0.702099 0.692254
+cloudphysics,cloudphysics-51,LRU,0.640604,0.479410,0.676782 0.631722 0.613308
+cloudphysics,cloudphysics-57,LRU,0.365348,0.625881,0.454635 0.330721 0.310688
+cloudphysics,cloudphysics-60,LRU,0.880401,0.833073,0.900656 0.873941 0.866606
+cloudphysics,cloudphysics-68,LRU,0.709189,0.760823,0.795694 0.718482 0.613390
+cloudphysics,cloudphysics-69,LRU,0.763376,0.886698,0.835064 0.777989 0.677074
+cloudphysics,cloudphysics-71,LRU,0.583782,0.744937,0.611983 0.577565 0.561798
+cloudphysics,cloudphysics-72,LRU,0.393088,0.613203,0.462837 0.383532 0.332895
+cloudphysics,cloudphysics-82,LRU,0.472252,0.722288,0.569928 0.433970 0.412858
+cloudphysics,cloudphysics-84,LRU,0.517864,0.594858,0.642253 0.476380 0.434960
+cloudphysics,cloudphysics-86,LRU,0.967486,0.985245,0.969557 0.966914 0.965986
+cloudphysics,cloudphysics-89,LRU,0.446333,0.567495,0.475233 0.436783 0.426981
+cloudphysics,cloudphysics-92,LRU,0.849593,0.964499,0.856203 0.846712 0.845863
+cloudphysics,cloudphysics-97,LRU,0.760581,0.934648,0.794148 0.755763 0.731831
+cloudphysics,cloudphysics-98,LRU,0.756375,0.931345,0.789934 0.752219 0.726971
+cloudphysics,cloudphysics-99,LRU,0.623903,0.925821,0.644095 0.614264 0.613349
+cloudphysics,cloudphysics-100,LRU,0.760042,0.936105,0.793471 0.755656 0.731001
+cloudphysics,cloudphysics-105,LRU,0.785951,0.944988,0.809219 0.778323 0.770310
+metacdn,metacdn-reag,LRU,0.467412,0.183227,0.496312 0.461211 0.444714
+metacdn,metacdn-rnha,LRU,0.705074,0.260683,0.728608 0.699962 0.686652
+metacdn,metacdn-rprn,LRU,0.622744,0.281782,0.646828 0.617714 0.603691
+tencentphoto,tencentphoto-01,LRU,0.904043,0.897948,0.963573 0.893269 0.855286
+tencentphoto,tencentphoto-02,LRU,0.901493,0.890132,0.962326 0.890935 0.851217
+twitter,twitter-04,LFU,0.466496,0.316735,0.588982 0.435097 0.375408
+twitter,twitter-05,LFU,0.807686,0.749843,0.837704 0.804601 0.780752
+twitter,twitter-09,LFU,0.354718,0.339784,0.593476 0.295953 0.174726
+twitter,twitter-14,LFU,0.394075,0.372131,0.505113 0.362836 0.314274
+twitter,twitter-16,LFU,0.692963,0.692832,0.798366 0.678332 0.602191
+twitter,twitter-17,LFU,0.375919,0.346734,0.538834 0.335256 0.253666
+twitter,twitter-46,LFU,0.547044,0.518758,0.574778 0.540786 0.525568
+twitter,twitter-52,LFU,0.403172,0.336263,0.494506 0.381875 0.333135
+twitter,twitter-53,LFU,0.449155,0.592320,0.560844 0.418091 0.368532
+twitter,twitter-54,LFU,0.639759,0.608959,0.779739 0.614293 0.525246
+cloudphysics,cloudphysics-03,LFU,0.771189,0.980772,0.781352 0.776016 0.756199
+cloudphysics,cloudphysics-07,LFU,0.923782,0.950384,0.983601 0.928818 0.858928
+cloudphysics,cloudphysics-27,LFU,0.924796,0.938015,0.958644 0.917539 0.898204
+cloudphysics,cloudphysics-31,LFU,0.836697,0.993333,0.848921 0.831564 0.829607
+cloudphysics,cloudphysics-32,LFU,0.720684,0.613227,0.736850 0.719201 0.706002
+cloudphysics,cloudphysics-33,LFU,0.377430,0.476148,0.371548 0.381871 0.378873
+cloudphysics,cloudphysics-34,LFU,0.960440,0.993278,0.978655 0.959057 0.943608
+cloudphysics,cloudphysics-36,LFU,0.354787,0.447786,0.359603 0.353055 0.351704
+cloudphysics,cloudphysics-37,LFU,0.931430,0.943412,0.981444 0.934658 0.878189
+cloudphysics,cloudphysics-43,LFU,0.819030,0.904455,0.885120 0.816756 0.755214
+cloudphysics,cloudphysics-45,LFU,0.187143,0.246268,0.202898 0.180985 0.177546
+cloudphysics,cloudphysics-47,LFU,0.171837,0.291348,0.185088 0.167608 0.162816
+cloudphysics,cloudphysics-49,LFU,0.716705,0.920960,0.756671 0.713146 0.680297
+cloudphysics,cloudphysics-51,LFU,0.639323,0.482917,0.677639 0.648634 0.591697
+cloudphysics,cloudphysics-57,LFU,0.442239,0.659802,0.625392 0.411498 0.289826
+cloudphysics,cloudphysics-60,LFU,0.896810,0.863941,0.925412 0.896506 0.868512
+cloudphysics,cloudphysics-68,LFU,0.702146,0.757006,0.780777 0.727922 0.597739
+cloudphysics,cloudphysics-69,LFU,0.729763,0.868971,0.818209 0.747320 0.623760
+cloudphysics,cloudphysics-71,LFU,0.563676,0.729531,0.602613 0.559545 0.528870
+cloudphysics,cloudphysics-72,LFU,0.437985,0.663006,0.514920 0.431196 0.367838
+cloudphysics,cloudphysics-82,LFU,0.465432,0.738898,0.581693 0.436789 0.377813
+cloudphysics,cloudphysics-84,LFU,0.640145,0.791139,0.665906 0.637651 0.616877
+cloudphysics,cloudphysics-86,LFU,0.965488,0.985266,0.979790 0.958922 0.957752
+cloudphysics,cloudphysics-89,LFU,0.474941,0.651813,0.517743 0.476353 0.430726
+cloudphysics,cloudphysics-92,LFU,0.826352,0.954730,0.841123 0.821047 0.816886
+cloudphysics,cloudphysics-97,LFU,0.793480,0.948130,0.869945 0.771487 0.739009
+cloudphysics,cloudphysics-98,LFU,0.793769,0.946531,0.870935 0.771078 0.739293
+cloudphysics,cloudphysics-99,LFU,0.590634,0.914241,0.623409 0.575041 0.573453
+cloudphysics,cloudphysics-100,LFU,0.794560,0.948368,0.872378 0.771487 0.739815
+cloudphysics,cloudphysics-105,LFU,0.744373,0.934830,0.844878 0.725292 0.662950
+metacdn,metacdn-reag,LFU,0.511795,0.262595,0.529531 0.509856 0.495999
+metacdn,metacdn-rnha,LFU,0.793029,0.461987,0.812152 0.789940 0.776995
+metacdn,metacdn-rprn,LFU,0.706233,0.421428,0.721356 0.704769 0.692573
+tencentphoto,tencentphoto-01,LFU,0.875381,0.859739,0.904458 0.871379 0.850304
+tencentphoto,tencentphoto-02,LFU,0.876405,0.855286,0.908837 0.872136 0.848241
+twitter,twitter-04,CLOCK,0.434596,0.301515,0.618668 0.399666 0.285454
+twitter,twitter-05,CLOCK,0.610492,0.565304,0.690336 0.592029 0.549110
+twitter,twitter-09,CLOCK,0.330568,0.301929,0.602314 0.241512 0.147879
+twitter,twitter-14,CLOCK,0.305495,0.278720,0.437916 0.265950 0.212618
+twitter,twitter-16,CLOCK,0.349627,0.342194,0.514245 0.299382 0.235252
+twitter,twitter-17,CLOCK,0.252925,0.218068,0.405579 0.208428 0.144768
+twitter,twitter-46,CLOCK,0.396132,0.488017,0.424369 0.388822 0.375206
+twitter,twitter-52,CLOCK,0.340877,0.272004,0.429940 0.319773 0.272920
+twitter,twitter-53,CLOCK,0.312840,0.370813,0.512691 0.243761 0.182068
+twitter,twitter-54,CLOCK,0.719400,0.695522,0.880784 0.689934 0.587482
+cloudphysics,cloudphysics-03,CLOCK,0.704567,0.922524,0.718284 0.708558 0.686860
+cloudphysics,cloudphysics-07,CLOCK,0.852485,0.906061,0.874696 0.850539 0.832220
+cloudphysics,cloudphysics-27,CLOCK,0.901991,0.915124,0.934467 0.893692 0.877815
+cloudphysics,cloudphysics-31,CLOCK,0.854522,0.995032,0.860816 0.852962 0.849789
+cloudphysics,cloudphysics-32,CLOCK,0.676351,0.554872,0.695671 0.671909 0.661473
+cloudphysics,cloudphysics-33,CLOCK,0.207877,0.378890,0.222631 0.201786 0.199214
+cloudphysics,cloudphysics-34,CLOCK,0.923135,0.975694,0.956098 0.926116 0.887191
+cloudphysics,cloudphysics-36,CLOCK,0.192967,0.366710,0.201499 0.189959 0.187444
+cloudphysics,cloudphysics-37,CLOCK,0.813021,0.844468,0.852790 0.800844 0.785428
+cloudphysics,cloudphysics-43,CLOCK,0.755549,0.905451,0.782991 0.751323 0.732333
+cloudphysics,cloudphysics-45,CLOCK,0.169766,0.268278,0.184952 0.164230 0.160116
+cloudphysics,cloudphysics-47,CLOCK,0.153023,0.291621,0.162188 0.149888 0.146994
+cloudphysics,cloudphysics-49,CLOCK,0.705766,0.838996,0.725900 0.700684 0.690714
+cloudphysics,cloudphysics-51,CLOCK,0.638678,0.478220,0.674187 0.630409 0.611438
+cloudphysics,cloudphysics-57,CLOCK,0.360573,0.623667,0.447894 0.326494 0.307330
+cloudphysics,cloudphysics-60,CLOCK,0.879041,0.830271,0.898710 0.872994 0.865417
+cloudphysics,cloudphysics-68,CLOCK,0.703171,0.754868,0.793809 0.712037 0.603667
+cloudphysics,cloudphysics-69,CLOCK,0.757231,0.881941,0.832601 0.773724 0.665366
+cloudphysics,cloudphysics-71,CLOCK,0.579661,0.741747,0.608347 0.574394 0.556242
+cloudphysics,cloudphysics-72,CLOCK,0.389394,0.611882,0.459332 0.379176 0.329675
+cloudphysics,cloudphysics-82,CLOCK,0.467143,0.720205,0.559762 0.430720 0.410946
+cloudphysics,cloudphysics-84,CLOCK,0.513382,0.590734,0.633256 0.473076 0.433814
+cloudphysics,cloudphysics-86,CLOCK,0.967080,0.985116,0.969409 0.966707 0.965124
+cloudphysics,cloudphysics-89,CLOCK,0.445592,0.566837,0.474716 0.435564 0.426497
+cloudphysics,cloudphysics-92,CLOCK,0.849362,0.964449,0.856054 0.846514 0.845518
+cloudphysics,cloudphysics-97,CLOCK,0.755483,0.933330,0.791270 0.750423 0.724756
+cloudphysics,cloudphysics-98,CLOCK,0.751425,0.930122,0.787300 0.746873 0.720102
+cloudphysics,cloudphysics-99,CLOCK,0.623272,0.925590,0.642853 0.614106 0.612856
+cloudphysics,cloudphysics-100,CLOCK,0.754962,0.934935,0.790535 0.750473 0.723879
+cloudphysics,cloudphysics-105,CLOCK,0.782672,0.944380,0.806972 0.778055 0.762987
+metacdn,metacdn-reag,CLOCK,0.470998,0.183870,0.499455 0.465167 0.448372
+metacdn,metacdn-rnha,CLOCK,0.708706,0.261889,0.731777 0.703509 0.690833
+metacdn,metacdn-rprn,CLOCK,0.626352,0.283453,0.650262 0.621112 0.607681
+tencentphoto,tencentphoto-01,CLOCK,0.898180,0.891706,0.954300 0.890070 0.850169
+tencentphoto,tencentphoto-02,CLOCK,0.895546,0.883925,0.953800 0.886079 0.846757
+twitter,twitter-04,SIEVE,0.406378,0.262831,0.568414 0.362559 0.288162
+twitter,twitter-05,SIEVE,0.618211,0.563519,0.709576 0.595979 0.549078
+twitter,twitter-09,SIEVE,0.298402,0.267199,0.522806 0.231494 0.140906
+twitter,twitter-14,SIEVE,0.274367,0.246495,0.388578 0.240300 0.194222
+twitter,twitter-16,SIEVE,0.343587,0.334456,0.520462 0.289890 0.220407
+twitter,twitter-17,SIEVE,0.217122,0.183364,0.341667 0.181595 0.128102
+twitter,twitter-46,SIEVE,0.392554,0.450827,0.430394 0.381850 0.365417
+twitter,twitter-52,SIEVE,0.324358,0.257311,0.420147 0.299491 0.253437
+twitter,twitter-53,SIEVE,0.289916,0.345423,0.451496 0.238022 0.180231
+twitter,twitter-54,SIEVE,0.619067,0.586068,0.760912 0.590721 0.505570
+cloudphysics,cloudphysics-03,SIEVE,0.703478,0.925658,0.718008 0.707898 0.684527
+cloudphysics,cloudphysics-07,SIEVE,0.862268,0.911411,0.959333 0.851133 0.776337
+cloudphysics,cloudphysics-27,SIEVE,0.900587,0.916234,0.947174 0.893865 0.860722
+cloudphysics,cloudphysics-31,SIEVE,0.833631,0.993225,0.839723 0.831564 0.829607
+cloudphysics,cloudphysics-32,SIEVE,0.677821,0.557077,0.702694 0.671862 0.658906
+cloudphysics,cloudphysics-33,SIEVE,0.205701,0.375521,0.216794 0.201107 0.199201
+cloudphysics,cloudphysics-34,SIEVE,0.958003,0.992096,0.976804 0.956292 0.940912
+cloudphysics,cloudphysics-36,SIEVE,0.192923,0.362973,0.201582 0.189718 0.187469
+cloudphysics,cloudphysics-37,SIEVE,0.853228,0.877807,0.940865 0.838891 0.779929
+cloudphysics,cloudphysics-43,SIEVE,0.738829,0.885917,0.781087 0.736926 0.698474
+cloudphysics,cloudphysics-45,SIEVE,0.165863,0.233425,0.176194 0.161640 0.159754
+cloudphysics,cloudphysics-47,SIEVE,0.150743,0.266277,0.157800 0.147865 0.146564
+cloudphysics,cloudphysics-49,SIEVE,0.698306,0.837733,0.719635 0.697510 0.677772
+cloudphysics,cloudphysics-51,SIEVE,0.631245,0.483319,0.692107 0.615178 0.586449
+cloudphysics,cloudphysics-57,SIEVE,0.307748,0.594501,0.355904 0.303069 0.264272
+cloudphysics,cloudphysics-60,SIEVE,0.875320,0.825758,0.898321 0.873158 0.854481
+cloudphysics,cloudphysics-68,SIEVE,0.660331,0.713287,0.744277 0.675486 0.561231
+cloudphysics,cloudphysics-69,SIEVE,0.710557,0.854853,0.805278 0.723163 0.603229
+cloudphysics,cloudphysics-71,SIEVE,0.547668,0.716086,0.585694 0.543228 0.514083
+cloudphysics,cloudphysics-72,SIEVE,0.386104,0.629158,0.447149 0.384106 0.327056
+cloudphysics,cloudphysics-82,SIEVE,0.415023,0.692452,0.513480 0.378701 0.352889
+cloudphysics,cloudphysics-84,SIEVE,0.519248,0.629526,0.602982 0.495594 0.459169
+cloudphysics,cloudphysics-86,SIEVE,0.960585,0.983201,0.965083 0.958922 0.957752
+cloudphysics,cloudphysics-89,SIEVE,0.429063,0.559929,0.472015 0.423737 0.391436
+cloudphysics,cloudphysics-92,SIEVE,0.827671,0.955211,0.845082 0.821045 0.816886
+cloudphysics,cloudphysics-97,SIEVE,0.712718,0.922419,0.734999 0.706305 0.696849
+cloudphysics,cloudphysics-98,SIEVE,0.709210,0.919717,0.732444 0.702750 0.692437
+cloudphysics,cloudphysics-99,SIEVE,0.589712,0.913003,0.620649 0.575035 0.573452
+cloudphysics,cloudphysics-100,SIEVE,0.711340,0.924202,0.734506 0.704996 0.694520
+cloudphysics,cloudphysics-105,SIEVE,0.737512,0.932732,0.836974 0.712618 0.662943
+metacdn,metacdn-reag,SIEVE,0.469563,0.183065,0.498527 0.462981 0.447181
+metacdn,metacdn-rnha,SIEVE,0.711761,0.265514,0.735435 0.706883 0.692964
+metacdn,metacdn-rprn,SIEVE,0.627413,0.284223,0.652674 0.621954 0.607612
+tencentphoto,tencentphoto-01,SIEVE,0.866938,0.851732,0.901511 0.862160 0.837144
+tencentphoto,tencentphoto-02,SIEVE,0.865763,0.845632,0.902698 0.859816 0.834774
+twitter,twitter-04,S3-FIFO,0.387762,0.254008,0.556277 0.338010 0.268999
+twitter,twitter-05,S3-FIFO,0.622827,0.567663,0.721963 0.601241 0.545275
+twitter,twitter-09,S3-FIFO,0.295047,0.263822,0.522429 0.223750 0.138962
+twitter,twitter-14,S3-FIFO,0.262384,0.234369,0.372591 0.228786 0.185775
+twitter,twitter-16,S3-FIFO,0.341726,0.331078,0.521498 0.288255 0.215426
+twitter,twitter-17,S3-FIFO,0.214836,0.181672,0.340882 0.178456 0.125172
+twitter,twitter-46,S3-FIFO,0.382717,0.415954,0.424112 0.369666 0.354374
+twitter,twitter-52,S3-FIFO,0.303151,0.240813,0.405625 0.274441 0.229386
+twitter,twitter-53,S3-FIFO,0.271275,0.323677,0.412037 0.227383 0.174407
+twitter,twitter-54,S3-FIFO,0.620388,0.587927,0.765502 0.592615 0.503048
+cloudphysics,cloudphysics-03,S3-FIFO,0.688798,0.922183,0.718211 0.696227 0.651957
+cloudphysics,cloudphysics-07,S3-FIFO,0.844778,0.897981,0.960762 0.808913 0.764659
+cloudphysics,cloudphysics-27,S3-FIFO,0.887898,0.902376,0.936444 0.874317 0.852934
+cloudphysics,cloudphysics-31,S3-FIFO,0.830346,0.977461,0.841673 0.830355 0.819011
+cloudphysics,cloudphysics-32,S3-FIFO,0.684816,0.551901,0.712747 0.682369 0.659333
+cloudphysics,cloudphysics-33,S3-FIFO,0.203298,0.371763,0.212608 0.199669 0.197616
+cloudphysics,cloudphysics-34,S3-FIFO,0.897814,0.963592,0.962108 0.899648 0.831686
+cloudphysics,cloudphysics-36,S3-FIFO,0.190402,0.360143,0.197936 0.187600 0.185671
+cloudphysics,cloudphysics-37,S3-FIFO,0.830632,0.858653,0.934986 0.810989 0.745923
+cloudphysics,cloudphysics-43,S3-FIFO,0.719803,0.856075,0.767660 0.719936 0.671813
+cloudphysics,cloudphysics-45,S3-FIFO,0.165661,0.210739,0.178116 0.160664 0.158204
+cloudphysics,cloudphysics-47,S3-FIFO,0.150300,0.253424,0.158748 0.147185 0.144967
+cloudphysics,cloudphysics-49,S3-FIFO,0.685605,0.818089,0.709938 0.682437 0.664439
+cloudphysics,cloudphysics-51,S3-FIFO,0.607360,0.461218,0.660657 0.593294 0.568130
+cloudphysics,cloudphysics-57,S3-FIFO,0.293039,0.581913,0.340080 0.294068 0.244969
+cloudphysics,cloudphysics-60,S3-FIFO,0.874823,0.814169,0.899502 0.870222 0.854747
+cloudphysics,cloudphysics-68,S3-FIFO,0.561371,0.627646,0.728403 0.535038 0.420672
+cloudphysics,cloudphysics-69,S3-FIFO,0.679282,0.809414,0.784138 0.661475 0.592233
+cloudphysics,cloudphysics-71,S3-FIFO,0.533899,0.700217,0.580808 0.533283 0.487607
+cloudphysics,cloudphysics-72,S3-FIFO,0.379805,0.606560,0.438387 0.374654 0.326372
+cloudphysics,cloudphysics-82,S3-FIFO,0.410091,0.671792,0.504927 0.377768 0.347579
+cloudphysics,cloudphysics-84,S3-FIFO,0.475806,0.532924,0.556706 0.452230 0.418480
+cloudphysics,cloudphysics-86,S3-FIFO,0.963568,0.982353,0.967574 0.962178 0.960951
+cloudphysics,cloudphysics-89,S3-FIFO,0.432003,0.547617,0.466815 0.432463 0.396731
+cloudphysics,cloudphysics-92,S3-FIFO,0.827779,0.948968,0.840118 0.826091 0.817126
+cloudphysics,cloudphysics-97,S3-FIFO,0.703341,0.909332,0.723838 0.700690 0.685496
+cloudphysics,cloudphysics-98,S3-FIFO,0.699240,0.905940,0.720370 0.697025 0.680326
+cloudphysics,cloudphysics-99,S3-FIFO,0.583494,0.893991,0.618683 0.576463 0.555335
+cloudphysics,cloudphysics-100,S3-FIFO,0.700824,0.910771,0.722177 0.698153 0.682142
+cloudphysics,cloudphysics-105,S3-FIFO,0.739944,0.928573,0.782095 0.715181 0.722557
+metacdn,metacdn-reag,S3-FIFO,0.463278,0.182208,0.493442 0.456028 0.440365
+metacdn,metacdn-rnha,S3-FIFO,0.714431,0.275839,0.743546 0.708476 0.691271
+metacdn,metacdn-rprn,S3-FIFO,0.624394,0.287596,0.657216 0.616862 0.599106
+tencentphoto,tencentphoto-01,S3-FIFO,0.857417,0.843023,0.896522 0.851439 0.824290
+tencentphoto,tencentphoto-02,S3-FIFO,0.854661,0.836350,0.894684 0.848337 0.820962
+twitter,twitter-04,ARC,0.398102,0.264721,0.567387 0.347600 0.279318
+twitter,twitter-05,ARC,0.614437,0.563846,0.694920 0.596023 0.552369
+twitter,twitter-09,ARC,0.324687,0.292846,0.565080 0.250641 0.158339
+twitter,twitter-14,ARC,0.280644,0.252577,0.396203 0.245048 0.200680
+twitter,twitter-16,ARC,0.366592,0.357729,0.529965 0.318661 0.251149
+twitter,twitter-17,ARC,0.223572,0.189999,0.354875 0.185582 0.130259
+twitter,twitter-46,ARC,0.403764,0.455417,0.442567 0.394630 0.374095
+twitter,twitter-52,ARC,0.334891,0.268342,0.427208 0.315461 0.262003
+twitter,twitter-53,ARC,0.293882,0.354742,0.464039 0.237587 0.180019
+twitter,twitter-54,ARC,0.632076,0.600527,0.775333 0.604905 0.515992
+cloudphysics,cloudphysics-03,ARC,0.695051,0.918550,0.712988 0.700071 0.672094
+cloudphysics,cloudphysics-07,ARC,0.829876,0.890290,0.875108 0.840862 0.773658
+cloudphysics,cloudphysics-27,ARC,0.879681,0.896344,0.923631 0.868419 0.846992
+cloudphysics,cloudphysics-31,ARC,0.833856,0.993193,0.840580 0.831437 0.829549
+cloudphysics,cloudphysics-32,ARC,0.668134,0.548665,0.684637 0.665983 0.653783
+cloudphysics,cloudphysics-33,ARC,0.202405,0.373196,0.209117 0.199466 0.198633
+cloudphysics,cloudphysics-34,ARC,0.895618,0.963295,0.947547 0.895038 0.844270
+cloudphysics,cloudphysics-36,ARC,0.189994,0.361593,0.195417 0.187650 0.186914
+cloudphysics,cloudphysics-37,ARC,0.809655,0.841794,0.849810 0.812950 0.766203
+cloudphysics,cloudphysics-43,ARC,0.724452,0.860407,0.768582 0.725683 0.679091
+cloudphysics,cloudphysics-45,ARC,0.166100,0.217418,0.178000 0.160698 0.159601
+cloudphysics,cloudphysics-47,ARC,0.150327,0.256541,0.157870 0.147068 0.146044
+cloudphysics,cloudphysics-49,ARC,0.694322,0.828031,0.716246 0.694278 0.672442
+cloudphysics,cloudphysics-51,ARC,0.618893,0.467992,0.663916 0.614261 0.578502
+cloudphysics,cloudphysics-57,ARC,0.302215,0.588183,0.357582 0.299999 0.249063
+cloudphysics,cloudphysics-60,ARC,0.873503,0.814531,0.892388 0.869288 0.858834
+cloudphysics,cloudphysics-68,ARC,0.575589,0.639117,0.742227 0.549349 0.435190
+cloudphysics,cloudphysics-69,ARC,0.696431,0.826235,0.802474 0.679604 0.607216
+cloudphysics,cloudphysics-71,ARC,0.542059,0.704743,0.582517 0.537410 0.506252
+cloudphysics,cloudphysics-72,ARC,0.377691,0.602777,0.434885 0.373267 0.324920
+cloudphysics,cloudphysics-82,ARC,0.417740,0.679202,0.525188 0.378754 0.349279
+cloudphysics,cloudphysics-84,ARC,0.473875,0.531969,0.556919 0.451729 0.412977
+cloudphysics,cloudphysics-86,ARC,0.960084,0.982577,0.963884 0.958667 0.957700
+cloudphysics,cloudphysics-89,ARC,0.431546,0.549094,0.462839 0.435012 0.396787
+cloudphysics,cloudphysics-92,ARC,0.827817,0.955298,0.848234 0.818777 0.816440
+cloudphysics,cloudphysics-97,ARC,0.711493,0.918770,0.733323 0.708538 0.692617
+cloudphysics,cloudphysics-98,ARC,0.707996,0.915345,0.731593 0.704931 0.687464
+cloudphysics,cloudphysics-99,ARC,0.593106,0.913532,0.631711 0.574602 0.573006
+cloudphysics,cloudphysics-100,ARC,0.709305,0.919949,0.732061 0.705714 0.690140
+cloudphysics,cloudphysics-105,ARC,0.712289,0.925606,0.785106 0.685333 0.666428
+metacdn,metacdn-reag,ARC,0.468893,0.183263,0.495437 0.462629 0.448615
+metacdn,metacdn-rnha,ARC,0.707108,0.261587,0.729609 0.700858 0.690857
+metacdn,metacdn-rprn,ARC,0.624148,0.282243,0.647652 0.618576 0.606217
+tencentphoto,tencentphoto-01,ARC,0.860151,0.848258,0.899089 0.854486 0.826879
+tencentphoto,tencentphoto-02,ARC,0.857960,0.840817,0.899012 0.851845 0.823022
+twitter,twitter-04,GDSF,0.323563,0.351440,0.451505 0.290960 0.228225
+twitter,twitter-05,GDSF,0.584127,0.606107,0.668162 0.561899 0.522318
+twitter,twitter-09,GDSF,0.297034,0.306527,0.521874 0.232125 0.137104
+twitter,twitter-14,GDSF,0.259618,0.258466,0.371752 0.226055 0.181048
+twitter,twitter-16,GDSF,0.360618,0.360669,0.534134 0.310205 0.237516
+twitter,twitter-17,GDSF,0.231046,0.213850,0.379342 0.187380 0.126416
+twitter,twitter-46,GDSF,0.376324,0.574310,0.400877 0.370608 0.357486
+twitter,twitter-52,GDSF,0.279982,0.276173,0.362194 0.257520 0.220232
+twitter,twitter-53,GDSF,0.171977,0.387521,0.266857 0.141677 0.107397
+twitter,twitter-54,GDSF,0.665491,0.650920,0.818453 0.637204 0.540817
+cloudphysics,cloudphysics-03,GDSF,0.648468,0.907793,0.709456 0.643803 0.592146
+cloudphysics,cloudphysics-07,GDSF,0.823048,0.889880,0.865599 0.828929 0.774616
+cloudphysics,cloudphysics-27,GDSF,0.881047,0.909681,0.914032 0.870502 0.858608
+cloudphysics,cloudphysics-31,GDSF,0.816513,0.994248,0.838106 0.809689 0.801744
+cloudphysics,cloudphysics-32,GDSF,0.659716,0.553389,0.678504 0.654891 0.645752
+cloudphysics,cloudphysics-33,GDSF,0.200522,0.390978,0.207885 0.198026 0.195654
+cloudphysics,cloudphysics-34,GDSF,0.887418,0.982322,0.935661 0.895459 0.831135
+cloudphysics,cloudphysics-36,GDSF,0.187747,0.385183,0.192921 0.186702 0.183616
+cloudphysics,cloudphysics-37,GDSF,0.798164,0.832994,0.842888 0.790672 0.760933
+cloudphysics,cloudphysics-43,GDSF,0.714153,0.909219,0.764696 0.715421 0.662342
+cloudphysics,cloudphysics-45,GDSF,0.164237,0.326180,0.170808 0.162353 0.159549
+cloudphysics,cloudphysics-47,GDSF,0.149306,0.356600,0.154419 0.148003 0.145496
+cloudphysics,cloudphysics-49,GDSF,0.642171,0.846702,0.695952 0.644794 0.585767
+cloudphysics,cloudphysics-51,GDSF,0.594098,0.469663,0.647233 0.582647 0.552414
+cloudphysics,cloudphysics-57,GDSF,0.274768,0.593120,0.335664 0.275149 0.213492
+cloudphysics,cloudphysics-60,GDSF,0.858045,0.879653,0.875532 0.857333 0.841270
+cloudphysics,cloudphysics-68,GDSF,0.554855,0.686746,0.740615 0.540575 0.383374
+cloudphysics,cloudphysics-69,GDSF,0.672494,0.865867,0.778172 0.663155 0.576154
+cloudphysics,cloudphysics-71,GDSF,0.535128,0.730820,0.576750 0.528862 0.499772
+cloudphysics,cloudphysics-72,GDSF,0.328934,0.642822,0.421409 0.304345 0.261048
+cloudphysics,cloudphysics-82,GDSF,0.360277,0.704218,0.474255 0.348503 0.258073
+cloudphysics,cloudphysics-84,GDSF,0.459771,0.708920,0.546844 0.446739 0.385731
+cloudphysics,cloudphysics-86,GDSF,0.961479,0.983614,0.966672 0.961065 0.956700
+cloudphysics,cloudphysics-89,GDSF,0.404561,0.576956,0.455330 0.395388 0.362964
+cloudphysics,cloudphysics-92,GDSF,0.812674,0.962850,0.850647 0.834469 0.752906
+cloudphysics,cloudphysics-97,GDSF,0.698662,0.924485,0.720200 0.696161 0.679625
+cloudphysics,cloudphysics-98,GDSF,0.693640,0.921885,0.716617 0.691060 0.673243
+cloudphysics,cloudphysics-99,GDSF,0.562593,0.920859,0.613394 0.571623 0.502761
+cloudphysics,cloudphysics-100,GDSF,0.696680,0.925950,0.718655 0.694660 0.676726
+cloudphysics,cloudphysics-105,GDSF,0.694827,0.937172,0.795393 0.668807 0.620280
+metacdn,metacdn-reag,GDSF,0.356599,0.238595,0.372052 0.351010 0.346736
+metacdn,metacdn-rnha,GDSF,0.578246,0.370296,0.598976 0.570551 0.565212
+metacdn,metacdn-rprn,GDSF,0.501484,0.351216,0.520463 0.494705 0.489285
+tencentphoto,tencentphoto-01,GDSF,0.842854,0.894335,0.903293 0.832691 0.792578
+tencentphoto,tencentphoto-02,GDSF,0.839177,0.885894,0.901056 0.828044 0.788431
+twitter,twitter-04,Sampled LRU,0.442603,0.310998,0.626115 0.408327 0.293366
+twitter,twitter-05,Sampled LRU,0.613793,0.570256,0.692512 0.595613 0.553253
+twitter,twitter-09,Sampled LRU,0.347917,0.319798,0.626131 0.258992 0.158628
+twitter,twitter-14,Sampled LRU,0.312868,0.286219,0.447886 0.273064 0.217655
+twitter,twitter-16,Sampled LRU,0.358556,0.351720,0.523872 0.309325 0.242472
+twitter,twitter-17,Sampled LRU,0.264134,0.228882,0.421481 0.218547 0.152374
+twitter,twitter-46,Sampled LRU,0.399153,0.495329,0.428586 0.391123 0.377751
+twitter,twitter-52,Sampled LRU,0.343128,0.274695,0.432985 0.322804 0.273594
+twitter,twitter-53,Sampled LRU,0.312490,0.373435,0.512936 0.243426 0.181107
+twitter,twitter-54,Sampled LRU,0.735276,0.712774,0.892321 0.707648 0.605860
+cloudphysics,cloudphysics-03,Sampled LRU,0.704910,0.922750,0.718510 0.709020 0.687199
+cloudphysics,cloudphysics-07,Sampled LRU,0.857197,0.909070,0.876896 0.854151 0.840543
+cloudphysics,cloudphysics-27,Sampled LRU,0.903976,0.916831,0.935510 0.895800 0.880619
+cloudphysics,cloudphysics-31,Sampled LRU,0.855467,0.995082,0.861546 0.853917 0.850938
+cloudphysics,cloudphysics-32,Sampled LRU,0.674305,0.554265,0.690096 0.671155 0.661664
+cloudphysics,cloudphysics-33,Sampled LRU,0.209458,0.381068,0.226419 0.202379 0.199577
+cloudphysics,cloudphysics-34,Sampled LRU,0.924787,0.975999,0.958986 0.925975 0.889399
+cloudphysics,cloudphysics-36,Sampled LRU,0.193650,0.367997,0.203031 0.190212 0.187707
+cloudphysics,cloudphysics-37,Sampled LRU,0.816232,0.847069,0.852407 0.804531 0.791757
+cloudphysics,cloudphysics-43,Sampled LRU,0.757829,0.907619,0.785438 0.753537 0.734512
+cloudphysics,cloudphysics-45,Sampled LRU,0.171467,0.260471,0.188434 0.165302 0.160666
+cloudphysics,cloudphysics-47,Sampled LRU,0.154598,0.299081,0.165776 0.150591 0.147428
+cloudphysics,cloudphysics-49,Sampled LRU,0.707682,0.840729,0.728047 0.702269 0.692729
+cloudphysics,cloudphysics-51,Sampled LRU,0.641164,0.479819,0.677330 0.632103 0.614059
+cloudphysics,cloudphysics-57,Sampled LRU,0.367386,0.626777,0.458556 0.332582 0.311020
+cloudphysics,cloudphysics-60,Sampled LRU,0.880589,0.832286,0.900772 0.874084 0.866912
+cloudphysics,cloudphysics-68,Sampled LRU,0.709534,0.760433,0.795779 0.718082 0.614739
+cloudphysics,cloudphysics-69,Sampled LRU,0.762539,0.885404,0.835448 0.774079 0.678092
+cloudphysics,cloudphysics-71,Sampled LRU,0.583082,0.744392,0.612202 0.577762 0.559284
+cloudphysics,cloudphysics-72,Sampled LRU,0.394118,0.614223,0.463762 0.384407 0.334186
+cloudphysics,cloudphysics-82,Sampled LRU,0.472517,0.721208,0.568626 0.435208 0.413716
+cloudphysics,cloudphysics-84,Sampled LRU,0.518417,0.595983,0.641924 0.477640 0.435687
+cloudphysics,cloudphysics-86,Sampled LRU,0.967535,0.985270,0.969620 0.966978 0.966008
+cloudphysics,cloudphysics-89,Sampled LRU,0.446777,0.567878,0.475256 0.437477 0.427598
+cloudphysics,cloudphysics-92,Sampled LRU,0.849598,0.964358,0.856328 0.846769 0.845698
+cloudphysics,cloudphysics-97,Sampled LRU,0.761078,0.934412,0.794915 0.756102 0.732217
+cloudphysics,cloudphysics-98,Sampled LRU,0.757102,0.931488,0.790895 0.752573 0.727839
+cloudphysics,cloudphysics-99,Sampled LRU,0.624395,0.925545,0.644066 0.615690 0.613428
+cloudphysics,cloudphysics-100,Sampled LRU,0.760703,0.936242,0.794260 0.756036 0.731813
+cloudphysics,cloudphysics-105,Sampled LRU,0.786307,0.945143,0.809075 0.778812 0.771033
+metacdn,metacdn-reag,Sampled LRU,0.467788,0.183529,0.496523 0.461671 0.445170
+metacdn,metacdn-rnha,Sampled LRU,0.705390,0.260997,0.729019 0.700188 0.686964
+metacdn,metacdn-rprn,Sampled LRU,0.623090,0.281983,0.647225 0.618027 0.604017
+tencentphoto,tencentphoto-01,Sampled LRU,0.904364,0.898259,0.961209 0.895538 0.856344
+tencentphoto,tencentphoto-02,Sampled LRU,0.901482,0.890133,0.959308 0.892702 0.852437
+twitter,twitter-04,GDSF-footprint,0.322584,0.335953,0.453203 0.289086 0.225463
+twitter,twitter-05,GDSF-footprint,0.586578,0.600101,0.670473 0.564808 0.524452
+twitter,twitter-09,GDSF-footprint,0.297013,0.292517,0.522434 0.232095 0.136511
+twitter,twitter-14,GDSF-footprint,0.259742,0.256079,0.372576 0.225794 0.180856
+twitter,twitter-16,GDSF-footprint,0.352192,0.349080,0.524351 0.300672 0.231553
+twitter,twitter-17,GDSF-footprint,0.231450,0.211196,0.379577 0.188141 0.126631
+twitter,twitter-46,GDSF-footprint,0.374567,0.556941,0.399214 0.369028 0.355460
+twitter,twitter-52,GDSF-footprint,0.281582,0.266517,0.363120 0.259829 0.221797
+twitter,twitter-53,GDSF-footprint,0.170100,0.372503,0.262421 0.140720 0.107158
+twitter,twitter-54,GDSF-footprint,0.656830,0.637191,0.811085 0.628212 0.531194
+cloudphysics,cloudphysics-03,GDSF-footprint,0.648441,0.907726,0.709379 0.643793 0.592151
+cloudphysics,cloudphysics-07,GDSF-footprint,0.823075,0.889878,0.865602 0.828976 0.774645
+cloudphysics,cloudphysics-27,GDSF-footprint,0.881081,0.909624,0.914051 0.870503 0.858688
+cloudphysics,cloudphysics-31,GDSF-footprint,0.816523,0.994248,0.838130 0.809694 0.801745
+cloudphysics,cloudphysics-32,GDSF-footprint,0.659728,0.553370,0.678541 0.654904 0.645740
+cloudphysics,cloudphysics-33,GDSF-footprint,0.200528,0.391012,0.207887 0.198027 0.195671
+cloudphysics,cloudphysics-34,GDSF-footprint,0.887406,0.982304,0.935656 0.895444 0.831120
+cloudphysics,cloudphysics-36,GDSF-footprint,0.187759,0.385186,0.192922 0.186702 0.183654
+cloudphysics,cloudphysics-37,GDSF-footprint,0.798153,0.832978,0.842866 0.790672 0.760921
+cloudphysics,cloudphysics-43,GDSF-footprint,0.714294,0.909137,0.764720 0.715721 0.662442
+cloudphysics,cloudphysics-45,GDSF-footprint,0.164238,0.326179,0.170805 0.162358 0.159550
+cloudphysics,cloudphysics-47,GDSF-footprint,0.149308,0.356619,0.154420 0.148002 0.145501
+cloudphysics,cloudphysics-49,GDSF-footprint,0.642313,0.846597,0.696021 0.644961 0.585957
+cloudphysics,cloudphysics-51,GDSF-footprint,0.594203,0.469641,0.647330 0.582734 0.552545
+cloudphysics,cloudphysics-57,GDSF-footprint,0.274796,0.593167,0.335633 0.275176 0.213580
+cloudphysics,cloudphysics-60,GDSF-footprint,0.858064,0.879434,0.875569 0.857350 0.841272
+cloudphysics,cloudphysics-68,GDSF-footprint,0.554878,0.686674,0.740628 0.540737 0.383270
+cloudphysics,cloudphysics-69,GDSF-footprint,0.672516,0.865725,0.778319 0.663163 0.576066
+cloudphysics,cloudphysics-71,GDSF-footprint,0.535347,0.730802,0.576926 0.529090 0.500025
+cloudphysics,cloudphysics-72,GDSF-footprint,0.328989,0.642504,0.421203 0.304562 0.261202
+cloudphysics,cloudphysics-82,GDSF-footprint,0.360565,0.704162,0.475041 0.348549 0.258107
+cloudphysics,cloudphysics-84,GDSF-footprint,0.459805,0.708687,0.546844 0.446783 0.385787
+cloudphysics,cloudphysics-86,GDSF-footprint,0.961488,0.983615,0.966678 0.961073 0.956713
+cloudphysics,cloudphysics-89,GDSF-footprint,0.404546,0.576926,0.455279 0.395368 0.362992
+cloudphysics,cloudphysics-92,GDSF-footprint,0.812736,0.962853,0.850654 0.834479 0.753076
+cloudphysics,cloudphysics-97,GDSF-footprint,0.698705,0.924480,0.720189 0.696220 0.679706
+cloudphysics,cloudphysics-98,GDSF-footprint,0.693677,0.921874,0.716604 0.691104 0.673323
+cloudphysics,cloudphysics-99,GDSF-footprint,0.563445,0.920943,0.613404 0.571807 0.505125
+cloudphysics,cloudphysics-100,GDSF-footprint,0.696720,0.925959,0.718663 0.694697 0.676801
+cloudphysics,cloudphysics-105,GDSF-footprint,0.695102,0.937196,0.795497 0.668914 0.620895
+metacdn,metacdn-reag,GDSF-footprint,0.356601,0.238787,0.372056 0.351010 0.346736
+metacdn,metacdn-rnha,GDSF-footprint,0.578245,0.370359,0.598972 0.570554 0.565210
+metacdn,metacdn-rprn,GDSF-footprint,0.501480,0.350979,0.520453 0.494703 0.489283
+tencentphoto,tencentphoto-01,GDSF-footprint,0.842890,0.894269,0.903349 0.832714 0.792607
+tencentphoto,tencentphoto-02,GDSF-footprint,0.839218,0.885859,0.901120 0.828089 0.788444
+twitter,twitter-04,Hyperbolic,0.440168,0.303993,0.620103 0.408991 0.291409
+twitter,twitter-05,Hyperbolic,0.615964,0.568308,0.695712 0.598450 0.553730
+twitter,twitter-09,Hyperbolic,0.342191,0.312021,0.612662 0.257703 0.156207
+twitter,twitter-14,Hyperbolic,0.305662,0.278728,0.436517 0.268258 0.212211
+twitter,twitter-16,Hyperbolic,0.359547,0.352762,0.521088 0.316110 0.241442
+twitter,twitter-17,Hyperbolic,0.253893,0.218449,0.405864 0.209895 0.145921
+twitter,twitter-46,Hyperbolic,0.395331,0.486737,0.423110 0.388225 0.374658
+twitter,twitter-52,Hyperbolic,0.340302,0.267345,0.428974 0.318962 0.272970
+twitter,twitter-53,Hyperbolic,0.318156,0.376973,0.513297 0.250925 0.190247
+twitter,twitter-54,Hyperbolic,0.721767,0.697992,0.884092 0.691858 0.589350
+cloudphysics,cloudphysics-03,Hyperbolic,0.705627,0.923181,0.718257 0.708550 0.690074
+cloudphysics,cloudphysics-07,Hyperbolic,0.853825,0.906860,0.877020 0.851337 0.833119
+cloudphysics,cloudphysics-27,Hyperbolic,0.901479,0.914871,0.934050 0.893373 0.877013
+cloudphysics,cloudphysics-31,Hyperbolic,0.853471,0.994987,0.860900 0.851773 0.847741
+cloudphysics,cloudphysics-32,Hyperbolic,0.678077,0.555703,0.698133 0.673055 0.663044
+cloudphysics,cloudphysics-33,Hyperbolic,0.207951,0.383281,0.221581 0.202980 0.199292
+cloudphysics,cloudphysics-34,Hyperbolic,0.924021,0.975869,0.959300 0.924585 0.888178
+cloudphysics,cloudphysics-36,Hyperbolic,0.193362,0.370916,0.201658 0.190641 0.187789
+cloudphysics,cloudphysics-37,Hyperbolic,0.813229,0.844638,0.853118 0.801531 0.785039
+cloudphysics,cloudphysics-43,Hyperbolic,0.755523,0.906767,0.782080 0.751916 0.732572
+cloudphysics,cloudphysics-45,Hyperbolic,0.170848,0.264478,0.186635 0.165295 0.160614
+cloudphysics,cloudphysics-47,Hyperbolic,0.154270,0.302966,0.165113 0.150442 0.147254
+cloudphysics,cloudphysics-49,Hyperbolic,0.704666,0.839369,0.725229 0.699304 0.689463
+cloudphysics,cloudphysics-51,Hyperbolic,0.639544,0.477087,0.674748 0.632139 0.611744
+cloudphysics,cloudphysics-57,Hyperbolic,0.366641,0.627369,0.463244 0.330361 0.306317
+cloudphysics,cloudphysics-60,Hyperbolic,0.879206,0.829461,0.898250 0.873430 0.865938
+cloudphysics,cloudphysics-68,Hyperbolic,0.704557,0.755945,0.786986 0.710837 0.615849
+cloudphysics,cloudphysics-69,Hyperbolic,0.758650,0.884374,0.830445 0.770021 0.675484
+cloudphysics,cloudphysics-71,Hyperbolic,0.577188,0.740944,0.605776 0.572028 0.553760
+cloudphysics,cloudphysics-72,Hyperbolic,0.390140,0.614052,0.458601 0.381635 0.330182
+cloudphysics,cloudphysics-82,Hyperbolic,0.466976,0.718891,0.561154 0.430566 0.409208
+cloudphysics,cloudphysics-84,Hyperbolic,0.518712,0.601402,0.637762 0.480801 0.437571
+cloudphysics,cloudphysics-86,Hyperbolic,0.966969,0.985116,0.969427 0.966533 0.964948
+cloudphysics,cloudphysics-89,Hyperbolic,0.447371,0.567881,0.475159 0.438581 0.428372
+cloudphysics,cloudphysics-92,Hyperbolic,0.848764,0.964179,0.854618 0.846221 0.845454
+cloudphysics,cloudphysics-97,Hyperbolic,0.756439,0.933719,0.793001 0.752177 0.724140
+cloudphysics,cloudphysics-98,Hyperbolic,0.752667,0.930805,0.789340 0.748647 0.720015
+cloudphysics,cloudphysics-99,Hyperbolic,0.622788,0.925126,0.641251 0.614714 0.612398
+cloudphysics,cloudphysics-100,Hyperbolic,0.756227,0.935586,0.792457 0.752203 0.724022
+cloudphysics,cloudphysics-105,Hyperbolic,0.785772,0.944970,0.808750 0.778678 0.769887
+metacdn,metacdn-reag,Hyperbolic,0.480582,0.183178,0.504351 0.476700 0.460696
+metacdn,metacdn-rnha,Hyperbolic,0.715196,0.265082,0.738029 0.709736 0.697822
+metacdn,metacdn-rprn,Hyperbolic,0.632221,0.285060,0.655385 0.626898 0.614379
+tencentphoto,tencentphoto-01,Hyperbolic,0.897512,0.891077,0.952319 0.889841 0.850375
+tencentphoto,tencentphoto-02,Hyperbolic,0.895044,0.883304,0.951663 0.887069 0.846401
+twitter,twitter-04,Hyperbolic-size,0.378955,0.360461,0.546875 0.332119 0.257870
+twitter,twitter-05,Hyperbolic-size,0.595294,0.598053,0.676374 0.575256 0.534253
+twitter,twitter-09,Hyperbolic-size,0.336429,0.349843,0.599838 0.255426 0.154023
+twitter,twitter-14,Hyperbolic-size,0.296782,0.297777,0.423925 0.261166 0.205253
+twitter,twitter-16,Hyperbolic-size,0.374191,0.374670,0.533302 0.335544 0.253726
+twitter,twitter-17,Hyperbolic-size,0.248834,0.232877,0.402547 0.203489 0.140465
+twitter,twitter-46,Hyperbolic-size,0.390104,0.555056,0.419791 0.382820 0.367700
+twitter,twitter-52,Hyperbolic-size,0.310465,0.295301,0.398114 0.288182 0.245098
+twitter,twitter-53,Hyperbolic-size,0.245940,0.408328,0.397716 0.198580 0.141525
+twitter,twitter-54,Hyperbolic-size,0.732873,0.721132,0.892340 0.703981 0.602297
+cloudphysics,cloudphysics-03,Hyperbolic-size,0.695210,0.921200,0.714389 0.697067 0.674175
+cloudphysics,cloudphysics-07,Hyperbolic-size,0.840202,0.899838,0.868246 0.843250 0.809111
+cloudphysics,cloudphysics-27,Hyperbolic-size,0.892790,0.914599,0.922735 0.884646 0.870989
+cloudphysics,cloudphysics-31,Hyperbolic-size,0.841425,0.994799,0.849623 0.840148 0.834505
+cloudphysics,cloudphysics-32,Hyperbolic-size,0.665596,0.554561,0.682363 0.662366 0.652058
+cloudphysics,cloudphysics-33,Hyperbolic-size,0.204140,0.394691,0.214303 0.200852 0.197266
+cloudphysics,cloudphysics-34,Hyperbolic-size,0.909622,0.981488,0.945485 0.907729 0.875654
+cloudphysics,cloudphysics-36,Hyperbolic-size,0.190683,0.385865,0.197863 0.188646 0.185542
+cloudphysics,cloudphysics-37,Hyperbolic-size,0.805616,0.838903,0.843633 0.796837 0.776378
+cloudphysics,cloudphysics-43,Hyperbolic-size,0.741907,0.913859,0.770970 0.744514 0.710236
+cloudphysics,cloudphysics-45,Hyperbolic-size,0.167864,0.327265,0.178112 0.164113 0.161368
+cloudphysics,cloudphysics-47,Hyperbolic-size,0.152328,0.360129,0.160028 0.149600 0.147357
+cloudphysics,cloudphysics-49,Hyperbolic-size,0.682779,0.845535,0.709204 0.682260 0.656874
+cloudphysics,cloudphysics-51,Hyperbolic-size,0.619463,0.479210,0.659842 0.608338 0.590211
+cloudphysics,cloudphysics-57,Hyperbolic-size,0.326478,0.614550,0.396900 0.309407 0.273127
+cloudphysics,cloudphysics-60,Hyperbolic-size,0.869141,0.849668,0.884836 0.866053 0.856534
+cloudphysics,cloudphysics-68,Hyperbolic-size,0.657283,0.745673,0.779363 0.661276 0.531209
+cloudphysics,cloudphysics-69,Hyperbolic-size,0.722858,0.888514,0.810260 0.718325 0.639990
+cloudphysics,cloudphysics-71,Hyperbolic-size,0.557465,0.740047,0.592331 0.555777 0.524287
+cloudphysics,cloudphysics-72,Hyperbolic-size,0.365263,0.625418,0.442006 0.348945 0.304838
+cloudphysics,cloudphysics-82,Hyperbolic-size,0.430341,0.721649,0.518001 0.402491 0.370532
+cloudphysics,cloudphysics-84,Hyperbolic-size,0.489591,0.660541,0.585424 0.467793 0.415555
+cloudphysics,cloudphysics-86,Hyperbolic-size,0.963867,0.984340,0.967645 0.963726 0.960231
+cloudphysics,cloudphysics-89,Hyperbolic-size,0.435278,0.571120,0.465205 0.427548 0.413080
+cloudphysics,cloudphysics-92,Hyperbolic-size,0.845673,0.964027,0.851521 0.844146 0.841351
+cloudphysics,cloudphysics-97,Hyperbolic-size,0.724370,0.928904,0.764746 0.710587 0.697776
+cloudphysics,cloudphysics-98,Hyperbolic-size,0.720327,0.926411,0.761192 0.706498 0.693291
+cloudphysics,cloudphysics-99,Hyperbolic-size,0.607766,0.924339,0.625190 0.606323 0.591784
+cloudphysics,cloudphysics-100,Hyperbolic-size,0.723522,0.930764,0.764649 0.709518 0.696398
+cloudphysics,cloudphysics-105,Hyperbolic-size,0.760407,0.944489,0.801777 0.764080 0.715363
+metacdn,metacdn-reag,Hyperbolic-size,0.437575,0.191611,0.474544 0.428726 0.409456
+metacdn,metacdn-rnha,Hyperbolic-size,0.680759,0.276023,0.717790 0.672212 0.652273
+metacdn,metacdn-rprn,Hyperbolic-size,0.603102,0.291904,0.639884 0.595439 0.573982
+tencentphoto,tencentphoto-01,Hyperbolic-size,0.869102,0.904086,0.930365 0.859414 0.817529
+tencentphoto,tencentphoto-02,Hyperbolic-size,0.866091,0.896286,0.930169 0.855229 0.812874
+twitter,twitter-04,Size-adjusted LRU,0.378739,0.354903,0.545891 0.333075 0.257249
+twitter,twitter-05,Size-adjusted LRU,0.595433,0.598758,0.674077 0.575947 0.536276
+twitter,twitter-09,Size-adjusted LRU,0.340967,0.349812,0.610567 0.256392 0.155942
+twitter,twitter-14,Size-adjusted LRU,0.299842,0.299234,0.428592 0.263184 0.207749
+twitter,twitter-16,Size-adjusted LRU,0.368526,0.368870,0.530297 0.324419 0.250864
+twitter,twitter-17,Size-adjusted LRU,0.256516,0.239337,0.414175 0.210073 0.145300
+twitter,twitter-46,Size-adjusted LRU,0.387792,0.547551,0.417123 0.380800 0.365452
+twitter,twitter-52,Size-adjusted LRU,0.312895,0.297134,0.401848 0.289930 0.246907
+twitter,twitter-53,Size-adjusted LRU,0.246187,0.403459,0.399412 0.198183 0.140967
+twitter,twitter-54,Size-adjusted LRU,0.740272,0.728318,0.895538 0.713491 0.611788
+cloudphysics,cloudphysics-03,Size-adjusted LRU,0.693473,0.920569,0.713333 0.695863 0.671224
+cloudphysics,cloudphysics-07,Size-adjusted LRU,0.846516,0.903765,0.868359 0.846479 0.824710
+cloudphysics,cloudphysics-27,Size-adjusted LRU,0.895541,0.916260,0.923944 0.886970 0.875710
+cloudphysics,cloudphysics-31,Size-adjusted LRU,0.843316,0.994882,0.850785 0.842782 0.836382
+cloudphysics,cloudphysics-32,Size-adjusted LRU,0.664743,0.554457,0.680139 0.661902 0.652186
+cloudphysics,cloudphysics-33,Size-adjusted LRU,0.202733,0.392579,0.214819 0.199628 0.193751
+cloudphysics,cloudphysics-34,Size-adjusted LRU,0.911135,0.981583,0.945987 0.910206 0.877212
+cloudphysics,cloudphysics-36,Size-adjusted LRU,0.188664,0.383582,0.196833 0.187547 0.181614
+cloudphysics,cloudphysics-37,Size-adjusted LRU,0.808655,0.841402,0.842615 0.799638 0.783711
+cloudphysics,cloudphysics-43,Size-adjusted LRU,0.741680,0.912685,0.771888 0.744142 0.709009
+cloudphysics,cloudphysics-45,Size-adjusted LRU,0.167469,0.317236,0.178196 0.163349 0.160861
+cloudphysics,cloudphysics-47,Size-adjusted LRU,0.151839,0.351948,0.159810 0.149095 0.146611
+cloudphysics,cloudphysics-49,Size-adjusted LRU,0.685605,0.845045,0.712048 0.684761 0.660006
+cloudphysics,cloudphysics-51,Size-adjusted LRU,0.621570,0.481480,0.661147 0.610137 0.593426
+cloudphysics,cloudphysics-57,Size-adjusted LRU,0.324385,0.611524,0.389567 0.308395 0.275192
+cloudphysics,cloudphysics-60,Size-adjusted LRU,0.871326,0.850100,0.886157 0.868089 0.859732
+cloudphysics,cloudphysics-68,Size-adjusted LRU,0.658408,0.747776,0.786198 0.662943 0.526084
+cloudphysics,cloudphysics-69,Size-adjusted LRU,0.725457,0.887695,0.813987 0.720187 0.642196
+cloudphysics,cloudphysics-71,Size-adjusted LRU,0.562092,0.742743,0.598011 0.560448 0.527816
+cloudphysics,cloudphysics-72,Size-adjusted LRU,0.364873,0.622711,0.441562 0.346174 0.306884
+cloudphysics,cloudphysics-82,Size-adjusted LRU,0.435605,0.722883,0.523465 0.406534 0.376816
+cloudphysics,cloudphysics-84,Size-adjusted LRU,0.484669,0.648202,0.581663 0.461439 0.410904
+cloudphysics,cloudphysics-86,Size-adjusted LRU,0.964977,0.984631,0.968080 0.964982 0.961869
+cloudphysics,cloudphysics-89,Size-adjusted LRU,0.435023,0.571105,0.463770 0.427265 0.414033
+cloudphysics,cloudphysics-92,Size-adjusted LRU,0.846293,0.964184,0.852759 0.844457 0.841664
+cloudphysics,cloudphysics-97,Size-adjusted LRU,0.726579,0.929323,0.765093 0.714708 0.699937
+cloudphysics,cloudphysics-98,Size-adjusted LRU,0.722452,0.926790,0.761475 0.710461 0.695420
+cloudphysics,cloudphysics-99,Size-adjusted LRU,0.610953,0.924866,0.626347 0.610652 0.595859
+cloudphysics,cloudphysics-100,Size-adjusted LRU,0.725805,0.931173,0.764802 0.713907 0.698707
+cloudphysics,cloudphysics-105,Size-adjusted LRU,0.764159,0.945011,0.802189 0.766380 0.723909
+metacdn,metacdn-reag,Size-adjusted LRU,0.438630,0.191481,0.475188 0.429748 0.410953
+metacdn,metacdn-rnha,Size-adjusted LRU,0.681369,0.275705,0.717702 0.673199 0.653208
+metacdn,metacdn-rprn,Size-adjusted LRU,0.604073,0.291746,0.640178 0.596672 0.575370
+tencentphoto,tencentphoto-01,Size-adjusted LRU,0.874418,0.906982,0.935720 0.864718 0.822815
+tencentphoto,tencentphoto-02,Size-adjusted LRU,0.871557,0.899544,0.935620 0.860849 0.818201
+twitter,twitter-04,LRU-SP,0.345955,0.314754,0.494601 0.306462 0.236802
+twitter,twitter-05,LRU-SP,0.583581,0.586822,0.666921 0.561882 0.521940
+twitter,twitter-09,LRU-SP,0.300584,0.295205,0.536520 0.227978 0.137254
+twitter,twitter-14,LRU-SP,0.267537,0.259530,0.383671 0.231934 0.187005
+twitter,twitter-16,LRU-SP,0.340664,0.337305,0.509579 0.287534 0.224879
+twitter,twitter-17,LRU-SP,0.225754,0.205151,0.363472 0.185348 0.128443
+twitter,twitter-46,LRU-SP,0.379149,0.524077,0.404898 0.373271 0.359280
+twitter,twitter-52,LRU-SP,0.288526,0.267111,0.370664 0.267474 0.227439
+twitter,twitter-53,LRU-SP,0.230426,0.387860,0.379190 0.180516 0.131573
+twitter,twitter-54,LRU-SP,0.678368,0.661052,0.834431 0.649660 0.551014
+cloudphysics,cloudphysics-03,LRU-SP,0.692631,0.920191,0.712522 0.695842 0.669529
+cloudphysics,cloudphysics-07,LRU-SP,0.834508,0.896285,0.868232 0.838740 0.796550
+cloudphysics,cloudphysics-27,LRU-SP,0.887344,0.910621,0.920292 0.880834 0.860906
+cloudphysics,cloudphysics-31,LRU-SP,0.839699,0.994694,0.847300 0.838685 0.833111
+cloudphysics,cloudphysics-32,LRU-SP,0.662927,0.552904,0.681117 0.659244 0.648420
+cloudphysics,cloudphysics-33,LRU-SP,0.201196,0.386526,0.209446 0.198346 0.195797
+cloudphysics,cloudphysics-34,LRU-SP,0.903243,0.980440,0.941021 0.903511 0.865198
+cloudphysics,cloudphysics-36,LRU-SP,0.188486,0.377468,0.194162 0.186970 0.184325
+cloudphysics,cloudphysics-37,LRU-SP,0.802750,0.836546,0.844580 0.794700 0.768971
+cloudphysics,cloudphysics-43,LRU-SP,0.732948,0.906618,0.768050 0.735766 0.695027
+cloudphysics,cloudphysics-45,LRU-SP,0.165072,0.286766,0.174611 0.161367 0.159239
+cloudphysics,cloudphysics-47,LRU-SP,0.149843,0.324846,0.156546 0.147269 0.145714
+cloudphysics,cloudphysics-49,LRU-SP,0.679279,0.841932,0.705770 0.679650 0.652416
+cloudphysics,cloudphysics-51,LRU-SP,0.613931,0.473004,0.654414 0.603299 0.584080
+cloudphysics,cloudphysics-57,LRU-SP,0.307042,0.603211,0.357403 0.300444 0.263279
+cloudphysics,cloudphysics-60,LRU-SP,0.866968,0.845873,0.882474 0.864108 0.854320
+cloudphysics,cloudphysics-68,LRU-SP,0.610990,0.713689,0.758217 0.614428 0.460325
+cloudphysics,cloudphysics-69,LRU-SP,0.701916,0.873830,0.802607 0.695160 0.607982
+cloudphysics,cloudphysics-71,LRU-SP,0.550174,0.735129,0.588446 0.547481 0.514594
+cloudphysics,cloudphysics-72,LRU-SP,0.357622,0.619498,0.435224 0.341365 0.296277
+cloudphysics,cloudphysics-82,LRU-SP,0.415193,0.712498,0.504254 0.388163 0.353161
+cloudphysics,cloudphysics-84,LRU-SP,0.470892,0.617859,0.560039 0.449228 0.403409
+cloudphysics,cloudphysics-86,LRU-SP,0.963354,0.984182,0.967386 0.963171 0.959505
+cloudphysics,cloudphysics-89,LRU-SP,0.432073,0.568060,0.462041 0.424371 0.409806
+cloudphysics,cloudphysics-92,LRU-SP,0.844574,0.963864,0.851212 0.843587 0.838923
+cloudphysics,cloudphysics-97,LRU-SP,0.712659,0.926324,0.739708 0.705371 0.692897
+cloudphysics,cloudphysics-98,LRU-SP,0.708606,0.923616,0.736616 0.701133 0.688068
+cloudphysics,cloudphysics-99,LRU-SP,0.603046,0.923566,0.624954 0.600856 0.583328
+cloudphysics,cloudphysics-100,LRU-SP,0.712345,0.928133,0.741497 0.703814 0.691725
+cloudphysics,cloudphysics-105,LRU-SP,0.747526,0.942175,0.800711 0.755378 0.686488
+metacdn,metacdn-reag,LRU-SP,0.430877,0.190867,0.465645 0.422168 0.404817
+metacdn,metacdn-rnha,LRU-SP,0.675802,0.274983,0.711080 0.667778 0.648547
+metacdn,metacdn-rprn,LRU-SP,0.596915,0.291109,0.634264 0.589313 0.567169
+tencentphoto,tencentphoto-01,LRU-SP,0.855359,0.891535,0.915534 0.845497 0.805046
+tencentphoto,tencentphoto-02,LRU-SP,0.851912,0.883468,0.913941 0.841109 0.800685
+twitter,twitter-04,Frequency per byte,0.364753,0.360218,0.505068 0.329772 0.259419
+twitter,twitter-05,Frequency per byte,0.616431,0.622667,0.709778 0.594147 0.545369
+twitter,twitter-09,Frequency per byte,0.304756,0.333838,0.539071 0.234718 0.140480
+twitter,twitter-14,Frequency per byte,0.282434,0.287603,0.401545 0.248049 0.197707
+twitter,twitter-16,Frequency per byte,0.411912,0.415856,0.582099 0.371147 0.282488
+twitter,twitter-17,Frequency per byte,0.238269,0.226250,0.381732 0.196645 0.136430
+twitter,twitter-46,Frequency per byte,0.393131,0.554349,0.425229 0.384046 0.370118
+twitter,twitter-52,Frequency per byte,0.290903,0.292266,0.375339 0.268424 0.228947
+twitter,twitter-53,Frequency per byte,0.243031,0.406570,0.386749 0.198860 0.143485
+twitter,twitter-54,Frequency per byte,0.707324,0.702257,0.863141 0.678468 0.580362
+cloudphysics,cloudphysics-03,Frequency per byte,0.694481,0.921727,0.715965 0.694785 0.672694
+cloudphysics,cloudphysics-07,Frequency per byte,0.835716,0.898403,0.909735 0.826490 0.770923
+cloudphysics,cloudphysics-27,Frequency per byte,0.886199,0.913706,0.928319 0.875743 0.854536
+cloudphysics,cloudphysics-31,Frequency per byte,0.838068,0.994782,0.848443 0.837544 0.828218
+cloudphysics,cloudphysics-32,Frequency per byte,0.669726,0.559615,0.694831 0.664682 0.649666
+cloudphysics,cloudphysics-33,Frequency per byte,0.207088,0.395886,0.220043 0.202367 0.198855
+cloudphysics,cloudphysics-34,Frequency per byte,0.896698,0.980519,0.946703 0.900427 0.842964
+cloudphysics,cloudphysics-36,Frequency per byte,0.193308,0.386779,0.203310 0.189581 0.187034
+cloudphysics,cloudphysics-37,Frequency per byte,0.824525,0.855087,0.896633 0.813176 0.763765
+cloudphysics,cloudphysics-43,Frequency per byte,0.721324,0.912243,0.769653 0.721181 0.673138
+cloudphysics,cloudphysics-45,Frequency per byte,0.166921,0.330948,0.176390 0.164353 0.160020
+cloudphysics,cloudphysics-47,Frequency per byte,0.150978,0.361911,0.158359 0.149524 0.145049
+cloudphysics,cloudphysics-49,Frequency per byte,0.661360,0.845295,0.704868 0.661091 0.618123
+cloudphysics,cloudphysics-51,Frequency per byte,0.593823,0.475346,0.657682 0.580591 0.543196
+cloudphysics,cloudphysics-57,Frequency per byte,0.304131,0.607792,0.358899 0.298481 0.255012
+cloudphysics,cloudphysics-60,Frequency per byte,0.853356,0.848477,0.887892 0.853095 0.819080
+cloudphysics,cloudphysics-68,Frequency per byte,0.605815,0.722079,0.755801 0.600480 0.461165
+cloudphysics,cloudphysics-69,Frequency per byte,0.688113,0.877228,0.784821 0.675428 0.604089
+cloudphysics,cloudphysics-71,Frequency per byte,0.530725,0.730412,0.585421 0.529742 0.477012
+cloudphysics,cloudphysics-72,Frequency per byte,0.367186,0.632821,0.445960 0.355856 0.299741
+cloudphysics,cloudphysics-82,Frequency per byte,0.399811,0.718441,0.502068 0.377041 0.320324
+cloudphysics,cloudphysics-84,Frequency per byte,0.484338,0.667146,0.573242 0.471200 0.408573
+cloudphysics,cloudphysics-86,Frequency per byte,0.959671,0.983522,0.965436 0.958131 0.955446
+cloudphysics,cloudphysics-89,Frequency per byte,0.430437,0.571580,0.462148 0.425559 0.403605
+cloudphysics,cloudphysics-92,Frequency per byte,0.811870,0.963408,0.848214 0.814115 0.773280
+cloudphysics,cloudphysics-97,Frequency per byte,0.707411,0.925909,0.732073 0.703065 0.687095
+cloudphysics,cloudphysics-98,Frequency per byte,0.703432,0.923521,0.728947 0.699343 0.682007
+cloudphysics,cloudphysics-99,Frequency per byte,0.561520,0.920836,0.618639 0.557426 0.508496
+cloudphysics,cloudphysics-100,Frequency per byte,0.706097,0.927667,0.731885 0.701165 0.685239
+cloudphysics,cloudphysics-105,Frequency per byte,0.706469,0.938712,0.799158 0.688473 0.631776
+metacdn,metacdn-reag,Frequency per byte,0.442949,0.191817,0.478755 0.434496 0.415597
+metacdn,metacdn-rnha,Frequency per byte,0.688092,0.275836,0.723316 0.680081 0.660880
+metacdn,metacdn-rprn,Frequency per byte,0.610945,0.292024,0.646889 0.604423 0.581522
+tencentphoto,tencentphoto-01,Frequency per byte,0.852514,0.898448,0.905064 0.844092 0.808387
+tencentphoto,tencentphoto-02,Frequency per byte,0.849754,0.890980,0.904201 0.840359 0.804703
+twitter,twitter-04,"LRU-2, no history",0.410577,0.273650,0.582323 0.367998 0.281410
+twitter,twitter-05,"LRU-2, no history",0.642454,0.588374,0.732084 0.622683 0.572595
+twitter,twitter-09,"LRU-2, no history",0.326120,0.295004,0.565664 0.255630 0.157067
+twitter,twitter-14,"LRU-2, no history",0.295510,0.268288,0.418568 0.259453 0.208508
+twitter,twitter-16,"LRU-2, no history",0.365057,0.358020,0.539648 0.316652 0.238872
+twitter,twitter-17,"LRU-2, no history",0.233256,0.198893,0.369331 0.193968 0.136468
+twitter,twitter-46,"LRU-2, no history",0.400694,0.479595,0.438447 0.390079 0.373556
+twitter,twitter-52,"LRU-2, no history",0.348919,0.276835,0.445459 0.324511 0.276787
+twitter,twitter-53,"LRU-2, no history",0.321853,0.377272,0.506360 0.260902 0.198298
+twitter,twitter-54,"LRU-2, no history",0.654769,0.625041,0.803737 0.626981 0.533589
+cloudphysics,cloudphysics-03,"LRU-2, no history",0.701508,0.922702,0.714395 0.706132 0.683996
+cloudphysics,cloudphysics-07,"LRU-2, no history",0.835204,0.894844,0.922916 0.818281 0.764416
+cloudphysics,cloudphysics-27,"LRU-2, no history",0.891434,0.907715,0.939174 0.880309 0.854819
+cloudphysics,cloudphysics-31,"LRU-2, no history",0.843458,0.994364,0.851754 0.842165 0.836456
+cloudphysics,cloudphysics-32,"LRU-2, no history",0.690288,0.560144,0.715573 0.685645 0.669647
+cloudphysics,cloudphysics-33,"LRU-2, no history",0.207288,0.377685,0.220922 0.201793 0.199150
+cloudphysics,cloudphysics-34,"LRU-2, no history",0.919108,0.974238,0.960026 0.920065 0.877232
+cloudphysics,cloudphysics-36,"LRU-2, no history",0.193162,0.366406,0.202678 0.189497 0.187313
+cloudphysics,cloudphysics-37,"LRU-2, no history",0.827184,0.856351,0.908717 0.811723 0.761113
+cloudphysics,cloudphysics-43,"LRU-2, no history",0.738656,0.886046,0.769508 0.738785 0.707676
+cloudphysics,cloudphysics-45,"LRU-2, no history",0.167048,0.238048,0.179121 0.162145 0.159879
+cloudphysics,cloudphysics-47,"LRU-2, no history",0.151609,0.273864,0.160492 0.148030 0.146305
+cloudphysics,cloudphysics-49,"LRU-2, no history",0.700904,0.836369,0.722365 0.697908 0.682440
+cloudphysics,cloudphysics-51,"LRU-2, no history",0.635948,0.476172,0.671664 0.633251 0.602928
+cloudphysics,cloudphysics-57,"LRU-2, no history",0.334053,0.610005,0.409481 0.315579 0.277098
+cloudphysics,cloudphysics-60,"LRU-2, no history",0.875319,0.820126,0.894975 0.871000 0.859984
+cloudphysics,cloudphysics-68,"LRU-2, no history",0.652659,0.707158,0.755476 0.675529 0.526971
+cloudphysics,cloudphysics-69,"LRU-2, no history",0.724487,0.855943,0.811813 0.730053 0.631595
+cloudphysics,cloudphysics-71,"LRU-2, no history",0.556801,0.721328,0.592240 0.551842 0.526320
+cloudphysics,cloudphysics-72,"LRU-2, no history",0.386171,0.621749,0.444776 0.378973 0.334763
+cloudphysics,cloudphysics-82,"LRU-2, no history",0.436013,0.698557,0.528960 0.407714 0.371366
+cloudphysics,cloudphysics-84,"LRU-2, no history",0.500799,0.580761,0.593797 0.471354 0.437246
+cloudphysics,cloudphysics-86,"LRU-2, no history",0.961178,0.983082,0.966144 0.959422 0.957968
+cloudphysics,cloudphysics-89,"LRU-2, no history",0.441643,0.564577,0.471881 0.435718 0.417329
+cloudphysics,cloudphysics-92,"LRU-2, no history",0.839305,0.960490,0.856516 0.836226 0.825173
+cloudphysics,cloudphysics-97,"LRU-2, no history",0.732928,0.927194,0.776769 0.715775 0.706239
+cloudphysics,cloudphysics-98,"LRU-2, no history",0.729529,0.924214,0.774247 0.712240 0.702099
+cloudphysics,cloudphysics-99,"LRU-2, no history",0.601627,0.916338,0.630041 0.596258 0.578583
+cloudphysics,cloudphysics-100,"LRU-2, no history",0.731753,0.928860,0.776840 0.713984 0.704435
+cloudphysics,cloudphysics-105,"LRU-2, no history",0.745165,0.938114,0.816189 0.730121 0.689185
+metacdn,metacdn-reag,"LRU-2, no history",0.483945,0.187849,0.507360 0.479913 0.464561
+metacdn,metacdn-rnha,"LRU-2, no history",0.729410,0.280998,0.751308 0.724536 0.712387
+metacdn,metacdn-rprn,"LRU-2, no history",0.646374,0.297197,0.671002 0.640994 0.627124
+tencentphoto,tencentphoto-01,"LRU-2, no history",0.873232,0.861635,0.915307 0.866188 0.838200
+tencentphoto,tencentphoto-02,"LRU-2, no history",0.871678,0.854472,0.915650 0.864127 0.835256
+twitter,twitter-04,"(oracle) farthest reuse, 8 samples",0.327727,0.210878,0.483242 0.283963 0.215976
+twitter,twitter-05,"(oracle) farthest reuse, 8 samples",0.514497,0.456978,0.581830 0.496867 0.464795
+twitter,twitter-09,"(oracle) farthest reuse, 8 samples",0.227155,0.201665,0.417416 0.164954 0.099094
+twitter,twitter-14,"(oracle) farthest reuse, 8 samples",0.226605,0.200788,0.325353 0.197355 0.157107
+twitter,twitter-16,"(oracle) farthest reuse, 8 samples",0.256792,0.240685,0.376840 0.221450 0.172087
+twitter,twitter-17,"(oracle) farthest reuse, 8 samples",0.180734,0.152313,0.294845 0.146287 0.101071
+twitter,twitter-46,"(oracle) farthest reuse, 8 samples",0.362290,0.391522,0.389471 0.356074 0.341324
+twitter,twitter-52,"(oracle) farthest reuse, 8 samples",0.256630,0.203948,0.334116 0.236985 0.198790
+twitter,twitter-53,"(oracle) farthest reuse, 8 samples",0.216076,0.249014,0.344115 0.175165 0.128947
+twitter,twitter-54,"(oracle) farthest reuse, 8 samples",0.555260,0.521936,0.710700 0.523101 0.431980
+cloudphysics,cloudphysics-03,"(oracle) farthest reuse, 8 samples",0.610099,0.871418,0.658710 0.597388 0.574199
+cloudphysics,cloudphysics-07,"(oracle) farthest reuse, 8 samples",0.745637,0.822199,0.816174 0.735460 0.685278
+cloudphysics,cloudphysics-27,"(oracle) farthest reuse, 8 samples",0.843139,0.861549,0.881250 0.836283 0.811884
+cloudphysics,cloudphysics-31,"(oracle) farthest reuse, 8 samples",0.828749,0.982573,0.840535 0.829389 0.816322
+cloudphysics,cloudphysics-32,"(oracle) farthest reuse, 8 samples",0.640335,0.519474,0.658252 0.637864 0.624889
+cloudphysics,cloudphysics-33,"(oracle) farthest reuse, 8 samples",0.188097,0.332026,0.199932 0.186373 0.177987
+cloudphysics,cloudphysics-34,"(oracle) farthest reuse, 8 samples",0.829134,0.939998,0.910431 0.825697 0.751273
+cloudphysics,cloudphysics-36,"(oracle) farthest reuse, 8 samples",0.175342,0.321188,0.186783 0.173892 0.165352
+cloudphysics,cloudphysics-37,"(oracle) farthest reuse, 8 samples",0.724418,0.763283,0.782151 0.717007 0.674095
+cloudphysics,cloudphysics-43,"(oracle) farthest reuse, 8 samples",0.671855,0.802737,0.730392 0.667062 0.618112
+cloudphysics,cloudphysics-45,"(oracle) farthest reuse, 8 samples",0.152939,0.197399,0.171898 0.152315 0.134606
+cloudphysics,cloudphysics-47,"(oracle) farthest reuse, 8 samples",0.138670,0.234386,0.153555 0.139687 0.122767
+cloudphysics,cloudphysics-49,"(oracle) farthest reuse, 8 samples",0.645099,0.779288,0.686707 0.639947 0.608643
+cloudphysics,cloudphysics-51,"(oracle) farthest reuse, 8 samples",0.579398,0.444968,0.614139 0.571209 0.552846
+cloudphysics,cloudphysics-57,"(oracle) farthest reuse, 8 samples",0.272728,0.539396,0.325577 0.263517 0.229092
+cloudphysics,cloudphysics-60,"(oracle) farthest reuse, 8 samples",0.839177,0.744646,0.876116 0.835706 0.805709
+cloudphysics,cloudphysics-68,"(oracle) farthest reuse, 8 samples",0.528956,0.587890,0.692356 0.507124 0.387389
+cloudphysics,cloudphysics-69,"(oracle) farthest reuse, 8 samples",0.634023,0.744914,0.751832 0.610648 0.539589
+cloudphysics,cloudphysics-71,"(oracle) farthest reuse, 8 samples",0.505305,0.667035,0.564898 0.504048 0.446968
+cloudphysics,cloudphysics-72,"(oracle) farthest reuse, 8 samples",0.325344,0.512437,0.393721 0.308772 0.273538
+cloudphysics,cloudphysics-82,"(oracle) farthest reuse, 8 samples",0.402771,0.639507,0.475889 0.380466 0.351957
+cloudphysics,cloudphysics-84,"(oracle) farthest reuse, 8 samples",0.432415,0.472361,0.532690 0.406235 0.358320
+cloudphysics,cloudphysics-86,"(oracle) farthest reuse, 8 samples",0.946032,0.963953,0.954701 0.944910 0.938486
+cloudphysics,cloudphysics-89,"(oracle) farthest reuse, 8 samples",0.399193,0.525067,0.435790 0.397109 0.364682
+cloudphysics,cloudphysics-92,"(oracle) farthest reuse, 8 samples",0.831109,0.951017,0.843734 0.830126 0.819465
+cloudphysics,cloudphysics-97,"(oracle) farthest reuse, 8 samples",0.677914,0.869416,0.712659 0.673051 0.648031
+cloudphysics,cloudphysics-98,"(oracle) farthest reuse, 8 samples",0.672454,0.864917,0.708571 0.667563 0.641229
+cloudphysics,cloudphysics-99,"(oracle) farthest reuse, 8 samples",0.583261,0.894846,0.612157 0.578775 0.558851
+cloudphysics,cloudphysics-100,"(oracle) farthest reuse, 8 samples",0.676540,0.870835,0.711876 0.671660 0.646084
+cloudphysics,cloudphysics-105,"(oracle) farthest reuse, 8 samples",0.709634,0.877033,0.770707 0.700415 0.657779
+metacdn,metacdn-reag,"(oracle) farthest reuse, 8 samples",0.415155,0.162565,0.447041 0.406513 0.391909
+metacdn,metacdn-rnha,"(oracle) farthest reuse, 8 samples",0.652361,0.228153,0.686566 0.644592 0.625925
+metacdn,metacdn-rprn,"(oracle) farthest reuse, 8 samples",0.563362,0.252137,0.597922 0.556146 0.536016
+tencentphoto,tencentphoto-01,"(oracle) farthest reuse, 8 samples",0.779460,0.765934,0.852381 0.764782 0.721218
+tencentphoto,tencentphoto-02,"(oracle) farthest reuse, 8 samples",0.776150,0.758057,0.849708 0.761334 0.717410
+twitter,twitter-04,"(oracle) reuse distance x size, 8 samples",0.288637,0.264353,0.423047 0.251824 0.191040
+twitter,twitter-05,"(oracle) reuse distance x size, 8 samples",0.501731,0.492954,0.566735 0.484418 0.454041
+twitter,twitter-09,"(oracle) reuse distance x size, 8 samples",0.221320,0.219786,0.405563 0.161217 0.097181
+twitter,twitter-14,"(oracle) reuse distance x size, 8 samples",0.220379,0.213474,0.317615 0.191567 0.151955
+twitter,twitter-16,"(oracle) reuse distance x size, 8 samples",0.254105,0.245502,0.375320 0.218281 0.168714
+twitter,twitter-17,"(oracle) reuse distance x size, 8 samples",0.177734,0.162135,0.291182 0.143286 0.098733
+twitter,twitter-46,"(oracle) reuse distance x size, 8 samples",0.349965,0.443704,0.376690 0.343425 0.329781
+twitter,twitter-52,"(oracle) reuse distance x size, 8 samples",0.242686,0.228271,0.316665 0.223489 0.187904
+twitter,twitter-53,"(oracle) reuse distance x size, 8 samples",0.201722,0.344109,0.325867 0.161984 0.117316
+twitter,twitter-54,"(oracle) reuse distance x size, 8 samples",0.555464,0.535110,0.712040 0.523176 0.431177
+cloudphysics,cloudphysics-03,"(oracle) reuse distance x size, 8 samples",0.600442,0.876915,0.649919 0.589232 0.562175
+cloudphysics,cloudphysics-07,"(oracle) reuse distance x size, 8 samples",0.733387,0.830426,0.812113 0.721749 0.666300
+cloudphysics,cloudphysics-27,"(oracle) reuse distance x size, 8 samples",0.837792,0.868838,0.878030 0.832589 0.802758
+cloudphysics,cloudphysics-31,"(oracle) reuse distance x size, 8 samples",0.819624,0.991983,0.840025 0.819621 0.799226
+cloudphysics,cloudphysics-32,"(oracle) reuse distance x size, 8 samples",0.634435,0.524571,0.653809 0.632619 0.616877
+cloudphysics,cloudphysics-33,"(oracle) reuse distance x size, 8 samples",0.181795,0.351817,0.195458 0.179796 0.170132
+cloudphysics,cloudphysics-34,"(oracle) reuse distance x size, 8 samples",0.799506,0.954838,0.894359 0.798407 0.705753
+cloudphysics,cloudphysics-36,"(oracle) reuse distance x size, 8 samples",0.169317,0.342256,0.182715 0.167561 0.157676
+cloudphysics,cloudphysics-37,"(oracle) reuse distance x size, 8 samples",0.719414,0.766231,0.780218 0.711077 0.666946
+cloudphysics,cloudphysics-43,"(oracle) reuse distance x size, 8 samples",0.653695,0.835039,0.723868 0.644485 0.592732
+cloudphysics,cloudphysics-45,"(oracle) reuse distance x size, 8 samples",0.141002,0.240031,0.162578 0.139424 0.121005
+cloudphysics,cloudphysics-47,"(oracle) reuse distance x size, 8 samples",0.126671,0.279276,0.147243 0.124956 0.107815
+cloudphysics,cloudphysics-49,"(oracle) reuse distance x size, 8 samples",0.614208,0.814287,0.669753 0.605369 0.567501
+cloudphysics,cloudphysics-51,"(oracle) reuse distance x size, 8 samples",0.562130,0.455906,0.606888 0.557746 0.521756
+cloudphysics,cloudphysics-57,"(oracle) reuse distance x size, 8 samples",0.252761,0.563307,0.313795 0.240887 0.203601
+cloudphysics,cloudphysics-60,"(oracle) reuse distance x size, 8 samples",0.812361,0.798408,0.860660 0.808188 0.768235
+cloudphysics,cloudphysics-68,"(oracle) reuse distance x size, 8 samples",0.495182,0.622373,0.673168 0.468060 0.344318
+cloudphysics,cloudphysics-69,"(oracle) reuse distance x size, 8 samples",0.608410,0.777425,0.727555 0.584332 0.513342
+cloudphysics,cloudphysics-71,"(oracle) reuse distance x size, 8 samples",0.483255,0.690920,0.554972 0.482477 0.412315
+cloudphysics,cloudphysics-72,"(oracle) reuse distance x size, 8 samples",0.301228,0.550626,0.371960 0.285885 0.245837
+cloudphysics,cloudphysics-82,"(oracle) reuse distance x size, 8 samples",0.356074,0.678168,0.452153 0.336195 0.279875
+cloudphysics,cloudphysics-84,"(oracle) reuse distance x size, 8 samples",0.400534,0.528738,0.493270 0.379373 0.328959
+cloudphysics,cloudphysics-86,"(oracle) reuse distance x size, 8 samples",0.943300,0.959888,0.952227 0.942230 0.935443
+cloudphysics,cloudphysics-89,"(oracle) reuse distance x size, 8 samples",0.380483,0.547310,0.425369 0.378083 0.337997
+cloudphysics,cloudphysics-92,"(oracle) reuse distance x size, 8 samples",0.801220,0.959751,0.841526 0.803401 0.758734
+cloudphysics,cloudphysics-97,"(oracle) reuse distance x size, 8 samples",0.654935,0.898001,0.698525 0.651497 0.614783
+cloudphysics,cloudphysics-98,"(oracle) reuse distance x size, 8 samples",0.649338,0.893980,0.694463 0.645222 0.608328
+cloudphysics,cloudphysics-99,"(oracle) reuse distance x size, 8 samples",0.544838,0.912820,0.600657 0.543149 0.490708
+cloudphysics,cloudphysics-100,"(oracle) reuse distance x size, 8 samples",0.654135,0.899259,0.697791 0.650041 0.614571
+cloudphysics,cloudphysics-105,"(oracle) reuse distance x size, 8 samples",0.672866,0.911801,0.760668 0.659006 0.598923
+metacdn,metacdn-reag,"(oracle) reuse distance x size, 8 samples",0.403300,0.179946,0.436561 0.394881 0.378458
+metacdn,metacdn-rnha,"(oracle) reuse distance x size, 8 samples",0.635787,0.254053,0.673056 0.628014 0.606292
+metacdn,metacdn-rprn,"(oracle) reuse distance x size, 8 samples",0.550454,0.272361,0.590204 0.542169 0.518989
+tencentphoto,tencentphoto-01,"(oracle) reuse distance x size, 8 samples",0.759018,0.802201,0.834800 0.743325 0.698929
+tencentphoto,tencentphoto-02,"(oracle) reuse distance x size, 8 samples",0.755579,0.794676,0.831794 0.739632 0.695312

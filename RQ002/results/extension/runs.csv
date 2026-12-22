@@ -1,0 +1,62 @@
+method,run,attempts,attempt,development_omr,validation_omr,test_omr,test_omr_all_sources,rule
+gp,1,32,40,0.389208,0.548936,0.353995,0.565745,priority: clock + (hits + 1) * 885000 / (size + 47.4); renew: 0; start: 0; ghosts: 0
+gp,2,32,24,0.388567,0.548928,0.353035,0.567199,priority: clock + (hits + 1) * now / (size + 40); renew: -1; start: 0; ghosts: 0
+gp,3,32,32,0.389230,0.548769,0.353930,0.565723,priority: clock + (hits + 1) * 1000000 / (size + 40); renew: 0; start: 0; ghosts: 0
+gp,4,32,27,0.389228,0.548768,0.353926,0.565722,priority: clock + (hits + 1) * 104000 / (size + 40); renew: 0; start: 0; ghosts: 0
+gp,5,32,6,0.388686,0.549466,0.353264,0.566093,priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0
+gp,6,32,34,0.388686,0.549466,0.353264,0.566094,priority: clock + (hits + 1) * 1440000 / (size + 40); renew: -1; start: 0; ghosts: 0
+gp,7,32,12,0.388882,0.549088,0.354997,0.566497,"priority: clock + (hits + 1) * 1000000 / (size + max(past * (hits / prev), size / now < (hit > clock))); renew: -1; start: 0; ghosts: 0"
+gp,8,32,6,0.388686,0.549466,0.353264,0.566093,priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0
+gp,9,32,38,0.388537,0.549024,0.353273,0.566106,priority: clock + (hits + 1) * 1000000 / (size + 57.4) + (hits + 1) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0
+gp,10,32,19,0.391957,0.547295,0.353236,0.564727,"priority: clock + (hits + 1) * 1000000 / (size + 40); renew: min(hits, 3) - 1; start: 0; ghosts: 1"
+gp,11,32,39,0.388567,0.548928,0.353035,0.567199,priority: clock + (hits + 1) * now / (size + 40); renew: -1; start: 0; ghosts: 0
+gp,12,32,9,0.389221,0.549264,0.352979,0.565642,priority: clock + (hits + 0.879) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0
+gp,13,32,6,0.388686,0.549466,0.353264,0.566093,priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0
+gp,14,32,33,0.388567,0.548928,0.353035,0.567199,priority: clock + (hits + 1) * 1000000 / ((size + 40) / now); renew: -1; start: 0; ghosts: 0
+gp,15,32,6,0.388686,0.549466,0.353264,0.566093,priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0
+gp,16,32,17,0.391957,0.547295,0.353236,0.564727,"priority: clock + (hits + 1) * 1000000 / (size + 40); renew: min(hits, 3) - 1; start: 0; ghosts: 1"
+gp,17,32,6,0.388686,0.549466,0.353264,0.566093,priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0
+gp,18,32,25,0.388893,0.549065,0.354835,0.566459,priority: clock + (hits + 1) * 1000000 / (size + (40 > (hit < prev))); renew: -1; start: 0; ghosts: 0
+gp,19,32,34,0.388687,0.548986,0.353916,0.565825,priority: clock + (hits + 1) * 1000000 / (size + 40); renew: (hits < 3) - 1; start: 0; ghosts: 1
+gp,20,32,39,0.389230,0.548769,0.353930,0.565723,priority: clock + (hits + 1) * 1000000 / (size + 40); renew: 1 - 1; start: 0; ghosts: 0
+llm-guided,1,32,33,0.382220,0.554431,0.353368,0.564592,"priority: clock + ((hits + 1) / (hits + 10) + hits / 150) * 1000000 / (size + 56); renew: -1; start: if(away, 1 + past / (1 + away * clock / now * size / 500000), 0); ghosts: 2"
+llm-guided,2,32,36,0.382256,0.550142,0.351761,0.563480,"priority: clock + ((hits + 0.5) / (hits + 3) + hits / 24) * 3000000 / (size + 48); renew: -1; start: if(away, past / 2 + 1, 0); ghosts: 1"
+llm-guided,3,32,25,0.381722,0.543998,0.344311,0.556986,"priority: clock + (hits + 0.6) / (hits + 20) * 10000000 / (size + 48 + size * size / 10000); renew: -1; start: if(away, past + 1, 0); ghosts: 1"
+llm-guided,4,32,37,0.381529,0.547793,0.348728,0.559679,"priority: clock + (min(hits, 4 + hits * 0.25) + max(0.35, min(1, 0.002 * clock * (size + 56) / now))) * 1000000 / (size + 56); renew: -1; start: past * 0.5 + (away > 0); ghosts: 1"
+llm-guided,5,32,34,0.381660,0.552018,0.351937,0.564520,"priority: clock + (min(hits, 7 + 3 * clock / now) + min(1.2, size / 400 + 0.2)) * 1000000 / (size + 56); renew: -1; start: min(past, 16) / 2 + (away > 0); ghosts: 2"
+llm-guided,6,32,18,0.381967,0.550210,0.348750,0.557979,"priority: clock + (min(hits, 8) + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past / 2 + 2, 0); ghosts: 2"
+llm-guided,7,32,40,0.380323,0.547825,0.348981,0.562276,"priority: clock + min((min(hits, 3 + hits / 3) + 1) * 1000000 / (size + 40), if(hits, 1000000000, 4000)); renew: -1; start: if(away, 1 + (away < 5000) + max(min(past, 1), past * 10000 / (away + 10000)), 0); ghosts: 2"
+llm-guided,8,32,33,0.379989,0.546843,0.347255,0.562425,"priority: clock + (hits + min(1, 0.3 + size / 900)) / (hits + 30) * 14000000 / (size + 48); renew: -1; start: if(away, past / 2 + min(3, 1 + 300 / size), 0); ghosts: 2"
+llm-guided,9,32,39,0.382635,0.550928,0.352840,0.566399,"priority: clock + (hits + min(hits, 3) + 1.5 + min(size, 600) / 300) * 500000 / (size + 44); renew: -1; start: past * 0.7 + (away > 0); ghosts: 1"
+llm-guided,10,32,34,0.380825,0.548652,0.348591,0.562309,"priority: clock + (hits + if(size > 200, 0.9, 0.4)) / (hits + 18) * 18000000 / (size + 40); renew: -1; start: past * 0.5 + (away > 0) * 2; ghosts: 1"
+llm-guided,11,32,39,0.381153,0.547497,0.348867,0.558303,"priority: clock + (min(hits, 3 + hits / 4) + 0.3) * 1000000 / (size + 56); renew: -1; start: if(away, min(past, 6) + 1 + 2 * (away * clock / now < 4000000 / (size + 56)), 0); ghosts: 2"
+llm-guided,12,32,40,0.381865,0.551160,0.350126,0.568655,"priority: clock + (hits + 0.6) / (hits + hits * size / 10000 + 15) * 1000000 / (size + 25) - 0.2 * (prev - clock); renew: -1; start: if(away, past * 1000 / (size + 1000) + 1, 0); ghosts: 1"
+llm-guided,13,32,33,0.378694,0.546371,0.350261,0.558172,"priority: max(prev, clock + (min(hits, 1 + gap * clock / now * size / 100000) + 1) * 1000000 / (size + 40)); renew: -1; start: past * 0.5 + min(away, 6 / (1 + away * clock / now * size / 1000000)); ghosts: 3"
+llm-guided,14,32,40,0.380656,0.548083,0.349678,0.561734,"priority: clock + (1 + 2.5 * hits / (1 + hits * min(size, 500) / 1700)) * 1000000 / (size + 48); renew: -1; start: if(away, 1 + (past + 5) * 1000000 / (1000000 + away * clock * size / now), 0); ghosts: 1"
+llm-guided,15,32,40,0.381535,0.548819,0.347986,0.559901,"priority: clock + (0.8 + min(hits, 5 + hits / 3)) * 1000000 / (size + 40); renew: -1; start: if(away, min(past, 5) + 2, 0); ghosts: 1.5"
+llm-guided,16,32,36,0.380203,0.543293,0.346486,0.554972,"priority: clock + min(hits + 0.5, 4.5) * 1000000 / (size + 48); renew: if((res - gap) * 6 > gap * hits, hits - 1, -1); start: min(past + 1, now * 3000000 / (gap * clock * (size + 48))); ghosts: 2"
+llm-guided,17,32,34,0.382118,0.550115,0.350235,0.561811,"priority: clock + (hits + 0.5) / (hits + 10) * 10000000 / (size + 48) * (1 + 70 / (size + 48)); renew: -1; start: min(away, past / 2 + 1); ghosts: 1"
+llm-guided,18,32,40,0.381230,0.545005,0.345721,0.560059,"priority: clock + (hits / (hits + 12) * (size + 300) / (size + 100) + 0.045) * 13000000 / (size + 48); renew: -1; start: if(away, past * 0.6 + 1.5, 0); ghosts: 1"
+llm-guided,19,32,39,0.382739,0.555352,0.354309,0.564995,priority: clock + 10000000 * (hits - 0.25) / ((hits + 8) * (size + 48)); renew: -1; start: past * 0.5 + 1.5; ghosts: 1
+llm-guided,20,32,39,0.381388,0.553252,0.350124,0.560043,priority: clock + (hits * 10 / (hits + 10) + 0.6) * 1000000 / (size + 40); renew: -1; start: past + (away > 0) * (1 + 2 * (away * clock / now * (size + 40) < 4000000)); ghosts: 2
+llm-guided@8,1,8,16,0.385949,0.547698,0.347543,0.558298,"priority: clock + min(hits + 0.4, 20) * 1000000 / (size + 60); renew: if(gap * hits < 2 * (res - gap), hits / 2, -1); start: if(away, 0.75 * past + 1, 0); ghosts: 2"
+llm-guided@8,2,8,16,0.387794,0.554473,0.355439,0.562737,"priority: prev + if(hit, 0, if(away + (prev > clock), 1000000, 200000)) / (size + 48); renew: min(hits, 5) - 1; start: 0; ghosts: 1"
+llm-guided@8,3,8,14,0.383918,0.546281,0.345196,0.558112,"priority: clock + (hits + 0.3) / (hits + 10) * 10000000 / (size + 48); renew: -1; start: if(away, past + 1, 0); ghosts: 1"
+llm-guided@8,4,8,10,0.385186,0.546066,0.349494,0.558008,"priority: clock + (hits + 0.3) * 1000000 / (size + 48); renew: -1; start: min(past, 3) + (away > 0); ghosts: 2"
+llm-guided@8,5,8,13,0.384191,0.548714,0.348404,0.558069,"priority: clock + (min(hits, 12) + 0.3) * 1000000 / (size + 64); renew: -1; start: past / 2 + (away > 0); ghosts: 3"
+llm-guided@8,6,8,16,0.388588,0.544388,0.351333,0.558653,"priority: clock + (hits + 0.1) * 1000000 / (size + 40); renew: -1; start: if(away, past / 2 + 2, 0); ghosts: 2"
+llm-guided@8,7,8,10,0.389416,0.549153,0.348245,0.561355,priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: past + (away > 0); ghosts: 1
+llm-guided@8,8,8,16,0.382673,0.553013,0.351759,0.564387,"priority: clock + (hits + 1) / (hits + 20) * 10000000 / (size + 48); renew: -1; start: if(away, past / 2 + 1, 0); ghosts: 1"
+llm-guided@8,9,8,15,0.389924,0.547085,0.351656,0.558976,"priority: clock + (hits + 0.3) * 1000000 / (size + 56); renew: if(hits > 3, hits * 0.5, -1); start: past + (away > 0); ghosts: 2"
+llm-guided@8,10,8,6,0.388686,0.549466,0.353264,0.566093,priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0
+llm-guided@8,11,8,11,0.385535,0.546146,0.348380,0.557616,"priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, min(past, 6) + 1, 0); ghosts: 2"
+llm-guided@8,12,8,16,0.383406,0.548412,0.346548,0.560301,"priority: clock + (hits + 0.6) / (hits + 15) * 1000000 / (size + 40); renew: -1; start: if(away, past + 1, 0); ghosts: 1"
+llm-guided@8,13,8,10,0.391195,0.546990,0.348092,0.558298,"priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past + 1, 0); ghosts: 1"
+llm-guided@8,14,8,10,0.386549,0.546137,0.347505,0.561078,"priority: clock + (hits + 1) * 1000000 / (size + 48); renew: -1; start: if(away, min(past + 1, 30), 0); ghosts: 1"
+llm-guided@8,15,8,11,0.390180,0.548426,0.354806,0.559447,"priority: clock + (hits + 0.15) * 1000000 / (size + 40); renew: -1; start: if(away, past / 2 + 1, 0); ghosts: 3"
+llm-guided@8,16,8,16,0.386065,0.550233,0.351300,0.564744,priority: clock + 10000000 * (hits + 0.5) / (hits + 10) / (size + 40); renew: -1; start: 0; ghosts: 0
+llm-guided@8,17,8,15,0.383977,0.549415,0.347940,0.559444,"priority: clock + (min(hits, 8) + 0.5) * 1000000 / (size + 48); renew: -1; start: min(away, past + 1); ghosts: 1"
+llm-guided@8,18,8,15,0.384564,0.544042,0.343100,0.556957,"priority: clock + (0.3 + 16 * hits / (hits + 15)) * 1000000 / (size + 48); renew: -1; start: if(away, past + 1, 0); ghosts: 1"
+llm-guided@8,19,8,6,0.388686,0.549466,0.353264,0.566093,priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0
+llm-guided@8,20,8,14,0.388596,0.544828,0.347651,0.561986,priority: clock + (hits * 10 / (hits + 10) + 0.3) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0
+session,1,80,84,0.378235,0.540306,0.343307,0.555900,"priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"

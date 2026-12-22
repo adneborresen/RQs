@@ -161,18 +161,33 @@ trace was downloaded.
 * **2026-12-22, run numbers.** The runs with 1,600 attempts get the numbers 11-13. A GP run depends
   only on its method and number, so runs 1-3 would have repeated the first 320 attempts of the
   runs with 320 attempts. For the same reason those are the first ten main runs, continued.
-* **2026-12-22, a second check for question 1.** A sign-flip test over traces is reported next to
-  the bootstrap interval and decides nothing. A simulation based on development clusters showed that the
-  interval lies above zero in 4-6% of the cases without a true advantage, not in 2.5%.
+* **2026-12-22, two more checks for question 1.** A simulation based on development clusters showed that
+  the bootstrap interval lies above zero in 4-6% of the cases without a true advantage, not in 2.5%.
+  A sign-flip test over traces has the same lean. A bootstrap-t interval comes to 2.7-2.8% with the
+  planned 22 + 30 traces, and to 4% with the 22 clusters alone. The report shows both next to the
+  planned interval, which still decides.
 
 * **2026-12-22, first batches.** `llm-guided` and `llm-no-feedback` are also looked at after their first
   eight attempts, with the usual selection. On development traffic these attempts already hold about
-  nine tenths of the lead over random search, although no result had been shown. Without this look
+  nine tenths of the lead over random search, although no result of their own had been shown. (The
+  guided prompt lists the scores of the eight starting rules, the other one none; both arms get equally
+  far with these attempts, 39.84 and 39.81% in the median.) Without this look
   the sentence "LLM-guided evolution finds better policies" would credit evolution with what the
   model knew. Exploratory, like `gp-after-llm`. When both were added, the development scores of all
   LLM runs were known.
 * **2026-12-22, wording.** Pairs of `llm-guided` and `gp-after-llm` share the first batch, not all knowledge:
   the model goes on using what it knows. The contrast asks who proposes better in rounds two to four.
+
+* **2026-12-22, how the CPU limit is measured.** Native caches on the Twitter clusters of the split, middle
+  budget. Per trace the median over five repeats of CPU time per request, then the geometric mean of
+  the ratios to the comparator over the traces. The condition is met if the ratio is at most 1.25 in every single
+  repeat, missed if it is above in every one, and otherwise "undecided".
+* **2026-12-22, faster native caches.** The heap that GDSF and the programs share and the table of evicted
+  keys were rewritten, before any validation score was known, because the first versions were slow in
+  ways a real cache would not be. This moves the ratio that the limit is applied to, so here are both. On four development
+  clusters, on a busy machine: the leading program of the extension took 1.29 times the CPU time of GDSF with the
+  new heap alone and 1.19 times with both changes. Rules on eight samples became slower relative to GDSF, from 0.76 to about 1,
+  because GDSF gained most from the new heap.
 
 Corrections to the description of the methods. The code had these properties from the start.
 

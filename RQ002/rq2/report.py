@@ -55,8 +55,6 @@ EXPLORATORY = [
     ("llm-guided", ("llm-hidden",), "The same loop with a prompt that calls the task a selection of items and the features u, v, w, x and y. The disguise failed: DISGUISED."),
 ]
 FORMULAS = ("LRU-SP", "tuned LRU-SP")  # published scores that the finalists of all runs are held against
-PILOT_NOTE = ("Run 1 of LLM-guided was proposed by the session that conducts this project, runs 2-4 by fresh contexts that saw nothing\n"
-              "but the prompt. In the main study such a run is kept apart as `session`.")
 PAIRED_RUNS = 20
 MARGIN = 0.01  # a smaller relative difference between methods is called negligible
 FEW = 10       # sources with fewer independent traces are described, without an interval
@@ -139,8 +137,8 @@ def label_of(label: str) -> str:
     return {"candidate": "**LLM candidate**", "Sampled LRU": "LRU on 8 samples", "GDSF-footprint": "GDSF, metadata counted as size",
             "tuned S3-FIFO": "S3-FIFO, best of 40 settings", "tuned LRU-SP": "LRU-SP, best of 40 settings",
             "tuned GreedyDual without a clock": "GreedyDual without a clock, best of 40 settings",
-            "tuned GDSF with a capped count": "GDSF with a capped count, best of 40 settings",
-            "tuned GDSF with ghosts": "GDSF with ghosts, best of 40 settings",
+            **{f"tuned {n}": f"{n}, best of 40 settings" for n in (
+                "GDSF with a capped count", "GDSF with ghosts", "GDSF with a capped count and ghosts", "GDSF with exponents", "GreedyDual*", "GDSP", "LNC-R-W3")},
             "candidate of the main study": "candidate of the main study (rule on 8 samples)",
             **{f"best of {m}": f"best rule of {v}" for m, v in METHOD.items()}}.get(label, label)
 
@@ -201,6 +199,7 @@ def native_conditions(study: str, comparator: str) -> tuple[tuple[str, str], tup
 def question1(study: str, s: Scores, frozen: dict, sources: tuple[str, ...]) -> str:
     base, out = frozen["comparator"]["name"], []
     r = stats.improvement(s.by_source("candidate", sources), s.by_source(base, sources))
+    t = stats.studentised(s.by_source("candidate", sources), s.by_source(base, sources))
     p = stats.sign_flip(s.by_source("candidate", sources), s.by_source(base, sources))
     bmr = s.mean("candidate", None, "bmr") - s.mean(base, None, "bmr")
     worst = max(((s.by_source("candidate")[n].mean() - s.by_source(base)[n].mean()), n) for n in s.names())
@@ -215,7 +214,8 @@ def question1(study: str, s: Scores, frozen: dict, sources: tuple[str, ...]) -> 
         ["3a. memory budget never exceeded", memory[0], met[3]],
         ["3b. at most 25% more CPU time per request", cpu[0], met[4]],
         ["**practical win**", "all of them", f"**{verdict_}**"]], "lrl"))
-    out.append(f"\nSecond check of condition 1, decides nothing: a sign-flip test over traces gives p = {p:.2g}.\n\nBy source:\n")
+    out.append(f"\nTwo further checks of condition 1, which decide nothing: a bootstrap-t interval gives {t}, a sign-flip test over traces "
+               f"p = {p:.2g}.\n\nBy source:\n")
     rows = []
     for n in s.names():
         c, b = s.by_source("candidate")[n], s.by_source(base)[n]
@@ -232,6 +232,15 @@ def question1(study: str, s: Scores, frozen: dict, sources: tuple[str, ...]) -> 
     rows.append(["average of all sources" + (", descriptive" if len(sources) < len(s.names()) else ""), n, pct(a), pct(b), f"{100 * (1 - a / b):+.1f}", f"{won} of {n}"])
     out.append(table(["source", "traces", "candidate OMR", "comparator OMR", "fewer misses, %", "traces won"], rows))
     return "\n".join(out)
+
+
+def pilot_note(s: Scores) -> str:
+    """Who proposed run 1 of the guided arm, and what the contrast between the LLM arms is without it."""
+    runs = [2, 3, 4]
+    d = stats.method_difference(s.matrix("llm-guided", runs), s.matrix("llm-no-feedback", runs), s.sources)["runs"]
+    return ("Run 1 of LLM-guided was proposed by the session that conducts this project, runs 2-4 by fresh contexts that saw nothing\n"
+            "but the prompt. In the main study such a run is kept apart as `session`. Tokens and costs below rest on runs 2-4. Without run 1 the\n"
+            f"contrast with LLM without feedback is {100 * d.value:+.2f}% [{100 * d.low:+.2f}, {100 * d.high:+.2f}] over three pairs.")
 
 
 def loop_note(s: Scores, base: str) -> str:
@@ -311,10 +320,12 @@ def run_table(s: Scores, archives: dict[str, list[dict]], frozen: dict, methods:
                   "standard deviation", *(["test on all sources, median"] if everywhere else []), "wasted attempts per run"], rows)
 
 
-def verdict(value: float, adjusted: float, both: stats.Interval | None, pairs: int) -> str:
+def verdict(value: float, adjusted: float, both: stats.Interval | None, pairs: int, leaning: int) -> str:
     """The words of the plan: significant after Holm's correction, below 1%, equivalent."""
     if 2 / 2 ** pairs >= 0.05:
         return "too few pairs for the test"
+    if adjusted < 0.05 and leaning * value < 0:  # a few large differences against many small ones
+        return "test and mean point in opposite directions"
     out = ("fewer misses" if value < 0 else "more misses") if adjusted < 0.05 else "no clear difference"
     if abs(value) < MARGIN and adjusted < 0.05:
         out += ", but below 1%"
@@ -339,7 +350,7 @@ def question2(s: Scores, contrasts: tuple[str, ...], sources: tuple[str, ...], f
         d = stats.method_difference(s.matrix(first, runs)[:, keep], s.matrix(m, runs)[:, keep], s.source[keep].tolist())
         all_a, all_b = s.run_means(first, sources), s.run_means(m, sources)
         span = lambda i: f"[{100 * i.low:+.2f}, {100 * i.high:+.2f}]"  # noqa: E731
-        rows.append([METHOD[m], f"{100 * d['runs'].value:+.2f}", verdict(d["runs"].value, adjusted[m], d["both"] if many else None, n),
+        rows.append([METHOD[m], f"{100 * d['runs'].value:+.2f}", verdict(d["runs"].value, adjusted[m], d["both"] if many else None, n, stats.leaning(a - b)),
                      span(d["runs"]), *([span(d["traffic"]), span(d["both"])] if many else []),
                      f"{int((a < b).sum())}-{int((a > b).sum())}" + (f"-{int((a == b).sum())}" if (a == b).any() else ""),
                      f"{p[m]:.2g}", f"{adjusted[m]:.2g}", f"{stats.superiority(all_a, all_b):.2f}", f"{stats.mann_whitney(all_a, all_b):.2g}"])
@@ -444,6 +455,9 @@ def cost_table(study: str, methods: list[str]) -> str:
     if everything:
         text += (f"\n\nPer run. Tokens of our own prompts; the harness added about {harness:,.0f} tokens to every call. List price on 2026-12-22: "
                  f"${PRICE[0]:g} per million input tokens and ${PRICE[1]:g} per million output tokens.")
+        d = json.loads((ROOT / "data" / "model_calls.json").read_text())
+        started, answered = (sum(x[k] for x in d[study].values()) for k in ("started", "answered"))
+        text += f" {started} calls were started and {answered} answered in the required form; {d['repeated']} were repeated and {d['discarded']} answers discarded."
     return text
 
 
@@ -542,7 +556,7 @@ def build(study: str) -> str:
             "![Candidate against comparator by source](figures/candidate-by-source.png)", "",
             f"The traces on which the candidate loses most (at most {WORST}):", "", regressions(s, base), "",
             "## Question 2: search methods", "", f"Finalist of every run. Test traffic: {traffic}.", "", run_table(s, archives, frozen, [m for m in archives if m not in LONG], outcome), "",
-            *([PILOT_NOTE, ""] if study == "pilot" else []),
+            *([pilot_note(s), ""] if study == "pilot" else []),
             "Best development OMR after so many attempts, median over runs:", "", progress_table(archives, arms), "",
             f"Planned contrasts. Test traffic: {traffic}. Negative differences favour LLM-guided search. p is the exact signed-rank test over",
             "runs with the traffic fixed. \"Equivalent\": the interval over runs and traffic together lies within 1%.", "",

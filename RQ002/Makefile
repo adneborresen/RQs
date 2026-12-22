@@ -8,9 +8,11 @@ all: engine $(BUILD)/prep
 engine: $(BUILD)/rqsim
 native: $(BUILD)/native
 
-$(BUILD)/rqsim: src/rqsim.cpp src/program.hpp src/simulate.hpp src/policies.hpp src/rule.hpp src/common.hpp
+# Built aside and moved into place, so that replays running at the same time never miss the file.
+$(BUILD)/rqsim: src/rqsim.cpp src/relatives.hpp src/program.hpp src/simulate.hpp src/policies.hpp src/rule.hpp src/common.hpp
 	@mkdir -p $(BUILD)
-	$(CXX) $(CXXFLAGS) -o $@ src/rqsim.cpp
+	$(CXX) $(CXXFLAGS) -o $@.new src/rqsim.cpp
+	@mv $@.new $@
 
 $(BUILD)/prep: src/prep.cpp src/common.hpp
 	@mkdir -p $(BUILD)

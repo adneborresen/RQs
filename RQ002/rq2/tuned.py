@@ -3,11 +3,13 @@
     python -m rq2.tuned development     # writes frozen/tuned.json
     python -m rq2.tuned extension       # writes frozen/tuned-extension.json
 
-Families with two or three parameters, 40 configurations each, scored on the same
-development replays as the searches (sampling seed 1). As in a search run, the three best
-go to validation. The two families of the extension were chosen with hindsight: the first
-rounds of the LLM runs had already shown which knobs of GDSF matter. They ask whether a
-grid over these knobs would have been enough.
+40 configurations per family, scored on the same development replays as the searches (sampling
+seed 1). As in a search run, the three best go to validation.
+
+The families of the extension were chosen with hindsight: the first rounds of the LLM runs had
+already shown which knobs of GDSF matter. Three of them turn these knobs inside the program
+language and ask whether a grid would have been enough. The others are published policies that
+the language cannot express (docs/RELATIVES.md); the grids contain settings from the papers.
 """
 from __future__ import annotations
 
@@ -23,14 +25,34 @@ ROOT = engine.ROOT
 def families(study: str) -> dict[str, list[engine.Policy]]:
     grid = itertools.product
     if study == "extension":
-        gdsf = "priority: clock + {count} * 1000000 / (size + {a}); start: {start}; ghosts: {g}"
+        def gdsf(count, a=40, start="0", g=0):
+            return programs.policy(f"priority: clock + {count} * 1000000 / (size + {a}); start: {start}; ghosts: {g}")
+
+        def gd(name, alpha=1, beta=1, first=1, half_life=0, ghosts=0, drop="oldest"):
+            return engine.Policy(name, "greedydual", f"{alpha}|{beta}|40|{first}|{half_life}|{ghosts}|{drop}")
+        memory = ((0.5, "least"), (1, "least"), (1, "oldest"), (2, "oldest"))
         return {
             "GDSF with a capped count": [
-                programs.policy(gdsf.format(count=f"min(hits + {b}, {c})" if c else f"(hits + {b})", a=a, start=0, g=0))
+                gdsf(f"min(hits + {b}, {c})" if c else f"(hits + {b})", a)
                 for c, b, a in grid((4, 8, 16, 32, 0), (0.3, 1), (0, 20, 40, 80))],
             "GDSF with ghosts": [
-                programs.policy(gdsf.format(count=f"(hits + {b})", a=40, start=f"if(away, past * {f} + {k}, 0)", g=g))
-                for (f, k), g, b in grid(((0, 1), (0, 2), (0.5, 1), (1, 0), (1, 1)), (0.5, 1, 2, 4), (0.3, 1))]}
+                gdsf(f"(hits + {b})", start=f"if(away, past * {f} + {k}, 0)", g=g)
+                for (f, k), g, b in grid(((0, 1), (0, 2), (0.5, 1), (1, 0), (1, 1)), (0.5, 1, 2, 4), (0.3, 1))],
+            "GDSF with a capped count and ghosts": [
+                gdsf(f"min(hits + 0.5, {c})", start=f"if(away, past * {f} + {k}, 0)", g=g)
+                for c, (f, k), g in grid((4, 8, 16, 32), ((0, 2), (0.5, 1), (0.5, 2), (1, 0), (1, 1)), (1, 2))],
+            "GDSF with exponents": [
+                gd(f"GDSF, count^{x}, size^{y}", x, y)
+                for x, y in grid((0.25, 0.5, 0.75, 1, 2), (0.5, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 2))],
+            "GreedyDual*": [
+                gd(f"GreedyDual*, exponent {e}, first request {w}, {f'{g} ghosts, {d} dropped' if g else 'no ghosts'}", e, e, w, 0, g, d)
+                for e, w, (g, d) in grid((0.75, 1, 1.25, 1.5, 2), (0.5, 1), ((0, "oldest"),) + memory[1:])],
+            "GDSP": [
+                gd(f"GDSP, half-life {h or 'endless'}, first request {w}, {g} ghosts, {d} dropped", 1, 1, w, h, g, d)
+                for h, w, (g, d) in grid((100000, 300000, 1000000, 3000000, 0), (0.5, 1), memory)],
+            "LNC-R-W3": [
+                engine.Policy(f"LNC-R-W3, K = {k}, b = {b}, {g} ghosts", "lncr", f"{k}|{b}|40|64|{g}")
+                for k, b, g in grid((2, 3), (0, 0.3, 0.6, 1, 1.3), (0.5, 1, 2, 4))]}
     return {
         "S3-FIFO": [engine.Policy(f"S3-FIFO, small {s:g}, ghost {g:g}, promote at {t}", "s3fifo", f"{s},{g},{t},0")
                     for s, g, t in grid((0.01, 0.03, 0.05, 0.1, 0.2), (0.25, 0.9, 2.0, 4.0), (1, 2))],

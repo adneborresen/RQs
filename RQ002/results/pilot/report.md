@@ -46,11 +46,11 @@ Synthetic traffic: six patterns with ten test seeds each. Intervals cover only t
 | 1. fewer misses, interval above zero | +3.11% [+3.02%, +3.20%] | yes |
 | 2a. BMR rises by at most 1 point | -1.84 points | yes |
 | 2b. no source's OMR rises by more than 2 points | worst: bursts +0.58 points | yes |
-| 3a. memory budget never exceeded | checked by the engine after every request | yes |
+| 3a. memory budget never exceeded | charged bytes: never, checked by the simulator after every request | yes, as charged |
 | 3b. at most 25% more CPU time per request | not measured | unverified |
 | **practical win** | all of them | **unverified** |
 
-Second check of condition 1, decides nothing: a sign-flip test over traces gives p = 0.00068.
+Two further checks of condition 1, which decide nothing: a bootstrap-t interval gives +3.11% [+3.01%, +3.21%], a sign-flip test over traces p = 0.00068.
 
 By source:
 
@@ -96,7 +96,8 @@ Finalist of every run. Test traffic: all patterns with equal weight.
 | Random search | 40 | 32 | 34.18 | 34.13 | 34.02 | 33.86 | 32.08 | 34.54 | 0.79 | 11.0 |
 
 Run 1 of LLM-guided was proposed by the session that conducts this project, runs 2-4 by fresh contexts that saw nothing
-but the prompt. In the main study such a run is kept apart as `session`.
+but the prompt. In the main study such a run is kept apart as `session`. Tokens and costs below rest on runs 2-4. Without run 1 the
+contrast with LLM without feedback is -0.75% [-2.06, -0.02] over three pairs.
 
 Best development OMR after so many attempts, median over runs:
 
@@ -164,7 +165,7 @@ OMR on all patterns with equal weight in percent and differences in points; nega
 | GP, mixed mutations | 40 | 1 | 0 | 0 | 0 | 0 | 0 |
 | Random search | 40 | 1 | 0 | 0 | 0 | 0 | 0 |
 
-Per run. Tokens of our own prompts; the harness added about 60,557 tokens to every call. List price on 2026-12-22: $4 per million input tokens and $20 per million output tokens.
+Per run. Tokens of our own prompts; the harness added about 60,557 tokens to every call. List price on 2026-12-22: $4 per million input tokens and $20 per million output tokens. 28 calls were started and 28 answered in the required form; 0 were repeated and 0 answers discarded.
 
 ## Predictions of the model (LLM-guided runs)
 

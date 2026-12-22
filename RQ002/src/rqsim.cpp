@@ -13,6 +13,7 @@
 #include <thread>
 
 #include "program.hpp"
+#include "relatives.hpp"
 #include "simulate.hpp"
 
 using namespace rq;
@@ -21,8 +22,9 @@ namespace {
 
 Result run_any(const Trace& tr, const std::string& policy, const std::string& args, bool metadata, u64 budget, u64 seed,
                const RunConfig& cfg) {
-  return policy == "program" ? run_program(tr, args, metadata, budget, cfg)
-                             : run_policy(tr, policy, args, metadata, budget, seed, cfg);
+  if (policy == "program") return run_program(tr, args, metadata, budget, cfg);
+  if (is_relative(policy)) return run_relative(tr, policy, args, metadata, budget, seed, cfg);
+  return run_policy(tr, policy, args, metadata, budget, seed, cfg);
 }
 
 struct Job {

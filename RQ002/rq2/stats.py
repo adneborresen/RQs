@@ -55,9 +55,30 @@ def improvement(candidate: Mapping[str, np.ndarray], baseline: Mapping[str, np.n
     return _interval(1 - top / bottom, 1 - top_b / bottom_b)
 
 
+def studentised(candidate: Mapping[str, np.ndarray], baseline: Mapping[str, np.ndarray], *,
+                samples: int = BOOTSTRAPS, seed: int = 1) -> Interval:
+    """The same quantity and resampling as `improvement`, as a bootstrap-t interval: every resample is scaled by
+    its own standard error (delta method). It keeps its level better with few skewed traces. Decides nothing."""
+    rng = np.random.default_rng(seed)
+    pairs = [(np.asarray(candidate[s], float), np.asarray(baseline[s], float)) for s in candidate]
+
+    def estimate(xs):  # arrays of shape (..., traces), one pair per source
+        top, bottom = (sum(x[i].mean(-1) for x in xs) for i in (0, 1))
+        slope = np.asarray(top / bottom)[..., None]
+        var = sum((slope * b - c).var(-1, ddof=1) / c.shape[-1] for c, b in xs)
+        return 1 - top / bottom, np.sqrt(var) / bottom
+    value, error = estimate(pairs)
+    picks = [rng.integers(0, len(c), (samples, len(c))) for c, _ in pairs]
+    v, e = estimate([(c[i], b[i]) for (c, b), i in zip(pairs, picks)])
+    t = np.divide(v - value, e, out=np.zeros(samples), where=e > 0)
+    tail = (1 - LEVEL) / 2
+    low, high = np.quantile(t, (tail, 1 - tail))
+    return Interval(float(value), float(value - high * error), float(value - low * error))
+
+
 def sign_flip(candidate: Mapping[str, np.ndarray], baseline: Mapping[str, np.ndarray], *, samples: int = 100_000, seed: int = 1) -> float:
     """Two-sided p-value for the mean difference over sources of equal weight, when the sign of every trace's
-    difference is as likely one way as the other. A second check next to the bootstrap; it decides nothing."""
+    difference is as likely one way as the other. A check next to the bootstrap; it decides nothing."""
     rng = np.random.default_rng(seed)
     observed, null = 0.0, np.zeros(samples)
     for source in candidate:
@@ -86,6 +107,13 @@ def signed_rank(differences: Sequence[float]) -> float:
         counts = (counts + shifted) / 2
     w = ranks[d > 0].sum()
     return float(min(1.0, 2 * min(counts[: w + 1].sum(), counts[w:].sum())))
+
+
+def leaning(differences: Sequence[float]) -> int:
+    """The direction in which the signed-rank test sees the differences: -1, 0 or 1."""
+    d = np.asarray(differences, float)
+    d = d[d != 0]
+    return int(np.sign(np.rint(2 * np.sum(sp.rankdata(np.abs(d)) * np.sign(d))))) if len(d) else 0
 
 
 def holm(p: Mapping[str, float]) -> dict[str, float]:

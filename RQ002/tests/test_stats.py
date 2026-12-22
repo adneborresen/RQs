@@ -57,6 +57,26 @@ def test_improvement_interval_covers_the_truth():
     assert 0.89 <= hits / n <= 0.985
 
 
+def test_studentised_interval_is_the_t_interval_when_the_baseline_is_fixed():
+    x = np.random.default_rng(8).normal(0.4, 0.05, 40)
+    r = stats.studentised({"s": x}, {"s": np.full(40, 0.5)})
+    want = sp.t.interval(0.95, 39, 1 - x.mean() / 0.5, sp.sem(x) / 0.5)
+    assert (r.low, r.high) == pytest.approx(want, rel=0.05)
+    assert r.value == stats.improvement({"s": x}, {"s": np.full(40, 0.5)}).value
+
+
+def test_studentised_interval_handles_several_sources():
+    """The error of the ratio, checked against redrawing whole data sets."""
+    rng = np.random.default_rng(9)
+
+    def draw():
+        b = {"p": rng.uniform(0.1, 0.9, 25), "q": rng.uniform(0.3, 0.5, 40)}
+        return {s: v * rng.normal(0.9, 0.05, len(v)) for s, v in b.items()}, b
+    values = [stats.improvement(*draw(), samples=2).value for _ in range(2000)]
+    widths = [(lambda r: r.high - r.low)(stats.studentised(*draw(), samples=2000)) for _ in range(40)]
+    assert np.mean(widths) == pytest.approx(2 * 1.96 * np.std(values), rel=0.1)
+
+
 def test_method_difference_separates_the_two_kinds_of_variation():
     rng = np.random.default_rng(6)
     trace = rng.uniform(0.2, 0.8, 22)
@@ -83,11 +103,14 @@ def test_sign_flip_counts_all_flips():
 def test_verdict_uses_the_words_of_the_plan():
     from rq2 import report
     i = lambda low, high: stats.Interval(0.0, low, high)
-    assert report.verdict(-0.05, 0.001, i(-0.07, -0.03), 20) == "fewer misses"
-    assert report.verdict(-0.005, 0.001, i(-0.012, -0.001), 20) == "fewer misses, but below 1%"
-    assert report.verdict(-0.005, 0.001, i(-0.009, -0.001), 20) == "fewer misses, but below 1%; equivalent"
-    assert report.verdict(0.02, 0.2, i(-0.01, 0.05), 20) == "no clear difference"
-    assert report.verdict(-0.1, 0.12, None, 4) == "too few pairs for the test"
+    assert report.verdict(-0.05, 0.001, i(-0.07, -0.03), 20, -1) == "fewer misses"
+    assert report.verdict(-0.005, 0.001, i(-0.012, -0.001), 20, -1) == "fewer misses, but below 1%"
+    assert report.verdict(-0.005, 0.001, i(-0.009, -0.001), 20, -1) == "fewer misses, but below 1%; equivalent"
+    assert report.verdict(0.02, 0.2, i(-0.01, 0.05), 20, 1) == "no clear difference"
+    assert report.verdict(-0.1, 0.12, None, 4, -1) == "too few pairs for the test"
+    lopsided = [0.0001 * i for i in range(1, 19)] + [-0.01, -0.02]  # 18 runs slightly worse, two much better
+    assert np.mean(lopsided) < 0 and stats.leaning(lopsided) == 1 and stats.signed_rank(lopsided) < 0.05
+    assert report.verdict(-0.001, 0.001, i(-0.009, 0.001), 20, 1) == "test and mean point in opposite directions"
 
 
 def test_sensitivity_compares_the_same_traces():

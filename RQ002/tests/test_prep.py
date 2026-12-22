@@ -1,11 +1,14 @@
-"""The trace converter on small hand-made logs."""
+"""The trace converter on small hand-made logs, and downloads that go wrong."""
+import http.server
 import json
 import struct
 import subprocess
+import threading
 
+import pytest
 import zstandard
 
-from rq2 import engine, traces
+from rq2 import engine, prepare, traces
 
 
 def convert(tmp_path, data: bytes, fmt: str, *extra):
@@ -51,3 +54,69 @@ def test_binary_records_lose_the_future(tmp_path):
     assert info["size_drift_reads"] == 4666
     raw = (tmp_path / "t.rqt").read_bytes()
     assert len(raw) == 32 + 8 * 14000  # dense id and size only; no room for a next access
+
+
+@pytest.fixture
+def store(tmp_path, monkeypatch):
+    """A local object store with one Twitter log of 6,000 reads. `store.sent` bytes are sent before the line drops."""
+    lines = [f"{t},key{(t * t + t // 7) % 401},6,{40 + t % 401},1,get,60\n" for t in range(6000)]
+    body = b"".join(zstandard.compress("".join(lines[i:i + 500]).encode()) for i in range(0, 6000, 500))
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_HEAD(self):
+            self.send_response(200)
+            for k, v in (("ETag", '"e1"'), ("Last-Modified", "Tue, 01 Dec 2026 00:00:00 GMT"), ("Content-Length", str(len(body)))):
+                self.send_header(k, v)
+            self.end_headers()
+
+        def do_GET(self):
+            self.do_HEAD()
+            self.wfile.write(body[:server.sent])
+
+        def log_message(self, *_):
+            pass
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.sent = len(body)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    for name, value in (("BUCKET", f"http://127.0.0.1:{server.server_port}/"), ("ROOT", tmp_path), ("TRACES", tmp_path / "traces"),
+                        ("MANIFEST", tmp_path / "manifest.json"), ("PINS", tmp_path / "sources.json"), ("MIN_READS", 1000)):
+        monkeypatch.setattr(prepare, name, value)
+    prepare.pin({"twitter": {"test": [99]}})
+    yield server
+    server.shutdown()
+
+
+@pytest.mark.parametrize("wanted, kept", [(10_000, 6000), (3000, 3000)])
+def test_a_complete_download_is_kept(store, monkeypatch, wanted, kept):
+    monkeypatch.setattr(prepare, "READS", wanted)
+    assert prepare.prepare("twitter", 99).startswith(f"twitter-99: {kept}")
+    assert json.loads(prepare.MANIFEST.read_text())["twitter-99"]["stats"]["requests"] == kept
+
+
+def test_a_broken_download_is_refused(store):
+    store.sent //= 2
+    with pytest.raises(RuntimeError, match=r"broke off after [1-9]\d* lines"):
+        prepare.prepare("twitter", 99)
+    assert not prepare.MANIFEST.exists() and not list(prepare.TRACES.rglob("*.rqt"))
+
+
+def test_a_file_that_changed_is_refused(store):
+    pins = json.loads(prepare.PINS.read_text())
+    pins["twitter-99"]["etag"] = "e0"
+    prepare.PINS.write_text(json.dumps(pins))
+    with pytest.raises(RuntimeError, match="the published file changed"):
+        prepare.prepare("twitter", 99)
+    with pytest.raises(SystemExit, match="twitter-99"):
+        prepare.pin({"twitter": {"test": [99]}})
+
+
+@pytest.mark.parametrize("split", ["test", "transfer", "sensitivity", "reserve"])
+def test_held_out_traffic_waits_for_the_freeze(monkeypatch, split):
+    def refuse(study):
+        raise SystemExit(f"{study} is not frozen")
+    monkeypatch.setattr(prepare.final, "frozen_commits", refuse)
+    monkeypatch.setattr(prepare, "prepare", lambda *_: pytest.fail("downloaded too early"))
+    monkeypatch.setattr("sys.argv", ["prepare", split])
+    with pytest.raises(SystemExit, match="is not frozen"):
+        prepare.main()

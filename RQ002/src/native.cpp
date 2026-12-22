@@ -299,6 +299,7 @@ class S3FifoCache {
   }
   const auto& budget() const { return b_; }
   bool access(u64 key, u32 size) {
+    __builtin_prefetch(bucket(key));
     if (const u32 s = ix_.find(key); s != NIL) {
       u32& v = ix_.e[s].size;
       if (((v >> COUNT_SHIFT) & 3) < 3) v += COUNT_ONE;
@@ -406,6 +407,7 @@ class Heap {  // 12 bytes per entry; the entry knows its position in `pos`
   Heap(Slots<E>& ix, u32 capacity) : ix_(ix), h_(capacity) {}
   bool empty() const { return n_ == 0; }
   const Node& top() const { return h_[0]; }
+  void prefetch_top() const { if (n_) __builtin_prefetch(&ix_.e[h_[0].slot]); }
   double priority(u32 s) const { return h_[ix_.e[s].pos].prio; }
   void push(u32 s, double p) { up(n_++, {p, s}); }
   void pop() {
@@ -465,6 +467,7 @@ class GdsfCache {  // 24-byte entries, 4-byte bucket, 12-byte heap node
       return true;
     }
     if (!b_.possible(size)) return false;
+    heap_.prefetch_top();
     while (!b_.fits(size)) {
       const auto [p, s] = heap_.top();
       L_ = p;
@@ -611,8 +614,8 @@ class SampledCache {
 };
 
 // ---------------------------------------------------------------- priority programs (docs/EXTENSION.md)
-// Evicted keys live in a hash table with buckets of eight. A new one takes the place of the
-// oldest in its bucket, so the table holds roughly the last `GHOSTS` evictions per resident.
+// Evicted keys live in a hash table with buckets of eight, one cache line each. A new one takes the
+// place of the oldest in its bucket, so the table holds roughly the last `GHOSTS` evictions per resident.
 template <class P>
 class ProgramCache {
   using E = Prioritised<P>;
@@ -627,6 +630,7 @@ class ProgramCache {
   const auto& budget() const { return b_; }
   bool access(u64 key, u32 size) {
     ++now_;
+    if constexpr (REMEMBERS) __builtin_prefetch(bucket(key));
     if (const u32 s = ix_.find(key); s != NIL) {
       E& e = ix_.e[s];
       if constexpr (P::COUNT) e.E::Count::set(e.E::Count::get() + 1);
@@ -637,6 +641,7 @@ class ProgramCache {
     }
     if (!b_.possible(size)) return false;
     u32 past = 0, away = 0;
+    heap_.prefetch_top();
     if constexpr (REMEMBERS) recall(key, past, away);
     while (!b_.fits(size + u64(b_.ghost) * ghosts_)) {
       if (heap_.empty()) {  // only ghosts are left
@@ -660,7 +665,9 @@ class ProgramCache {
   }
 
  private:
-  struct Ghost { u32 time, tag; };  // tag: 24 bits of the key, 8 bits of the counter
+  // `time` is the inverted time of eviction, so that a free place (NIL) and then the oldest ghost have the
+  // largest value. `tag`: 24 bits of the key, 8 bits of the counter.
+  struct Ghost { u32 time, tag; };
   ProgramFeatures features(const E& e, u32 gap, bool hit, u32 past, u32 away, double prev) const {
     return {double(now_), clock_, prev, double(e.E::Count::get()), double(e.size), double(gap),
             double(now_ - e.E::Ins::get()), double(hit), double(past), double(away)};
@@ -683,32 +690,39 @@ class ProgramCache {
           }
         }
       if (std::isfinite(prio)) clock_ = prio;
+      const u64 key = e.key;
+      const u32 count = e.E::Count::get();
+      if constexpr (REMEMBERS) __builtin_prefetch(bucket(key));
       heap_.pop();
       b_.sub(e.size);
-      if constexpr (REMEMBERS) remember(e.key, e.E::Count::get());
       ix_.give(s);
+      if constexpr (REMEMBERS) remember(key, count);
       return;
     }
   }
   Ghost* bucket(u64 key) { return &ghost_[std::size_t((key & 0xFFFFFFFFu) * u64(buckets_) >> 32) * 8]; }
-  void recall(u64 key, u32& past, u32& away) {
+  static u32 tag(u64 key) { return u32(key >> 40) << 8; }
+  void recall(u64 key, u32& past, u32& away) {  // no early exit: a mispredicted branch costs more
     Ghost* g = bucket(key);
-    for (int i = 0; i < 8; ++i)
-      if (g[i].time != NIL && g[i].tag >> 8 == key >> 40) {
-        past = g[i].tag & 255;
-        away = now_ - g[i].time;
-        g[i].time = NIL;
-        --ghosts_;
-        return;
-      }
+    int slot = -1;
+    for (int i = 0; i < 8; ++i) slot = (g[i].tag ^ tag(key)) < 256 && g[i].time != NIL ? i : slot;
+    if (slot < 0) return;
+    past = g[slot].tag & 255;
+    away = now_ - ~g[slot].time;
+    g[slot].time = NIL;
+    --ghosts_;
   }
   void remember(u64 key, u32 count) {
     Ghost* g = bucket(key);
     int slot = 0;
-    for (int i = 0; i < 8 && g[slot].time != NIL; ++i)
-      if (g[i].time == NIL || g[i].time < g[slot].time) slot = i;
-    ghosts_ += g[slot].time == NIL;
-    g[slot] = {now_, u32(key >> 40) << 8 | std::min(count, 255u)};
+    u32 most = g[0].time;
+    for (int i = 1; i < 8; ++i) {
+      const bool older = g[i].time > most;
+      slot = older ? i : slot;
+      most = older ? g[i].time : most;
+    }
+    ghosts_ += most == NIL;
+    g[slot] = {~now_, tag(key) | std::min(count, 255u)};
   }
   Slots<E> ix_;
   Heap<E> heap_;

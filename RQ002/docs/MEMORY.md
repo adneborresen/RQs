@@ -58,10 +58,19 @@ free. Sampled rules pay for the fields that their native implementation really h
 The native caches in `src/native.cpp` hold their entries in exactly the charged sizes, with
 one exception that favours the baselines again: FIFO, CLOCK and S3-FIFO use a 4-byte link
 per entry instead of a ring, so they need 24 bytes and are charged 20. With a ring, entries
-that are kept move in memory and the index has to follow. Native tables are allocated for the
-peak number of residents, which is known here from the simulator. A real cache has to guess
-it or grow.
+that are kept move in memory and the index has to follow. GDSF and the priority programs share one
+layout: an entry with its hash bucket (28 bytes for GDSF) and a 12-byte heap node that holds the priority and
+the entry's number.
 
-Left out for everyone alike: allocator fragmentation, locks, and expiry times.
+Native tables are allocated for the peak number of residents, which is known here from the
+simulator. A real cache has to guess it or grow. Whenever fewer objects are resident, the unused rows
+push the cache above its budget: on development traffic by about 1% on average and 10% at most, for GDSF, evolved
+rules and programs alike. The timing report lists the peak, and runs candidate and comparator once more with
+tables that are paid in full from the start and therefore never exceed the budget.
+
+Left out for everyone alike: allocator fragmentation, locks, and expiry times. Also left out is the
+reference to the payload. Where payloads are found by the entry's position it costs nothing, but the dense
+array of a sampled rule moves entries and needs at least 4 more bytes per object. Charging them raises
+the misses of the best evolved rule by 0.14% on development traffic.
 Results with all metadata charges set to zero are reported next to the main results,
 so a reader can see how much depends on this table.

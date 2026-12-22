@@ -25,7 +25,7 @@ SEEDS = (301, 302, 303)
 
 def policy(study: str, text: str) -> engine.Policy:
     known = engine.BASELINES | engine.PUBLISHED_SCORES | {engine.GDSF_FOOTPRINT.name: engine.GDSF_FOOTPRINT}
-    return known.get(text) or (programs.policy(text) if study == "extension" and "priority:" in text else engine.rule(text))
+    return known.get(text) or (programs.charged(text) if study == "extension" and "priority:" in text else engine.rule(text))
 
 
 def by_cluster(ps: list[engine.Policy], suite: suites.Suite) -> list[dict[str, dict[str, float]]]:

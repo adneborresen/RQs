@@ -19,10 +19,14 @@ def usage(transcript: Path) -> dict:
     messages, tools, stamps, other = {}, set(), [], 0
     for line in transcript.read_text().splitlines():
         d = json.loads(line)
-        if d.get("timestamp"):
-            stamps.append(datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00")))
-        if d.get("type") == "user" and isinstance(text := d["message"]["content"], str) and TASK not in text:
-            other += len(text)  # anything the harness said besides our prompt
+        stamp = datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00")) if d.get("timestamp") else None
+        if d.get("type") == "user" and isinstance(text := d["message"]["content"], str):
+            if TASK in text:
+                stamps = [stamp]  # the clock starts with our prompt, not with a request relayed earlier
+            else:
+                other += len(text)  # anything the harness said besides our prompt
+        elif stamp and stamps:
+            stamps.append(stamp)
         if d.get("type") == "assistant":
             m = d["message"]
             messages[m["id"]] = m["usage"]  # streamed parts of one message repeat its usage

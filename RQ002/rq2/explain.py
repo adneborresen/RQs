@@ -73,7 +73,7 @@ def _program_edits(p: programs.Program) -> Iterator[programs.Program]:
 
 RULES = Language(dsl.parse, dsl.show, tree_edits, cost, lambda n: engine.rule(dsl.show(n)))
 PROGRAMS = Language(programs.parse, lambda p: p.show(), _program_edits,
-                    lambda p: sum(map(cost, p.parts)) + (0.5 if p.ghosts else 0) + 0.1 * (p.ghosts % 1 > 0), programs.policy)
+                    lambda p: sum(map(cost, p.parts)) + (0.5 if p.ghosts else 0) + 0.1 * (p.ghosts % 1 > 0), programs.charged)
 
 
 def legal(lang: Language, x) -> bool:
@@ -85,7 +85,7 @@ def legal(lang: Language, x) -> bool:
 
 def ladder(lang: Language, start: str, suite) -> list[dict]:
     here = lang.parse(start)
-    score = lambda xs: [s.omr for s in suite.evaluate([lang.policy(x) for x in xs])]  # noqa: E731
+    score = lambda xs: [s.omr for s in suite.measure([lang.policy(x) for x in xs])]  # noqa: E731
     base = score([here])[0]
     rungs = [{"rule": lang.show(here), "tolerance": 0.0, "cost": round(lang.cost(here), 1)}]
     for tol in TOLERANCES:

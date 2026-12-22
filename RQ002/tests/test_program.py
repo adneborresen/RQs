@@ -159,6 +159,21 @@ def test_ghosts_nobody_asks_about_are_free():
     assert programs.parse("priority: now + past; ghosts: 2").args().startswith("2.0|")
 
 
+def test_renewing_programs_pay_for_the_counter():
+    """The engine overlooks it when no formula reads `hits`; the evaluation does not."""
+    cell = suites.pilot("validation").cells[0]
+    for text, costs in (("priority: if(hit, prev, now); renew: 0; start: 0; ghosts: 0", (36, 40)),
+                        ("priority: now + away; renew: 0; start: 1; ghosts: 1", (36, 40)),
+                        ("priority: now + past; renew: 0; start: 1; ghosts: 1", (40, 40)),
+                        ("priority: now; renew: hits - 1; start: 0; ghosts: 0", (40, 40)),
+                        ("priority: now; renew: -1; start: 0; ghosts: 0", (36, 36))):
+        pair = programs.policy(text), programs.charged(text)
+        jobs = [engine.Job(str(engine.ROOT / cell.path), p, cell.budget, 0, 0, metadata) for metadata in (True, False) for p in pair]
+        r = engine.run(jobs)
+        assert tuple(x.resident_cost for x in r[:2]) == costs, text
+        assert r[2].decisions == r[3].decisions and pair[0].name == pair[1].name
+
+
 def test_search_is_repeatable(tmp_path):
     s = suites.pilot("development")
 

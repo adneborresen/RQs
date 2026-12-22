@@ -104,6 +104,18 @@ def policy(p: Program | str, name: str | None = None) -> engine.Policy:
     return engine.Policy(name or p.show(), "program", p.args())
 
 
+def charged(p: Program | str) -> engine.Policy:
+    """The policy for validation and test. The engine forgets to charge the counter of a program that renews
+    victims but reads neither `hits` nor `past`. Reading it, times zero, makes the program pay the 4 bytes."""
+    p = parse(p) if isinstance(p, str) else p
+    name, renew = p.show(), p.parts[1]
+    never = len(renew) == 1 and isinstance(renew[0], float) and renew[0] < 0
+    if not never and "hits" not in p.features and not (p.ghosts and "past" in p.features):
+        i = min(range(3), key=lambda i: dsl.size(p.parts[i]))
+        p = _with(p, i, ("+", p.parts[i], ("*", (0.0,), ("hits",))))
+    return policy(p, name)
+
+
 # ------------------------------------------------------------------ archive
 class Run(search.Run):
     start, start_names = tuple(t for _, t in START), tuple(n for n, _ in START)

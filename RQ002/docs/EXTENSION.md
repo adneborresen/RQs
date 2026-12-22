@@ -74,8 +74,11 @@ GDSF costs 40 bytes this way, exactly as in the main study.
 | GDSF | `clock + (hits + 1) * 1000000 / size` | `-1` |
 | LRU-2 | `now - gap` | `-1` |
 
-`start` is 0 and `ghosts` 0 in all of them. The first five make the same decisions as the
-hand-written versions of the main engine, eviction for eviction (`tests/test_program.py`).
+`start` is 0 and `ghosts` 0 in all of them. With metadata charges switched off the first five make
+the same decisions as the hand-written versions of the main engine, eviction for eviction
+(`tests/test_program.py`), and so does GDSF with charges. At equal budgets the others are at a
+small disadvantage as programs, because every program pays for a heap: CLOCK costs 36 bytes per object here
+instead of 20.
 
 ## Plan, committed before the search
 
@@ -123,14 +126,33 @@ Made before any validation score was computed and before any reserve trace was d
 * **2026-12-22, validation** has nine clusters, not ten. Cluster 21 holds only writes; see the
   changes in `docs/PREREGISTRATION.md`, whose choice of interval also applies here.
 * **2026-12-22, more text in the model's calls.** After a restart of the machine the harness puts the
-  request of this project's owner in front of every prompt: do the research in the assignment, be
-  rigorous, be skeptical (1,213 characters, no results). Rounds two to four of `llm-guided` carry
-  it, round one does not. It is the same for all runs.
+  request that started this project in front of every prompt (1,213 characters, no results): carry
+  out the research in the assignment, act as the LLM that proposes mutations, prioritise genuine
+  discoveries, be rigorous and skeptical. Rounds two to four of `llm-guided` carry it, round one
+  does not. It is the same for all runs, but it confounds the comparison of round one with the
+  later rounds: what looks like the value of feedback could in part be the value of this text.
 * **2026-12-22, first batch.** `llm-guided` is also looked at after its first eight attempts, as in the
   main study.
-* **2026-12-22, two grids as a further control.** The first LLM round had shown that most runs
-  arrive at the same two ideas at once: cap the count in GDSF, and remember evicted objects.
-  `rq2/tuned.py extension` therefore tries 40 settings of each idea, as many attempts as a
-  search run has, with constants from a plain grid. The best setting of each is replayed
-  on the reserve traffic. It is reported next to the candidate and used for no decision. The grids
-  were chosen with hindsight, which favours them.
+* **2026-12-22, grids as a further control.** The first LLM round had shown that most runs arrive at the
+  same two ideas at once: cap the count in GDSF, and remember evicted objects. `rq2/tuned.py extension`
+  therefore tries 40 settings each of a capped count, of ghosts, and of both together, as many
+  attempts as a search run has, with constants from a plain grid. The best setting of each is
+  replayed on the reserve traffic, reported next to the candidate and used for no decision. The grids were
+  chosen with hindsight: somebody without the LLM's programs might not have picked these knobs.
+* **2026-12-22, published relatives.** A literature search after the second LLM round found that both ideas are
+  published, and three policies close to the leading programs that the language cannot express: GDSP,
+  GreedyDual* and LNC-R-W3. They have their own simulator (`docs/RELATIVES.md`) and their own grids of 40
+  settings, the papers' values among them. A fourth grid covers GDSF with exponents. Same use as the other grids.
+* **2026-12-22, a counter that was not charged.** The engine charges the counter only if a formula reads
+  `hits` or, with ghosts, `past`. A program that renews victims uses the counter anyway. For validation and
+  test such a program gets the term `0 * hits`, which changes no decision and makes it pay the 4 bytes
+  (`charged` in `rq2/programs.py`). In the searches they were 4 bytes too cheap, worth 0.1 to 0.2% of the misses.
+  It concerns no program of the LLM so far and about one in six of GP's first children.
+* **2026-12-22, ties.** The rule for equal priorities needs to know the order in which priorities
+  changed. The simulator keeps it, but it is neither charged nor kept by the native caches. It matters only
+  for programs with coarse priorities, such as LFU. The timing report lists by how much native and
+  simulated misses differ.
+* **Correction.** The best rule of the main study reached 0.3944 on the development replays in the end,
+  not 0.397. GDSF is still ahead.
+* **Handicap of GP.** About one in six of its first children reads `past` or `away` without any ghosts, so that
+  both are always 0. A repair that gave such children ghosts made no clear difference on the pilot (30 runs).

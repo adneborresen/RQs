@@ -6,7 +6,8 @@
     python -m rq2.prepare sensitivity                  # two other versions of the Twitter test clusters
 
 Each trace becomes traces/<source>/<name>.rqt plus a manifest entry with the source
-object, its ETag, what was kept and the checksum of the result.
+object, its ETag, what was kept and the checksum of the result. Test, transfer and reserve
+traffic can only be downloaded once the finalists are committed.
 """
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from . import engine, traces
+from . import engine, final, traces
 from .suite import excluded, trace_name
 
 ROOT = engine.ROOT
@@ -33,6 +34,7 @@ MAX_LINES = 60_000_000  # give up looking for reads after this many log lines
 MIN_READS = 500_000     # traces with fewer reads than this are excluded
 WARMUP = 0.10           # share of requests used to warm up and to size the cache
 FRACTIONS = (0.01, 0.05, 0.10)
+AFTER = {"test": "development", "transfer": "development", "sensitivity": "development", "reserve": "extension"}  # split -> study to freeze first
 
 _lock = threading.Lock()
 
@@ -85,12 +87,15 @@ def load_splits() -> dict:
 
 
 def pin(splits: dict) -> None:
-    """Fix the identity of every file named in the splits without opening any of them."""
+    """Fix the identity of every file named in the splits without opening any of them. Entries that exist stay."""
+    known = json.loads(PINS.read_text()) if PINS.exists() else {}
     todo = {trace_name(s, w): SOURCES[s][1].format(w) for s in SOURCES for ids in splits.get(s, {}).values() for w in ids}
     with cf.ThreadPoolExecutor(8) as ex:
         found = dict(zip(todo, ex.map(head, todo.values())))
-    PINS.write_text("{\n" + ",\n".join(f' "{k}": {json.dumps(v)}' for k, v in sorted(found.items())) + "\n}\n")
-    print(f"{len(found)} files, {sum(v['bytes'] for v in found.values()) / 1e9:.0f} GB")
+    if changed := [n for n in known if found.get(n, known[n]) != known[n]]:
+        raise SystemExit(f"published files that are no longer the recorded ones: {changed}")
+    PINS.write_text("{\n" + ",\n".join(f' "{k}": {json.dumps(v)}' for k, v in sorted((found | known).items())) + "\n}\n")
+    print(f"{len(known)} files unchanged, {len(set(found) - set(known))} added, {sum(v['bytes'] for v in found.values()) / 1e9:.0f} GB")
 
 
 def prepare(source: str, which) -> str:
@@ -104,19 +109,26 @@ def prepare(source: str, which) -> str:
     if src != pinned:
         raise RuntimeError(f"{name}: the published file changed: {src} instead of {pinned}")
     t0 = time.time()
-    curl = subprocess.Popen(["curl", "-sS", "--retry", "5", src["url"]], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    curl = subprocess.Popen(["curl", "-sS", "--fail", "--retry", "5", src["url"]], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     everything = source == "twitterall"  # the first READS operations of any kind; the file of reads is thrown away
     files = ["--out", f"{out}.reads", "--all-ops", str(out)] if everything else ["--out", str(out)]
-    conv = subprocess.run([str(engine.BUILD / "prep"), "--format", fmt, "--reads", str(READS), "--max-lines",
-                           str(READS if everything else MAX_LINES), *files], stdin=curl.stdout, capture_output=True, text=True)
+    max_lines = READS if everything else MAX_LINES
+    conv = subprocess.run([str(engine.BUILD / "prep"), "--format", fmt, "--reads", str(READS), "--max-lines", str(max_lines), *files],
+                          stdin=curl.stdout, capture_output=True, text=True)
     curl.stdout.close()
+    trouble = curl.stderr.read().strip()
     curl.wait()
     if conv.returncode:
-        raise RuntimeError(f"{name}: {conv.stderr.strip()}")
+        raise RuntimeError(f"{name}: {conv.stderr.strip()} {trouble}")
     kept = json.loads(conv.stdout)
+    # curl fails with a write error once prep has seen enough. Any other failure means that the file broke off.
+    if curl.returncode and kept["reads"] < READS and kept["lines"] < max_lines:
+        out.unlink()
+        raise RuntimeError(f"{name}: the download broke off after {kept['lines']} lines: {trouble}")
     if everything:
         Path(f"{out}.reads").unlink()
-    entry = {"source": src, "conversion": {"kept": KEPT.get(source, BINARY), **kept}, "seconds": round(time.time() - t0, 1)}
+    entry = {"source": src, "conversion": {"kept": KEPT.get(source, BINARY), **kept},
+             "downloaded": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "seconds": round(time.time() - t0, 1)}
     if kept["lines" if everything else "reads"] < MIN_READS:
         entry["excluded"] = f"only {kept['reads']} reads in {kept['lines']} lines"
         out.unlink()
@@ -138,6 +150,8 @@ def main() -> None:
     splits = load_splits()
     if a.split == "pin":
         return pin(splits)
+    if a.split in AFTER:
+        final.frozen_commits(AFTER[a.split])
     todo = [(s, w) for s in a.source for w in splits.get(s, {}).get(a.split, [])]
     if not todo:
         raise SystemExit(f"no trace has the split {a.split!r}")

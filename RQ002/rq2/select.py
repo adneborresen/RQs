@@ -1,6 +1,7 @@
 """From search archives to frozen finalists. Nothing here touches test traffic.
 
     python -m rq2.select pilot          # or: development, extension
+    python -m rq2.select development --look gp-textbook gp-mixed    # validation medians only, freezes nothing
 
 1. Every run sends its three best distinct rules to validation.
 2. The rule with the lowest validation miss ratio becomes that run's finalist.
@@ -33,19 +34,29 @@ class Study:
     # Directory in results/<study> -> attempts that every run must have. "name@n" stands for the
     # runs in `name`, looked at after their first n attempts.
     methods: dict[str, int]
+    runs: dict[str, int]  # directory -> runs that the plan asks for; nothing is frozen before all exist
     policy: Callable[[str], engine.Policy] = engine.rule
+
+    def partial(self, method: str) -> bool:
+        """Does this method look at runs before their last attempt?"""
+        same = [n for m, n in self.methods.items() if m.split("@")[0] == method.split("@")[0]]
+        return self.methods[method] < max(same)
 
 
 _real = lambda: suites.twitter("validation", seed=VALIDATION_SEED)  # noqa: E731
 _equal = dict.fromkeys(("random", "gp-textbook", "gp-mixed", "llm-no-feedback", "llm-guided", "session"),
                        search.ROUNDS * search.CHILDREN)
+_blind = {"random": 40, "gp-textbook": 40, "gp-mixed": 40}
 STUDIES = {
-    "pilot": Study(lambda: suites.pilot("validation"), _equal),
+    "pilot": Study(lambda: suites.pilot("validation"), _equal, _blind | {"llm-no-feedback": 4, "llm-guided": 4}),
     # Outside the four planned contrasts: the model's first batch alone, the hidden-domain arm, GP that
     # continues from the model's first batch, and GP with a larger budget.
-    "development": Study(_real, _equal | {"llm-guided@8": 8, "llm-no-feedback@8": 8, "llm-hidden": 32, "gp-after-llm": 32, **{f"gp-long@{n}": n for n in (32, 80, 160, 320)},
-                                          **{f"gp-longest@{n}": n for n in (320, 640, 1600)}}),
-    "extension": Study(_real, {"gp": 32, "llm-guided": 32, "llm-guided@8": 8, "session": 80}, programs.policy),
+    "development": Study(_real, _equal | {"llm-guided@8": 8, "llm-no-feedback@8": 8, "llm-hidden": 32, "gp-after-llm": 32,
+                                          **{f"gp-long@{n}": n for n in (32, 80, 160, 320)}, **{f"gp-longest@{n}": n for n in (320, 640, 1600)}},
+                         _blind | {"llm-no-feedback": 20, "llm-guided": 20, "session": 1, "llm-hidden": 10, "gp-after-llm": 20,
+                                   "gp-long": 10, "gp-longest": 3}),
+    "extension": Study(_real, {"gp": 32, "llm-guided": 32, "llm-guided@8": 8, "session": 80}, {"gp": 20, "llm-guided": 20, "session": 1},
+                       programs.charged),
 }
 # Everything a comparator may be: the baselines of the brief, a GDSF whose sizes include
 # metadata, and published scores that the rule language can express.
@@ -79,17 +90,26 @@ def comparator(study: str, table: list[dict]) -> dict:
     return table[0]
 
 
-def select(study: str) -> dict:
+def finalists(study: str, methods: list[str]) -> tuple[dict, dict]:
+    """The three best rules of every run with their validation scores, and the finalist of every run."""
     s, policy = STUDIES[study].validation(), STUDIES[study].policy
-    entries = [(m, run, a) for m in STUDIES[study].methods for run, d in archives(study, m) for a in best(d["attempts"], TOP)]
+    entries = [(m, run, a) for m in methods for run, d in archives(study, m) for a in best(d["attempts"], TOP)]
     scores = s.measure([policy(a["rule"]) for _, _, a in entries])
-    baselines = s.measure(ESTABLISHED)
     validated: dict[str, dict[str, list[dict]]] = {}
     for (m, run, a), x in zip(entries, scores):
         validated.setdefault(m, {}).setdefault(str(run), []).append(
             {"id": a["id"], "rule": a["rule"], "development": a["omr"], "validation": x.omr, "validation_bmr": x.bmr})
-    runs = {m: {r: min(v, key=lambda e: (e["validation"], e["id"])) for r, v in by_run.items()}
-            for m, by_run in validated.items()}
+    return validated, {m: {r: min(v, key=lambda e: (e["validation"], e["id"])) for r, v in by_run.items()}
+                       for m, by_run in validated.items()}
+
+
+def select(study: str) -> dict:
+    there = {d: len(list((ROOT / "results" / study / d).glob("run-*.json"))) for d in STUDIES[study].runs}
+    if there != STUDIES[study].runs:
+        raise SystemExit(f"runs found: {there}, planned: {STUDIES[study].runs}")
+    s = STUDIES[study].validation()
+    baselines = s.measure(ESTABLISHED)
+    validated, runs = finalists(study, list(STUDIES[study].methods))
 
     def champion(m: str) -> dict:
         r, e = min(runs[m].items(), key=lambda kv: (kv[1]["validation"], int(kv[0])))
@@ -113,17 +133,25 @@ def dump(d: dict) -> str:
     return value(d, 2) + "\n"
 
 
+def show(runs: dict[str, dict[str, dict]]) -> None:
+    for m, by_run in runs.items():
+        v = sorted(by_run.values(), key=lambda e: e["validation"])
+        print(f"{m:16} {len(v):3} runs  validation: best {v[0]['validation']:.5f}  median {statistics.median(e['validation'] for e in v):.5f}"
+              f"  worst {v[-1]['validation']:.5f}   {v[0]['rule']}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("study", choices=sorted(STUDIES))
+    ap.add_argument("--look", nargs="+", metavar="METHOD")
     a = ap.parse_args()
+    if a.look:
+        return show(finalists(a.study, a.look)[1])
     d = select(a.study)
     out = frozen_path(a.study)
     out.parent.mkdir(exist_ok=True)
     out.write_text(dump(d))
-    for m, c in d["best_of_method"].items():
-        v = sorted(e["validation"] for e in d["runs"][m].values())
-        print(f"{m:16} {len(v):3} runs  validation: best {v[0]:.5f}  median {statistics.median(v):.5f}  worst {v[-1]:.5f}   {c['rule']}")
+    show(d["runs"])
     print("comparator: ", d["comparator"]["name"], f"{d['comparator']['validation']:.5f}")
     print("candidate:  ", d["candidate"]["rule"], f"{d['candidate']['validation']:.5f}  (run {d['candidate']['run']}, #{d['candidate']['id']})")
     print("wrote", out.relative_to(ROOT))

@@ -1,7 +1,7 @@
 # Related work
 
 Collected before the main search by three AI agents that read the papers, in some cases also
-the released code and data. Statements marked *(abstract)* rest on an abstract or a
+the released code and data. Section 6 was added by a fourth, during the extension. Statements marked *(abstract)* rest on an abstract or a
 bibliography entry. Nobody has checked these notes by hand.
 
 ## 1. Scores that were already published
@@ -107,3 +107,23 @@ policies are compared ([Campelo and Wanner](https://arxiv.org/abs/1908.01720),
 p < 0.05 in a two-sided signed-rank test, which is why the study uses 20 to 40. Tests are
 exact, corrected with Holm's method, and reported with effect sizes
 ([Arcuri and Briand](https://doi.org/10.1002/stvr.1486)).
+
+## 6. Relatives of the extension's programs
+
+The better programs of the extension are GDSF, `H = L + f / size`, with three changes. An agent looked
+for each of them in about 60 papers, patents and code bases.
+
+| change | published | not found |
+|---|---|---|
+| cap the count | [RIPQ](https://www.usenix.org/system/files/conference/fast15/fast15-paper-tang.pdf) (2015, section 4.3): `L + c * min(cap, f) / size`; [GDS-LC](https://www.csc.lsu.edu/~bhou/publish/tos17-gdslc.pdf) (2017); TinyLFU caps its counters | the smooth form `f * c / (f + c)` |
+| remember evicted objects and let the count go on | [GDSP](https://www.cs.bu.edu/faculty/best/res/papers/icdcs00.pdf) and [GreedyDual*](https://open.bu.edu/items/bcc5800f-ce12-4518-80ee-b502bda24162) (2000); [LARA](https://arxiv.org/pdf/2611.33977) (2026) restores the count from a ghost queue | |
+| extra credit for a returning object, smaller the longer it was away | same purpose, other form: Linux compares a page's absence with the size of the active list, LeCaR discounts by `d^t` | a graded credit added to the count inside GreedyDual, with the absence measured on the clock `L` |
+
+The last one has a close relative. [LNC-R](https://www.vldb.org/conf/1996/P051.PDF) (1996) ranks by the rate over the last K
+requests. For an object requested once before, with K = 2, that is the same curve `1 / (1 + x)`, with
+time in place of `L`. So the most that could be claimed for it is a new combination of known parts.
+Exponents on count and size inside GDSF are also published
+([Cherkasova and Ciardo 2001](https://shiftleft.com/mirrors/www.hpl.hp.com/personal/Lucy_Cherkasova/projects/papers/taxonomy-gdfs.pdf)).
+
+GDSP, GreedyDual* and LNC-R-W3 are tuned and replayed next to the evolved programs, see
+`docs/RELATIVES.md`.

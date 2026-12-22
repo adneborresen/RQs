@@ -1,0 +1,35 @@
+{
+ "note": "Calls started for proposals, counted from the journals of the harness. `answered` came back in the required form. The session's own proposals are not separate calls.",
+ "pilot": {
+  "llm-guided": {
+   "started": 12,
+   "answered": 12
+  },
+  "llm-no-feedback": {
+   "started": 16,
+   "answered": 16
+  }
+ },
+ "development": {
+  "llm-guided": {
+   "started": 80,
+   "answered": 80
+  },
+  "llm-no-feedback": {
+   "started": 80,
+   "answered": 80
+  },
+  "llm-hidden": {
+   "started": 40,
+   "answered": 40
+  }
+ },
+ "extension": {
+  "llm-guided": {
+   "started": 60,
+   "answered": 60
+  }
+ },
+ "repeated": 0,
+ "discarded": 0
+}

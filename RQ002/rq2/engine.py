@@ -32,7 +32,7 @@ class Policy:
 
     @property
     def randomised(self) -> bool:
-        return self.kind in ("rule", "random", "oracle")
+        return self.kind in ("rule", "random", "oracle", "lncr")
 
 
 def rule(text_or_node, name: str | None = None, k: int = SAMPLE) -> Policy:

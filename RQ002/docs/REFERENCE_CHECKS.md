@@ -9,8 +9,14 @@ bytes, peak memory and every single eviction. 9,000 of 9,000 cases agree. The te
 repeats 360 of them; `python tests/test_against_reference.py 9000 4` repeats all, on four processes.
 
 Priority programs (`docs/EXTENSION.md`) have their own Python reference in
-`tests/test_program.py`: 150 random programs agree, and six known policies written as
-programs evict exactly what their hand-written versions evict.
+`tests/test_program.py`: 150 random programs agree, and five known policies written as
+programs evict exactly what their hand-written versions evict (with metadata charges switched off,
+except GDSF, because programs pay for their heap). An AI reviewer wrote another reference from the text alone and found
+no difference in 2,128 random and 186 evolved programs.
+
+The published relatives (`docs/RELATIVES.md`) have a third reference, `tests/reference_relatives.py`, again
+written by an AI agent from the text alone. 3,240 random cases agree in every eviction; the test
+suite repeats 240 of them.
 
 ## Checks against libCacheSim
 

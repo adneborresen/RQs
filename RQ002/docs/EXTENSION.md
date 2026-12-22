@@ -119,6 +119,20 @@ CloudPhysics machines (confirmatory, equal weight), 3 Meta CDN and 2 Tencent pho
 
 Programs draw no random samples, so there are no sampling seeds.
 
+## Predictions, written after validation and before any reserve trace was downloaded
+
+They change no decision. When they were written, the scores of the main study on its Twitter test clusters were known. That test
+uses other clusters than this one.
+
+1. The candidate has fewer misses than GDSF on the 12 Twitter clusters, but saves less than the 2.7% it saves
+   on development traffic. On validation it saves 1.6% (54.03% against 54.91%).
+2. `llm-guided` and `gp` differ by less than 1% on the Twitter clusters, so that the difference counts as negligible.
+   On development traffic the guided runs have 2.0% fewer misses (medians 38.11% and 38.87%), on validation 0.05% fewer
+   (54.87% and 54.90%).
+3. The guided runs do no better with all 32 attempts than with their first eight (validation 54.87% against 54.81%).
+4. The best grid setting, a capped count with ghosts, does better than the median guided run (validation 54.46% against 54.87%).
+   No language model took part in the 40 attempts of that grid, but hindsight chose what it varies.
+
 ## Changes
 
 Made before any validation score was computed and before any reserve trace was downloaded.

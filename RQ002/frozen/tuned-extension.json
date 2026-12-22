@@ -1,0 +1,1202 @@
+{
+ "note": "Winners of grids of 40 configurations. See rq2/tuned.py.",
+ "families": {
+  "GDSF with a capped count": {
+   "winner": {
+    "name": "priority: clock + min(hits + 1, 16) * 1000000 / (size + 80); renew: -1; start: 0; ghosts: 0",
+    "kind": "program",
+    "args": "0.0|clock hits 1.0 + 16.0 min 1000000.0 * size 80.0 + / +|-1.0|0.0",
+    "validation": 0.5519945349794239,
+    "validation_bmr": 0.6135376515679284
+   },
+   "development": [
+    {
+     "name": "priority: clock + min(hits + 1, 16) * 1000000 / (size + 80); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3859077777777778
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 8) * 1000000 / (size + 80); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3862044938271605
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 16) * 1000000 / (size + 20); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3862673086419753
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 16) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3863486666666667
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 32) * 1000000 / (size + 80); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3864711604938271
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 8) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3865116049382716
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 32) * 1000000 / (size + 20); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.38655365432098765
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 32) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3865950617283951
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 8) * 1000000 / (size + 20); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.38660762962962963
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 16) * 1000000 / (size + 0); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3867611604938272
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 32) * 1000000 / (size + 0); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3868882716049382
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 8) * 1000000 / (size + 0); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.38718365432098767
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 4) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3873422222222222
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 4) * 1000000 / (size + 80); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.38734246913580245
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 4) * 1000000 / (size + 20); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.38760533333333336
+    },
+    {
+     "name": "priority: clock + min(hits + 1, 4) * 1000000 / (size + 0); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.38830439506172837
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.38868600000000003
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 0); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3888834320987654
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 20); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.388942024691358
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 80); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3891681481481481
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 4) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3896759012345679
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 4) * 1000000 / (size + 20); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3900379259259259
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 4) * 1000000 / (size + 80); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.39014743209876546
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 4) * 1000000 / (size + 0); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3902634567901235
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 8) * 1000000 / (size + 20); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.39166014814814815
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 8) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3918444197530864
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 8) * 1000000 / (size + 80); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.39215525925925926
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 8) * 1000000 / (size + 0); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3923772839506173
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 16) * 1000000 / (size + 20); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3937961481481482
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 16) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3941054320987654
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 16) * 1000000 / (size + 0); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.39415019753086417
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 16) * 1000000 / (size + 80); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.39461713580246915
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 32) * 1000000 / (size + 0); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.39578439506172836
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 32) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.39599106172839504
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 32) * 1000000 / (size + 20); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3960111851851852
+    },
+    {
+     "name": "priority: clock + min(hits + 0.3, 32) * 1000000 / (size + 80); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.3966529135802469
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 0); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.4001376049382716
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.40043958024691356
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 20); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.40045390123456787
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 80); renew: -1; start: 0; ghosts: 0",
+     "omr": 0.4013338271604938
+    }
+   ]
+  },
+  "GDSF with ghosts": {
+   "winner": {
+    "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 0.5",
+    "kind": "program",
+    "args": "0.5|clock hits 1.0 + 1000000.0 * size 40.0 + / +|-1.0|away past 0.0 * 2.0 + 0.0 if",
+    "validation": 0.5470642057613169,
+    "validation_bmr": 0.5924669570333382
+   },
+   "development": [
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 1",
+     "omr": 0.3839502469135802
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 0.5",
+     "omr": 0.3846162716049382
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 2",
+     "omr": 0.384862049382716
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 2",
+     "omr": 0.385140987654321
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 1",
+     "omr": 0.3852624197530864
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 0.5",
+     "omr": 0.3855191604938272
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 1",
+     "omr": 0.38567555555555555
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 1, 0); ghosts: 1",
+     "omr": 0.3857645679012346
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 2",
+     "omr": 0.3857932592592592
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 1, 0); ghosts: 0.5",
+     "omr": 0.38598708641975304
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 1, 0); ghosts: 2",
+     "omr": 0.38696323456790127
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 4",
+     "omr": 0.3875025925925926
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 4",
+     "omr": 0.3875757530864197
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 2",
+     "omr": 0.3875765185185185
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 4",
+     "omr": 0.38784056790123456
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 0.5",
+     "omr": 0.38794081481481485
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 1",
+     "omr": 0.3879414074074074
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 1, 0); ghosts: 1",
+     "omr": 0.3882255061728395
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 0.5",
+     "omr": 0.38856365432098766
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 1, 0); ghosts: 2",
+     "omr": 0.38867044444444443
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 4",
+     "omr": 0.389244
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 1",
+     "omr": 0.3894162962962963
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 1, 0); ghosts: 4",
+     "omr": 0.38953634567901235
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 1, 0); ghosts: 0.5",
+     "omr": 0.3897537283950617
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 0.5",
+     "omr": 0.38990837037037035
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 1, 0); ghosts: 4",
+     "omr": 0.3909502469135802
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 0.5",
+     "omr": 0.3909917037037037
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 2",
+     "omr": 0.3909980740740741
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 1",
+     "omr": 0.39119486419753086
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 0.5",
+     "omr": 0.3913297777777778
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 2",
+     "omr": 0.3931902962962963
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 4",
+     "omr": 0.39335923456790123
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 1",
+     "omr": 0.39457083950617283
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 4",
+     "omr": 0.3954197037037037
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 2",
+     "omr": 0.39633474074074077
+    },
+    {
+     "name": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 4",
+     "omr": 0.39883209876543213
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 0.5",
+     "omr": 0.4037911851851852
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 1",
+     "omr": 0.4058758271604938
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 2",
+     "omr": 0.4080401234567901
+    },
+    {
+     "name": "priority: clock + (hits + 0.3) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 4",
+     "omr": 0.4111009382716049
+    }
+   ]
+  },
+  "GDSF with a capped count and ghosts": {
+   "winner": {
+    "name": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 1",
+    "kind": "program",
+    "args": "1.0|clock hits 0.5 + 16.0 min 1000000.0 * size 40.0 + / +|-1.0|away past 0.5 * 2.0 + 0.0 if",
+    "validation": 0.544582049382716,
+    "validation_bmr": 0.5898605994802173
+   },
+   "development": [
+    {
+     "name": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 2",
+     "omr": 0.3812949135802469
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 32) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 2",
+     "omr": 0.38150375308641976
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 1",
+     "omr": 0.38180945679012346
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 32) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 1",
+     "omr": 0.3821239259259259
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 8) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 2",
+     "omr": 0.3823471851851852
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 8) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 1",
+     "omr": 0.3823784938271605
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 1",
+     "omr": 0.3825382469135803
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 32) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 1",
+     "omr": 0.38279306172839506
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 8) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 1",
+     "omr": 0.38280041975308643
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 8) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 1",
+     "omr": 0.3828705679012346
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 1",
+     "omr": 0.3831012098765432
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 2",
+     "omr": 0.38314987654320987
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 32) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 2",
+     "omr": 0.38331614814814813
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 2",
+     "omr": 0.3834946666666667
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 8) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 2",
+     "omr": 0.3835109135802469
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 8) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 2",
+     "omr": 0.3836677777777778
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 4) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 1",
+     "omr": 0.38369792592592594
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 8) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 1",
+     "omr": 0.38387795061728397
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 32) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 1",
+     "omr": 0.3839656296296296
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 8) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 2",
+     "omr": 0.3840476296296296
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 4) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 1",
+     "omr": 0.38420545679012347
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 32) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 2",
+     "omr": 0.3842714567901234
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 2",
+     "omr": 0.3842985185185185
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 4) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 1",
+     "omr": 0.3846337037037037
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 4) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 1, 0); ghosts: 2",
+     "omr": 0.3846451604938272
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 4) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 1",
+     "omr": 0.38468195061728394
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 1",
+     "omr": 0.3849487654320988
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 4) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 2",
+     "omr": 0.3853474074074074
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 4) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0 + 2, 0); ghosts: 2",
+     "omr": 0.3853662962962963
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 4) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 2",
+     "omr": 0.38549624691358025
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 32) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 1",
+     "omr": 0.38617787654320984
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 32) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 1, 0); ghosts: 2",
+     "omr": 0.3861912098765432
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 4) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 1",
+     "omr": 0.3884230864197531
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 4) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 2",
+     "omr": 0.38915765432098764
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 8) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 1",
+     "omr": 0.39027654320987654
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 8) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 2",
+     "omr": 0.3909209135802469
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 1",
+     "omr": 0.39211459259259257
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 2",
+     "omr": 0.39306007407407406
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 32) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 1",
+     "omr": 0.3952882962962963
+    },
+    {
+     "name": "priority: clock + min(hits + 0.5, 32) * 1000000 / (size + 40); renew: -1; start: if(away, past * 1 + 0, 0); ghosts: 2",
+     "omr": 0.3969539259259259
+    }
+   ]
+  },
+  "GDSF with exponents": {
+   "winner": {
+    "name": "GDSF, count^0.75, size^1",
+    "kind": "greedydual",
+    "args": "0.75|1|40|1|0|0|oldest",
+    "validation": 0.5520569218106997,
+    "validation_bmr": 0.6032237435326668
+   },
+   "development": [
+    {
+     "name": "GDSF, count^0.75, size^1",
+     "omr": 0.3853382962962963
+    },
+    {
+     "name": "GDSF, count^0.75, size^0.9",
+     "omr": 0.38536192592592594
+    },
+    {
+     "name": "GDSF, count^0.5, size^1",
+     "omr": 0.38586632098765433
+    },
+    {
+     "name": "GDSF, count^0.75, size^1.1",
+     "omr": 0.38588913580246914
+    },
+    {
+     "name": "GDSF, count^0.5, size^0.9",
+     "omr": 0.386312987654321
+    },
+    {
+     "name": "GDSF, count^0.5, size^1.1",
+     "omr": 0.386421975308642
+    },
+    {
+     "name": "GDSF, count^0.75, size^1.25",
+     "omr": 0.38747533333333334
+    },
+    {
+     "name": "GDSF, count^0.5, size^0.75",
+     "omr": 0.3882256049382716
+    },
+    {
+     "name": "GDSF, count^0.75, size^0.75",
+     "omr": 0.3882743703703704
+    },
+    {
+     "name": "GDSF, count^0.5, size^1.25",
+     "omr": 0.38835244444444444
+    },
+    {
+     "name": "GDSF, count^1, size^1",
+     "omr": 0.38868600000000003
+    },
+    {
+     "name": "GDSF, count^1, size^1.1",
+     "omr": 0.3890405679012346
+    },
+    {
+     "name": "GDSF, count^1, size^0.9",
+     "omr": 0.3898211111111111
+    },
+    {
+     "name": "GDSF, count^0.25, size^1",
+     "omr": 0.3901932592592593
+    },
+    {
+     "name": "GDSF, count^0.25, size^0.9",
+     "omr": 0.39022923456790126
+    },
+    {
+     "name": "GDSF, count^1, size^1.25",
+     "omr": 0.3902624938271605
+    },
+    {
+     "name": "GDSF, count^0.25, size^1.1",
+     "omr": 0.3907503950617284
+    },
+    {
+     "name": "GDSF, count^0.25, size^0.75",
+     "omr": 0.391717012345679
+    },
+    {
+     "name": "GDSF, count^1, size^0.75",
+     "omr": 0.39224412345679016
+    },
+    {
+     "name": "GDSF, count^0.25, size^1.25",
+     "omr": 0.3926193333333334
+    },
+    {
+     "name": "GDSF, count^0.75, size^1.5",
+     "omr": 0.3932074567901235
+    },
+    {
+     "name": "GDSF, count^0.5, size^1.5",
+     "omr": 0.39383316049382716
+    },
+    {
+     "name": "GDSF, count^0.75, size^0.5",
+     "omr": 0.39391676543209875
+    },
+    {
+     "name": "GDSF, count^0.5, size^0.5",
+     "omr": 0.39442760493827156
+    },
+    {
+     "name": "GDSF, count^1, size^1.5",
+     "omr": 0.3963260987654321
+    },
+    {
+     "name": "GDSF, count^0.25, size^1.5",
+     "omr": 0.3976035061728395
+    },
+    {
+     "name": "GDSF, count^0.25, size^0.5",
+     "omr": 0.39869935802469136
+    },
+    {
+     "name": "GDSF, count^1, size^0.5",
+     "omr": 0.39875266666666664
+    },
+    {
+     "name": "GDSF, count^0.75, size^2",
+     "omr": 0.4076302222222222
+    },
+    {
+     "name": "GDSF, count^1, size^2",
+     "omr": 0.4092625679012346
+    },
+    {
+     "name": "GDSF, count^0.5, size^2",
+     "omr": 0.409359037037037
+    },
+    {
+     "name": "GDSF, count^0.25, size^2",
+     "omr": 0.41360004938271605
+    },
+    {
+     "name": "GDSF, count^2, size^1.5",
+     "omr": 0.4323166172839506
+    },
+    {
+     "name": "GDSF, count^2, size^1.25",
+     "omr": 0.4337720493827161
+    },
+    {
+     "name": "GDSF, count^2, size^2",
+     "omr": 0.43580555555555556
+    },
+    {
+     "name": "GDSF, count^2, size^1.1",
+     "omr": 0.43606140740740745
+    },
+    {
+     "name": "GDSF, count^2, size^1",
+     "omr": 0.4380347160493827
+    },
+    {
+     "name": "GDSF, count^2, size^0.9",
+     "omr": 0.4396490864197531
+    },
+    {
+     "name": "GDSF, count^2, size^0.75",
+     "omr": 0.443592024691358
+    },
+    {
+     "name": "GDSF, count^2, size^0.5",
+     "omr": 0.4535853086419753
+    }
+   ]
+  },
+  "GreedyDual*": {
+   "winner": {
+    "name": "GreedyDual*, exponent 1, first request 1, no ghosts",
+    "kind": "greedydual",
+    "args": "1|1|40|1|0|0|oldest",
+    "validation": 0.5494662139917695,
+    "validation_bmr": 0.5963132811776571
+   },
+   "development": [
+    {
+     "name": "GreedyDual*, exponent 0.75, first request 1, no ghosts",
+     "omr": 0.3882743703703704
+    },
+    {
+     "name": "GreedyDual*, exponent 1, first request 1, no ghosts",
+     "omr": 0.38868600000000003
+    },
+    {
+     "name": "GreedyDual*, exponent 0.75, first request 0.5, no ghosts",
+     "omr": 0.38916916049382716
+    },
+    {
+     "name": "GreedyDual*, exponent 1, first request 1, 1 ghosts, oldest dropped",
+     "omr": 0.39020061728395056
+    },
+    {
+     "name": "GreedyDual*, exponent 1, first request 0.5, 1 ghosts, oldest dropped",
+     "omr": 0.3906895308641975
+    },
+    {
+     "name": "GreedyDual*, exponent 0.75, first request 1, 1 ghosts, oldest dropped",
+     "omr": 0.3907163456790123
+    },
+    {
+     "name": "GreedyDual*, exponent 0.75, first request 0.5, 1 ghosts, oldest dropped",
+     "omr": 0.3907397530864197
+    },
+    {
+     "name": "GreedyDual*, exponent 1, first request 1, 2 ghosts, oldest dropped",
+     "omr": 0.39231323456790124
+    },
+    {
+     "name": "GreedyDual*, exponent 1.25, first request 1, 1 ghosts, oldest dropped",
+     "omr": 0.39256051851851853
+    },
+    {
+     "name": "GreedyDual*, exponent 0.75, first request 0.5, 2 ghosts, oldest dropped",
+     "omr": 0.39291666666666664
+    },
+    {
+     "name": "GreedyDual*, exponent 1, first request 0.5, 2 ghosts, oldest dropped",
+     "omr": 0.39346580246913576
+    },
+    {
+     "name": "GreedyDual*, exponent 0.75, first request 1, 2 ghosts, oldest dropped",
+     "omr": 0.3935522716049383
+    },
+    {
+     "name": "GreedyDual*, exponent 1.25, first request 1, 2 ghosts, oldest dropped",
+     "omr": 0.3944578024691358
+    },
+    {
+     "name": "GreedyDual*, exponent 1, first request 0.5, no ghosts",
+     "omr": 0.3946182716049383
+    },
+    {
+     "name": "GreedyDual*, exponent 1.25, first request 0.5, 1 ghosts, oldest dropped",
+     "omr": 0.39560024691358026
+    },
+    {
+     "name": "GreedyDual*, exponent 1.25, first request 0.5, 2 ghosts, oldest dropped",
+     "omr": 0.3965533580246914
+    },
+    {
+     "name": "GreedyDual*, exponent 1.5, first request 1, 1 ghosts, oldest dropped",
+     "omr": 0.3972842716049383
+    },
+    {
+     "name": "GreedyDual*, exponent 1.25, first request 1, no ghosts",
+     "omr": 0.3979617283950618
+    },
+    {
+     "name": "GreedyDual*, exponent 1.5, first request 1, 2 ghosts, oldest dropped",
+     "omr": 0.39908081481481483
+    },
+    {
+     "name": "GreedyDual*, exponent 0.75, first request 1, 1 ghosts, least dropped",
+     "omr": 0.40013303703703706
+    },
+    {
+     "name": "GreedyDual*, exponent 1.5, first request 0.5, 1 ghosts, oldest dropped",
+     "omr": 0.4015263209876543
+    },
+    {
+     "name": "GreedyDual*, exponent 1.5, first request 0.5, 2 ghosts, oldest dropped",
+     "omr": 0.4023417777777778
+    },
+    {
+     "name": "GreedyDual*, exponent 0.75, first request 0.5, 1 ghosts, least dropped",
+     "omr": 0.40305313580246915
+    },
+    {
+     "name": "GreedyDual*, exponent 1, first request 1, 1 ghosts, least dropped",
+     "omr": 0.405233975308642
+    },
+    {
+     "name": "GreedyDual*, exponent 2, first request 1, 1 ghosts, oldest dropped",
+     "omr": 0.40794320987654326
+    },
+    {
+     "name": "GreedyDual*, exponent 2, first request 1, 2 ghosts, oldest dropped",
+     "omr": 0.40835165432098763
+    },
+    {
+     "name": "GreedyDual*, exponent 1.25, first request 0.5, no ghosts",
+     "omr": 0.40904197530864195
+    },
+    {
+     "name": "GreedyDual*, exponent 1, first request 0.5, 1 ghosts, least dropped",
+     "omr": 0.4102003209876543
+    },
+    {
+     "name": "GreedyDual*, exponent 1.25, first request 1, 1 ghosts, least dropped",
+     "omr": 0.41038214814814816
+    },
+    {
+     "name": "GreedyDual*, exponent 1.5, first request 1, no ghosts",
+     "omr": 0.41274609876543206
+    },
+    {
+     "name": "GreedyDual*, exponent 2, first request 0.5, 2 ghosts, oldest dropped",
+     "omr": 0.41390582716049384
+    },
+    {
+     "name": "GreedyDual*, exponent 2, first request 0.5, 1 ghosts, oldest dropped",
+     "omr": 0.4140261728395062
+    },
+    {
+     "name": "GreedyDual*, exponent 1.5, first request 1, 1 ghosts, least dropped",
+     "omr": 0.41501674074074074
+    },
+    {
+     "name": "GreedyDual*, exponent 1.25, first request 0.5, 1 ghosts, least dropped",
+     "omr": 0.41791918518518517
+    },
+    {
+     "name": "GreedyDual*, exponent 2, first request 1, 1 ghosts, least dropped",
+     "omr": 0.4235869135802469
+    },
+    {
+     "name": "GreedyDual*, exponent 1.5, first request 0.5, no ghosts",
+     "omr": 0.4236513086419753
+    },
+    {
+     "name": "GreedyDual*, exponent 1.5, first request 0.5, 1 ghosts, least dropped",
+     "omr": 0.42477644444444446
+    },
+    {
+     "name": "GreedyDual*, exponent 2, first request 1, no ghosts",
+     "omr": 0.43580555555555556
+    },
+    {
+     "name": "GreedyDual*, exponent 2, first request 0.5, 1 ghosts, least dropped",
+     "omr": 0.43899528395061727
+    },
+    {
+     "name": "GreedyDual*, exponent 2, first request 0.5, no ghosts",
+     "omr": 0.44973279012345685
+    }
+   ]
+  },
+  "GDSP": {
+   "winner": {
+    "name": "GDSP, half-life endless, first request 1, 1 ghosts, oldest dropped",
+    "kind": "greedydual",
+    "args": "1|1|40|1|0|1|oldest",
+    "validation": 0.5496079094650206,
+    "validation_bmr": 0.5542788446221577
+   },
+   "development": [
+    {
+     "name": "GDSP, half-life endless, first request 1, 1 ghosts, oldest dropped",
+     "omr": 0.39020061728395056
+    },
+    {
+     "name": "GDSP, half-life 300000, first request 1, 1 ghosts, oldest dropped",
+     "omr": 0.39052804938271607
+    },
+    {
+     "name": "GDSP, half-life 1000000, first request 1, 1 ghosts, oldest dropped",
+     "omr": 0.3906545679012346
+    },
+    {
+     "name": "GDSP, half-life endless, first request 0.5, 1 ghosts, oldest dropped",
+     "omr": 0.3906895308641975
+    },
+    {
+     "name": "GDSP, half-life 3000000, first request 1, 1 ghosts, oldest dropped",
+     "omr": 0.39076318518518516
+    },
+    {
+     "name": "GDSP, half-life 300000, first request 0.5, 1 ghosts, oldest dropped",
+     "omr": 0.3909998518518518
+    },
+    {
+     "name": "GDSP, half-life 100000, first request 1, 1 ghosts, oldest dropped",
+     "omr": 0.3910917777777778
+    },
+    {
+     "name": "GDSP, half-life 1000000, first request 0.5, 1 ghosts, oldest dropped",
+     "omr": 0.39118007407407407
+    },
+    {
+     "name": "GDSP, half-life 100000, first request 0.5, 1 ghosts, oldest dropped",
+     "omr": 0.3912575802469136
+    },
+    {
+     "name": "GDSP, half-life 3000000, first request 0.5, 1 ghosts, oldest dropped",
+     "omr": 0.39128755555555556
+    },
+    {
+     "name": "GDSP, half-life endless, first request 1, 2 ghosts, oldest dropped",
+     "omr": 0.39231323456790124
+    },
+    {
+     "name": "GDSP, half-life 100000, first request 1, 2 ghosts, oldest dropped",
+     "omr": 0.3923486913580247
+    },
+    {
+     "name": "GDSP, half-life 300000, first request 1, 2 ghosts, oldest dropped",
+     "omr": 0.3924759012345679
+    },
+    {
+     "name": "GDSP, half-life 100000, first request 0.5, 2 ghosts, oldest dropped",
+     "omr": 0.3926549382716049
+    },
+    {
+     "name": "GDSP, half-life 3000000, first request 1, 2 ghosts, oldest dropped",
+     "omr": 0.3927647901234568
+    },
+    {
+     "name": "GDSP, half-life 1000000, first request 1, 2 ghosts, oldest dropped",
+     "omr": 0.3929248395061728
+    },
+    {
+     "name": "GDSP, half-life 300000, first request 0.5, 2 ghosts, oldest dropped",
+     "omr": 0.39345735802469134
+    },
+    {
+     "name": "GDSP, half-life endless, first request 0.5, 2 ghosts, oldest dropped",
+     "omr": 0.39346580246913576
+    },
+    {
+     "name": "GDSP, half-life 1000000, first request 0.5, 2 ghosts, oldest dropped",
+     "omr": 0.3939618024691358
+    },
+    {
+     "name": "GDSP, half-life 3000000, first request 0.5, 2 ghosts, oldest dropped",
+     "omr": 0.3942376543209877
+    },
+    {
+     "name": "GDSP, half-life 100000, first request 1, 0.5 ghosts, least dropped",
+     "omr": 0.39479501234567904
+    },
+    {
+     "name": "GDSP, half-life 100000, first request 1, 1 ghosts, least dropped",
+     "omr": 0.3961420493827161
+    },
+    {
+     "name": "GDSP, half-life 300000, first request 1, 1 ghosts, least dropped",
+     "omr": 0.40062955555555557
+    },
+    {
+     "name": "GDSP, half-life 300000, first request 1, 0.5 ghosts, least dropped",
+     "omr": 0.40076434567901237
+    },
+    {
+     "name": "GDSP, half-life 100000, first request 0.5, 0.5 ghosts, least dropped",
+     "omr": 0.40121056790123455
+    },
+    {
+     "name": "GDSP, half-life 100000, first request 0.5, 1 ghosts, least dropped",
+     "omr": 0.4015812098765432
+    },
+    {
+     "name": "GDSP, half-life 1000000, first request 1, 1 ghosts, least dropped",
+     "omr": 0.40410022222222225
+    },
+    {
+     "name": "GDSP, half-life 1000000, first request 1, 0.5 ghosts, least dropped",
+     "omr": 0.4043011111111111
+    },
+    {
+     "name": "GDSP, half-life endless, first request 1, 1 ghosts, least dropped",
+     "omr": 0.405233975308642
+    },
+    {
+     "name": "GDSP, half-life 3000000, first request 1, 1 ghosts, least dropped",
+     "omr": 0.40553945679012343
+    },
+    {
+     "name": "GDSP, half-life endless, first request 1, 0.5 ghosts, least dropped",
+     "omr": 0.4058110864197531
+    },
+    {
+     "name": "GDSP, half-life 3000000, first request 1, 0.5 ghosts, least dropped",
+     "omr": 0.40603716049382715
+    },
+    {
+     "name": "GDSP, half-life 300000, first request 0.5, 1 ghosts, least dropped",
+     "omr": 0.40607977777777776
+    },
+    {
+     "name": "GDSP, half-life 300000, first request 0.5, 0.5 ghosts, least dropped",
+     "omr": 0.4063584691358024
+    },
+    {
+     "name": "GDSP, half-life 1000000, first request 0.5, 1 ghosts, least dropped",
+     "omr": 0.4091971111111111
+    },
+    {
+     "name": "GDSP, half-life endless, first request 0.5, 1 ghosts, least dropped",
+     "omr": 0.4102003209876543
+    },
+    {
+     "name": "GDSP, half-life 1000000, first request 0.5, 0.5 ghosts, least dropped",
+     "omr": 0.4105033827160494
+    },
+    {
+     "name": "GDSP, half-life 3000000, first request 0.5, 1 ghosts, least dropped",
+     "omr": 0.41067595061728396
+    },
+    {
+     "name": "GDSP, half-life endless, first request 0.5, 0.5 ghosts, least dropped",
+     "omr": 0.4117093827160494
+    },
+    {
+     "name": "GDSP, half-life 3000000, first request 0.5, 0.5 ghosts, least dropped",
+     "omr": 0.41191276543209876
+    }
+   ]
+  },
+  "LNC-R-W3": {
+   "winner": {
+    "name": "LNC-R-W3, K = 2, b = 0.3, 1 ghosts",
+    "kind": "lncr",
+    "args": "2|0.3|40|64|1",
+    "validation": 0.5597605185185185,
+    "validation_bmr": 0.6002610717230887
+   },
+   "development": [
+    {
+     "name": "LNC-R-W3, K = 2, b = 0, 2 ghosts",
+     "omr": 0.40131822222222224
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 0.3, 2 ghosts",
+     "omr": 0.4014086419753087
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 0.3, 1 ghosts",
+     "omr": 0.4032331851851852
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 0, 1 ghosts",
+     "omr": 0.40349353086419754
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 0.6, 2 ghosts",
+     "omr": 0.40358871604938273
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 0, 0.5 ghosts",
+     "omr": 0.4042458518518519
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 0.3, 0.5 ghosts",
+     "omr": 0.40475402469135807
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 0, 4 ghosts",
+     "omr": 0.40484170370370376
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 0.6, 1 ghosts",
+     "omr": 0.4051686172839506
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 0.3, 4 ghosts",
+     "omr": 0.4057044691358025
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 0.6, 0.5 ghosts",
+     "omr": 0.40676777777777784
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 1, 2 ghosts",
+     "omr": 0.4075653580246914
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 0.6, 4 ghosts",
+     "omr": 0.408229012345679
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 1, 1 ghosts",
+     "omr": 0.4088656049382716
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 1, 0.5 ghosts",
+     "omr": 0.41073708641975304
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 1.3, 2 ghosts",
+     "omr": 0.4108814074074074
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 0, 2 ghosts",
+     "omr": 0.4113916049382716
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 0, 4 ghosts",
+     "omr": 0.41142261728395063
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 0.3, 2 ghosts",
+     "omr": 0.41153612345679014
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 1.3, 1 ghosts",
+     "omr": 0.4115984197530864
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 0.3, 4 ghosts",
+     "omr": 0.41238412345679015
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 0, 1 ghosts",
+     "omr": 0.4125546172839506
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 0.3, 1 ghosts",
+     "omr": 0.4128846913580247
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 0.6, 2 ghosts",
+     "omr": 0.4132252098765432
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 1, 4 ghosts",
+     "omr": 0.4133484197530864
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 0, 0.5 ghosts",
+     "omr": 0.4135061234567901
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 0.3, 0.5 ghosts",
+     "omr": 0.41393881481481487
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 1.3, 0.5 ghosts",
+     "omr": 0.4139827901234568
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 0.6, 1 ghosts",
+     "omr": 0.41456486419753086
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 0.6, 4 ghosts",
+     "omr": 0.41487728395061724
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 0.6, 0.5 ghosts",
+     "omr": 0.4155855308641975
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 1, 2 ghosts",
+     "omr": 0.4165571604938271
+    },
+    {
+     "name": "LNC-R-W3, K = 2, b = 1.3, 4 ghosts",
+     "omr": 0.417163012345679
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 1, 1 ghosts",
+     "omr": 0.4180231111111111
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 1, 0.5 ghosts",
+     "omr": 0.4187286666666667
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 1, 4 ghosts",
+     "omr": 0.41903424691358027
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 1.3, 2 ghosts",
+     "omr": 0.41933432098765433
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 1.3, 1 ghosts",
+     "omr": 0.42071350617283954
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 1.3, 0.5 ghosts",
+     "omr": 0.4212919506172839
+    },
+    {
+     "name": "LNC-R-W3, K = 3, b = 1.3, 4 ghosts",
+     "omr": 0.4223629382716049
+    }
+   ]
+  }
+ }
+}

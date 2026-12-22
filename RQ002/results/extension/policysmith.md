@@ -2,7 +2,7 @@
 
 Written by `python scripts/policysmith.py` after both tests had been opened. It decides nothing. The rule is rebuilt from the
 paper alone, its open points are listed in docs/RELATIVES.md. Percentiles are free of charge. Positive numbers: more misses.
-Meta CDN is shown as tested. These logs contain objects of unknown size, which the test took for 4 GB each. `results/extension/known-sizes.md` shows the policies without them: other numbers for this source, no other verdict.
+Meta CDN is shown as tested. These logs contain objects of unknown size, which the test took for 4 GB each, and requests for parts of files, which it took for requests for the whole file. `known-sizes.md` and `partial-requests.md` in results/extension show the policies in better readings of these logs: other numbers for this source, the same verdicts on both studies. The rule of this page was not replayed in them.
 
 Of 40 settings the best three on development traffic went to validation. Chosen: last access updated first, age at eviction since the last access, history entry stays on return, 2 entries per resident
 (development 52.65, validation 62.32; GDSF 38.89 and 54.91).

@@ -29,9 +29,9 @@ def policies() -> dict[str, engine.Policy]:
     return {f"{n}, {k} objects": engine.rule(text[n], k=k) for n, ks in SAMPLES.items() for k in ks} | {followup.BASE: engine.BASELINES[followup.BASE]}
 
 
-def replay(s: suites.Suite) -> dict:
+def replay(s: suites.Suite, ps: dict[str, engine.Policy] | None = None) -> dict:
     """Raw counts with one sampling seed, in the format of rq2.final."""
-    ps = policies()
+    ps = ps or policies()
     scores = s.measure(list(ps.values()), seed=SEED)
     return {"suite": s.describe(), "seeds": [SEED], "requests": list(scores[0].requests), "bytes": list(scores[0].bytes), "runs": {},
             "policies": {n: final.row(p, {SEED: x}) for (n, p), x in zip(ps.items(), scores)}}
@@ -64,7 +64,7 @@ def main() -> None:
     true_gap = None
     if (engine.ROOT / "results/extension/raw/known-sizes.json").exists():
         r = report.Scores(followup.repaired())
-        true_gap = 100 * (r.mean(big, ("metacdn",)) - r.mean(base, ("metacdn",)))
+        true_gap, small_gap = (100 * (r.mean(n, ("metacdn",)) - r.mean(base, ("metacdn",))) for n in (big, small))
     order = [f"{n}, {k} objects" for n in (RULE, OLD) for k in (8, 32, 64)] + [f"{NO_COUNT}, 64 objects", "the program of the extension", base]
     names = {n: "GDSF" if n == base else f"**{n}**" if n in (big, small) else n for n in order}
 
@@ -81,8 +81,9 @@ def main() -> None:
             "Object miss ratios in percent. Average, interval and wins refer to Twitter and CloudPhysics.", report.CDN_NOTE, "",
             "## New traffic: the 40 systems of the extension's test", "", followup.comparison(s, names, base), "",
             "Byte miss ratio against GDSF, all four sources, in points: " + ", ".join(f"{n} {100 * (s.mean(n, None, 'bmr') - s.mean(base, None, 'bmr')):+.2f}" for n in (small, big)) + ".", "",
-            "## Predictions", "", report.table(["prediction", "result", "held"], [[p, r, "yes" if ok else "**no**"] for p, r, ok in held], "llr"), "",
-            *([f"The prediction on Meta CDN held only because of the objects of unknown size. Without them the gap is {true_gap:+.2f} points.", ""] if true_gap is not None else []),
+            "## Predictions", "", report.table(["prediction", "result", "held"], [[p, r, "**no**" if not ok else "only because of a fault, see below" if "Meta CDN" in p and true_gap is not None and true_gap < 2 else "yes"] for p, r, ok in held], "llr"), "",
+            *([f"The prediction on Meta CDN held only because of the objects of unknown size. Without them the gap is {true_gap:+.2f} points, and with 32 objects {small_gap:+.2f}. So the",
+               "rule with 32 or 64 objects meets the plan's condition on single sources. It still takes too much CPU time.", ""] if true_gap is not None else []),
             "## The traffic on which this was noticed: the 49 systems of the main study's test", "",
             report.table(["policy", "objects per eviction", "average", "fewer misses than GDSF, % [95%]", "both tests together, 89 systems"], rows, "lrrrr"), ""]
     (followup.OUT / "larger-sample.md").write_text("\n".join(text))

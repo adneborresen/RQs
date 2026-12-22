@@ -61,9 +61,8 @@ def draw(d: dict) -> None:
     plots.by_source(rows[:-1] + [("Average of the first three", *rows[-1][1:])], "Fewer misses than GDSF on disk logs that nobody here had opened", "Frozen program of the extension; one dot per system",
                     OUT / "by-source.png")
     every = all_tests(d)
-    rows = {n: r for n, r in zip(every.names(), report.by_source_rows(every, BASE, every.names()))}
+    rows = {n: r for n, r in zip(every.names(), report.by_source_rows(every, BASE, every.names(), report.SOURCE | {"metacdn": "Meta CDN, corrected"}))}
     order = ("twitter", "cloudphysics", "alibaba", "tencentblock", "msr", "metastorage", "metakv", "wikimedia", "metacdn", "tencentphoto")
-    rows["metacdn"] = (rows["metacdn"][0].replace("Meta CDN", "Meta CDN, corrected"), *rows["metacdn"][1:])
     plots.by_source([rows[n] for n in order], "Fewer misses than GDSF in all three tests", f"Frozen program of the extension; one dot for each of the {len(every.traces)} systems and logs",
                     OUT / "all-tests.png")
 

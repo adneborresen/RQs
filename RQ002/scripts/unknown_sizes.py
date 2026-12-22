@@ -130,6 +130,8 @@ def main() -> None:
     text = ["# The Meta CDN logs without the requests whose size is unknown", "",
             "Written by `python scripts/unknown_sizes.py` after all tests. The published binary logs give objects of unknown size (-1 in the original text) a size of",
             "4,294,967,295 bytes. The test took that at its word. Here these requests are left out, and the cache sizes are computed anew.", "",
+            "Requests for a part of a file still count as requests for the whole file here, as in the test. So the byte miss ratios mean little even in this report.",
+            "`partial-requests.md` shows other readings.", "",
             report.table(["log", "requests of unknown size", "objects of unknown size", "their share of the bytes of all objects", "cache sizes in the test, GB", "cache sizes here, GB"], [r for _, r in found], "lrrrrr"), "",
             *(["The first million records of every binary log, looked up in the original text log (same second, same object, same size in 32 bits):", "",
                report.table(["log", *next(iter(o.values()))], [[n, *(f"{x:,}" for x in c.values())] for n, c in o.items()], "lrrrr"), ""]

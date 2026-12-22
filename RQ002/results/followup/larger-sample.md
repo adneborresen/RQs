@@ -2,7 +2,7 @@
 
 Written by `python scripts/larger_sample.py`. Plan and predictions: last section of docs/FOLLOWUP.md, committed before these replays.
 Object miss ratios in percent. Average, interval and wins refer to Twitter and CloudPhysics.
-Meta CDN is shown as tested. These logs contain objects of unknown size, which the test took for 4 GB each. `results/extension/known-sizes.md` shows the policies without them: other numbers for this source, no other verdict.
+Meta CDN is shown as tested. These logs contain objects of unknown size, which the test took for 4 GB each, and requests for parts of files, which it took for requests for the whole file. `known-sizes.md` and `partial-requests.md` in results/extension show the policies in better readings of these logs: other numbers for this source, the same verdicts on both studies.
 
 ## New traffic: the 40 systems of the extension's test
 
@@ -28,12 +28,13 @@ Byte miss ratio against GDSF, all four sources, in points: the rule, 32 objects 
 | with 32 objects the point estimate is above zero | +1.4 [+0.5, +2.2] | yes |
 | LRU-SP with 64 does not beat GDSF in the point estimate | -0.3 [-0.9, +0.3] | yes |
 | the rule with 64 has at least 1% fewer misses than LRU-SP with 64, interval above zero | +2.0 [+1.5, +2.6] | yes |
-| on Meta CDN the rule with 64 stays more than 2 points above GDSF | +4.07 points | yes |
+| on Meta CDN the rule with 64 stays more than 2 points above GDSF | +4.07 points | only because of a fault, see below |
 | without its hit count the rule with 64 is within 1% of the full rule | +0.21 [+0.13, +0.31] | yes |
 | the program has fewer misses than the rule with 64, interval above zero | +1.3 [+0.3, +2.4] | yes |
 | with 32 objects the rule needs more than 1.25 times the CPU time of GDSF | 3.55 | yes |
 
-The prediction on Meta CDN held only because of the objects of unknown size. Without them the gap is +0.70 points.
+The prediction on Meta CDN held only because of the objects of unknown size. Without them the gap is +0.70 points, and with 32 objects +1.45. So the
+rule with 32 or 64 objects meets the plan's condition on single sources. It still takes too much CPU time.
 
 ## The traffic on which this was noticed: the 49 systems of the main study's test
 

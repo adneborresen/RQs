@@ -1,0 +1,41 @@
+{
+ "metacdn-reag": {
+  "rows of size 0 left out": 896687,
+  "requests": 5000000,
+  "for less than the whole file": 0.11854805493558634,
+  "start behind the end": 0.006817377622913095,
+  "bytes counted": 38010952836865,
+  "bytes counted for parts": 36659300554175,
+  "bytes asked for by parts": 1209863543881,
+  "repeated requests that touch a new piece": 0.03009349312919621,
+  "files without a size at first": 5560,
+  "of these with a size later": 0.564748201438849,
+  "requests left out that carry a size": 0.4032042366534717
+ },
+ "metacdn-rnha": {
+  "rows of size 0 left out": 505257,
+  "requests": 5000000,
+  "for less than the whole file": 0.2260600384438886,
+  "start behind the end": 0.00748244617159073,
+  "bytes counted": 41728719126195,
+  "bytes counted for parts": 40802564332939,
+  "bytes asked for by parts": 1457110928510,
+  "repeated requests that touch a new piece": 0.10278061620769612,
+  "files without a size at first": 9978,
+  "of these with a size later": 0.6135498095810784,
+  "requests left out that carry a size": 0.43397355096459933
+ },
+ "metacdn-rprn": {
+  "rows of size 0 left out": 512606,
+  "requests": 5000000,
+  "for less than the whole file": 0.16479661443340865,
+  "start behind the end": 0.011176772245901084,
+  "bytes counted": 25007954852833,
+  "bytes counted for parts": 23057785540727,
+  "bytes asked for by parts": 981372717573,
+  "repeated requests that touch a new piece": 0.050416036462813556,
+  "files without a size at first": 9457,
+  "of these with a size later": 0.5740721158929893,
+  "requests left out that carry a size": 0.38569532366755155
+ }
+}

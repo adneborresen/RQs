@@ -76,10 +76,11 @@ def without(tests: list[dict], drop: tuple[str, ...]) -> list[dict]:
     return [cut(d) for d in tests]
 
 
-def repaired() -> list[dict]:
-    """The raw counts of the extension's test, but the Meta CDN logs without the requests whose size is unknown (scripts/unknown_sizes.py)."""
+def repaired(reading: str = "known-sizes") -> list[dict]:
+    """The raw counts of the extension's test, but the Meta CDN logs without the requests whose size is unknown (scripts/unknown_sizes.py) or in
+    another reading (scripts/partial_requests.py)."""
     read = lambda f: json.loads((ROOT / "results" / f).read_text())  # noqa: E731
-    first, new = read("extension/test/reserve.json"), read("extension/raw/known-sizes.json")
+    first, new = read("extension/test/reserve.json"), read(f"extension/raw/{reading}.json")
     for later in ("reserve-gdsp", "reserve-larger-sample"):
         first["policies"] |= read(f"followup/raw/{later}.json")["policies"]
     logs = tuple(c["trace"] for c in new["suite"]["cells"])

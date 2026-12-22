@@ -86,4 +86,5 @@ objects the rule has 1.7% fewer misses than GDSF [1.1, 2.4], with 32 it has 1.4%
 times with 64, which was timed along although the plan names only 32.
 
 **Correction,** added after the third test. Prediction 3 held only because of a [fault in the Meta CDN logs](DATA.md). The rule with 64 objects was 4.1 points above GDSF there, but
-only 0.7 points without the objects of unknown size (`results/extension/known-sizes.md`). So it meets the condition on single sources. It still fails the one on CPU time.
+only 0.7 points without the objects of unknown size (`results/extension/known-sizes.md`), and between 0.3 points above and 0.4 below if requests for parts of files count as such
+(`results/extension/partial-requests.md`). So it meets the condition on single sources. It still fails the one on CPU time.

@@ -46,6 +46,9 @@ PARTS = {"the clock": "without the clock L", "the size": "without the size", "hi
          "limited credit": "credit without limit", "bonus only if": "constant bonus of 2", "the same graded by": "bonus of 6 only if one more hit would have kept the object"}
 
 
+READINGS = ("meta-cdn-parts", "meta-cdn-pieces", "meta-cdn-later")  # scripts/partial_requests.py
+
+
 def both_texts() -> str:
     return "\n\n".join(p.read_text() for p in TEXTS)
 
@@ -309,8 +312,8 @@ def test_third_test():
         r"the condition on bytes is easy: (\d+) of the other (\d+) established policies miss fewer bytes than GDSF on the three sources, and (\d+) fewer than the program":
             [bytes_below(base), len(established) - 1, bytes_below(program)],
         r"The program misses (\S+)% more bytes than GDSP \[(.*?)\]": [-100 * than_gdsp.value, -100 * than_gdsp.high, -100 * than_gdsp.low],
-        r"On Alibaba and Tencent alone, for which we had none, the program has (.*?) volumes": [*percent(fewer(program, base, cloud)), won(program, cloud), 59],
-        r"On these two alone the program has (.*?) volumes": [*percent(fewer(program, base, cloud)), won(program, cloud), 59],
+        r"over twelve other volumes\. On these two sources alone the program has (.*?) volumes": [*percent(fewer(program, base, cloud)), won(program, cloud), 59],
+        r"Another reviewer found this later\. On these two sources alone the program has (.*?) volumes": [*percent(fewer(program, base, cloud)), won(program, cloud), 59],
         r"not one of the 17, has (\S+) and (\S+)% fewer misses than GDSF there": [100 * fewer(third.PAPER, base, (n,)).value for n in cloud],
         r"The program is ahead of GDSP, too: by (.*?)\.\s": [v for n in three for v in percent(fewer(program, third.PAPER, (n,)))],
         r"the guided runs have (\S+)% fewer misses than genetic programming \(MSR, (\d+) of 20 pairs\) and (\S+)% more \(Meta storage, (\d+) of 20\)":
@@ -349,6 +352,7 @@ def test_third_test():
 def test_worst_regression():
     row = next(r for r in rows("## Answers") if r[0] == "Worst regression")[1]
     main, ext, corrected = scores("development"), scores("extension"), report.Scores(followup.repaired())
+    better = [corrected, *(report.Scores(followup.repaired(r)) for r in READINGS)]
     more = lambda s, label, trace: 100 * (s.per_trace(label) / s.per_trace("GDSF") - 1)[s.traces.index(trace)]  # noqa: E731
     points = lambda s, label, n: 100 * (s.by_source(label)[n].mean() - s.by_source("GDSF")[n].mean())  # noqa: E731
     second = report.Scores(raw("twitter", "transfer"))
@@ -361,9 +365,11 @@ def test_worst_regression():
     assert worst(disks, eight) in ("cloudphysics-35", "msr-prxy_0") and round(more(disks, eight, "msr-prxy_0")) == round(more(disks, eight, "cloudphysics-35"))
     assert points(corrected, rule, "metacdn") > max(points(s, x, n) for s, x in ((main, "candidate"), (disks, eight)) for n in s.names())
     single = [max(at_one_size(main, "candidate"), at_one_size(ext, rule), at_one_size(corrected, rule), at_one_size(disks, eight)), max(at_one_size(s, "candidate") for s in (ext, corrected, second, disks))]
+    on_cdn = [points(s, rule, "metacdn") for s in better]
+    assert max(on_cdn) == points(corrected, rule, "metacdn") and "CloudPhysics machine 35 and on volume prxy_0" in row
     assert single[0][1] == "msr-prxy_0" and more(ext, "candidate", "twitter-09") == max(100 * (s.per_trace("candidate") / s.per_trace("GDSF") - 1).max() for s in (ext, second, disks))
     agree(row.replace("prxy_0", ""), more(disks, eight, "cloudphysics-35"), 35, more(main, "candidate", "cloudphysics-75"), 75, points(main, "candidate", "wikimedia"),
-          points(corrected, rule, "metacdn"), points(ext, rule, "metacdn"), more(ext, "candidate", "twitter-09"), 9, single[0][0], single[1][0], int(single[1][1].rsplit("-", 1)[1]))
+          min(on_cdn), max(on_cdn), points(ext, rule, "metacdn"), more(ext, "candidate", "twitter-09"), 9, single[0][0], single[1][0], int(single[1][1].rsplit("-", 1)[1]))
 
 
 def test_other_assumptions():
@@ -414,7 +420,7 @@ def test_larger_sample():
     percent = lambda a, b: [100 * x for x in (lambda r: (r.value, r.low, r.high))(followup.fewer(new, a, b))]  # noqa: E731
     big, prose = "the rule, 64 objects", " ".join(both_texts().split())
     for pattern, values in {
-        r"far too slow\.\*\* With 32 objects it has (.*?)%\), with 64": percent("the rule, 32 objects", "GDSF"), r", with 64 objects (.*?)%\), as predicted": percent(big, "GDSF"),
+        r"When it compares 32 random objects, it has (.*?)%\), with 64": percent("the rule, 32 objects", "GDSF"), r", with 64 objects (.*?)%\), as predicted": percent(big, "GDSF"),
         r"it then needs (.*?) times the CPU time of GDSF": [cpu[32], cpu[64]],
         r"With 64 objects each, the evolved rule has (.*?)\]": percent(big, "LRU-SP, 64 objects"),
         r"Without it the rule with 64 objects has (.*?)\]": percent("the rule without its hit count, 64 objects", "GDSF")}.items():
@@ -424,7 +430,7 @@ def test_larger_sample():
 
 
 def test_unknown_sizes():
-    """Everything that is said about the fault in the Meta CDN logs."""
+    """Everything that is said about the faults in the Meta CDN logs."""
     before, after, cdn = report.Scores([with_later_policies()]), report.Scores(followup.repaired()), ("metacdn",)
     program, base, rule = followup.PROGRAM, followup.BASE, "candidate of the main study"
     fewer = lambda s, a, b=base, sources=cdn: 100 * followup.fewer(s, a, b, sources=sources).value  # noqa: E731
@@ -439,38 +445,57 @@ def test_unknown_sizes():
     assert all(o["without a row in the text"] == 0 and o["4,294,967,295 bytes"] == o["of these -1 in the text"] for o in origin)
     largest = [v["stats"]["size_max"] for k, v in json.loads((ROOT / "data/manifest.json").read_text()).items() if "stats" in v and not k.startswith("metacdn")]
 
+    replays = [followup.repaired(r) for r in READINGS]
+    parts, pieces, later = map(report.Scores, replays)
+    every, better = (before, after, parts, pieces), (after, parts, pieces, later)
+    in_gb = lambda d: [f(c["budget"] for c in d["suite"]["cells"] if c["source"] == "metacdn") / 1e9 for f in (min, max)]  # noqa: E731
+    gap = lambda label: [points(s, label) for s in every]  # noqa: E731
     expected = {
-        "cache sizes": [[f(x.values()) / 1e9 for f in (min, max)] for x in (tested, new)],
-        "program against GDSF": [[fewer(before, program)], [fewer(after, program)]], "S3-FIFO against GDSF": [[-fewer(before, "S3-FIFO")], [-fewer(after, "S3-FIFO")]],
-        "rule of the main study": [[points(before, rule)], [points(after, rule)]], "... 32 objects": [[points(s, "the rule, 32 objects")] for s in (before, after)],
-        "... 64 objects": [[points(s, "the rule, 64 objects")] for s in (before, after)], "missed bytes": [[times(s, program)] for s in (before, after)],
-        "byte miss ratio of the program": [[-points(s, program, "bmr", None)] for s in (before, after)]}
+        "cache sizes": [in_gb(d) for d in (with_later_policies(), followup.repaired()[-1], replays[0][-1], replays[1][-1])],
+        "program against GDSF": [[fewer(s, program)] for s in every], "S3-FIFO against GDSF": [[-fewer(s, "S3-FIFO")] for s in every],
+        "rule of the main study": [[abs(x)] for x in gap(rule)], "... 32 objects": [[abs(x)] for x in gap("the rule, 32 objects")], "... 64 objects": [[abs(x)] for x in gap("the rule, 64 objects")],
+        "missed bytes": [[times(s, program)] for s in every], "byte miss ratio of the program": [[-points(s, program, "bmr", None)] for s in every]}
     table = rows("| Meta CDN | as tested |")
     assert len(table) == len(expected)
     for (what, *cells), (start, values) in zip(table, expected.items()):
         assert what.startswith(start)
         for cell, value in zip(cells, values, strict=True):
-            agree(cell, *value)
-    prose = " ".join((both_texts() + " " + (ROOT / "docs/DATA.md").read_text() + " " + (ROOT / "docs/FOLLOWUP.md").read_text()).split())
+            agree(cell.replace("1 MB", ""), *value)
+    for i, label in ((3, rule), (4, "the rule, 32 objects"), (5, "the rule, 64 objects")):
+        assert ["lower" in c for c in table[i][1:]] == [x < 0 for x in gap(label)]
+    logs = json.loads((ROOT / "results/extension/raw/meta-cdn-logs.json").read_text()).values()
+    share = lambda f: [g(100 * f(x) for x in logs) for g in (min, max)]  # noqa: E731
+    in_parts, their_bytes, sized_later = share(lambda x: x["for less than the whole file"]), share(lambda x: x["bytes counted for parts"] / x["bytes counted"]), share(lambda x: x["of these with a size later"])
+    terabytes = [sum(x[k] for x in logs) / 1e12 for k in ("bytes counted for parts", "bytes asked for by parts")]
+    by_gdsp = report.Scores([with_later_policies()])
+    below, gains = [-points(s, program, "bmr", None) for s in better], [fewer(s, program) for s in better]
+    changed = max(abs(100 * (later.mean(n, cdn, w) - after.mean(n, cdn, w))) for n in later.cell for w in ("omr", "bmr"))
+    prose = " ".join((both_texts() + " " + " ".join((ROOT / f"docs/{n}.md").read_text() for n in ("DATA", "FOLLOWUP", "EXTENSION"))).split())
     for pattern, values in {
+        r"And (\d+ to \d+)% of the requests there ask only for a part": in_parts, r"leave out: (\d+ to \d+)% of the requests ask only": in_parts, r"And (\d+ to \d+)% of the requests ask only": in_parts,
+        r"for parts of files\.\*\* (.*?)% of the requests ask": in_parts, r"for another part for a hit\. (.*?)% of the bytes that it counted come": their_bytes, r"Such requests make up (.*?)% of": their_bytes,
+        r"come from such requests: (\S+) TB, where (\S+) TB were asked": terabytes, r"largest object has 236 MB\. (.*?)% of the objects without a size": sized_later,
+        r"Where they count as parts, the program has (.*?)% fewer misses than GDSF\. No": [fewer(parts, program), fewer(pieces, program)],
+        r"On the Meta CDN logs it misses (.*?)% more bytes than LRU, if": [100 * (times(s, program) - 1) for s in (pieces, parts)],
+        r"it would just miss this condition: (\S+) points above": [100 * (by_gdsp.mean(program, None, "bmr") - by_gdsp.mean(followup.PAPER, None, "bmr"))],
         r"in the published logs of this source (.*?)% of the objects carry": [min(of_objects), max(of_objects)], r"They are only (.*?)% of the objects, but": [min(of_objects), max(of_objects)],
         r"The original text logs give (.*?)% of the objects": [min(of_objects), max(of_objects)], r"but (\d+)% of all bytes, so the caches": [min(of_bytes)], r"make up (\d+)% of all bytes, so the budgets": [min(of_bytes)],
         r"of these logs were (.*?) times larger": [min(larger), max(larger)], r"three logs were (.*?) times too large": [min(larger), max(larger)],
         r"No other log has an object larger than (\d+) MB": [max(largest) / 1e6], r"In all other logs the largest object has (\d+) MB": [max(largest) / 1e6],
         r"all (\S+) records of 4,294,967,295 bytes have -1": [sum(o["4,294,967,295 bytes"] for o in origin)],
-        r"As tested, the program has (\S+), GDSF (\S+) and the rule of the main study (\S+)\. No": [100 * before.mean(n, cdn) for n in (program, base, rule)],
-        r"yes: (\S+) points below \(Meta CDN corrected: (\S+)\)": [-points(s, program, "bmr", None) for s in (before, after)],
-        r"On Meta CDN it gains only (\S+)%, and over all four sources of the first test (\S+)%\.": [fewer(after, program), fewer(after, program, sources=None)],
+        r"As tested, the program has (\S+), GDSF (\S+) and the rule of the main study (\S+)\. And": [100 * before.mean(n, cdn) for n in (program, base, rule)],
+        r"yes: (\S+) points below \((.*?) in better readings": [f(x) for f, x in ((max, [-points(before, program, "bmr", None)]), (min, below), (max, below))],
+        r"On Meta CDN it gains only (.*?)%, and over all four sources of the first test (\S+)%\.": [min(gains), max(gains), fewer(after, program, sources=None)],
         r"photo and (\S+)% on Meta CDN \((\S+)% ": [fewer(after, program), fewer(before, program)], r"With all four sources weighted equally that makes (\S+)%\. From": [fewer(after, program, sources=None)],
         r"on Meta CDN a miss ratio (\S+) points higher \(\[(\S+) as tested": [points(after, rule), points(before, rule)],
-        r"On the Meta CDN logs it misses (\S+) times as many bytes as LRU; GDSF misses (\S+) times": [times(after, program), times(after, base)],
         r"It was (\S+) points in the test, but only (\S+) once the objects": [points(s, "the rule, 64 objects") for s in (before, after)],
         r"The rule with 64 objects was (\S+) points above GDSF there, but only (\S+) points without": [points(s, "the rule, 64 objects") for s in (before, after)]}.items():
         found = re.findall(pattern, prose)
         assert len(found) == 1, (pattern, len(found))
         agree(" ".join(found[0]) if isinstance(found[0], tuple) else found[0], *values)
-    assert "almost three times as many as LRU" in prose and 2.8 < times(after, program) < 3
-    assert max(100 * (s.mean(program, (n,)) - s.mean(base, (n,))) for s in (before, after) for n in s.names()) < 0  # "below on all four, corrected or not"
+    assert changed < 0.4 and "changes no miss ratio by more than 0.4 points" in prose and min(sized_later) > 50
+    assert max(100 * (s.mean(program, (n,)) - s.mean(base, (n,))) for s in (before, *better) for n in s.names()) < 0  # "below on all four, in every reading"
+    assert min(points(s, rule) for s in better) > 0  # "with eight objects the rule of the main study always loses there"
 
 
 def test_dearer_memory():

@@ -3,6 +3,9 @@
 Written by `python scripts/unknown_sizes.py` after all tests. The published binary logs give objects of unknown size (-1 in the original text) a size of
 4,294,967,295 bytes. The test took that at its word. Here these requests are left out, and the cache sizes are computed anew.
 
+Requests for a part of a file still count as requests for the whole file here, as in the test. So the byte miss ratios mean little even in this report.
+`partial-requests.md` shows other readings.
+
 | log | requests of unknown size | objects of unknown size | their share of the bytes of all objects | cache sizes in the test, GB | cache sizes here, GB |
 |---|---:|---:|---:|---:|---:|
 | metacdn-reag | 0.75% | 0.32% | 95% | 27.3 / 136.3 / 272.7 | 2.0 / 10.0 / 20.1 |

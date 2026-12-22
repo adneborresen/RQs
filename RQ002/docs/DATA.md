@@ -100,7 +100,18 @@ turn that into 4,294,967,295 bytes, and we took it at its word. These objects ma
 were 14 to 20 times too large, and their byte miss ratios mean nothing. We noticed this only after all tests.
 `scripts/unknown_sizes.py` replays the logs without these objects; with `--origin` it also looks up the first million records of every
 binary log in the text log: all 18,635 records of 4,294,967,295 bytes have -1 there ([results](../results/extension/known-sizes.md)). The
-raw results of the test stay as they were. In all other logs the largest object has 236 MB.
+raw results of the test stay as they were. In all other logs the largest object has 236 MB. 56 to 61% of the objects without a size
+at their first request get one in a later request of the same log.
+
+**Meta CDN has requests for parts of files.** 12 to 23% of the requests ask for less than the whole file, with a first and a last byte. That is in the
+text logs only. The replay charges the whole file each time and takes a later request for another part for a hit. Such requests make up 92 to 98% of
+all bytes that it counts on these logs, so the byte miss ratios there say little even without the objects of unknown size. A reviewer noticed this last.
+`scripts/partial_requests.py` checks that the text logs hold exactly the replayed requests (the binary files lack only the very first row and all
+rows of size 0), and replays them with every part as an object of its own, with all files cut into pieces of 1 MB, and with the sizes from later
+requests ([results](../results/extension/partial-requests.md)).
+
+**Wikimedia.** The published files give every object one size. In the original log of page views from 2019 28% of the requests have another size than the
+first one to the same page, but only 1% differ from it by more than a tenth. (One look at the first 1.7 million lines; there is no script for it.)
 
 Object numbers count first appearances. They carry no information about the future, and no
 policy reads them for anything but equality.

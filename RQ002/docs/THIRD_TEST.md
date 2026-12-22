@@ -57,9 +57,13 @@ Three things that no prediction mentioned:
 
 "For these logs we know nothing" was wrong for two of the five sources. On 21 December, before the first search on real traffic, one of our agents had opened the published run archive of
 PolicySmith. It holds miss ratios of 14 established policies at one cache size for nearly all of the 106 CloudPhysics machines and for the 14 volumes of MSR Cambridge. The author of the
-program had read the averages: GDSF was the best of them on CloudPhysics. What remains true: nobody here had opened any of the logs, and none of our policies had run on them. Our
-notes held no such figures for Alibaba and Tencent. On these two alone the program has 5.3% fewer misses than GDSF [4.3, 6.3] and wins on 58 of 59 volumes. A reviewer found this
+program had read the averages: GDSF was the best of them on CloudPhysics. What remains true: nobody here had opened any of the logs, and none of our policies had run on them. A reviewer found this
 after the test.
+
+For Alibaba and Tencent our notes held no such figures. But one of the agents that searched the literature had opened [a paper](https://arxiv.org/pdf/2605.01055) on 21 December
+whose table 4 has a row for twelve volumes of these two sources, at four cache sizes: 44.4% misses for GDSF, 48.0% for S3-FIFO. The agent did not report that row, and the author of
+this plan did not know it. None of the twelve volumes is among our 60. Another reviewer found this later. On these two sources alone the program has 5.3% fewer misses than GDSF
+[4.3, 6.3] and wins on 58 of 59 volumes.
 
 ### Checks
 

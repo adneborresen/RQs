@@ -202,6 +202,7 @@ Nothing here changed a rule, a finalist or a decision.
   control and GDSF on the 30 CloudPhysics machines (`results/extension/native-reserve-cloudphysics-variants.md`). The verdict rests on the planned one.
 * **2026-12-22, a third test** of the frozen policies of both studies on 120 disk logs that nobody here had opened, with a plan and predictions of its
   own: `docs/THIRD_TEST.md`.
-* **2026-12-22, a fault in the Meta CDN logs,** found after all tests. Objects of unknown size, -1 in the original text logs, have 4,294,967,295 bytes in the
-  published files, and the test took that at its word. `results/extension/known-sizes.md` shows the same policies without these objects. The two conditions that use these
-  logs, on bytes and on single sources, hold either way. The raw results and the report of the test stay as they were.
+* **2026-12-22, two faults in the Meta CDN logs,** found after all tests. Objects of unknown size, -1 in the original text logs, have 4,294,967,295 bytes in the
+  published files, and the test took that at its word. `results/extension/known-sizes.md` shows the same policies without these objects. And 12 to 23% of the requests ask
+  only for a part of a file, which the published files do not say; the test charged the whole file (`results/extension/partial-requests.md`). The two conditions
+  that use these logs, on bytes and on single sources, hold in every reading. The raw results and the report of the test stay as they were.

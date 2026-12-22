@@ -44,7 +44,8 @@ Two warnings from this literature shaped the study:
 * The S3-FIFO and SIEVE papers ignore object sizes. With sizes counted, GDSF had fewer object
   misses than both on [103 block traces](https://arxiv.org/pdf/2612.15939) and
   [30 mixed traces](https://arxiv.org/pdf/2605.01055), while S3-FIFO had fewer byte misses.
-  On Twitter traffic GDSF and S3-FIFO tied in the second study.
+  On Twitter traffic GDSF and S3-FIFO tied in the second study; on twelve volumes of Alibaba and
+  Tencent GDSF missed 44.4% and S3-FIFO 48.0% (added after all tests).
 
 ## 2. Cache policies written by language models
 

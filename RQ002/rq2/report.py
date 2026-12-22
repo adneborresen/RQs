@@ -39,8 +39,9 @@ LAYOUT = {"pilot": Layout(("synthetic",), CONTRASTS),
           "extension": Layout(("reserve",), ("gp",), ("twitter", "cloudphysics"), ("twitter",), "reserve")}
 SOURCE = {"twitter": "Twitter", "cloudphysics": "CloudPhysics", "wikimedia": "Wikimedia", "metakv": "Meta KV",
           "metacdn": "Meta CDN", "tencentphoto": "Tencent photo", "alibaba": "Alibaba", "tencentblock": "Tencent block", "msr": "MSR Cambridge", "metastorage": "Meta storage"}
-CDN_NOTE = ("Meta CDN is shown as tested. These logs contain objects of unknown size, which the test took for 4 GB each. "
-            "`results/extension/known-sizes.md` shows the policies without them: other numbers for this source, no other verdict.")
+CDN_NOTE = ("Meta CDN is shown as tested. These logs contain objects of unknown size, which the test took for 4 GB each, and requests for parts of files, which it "
+            "took for requests for the whole file. `known-sizes.md` and `partial-requests.md` in results/extension show the policies in better readings of these logs: "
+            "other numbers for this source, the same verdicts on both studies.")
 METHOD = {"llm-guided": "LLM-guided", "llm-no-feedback": "LLM without feedback", "gp-textbook": "GP, textbook",
           "gp-mixed": "GP, mixed mutations", "gp": "GP", "random": "Random search", "session": "This session's own run",
           "llm-guided@8": "LLM-guided, first batch only", "llm-no-feedback@8": "LLM without feedback, first batch only",
@@ -266,14 +267,14 @@ def loop_note(s: Scores, base: str) -> str:
             "machinery works, not that the rule is good. `loops.md` shows what happens with loops of other lengths.")
 
 
-def by_source_rows(s: Scores, base: str, sources: tuple[str, ...]) -> list[tuple]:
+def by_source_rows(s: Scores, base: str, sources: tuple[str, ...], names: dict[str, str] = SOURCE) -> list[tuple]:
     """Input of the figure: every source with its traces, then the confirmatory average."""
     rows = []
     for n in s.names():
         c, b = s.by_source("candidate")[n], s.by_source(base)[n]
         r = stats.improvement({n: c}, {n: b})
         few = len(c) < FEW
-        rows.append((f"{SOURCE.get(n, n)} ({len(c)})", 1 - c / b, r.value, None if few else r.low, None if few else r.high))
+        rows.append((f"{names.get(n, n)} ({len(c)})", 1 - c / b, r.value, None if few else r.low, None if few else r.high))
     if len(sources) > 1:
         r = stats.improvement(s.by_source("candidate", sources), s.by_source(base, sources))
         rows.append(("Average of " + " and ".join(SOURCE.get(n, n) for n in sources) if len(sources) < 3 else "Average", np.empty(0), r.value, r.low, r.high))
@@ -616,15 +617,16 @@ def build(study: str) -> str:
     arms = [m for m in archives if m in (*equal, "llm-hidden", "gp-after-llm")]
     plots.finalists({METHOD[m]: s.run_means(m, outcome) for m in archives if m in (*arms, "llm-guided@8")},
                     s.mean(base, outcome), base, traffic, figures / "finalists-by-run.png")
-    plots.by_source(by_source_rows(s, base, sources), f"LLM candidate against {base}",
+    names = SOURCE | ({"metacdn": "Meta CDN, as tested"} if study == "extension" else {})
+    plots.by_source(by_source_rows(s, base, sources, names), f"LLM candidate against {base}",
                     "Test traffic. Mean over three memory budgets per trace. Number of traces in brackets." if study != "pilot"
                     else "Synthetic test traffic. Number of traces in brackets.", figures / "candidate-by-source.png")
-    curves = plots.miss_curves(s, base, figures / "miss-ratio-curves.png", {n: SOURCE.get(n, n) for n in s.names()})
+    curves = plots.miss_curves(s, base, figures / "miss-ratio-curves.png", {n: names.get(n, n) for n in s.names()})
     text = [f"# Results: {study}", "",
             "Written by `python -m rq2.report " + study + "` from the raw counts in `test/`. OMR and BMR are object and byte",
             "miss ratios in percent. Budgets of a trace, then traces of a source, then sources weigh the same.",
             "All policies on all traces: `traces.csv`. The finalist of every search run: `runs.csv`.", "",
-            *([CDN_NOTE, ""] if study == "extension" else []),
+            *([CDN_NOTE, "The figures of this report, `traces.csv` and the column `test_omr_all_sources` in `runs.csv` show these logs as tested, too.", ""] if study == "extension" else []),
             f"* candidate: `{candidate['rule']}` ({METHOD[candidate['method']]}, run {candidate['run']}, attempt {candidate['id']})",
             f"* comparator: {base}, the best baseline on validation traffic", "",
             "## Leaderboard", "",

@@ -34,3 +34,21 @@ was measured on Twitter and CloudPhysics and is not measured again.
 6. The main study's rule has more misses than GDSF with 8 objects and is within 2% of it with 64.
 7. On Alibaba or Tencent at least one of the 17 established policies beats GDSF by more than 1%. So beating GDSF may not be enough there: whether the program also beats the best
    established policy of each source is reported, without a prediction.
+
+## What came of it
+
+Added after the replays, which ended at 19:30 UTC ([all numbers](../results/third/report.md)). Five of the 125 logs dropped out under the fixed rule, so 104 systems count. The verdict is the same
+as in the first test: the program has 4.1% fewer misses than GDSF [3.4, 4.9], wins on 101 systems, and both other conditions hold.
+
+Predictions 1 to 6 held in all twelve parts. **Prediction 7 did not:** no established policy beats GDSF on Alibaba or Tencent, GDSF is the best of the 17 on both. So the caution in it was
+unnecessary; the program is ahead of the best established policy on all three sources.
+
+Three things that no prediction mentioned:
+
+* On the five periods of Meta's storage the program has 0.5% more misses than GDSF, and there LRU beats both.
+* The finalist that validation had preferred among the 20 guided runs has 4.3% fewer misses than GDSF [3.5, 5.1], 0.2% fewer than the program [0.0, 0.4]. It comes from an ordinary run with 32
+  attempts, without the head start of the program's author.
+* The finalists of genetic programming do no more than GDSF here: between 0.01% more and 0.08% fewer misses.
+
+`tests/test_recheck.py` recomputes the main numbers with the second analysis program. After the test we replayed the logs with
+[two other readings](../results/third/readings.md) of what an object is.

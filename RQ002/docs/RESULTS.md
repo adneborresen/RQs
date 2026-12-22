@@ -63,6 +63,37 @@ best of the 20 separate LLM-guided runs comes out the same: 3.0% [2.4, 3.7].
 Two reservations. We knew how the established policies do on these systems before we froze the program, though the choice used validation traffic
 only. And a trial ten minutes before the plan was written had shown the program on two of the 19 Twitter clusters; without them the program's lead is 3.0%.
 
+### A third test on disk logs that nobody here had opened
+
+The second test has a weakness: we knew how the established policies do on its systems. And so far two sources carried the whole answer. So after both studies we
+downloaded 125 more logs of disk requests from the same collection: the 46 CloudPhysics machines that were left, 30 volumes each drawn from the block stores of Alibaba and Tencent,
+and, for description only, 14 volumes of MSR Cambridge and 5 periods of Meta's storage. A rule fixed in advance removed five of them ([DATA.md](DATA.md)). The [plan](THIRD_TEST.md)
+with its predictions was committed before the download ([all numbers](../results/third/report.md)).
+
+| source | systems | program | GDSP (2000) | GDSF | program against GDSF | systems won |
+|---|---:|---:|---:|---:|---|---:|
+| CloudPhysics | 45 | 64.9 | 65.8 | 66.6 | 2.6% fewer [1.5, 4.1] | 43 |
+| Alibaba | 30 | 40.5 | 41.7 | 42.9 | 5.6% fewer [4.2, 7.2] | 30 |
+| Tencent | 29 | 38.2 | 39.2 | 40.2 | 4.9% fewer [3.7, 6.3] | 28 |
+| **average of these three** | 104 | 47.9 | 48.9 | 49.9 | **4.1% fewer** [3.4, 4.9] | 101 |
+| MSR Cambridge | 11 | 65.6 | 65.9 | 66.7 | 1.7% fewer | 11 |
+| Meta storage | 5 | 52.5 | 52.6 | 52.2 | 0.5% more | 0 |
+
+Object miss ratios in percent. The program meets every condition of the first test again, except that CPU time was not measured: its byte miss ratio is 1.6 points below that of GDSF, and on no source
+is its miss ratio more than 0.3 points above.
+
+* **The prediction that failed.** We had expected an established policy to beat GDSF by more than 1% on Alibaba or Tencent. None does. GDSF is the best of the 17 on both and on
+  CloudPhysics. On Meta's storage LRU among eight random objects that also weighs the size is the best, with 52.0.
+* **The control** has 2.7% fewer misses than GDSF [2.2, 3.4], the simpler program (below) 3.7% [3.0, 4.5]. So here the full program is slightly better than its simpler version, by 0.4% [0.1, 0.7].
+* **The rule of the main study** has 1.9% more misses than GDSF with eight objects [1.2, 2.7], 0.5% fewer with 32 [0.1, 0.9] and 1.0% fewer with 64 [0.6, 1.4].
+* **LLM-guided runs against genetic programming:** 2.2% fewer misses [1.6, 2.9], in 20 of 20 pairs. The finalists of genetic programming do no more than GDSF here. The median guided run
+  has 2.0% fewer misses than GDSF. The one that validation preferred has 4.3% fewer [3.5, 5.1] and so 0.2% fewer than the program, although it had only 32 attempts and no head start.
+* **What counts as an object.** In these logs an object is an address, and it keeps the length of the first request to it. At Alibaba and Tencent about a quarter of the
+  requests have another length. If address and length together name the object, the program has 3.5% fewer misses than GDSF [2.8, 4.3].
+* **Without sizes it is no better than S3-FIFO.** If we make all objects equally large, the program has 2.9% fewer misses than GDSF [2.3, 3.5]. But then it has 0.4% more than S3-FIFO [0.0, 0.7]
+  and only 0.3% fewer than ARC [0.0, 0.6]. So its large lead over these two comes from the sizes. A cache of equal blocks has no reason to prefer it. (This and the last point were
+  [tried after the test](../results/third/readings.md).)
+
 ### Other assumptions
 
 One random seed, same systems as in the first tests, except for the two rows on 19 Twitter clusters. These replays decide nothing.

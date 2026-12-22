@@ -22,6 +22,9 @@ So does the rule that the PolicySmith paper prints (`tests/reference_policysmith
 text could be read in two ways, the rounding of `0.7 * n`; the text now settles it. 300 random cases and three
 sequences that separate two readings agree.
 
+The pool of remembered candidates (`docs/RELATIVES.md`, last section) has a second implementation in `tests/test_pool.py`, by the
+author of the first. 150 random cases agree in every eviction.
+
 ## Checks against libCacheSim
 
 Two builds were compared with this engine: the cacheMon repository named in the brief

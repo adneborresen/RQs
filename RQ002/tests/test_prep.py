@@ -54,6 +54,8 @@ def test_binary_records_lose_the_future(tmp_path):
     assert info["size_drift_reads"] == 4666
     raw = (tmp_path / "t.rqt").read_bytes()
     assert len(raw) == 32 + 8 * 14000  # dense id and size only; no room for a next access
+    reqs, info = convert(tmp_path, data, "oracle", "--reads", "14000", "--length-in-key", "1")
+    assert reqs == ([(0, 512), (1, 100), (2, 700)] * 5000)[:14000] and info["size_drift_reads"] == 0
 
 
 def test_the_last_lines_are_kept_and_a_cut_is_noticed(tmp_path):

@@ -8,6 +8,7 @@
 //            op_count n stands for n operations within the same second and is repeated.
 //   oracle   libCacheSim's oracleGeneral records {u32 time, u64 key, u32 size, i64 next}.
 //            `next` is the time of the next access. It is skipped here and never stored.
+//            With --length-in-key 1, records of one key with different sizes are different objects.
 //
 // What is kept of a key-value log: get and gets only. Writes and deletes are not
 // replayed; they only teach us object sizes. The binary format has no operations, so
@@ -144,6 +145,7 @@ void write_trace(const std::string& path, std::vector<Req>& reqs, u32 n_ids) {
 int main(int argc, char** argv) {
   std::string format = "twitter", out, out_all;
   u64 max_reads = 5'000'000, max_lines = ~0ull;
+  bool length_in_key = false;
   for (int i = 1; i + 1 < argc; i += 2) {
     const std::string a = argv[i];
     if (a == "--format") format = argv[i + 1];
@@ -151,6 +153,7 @@ int main(int argc, char** argv) {
     else if (a == "--max-lines") max_lines = std::stoull(argv[i + 1]);
     else if (a == "--out") out = argv[i + 1];
     else if (a == "--all-ops") out_all = argv[i + 1];
+    else if (a == "--length-in-key") length_in_key = std::stoi(argv[i + 1]) != 0;
     else die(__FILE__, __LINE__, "unknown option %s", a.c_str());
   }
   RQ_CHECK(!out.empty(), "--out is required");
@@ -211,7 +214,9 @@ int main(int argc, char** argv) {
     ++lines;
     ++ops["record"];
     key *= 0x9E3779B97F4A7C15ull;  // a bijection, so keys never collide
-    take(key ^ (key >> 32), 1, size, true);
+    key ^= key >> 32;
+    if (length_in_key) key = (key + size) * 0xD6E8FEB86659FD93ull, key ^= key >> 32;  // here two of 5 million could, with probability 1e-6
+    take(key, 1, size, true);
   };
 
   ZSTD_DStream* ds = ZSTD_createDStream();

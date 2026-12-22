@@ -200,3 +200,5 @@ Nothing here changed a rule, a finalist or a decision.
   binary Twitter files, all operations instead of reads.
 * **2026-12-22, two more timings** of the native caches: the control on the Twitter clusters (`results/extension/native-reserve-variants.md`), and candidate,
   control and GDSF on the 30 CloudPhysics machines (`results/extension/native-reserve-cloudphysics-variants.md`). The verdict rests on the planned one.
+* **2026-12-22, a third test** of the frozen policies of both studies on 120 disk logs that nobody here had opened, with a plan and predictions of its
+  own: `docs/THIRD_TEST.md`.

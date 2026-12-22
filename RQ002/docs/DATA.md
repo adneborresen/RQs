@@ -8,7 +8,7 @@ replayed. The manifest holds the SHA-256 of every converted trace.
 | file | content |
 |---|---|
 | `data/splits.json` | which trace belongs to which split |
-| `data/sources.json` | URL, size, date and ETag of every published file, recorded before any search (44 entries later, see below) |
+| `data/sources.json` | URL, size, date and ETag of every published file, recorded before any search (169 entries later, see below) |
 | `data/manifest.json` | per converted trace: counts, checksum, warm-up, budgets, reason for exclusion |
 
 `prepare` refuses a file whose ETag differs from the recorded one, a download that breaks off, and a
@@ -16,17 +16,20 @@ converted trace that differs from its entry in the manifest. It
 also refuses to fetch test and transfer traffic before the finalists of the main study are committed,
 and reserve traffic before those of the extension are. The 44 entries `twitterbin` and `twitterall` in
 `data/sources.json` (other versions of the test clusters, for the sensitivity check) were
-added later than the rest, but before any test traffic was opened.
+added later than the rest, but before any test traffic was opened. The 125 files of the
+[third test](THIRD_TEST.md) were added after both studies, before any of them was opened.
 
 ## Sources and splits
 
 | Source | Traffic | Unit that is never split | Use |
 |---|---|---|---|
 | Twitter 2020 | key-value caches, 10% key sample of one week | cache cluster (54) | 10 development, 10 validation, 22 test, 12 reserve |
-| CloudPhysics 2015 | block I/O of virtual machines, one week | virtual machine (106) | 30 transfer test, 30 reserve |
+| CloudPhysics 2015 | block I/O of virtual machines, one week | virtual machine (106) | 30 transfer test, 30 reserve, 46 third test |
 | Wikimedia CDN 2016, 2019 | images and page views at one site | trace (3) | transfer test |
 | Meta key-value 2022-2024 | one production pool, sampled 1/100 to 1/125 | collection period (3) | transfer test |
 | Meta CDN 2023, Tencent Photo 2016 | CDN and photo store | trace (3 and 2) | reserve |
+| Alibaba 2020, Tencent 2020 | block storage in the cloud | volume (603 and 3,611 with more than 100,000 objects) | 30 and 30 third test |
+| MSR Cambridge 2007, Meta 2022 | block storage of servers, of one storage system | volume (14), period (5) | third test |
 
 The draw was random with fixed seeds (see the note in `data/splits.json`). Clusters 12 and
 26 had been opened to learn the file format and were therefore forced into development.
@@ -44,15 +47,17 @@ Reserve traces are kept closed for the extension.
 
 A trace is excluded, from its request counts alone, if fewer than 500,000 reads turn up in
 its first 60,000,000 log lines, or if at least 95% of the scored reads are first-time
-reads, because no cache can do anything there. The rule removes seven Twitter clusters and no other trace:
+reads, because no cache can do anything there. The rule removes seven Twitter clusters and five disk logs of the third test:
 
-| part | clusters removed | reason |
+| part | removed | reason |
 |---|---|---|
-| development | 32 | no key is ever read twice |
-| validation | 21 | writes only |
-| test of the main study | 10, 39 | at least 99.9% first-time reads |
-| test of the main study | 15 | 59,107 reads in 60 million lines |
-| test of the extension | 31, 38 | no key is ever read twice |
+| development | Twitter 32 | no key is ever read twice |
+| validation | Twitter 21 | writes only |
+| test of the main study | Twitter 10, 39 | at least 99.9% first-time reads |
+| test of the main study | Twitter 15 | 59,107 reads in 60 million lines |
+| test of the extension | Twitter 31, 38 | no key is ever read twice |
+| third test | CloudPhysics 64, MSR proj_1, proj_2, usr_1 | 96.0 to 99.7% first-time requests |
+| third test | Tencent block 25641 | 436,446 requests in the whole log |
 
 ## From logs to a read-only replay
 
@@ -74,11 +79,16 @@ below. A record holds time, key, key size, value size, client, operation and exp
 because a row stands for all operations of one second. Sizes are repaired as above. Of each
 collection, only the first of its files is read.
 
-**Binary sources** (Wikimedia, CloudPhysics, and the reserve traces). The published
+**Binary sources** (Wikimedia, CDN, photos and all disk logs). The published
 `oracleGeneral` records are `{time, object, size, next access}`. The converter skips the
 next access and never writes it: a converted record has 8 bytes, a dense object number and
 a size. Operations are not in these files, so reads and writes are both replayed. The size
 of the first request to an object is used throughout.
+
+In disk logs an object is an address, and its size the length of the request. The files of CloudPhysics
+and MSR Cambridge give each address one length only. In those of Alibaba, Tencent and Meta storage 25, 28 and 41% of
+the requests (median log) have another length than the first to the same address. The replay ignores
+that; `scripts/block_sizes.py` tries two other readings (`results/third/readings.md`).
 
 Object numbers count first appearances. They carry no information about the future, and no
 policy reads them for anything but equality.

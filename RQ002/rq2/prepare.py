@@ -147,6 +147,7 @@ def convert(fmt: str, url: str, new: Path, everything: bool) -> dict:
                            "--max-lines", str(max_lines), *files], stdin=curl.stdout, capture_output=True, text=True)
     curl.stdout.close()
     trouble = curl.stderr.read().strip()
+    curl.stderr.close()
     curl.wait()
     if conv.returncode:
         raise RuntimeError(f"{name}: {conv.stderr.strip()} {trouble}")

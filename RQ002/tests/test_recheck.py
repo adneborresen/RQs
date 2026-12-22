@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from rq2 import engine, followup, report, select, stats, third
+from rq2 import engine, followup, fourth, report, select, stats, third
 
 spec = importlib.util.spec_from_file_location("recheck", engine.ROOT / "scripts" / "recheck.py")
 independent = importlib.util.module_from_spec(spec)
@@ -72,14 +72,16 @@ def test_followup_agrees_with_an_independent_analysis():
         assert [-100 * c.difference["both"].high, -100 * c.difference["both"].low] == pytest.approx([low, high], abs=NOISE)
 
 
-@pytest.mark.skipif(not (third.OUT / "report.md").exists(), reason="the third test has not run yet")
-def test_third_agrees_with_an_independent_analysis(monkeypatch):
-    monkeypatch.setattr(independent, "CONFIRMATORY", third.DECIDE)
-    block = json.loads((third.OUT / "raw" / "counts.json").read_text())
+@pytest.mark.parametrize("raw, decide", [(third.OUT / "raw" / "counts.json", third.DECIDE), (fourth.OUT / "raw" / "new-volumes.json", fourth.NEW)], ids=["third", "fourth"])
+def test_third_and_fourth_agree_with_an_independent_analysis(monkeypatch, raw, decide):
+    if not raw.exists():
+        pytest.skip("this test has not run yet")
+    monkeypatch.setattr(independent, "CONFIRMATORY", decide)
+    block = json.loads(raw.read_text())
     s, names = report.Scores([block]), list(block["policies"])
     omr = {n: {m: independent.ratios_by_trace([block["policies"][n]], [block], m) for m in ("OMR", "BMR")} for n in names}
     for a, b in [(third.PROGRAM, n) for n in names if n != third.PROGRAM] + [(third.RULE.format(k), third.BASE) for k in (8, 32, 64)]:
-        mine, theirs = followup.fewer(s, a, b, sources=third.DECIDE), independent.question_1(omr[a], omr[b])
+        mine, theirs = followup.fewer(s, a, b, sources=decide), independent.question_1(omr[a], omr[b])
         average = theirs["question 1"]["confirmatory"]
         assert 100 * mine.value == pytest.approx(average["improvement"], abs=1e-9)
         assert [100 * mine.low, 100 * mine.high] == pytest.approx(average["95% interval"], abs=NOISE)
@@ -87,7 +89,7 @@ def test_third_agrees_with_an_independent_analysis(monkeypatch):
 
     groups = independent.groups_of(omr[third.PROGRAM]["OMR"])
     mean = lambda entry, group: independent.average(independent.ratios_by_trace([entry], [block], "OMR"), group)  # noqa: E731
-    for name, sources in (("confirmatory", third.DECIDE), *((n, (n,)) for n in third.DECIDE)):
+    for name, sources in (("confirmatory", decide), *((n, (n,)) for n in decide)):
         ours, theirs = ([mean(block["runs"][m][str(r)], groups[name]) for r in independent.PAIRED_RUNS] for m in third.METHODS)
         c = report.compare(s, ("gp",), sources)["gp"]
         assert 100 * c.difference["runs"].value == pytest.approx(float(100 * (sum(ours) / sum(theirs) - 1)), abs=1e-9)

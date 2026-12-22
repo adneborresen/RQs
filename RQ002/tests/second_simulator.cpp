@@ -4,17 +4,21 @@
 // size and bookkeeping were taken in 32 bits, which wrapped around for the objects of 4,294,967,295 bytes in the Meta CDN logs.
 // The control was added last.
 //
-//   second_simulator <trace.rqt> <lengths.rqt or -> <warm-up> <bytes per remembered object> <policies, any of GPSLC> <budget>...
+//   second_simulator <trace.rqt> <lengths.rqt or -> <operations or -> <warm-up> <bytes per remembered object> <policies, any of GPSLC> <budget>...
 //
 // Prints for every policy and budget: name, budget, misses, missed bytes, requests, bytes.
 // With a second file, which holds the length of every single request, a request longer than the cached copy is a miss and
 // replaces the copy. Without it an object keeps the size of its first request, as in the tests.
+// With a third file, which has a letter for every request, the same four counts follow once more for the requests with the letter r,
+// the reads. The cache treats all requests alike.
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <deque>
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <vector>
 using namespace std;
@@ -80,9 +84,12 @@ struct Heap {  // the smallest key on top; four children per node; finds an obje
 };
 
 enum { GDSF, PROGRAM, GDSP, LRU, CONTROL };
-struct Out { u64 misses = 0, missed_bytes = 0, requests = 0, bytes = 0; };
+struct Out {
+  u64 misses = 0, missed_bytes = 0, requests = 0, bytes = 0;
+  void add(u32 size, bool miss) { ++requests; bytes += size; if (miss) { ++misses; missed_bytes += size; } }
+};
 
-static Out run(int policy, const vector<Request>& t, u32 ids, const vector<Request>* length, u64 warmup, u64 budget, u32 per_ghost) {
+static pair<Out, Out> run(int policy, const vector<Request>& t, u32 ids, const vector<Request>* length, const string& operations, u64 warmup, u64 budget, u32 per_ghost) {
   const u32 per_object[] = {40, 40, 44, 28, 40};
   const u64 r = per_object[policy];
   const double ratio = policy == PROGRAM ? 1.5 : policy == GDSP || policy == CONTROL ? 1.0 : 0.0;
@@ -94,7 +101,7 @@ static Out run(int policy, const vector<Request>& t, u32 ids, const vector<Reque
   deque<pair<u32, u32>> ghosts;  // object and time, oldest first; entries that no longer hold are skipped
   u64 remembered = 0, used = 0, residents = 0, seq = 0;
   double L = 0;
-  Out o;
+  Out all, reads;
 
   auto value = [&](u32 x) {
     double s = size[x], c = count[x];
@@ -165,26 +172,39 @@ static Out run(int policy, const vector<Request>& t, u32 ids, const vector<Reque
       }
     }
     if (used + g * remembered > room) { fprintf(stderr, "over budget\n"); exit(1); }
-    if (i >= warmup) { ++o.requests; o.bytes += want; if (miss) { ++o.misses; o.missed_bytes += want; } }
+    if (i >= warmup) { all.add(want, miss); if (!operations.empty() && operations[i] == 'r') reads.add(want, miss); }
   }
-  return o;
+  return {all, reads};
+}
+
+static void print(const Out& o) {
+  printf("\t%llu\t%llu\t%llu\t%llu", (unsigned long long)o.misses, (unsigned long long)o.missed_bytes, (unsigned long long)o.requests, (unsigned long long)o.bytes);
 }
 
 int main(int argc, char** argv) {
-  if (argc < 7) { fprintf(stderr, "see the top of tests/second_simulator.cpp\n"); return 2; }
+  if (argc < 8) { fprintf(stderr, "see the top of tests/second_simulator.cpp\n"); return 2; }
   u32 ids, unused;
   const vector<Request> t = load(argv[1], ids);
   const bool two = strcmp(argv[2], "-") != 0;
   const vector<Request> lengths = two ? load(argv[2], unused) : vector<Request>();
   if (two && lengths.size() != t.size()) { fprintf(stderr, "the two files differ in length\n"); return 1; }
-  const u64 warmup = strtoull(argv[3], nullptr, 10);
-  const u32 per_ghost = atoi(argv[4]);
-  const string policies = argv[5];
+  string operations;
+  if (strcmp(argv[3], "-")) {
+    ifstream f(argv[3], ios::binary);
+    operations.assign(istreambuf_iterator<char>(f), {});
+    if (operations.size() != t.size()) { fprintf(stderr, "not one operation per request\n"); return 1; }
+  }
+  const u64 warmup = strtoull(argv[4], nullptr, 10);
+  const u32 per_ghost = atoi(argv[5]);
+  const string policies = argv[6];
   const char* names[] = {"GDSF", "program", "GDSP", "LRU", "control"};
   for (int p = 0; p < 5; ++p)
     if (policies.find("GPSLC"[p]) != string::npos)
-      for (int j = 6; j < argc; ++j) {
-        const Out o = run(p, t, ids, two ? &lengths : nullptr, warmup, strtoull(argv[j], nullptr, 10), per_ghost);
-        printf("%s\t%s\t%llu\t%llu\t%llu\t%llu\n", names[p], argv[j], (unsigned long long)o.misses, (unsigned long long)o.missed_bytes, (unsigned long long)o.requests, (unsigned long long)o.bytes);
+      for (int j = 7; j < argc; ++j) {
+        const auto [all, reads] = run(p, t, ids, two ? &lengths : nullptr, operations, warmup, strtoull(argv[j], nullptr, 10), per_ghost);
+        printf("%s\t%s", names[p], argv[j]);
+        print(all);
+        if (!operations.empty()) print(reads);
+        printf("\n");
       }
 }

@@ -1,11 +1,11 @@
-"""Replays the systems of all three tests with a second simulator and tries two things that the first cannot do.
+"""Replays the systems of all four tests with a second simulator and tries two things that the first cannot do.
 
     python scripts/second_simulator.py
 
 tests/second_simulator.cpp replays LRU, GDSF, GDSP, the frozen program of the extension and its control. An AI reviewer wrote it from
 the documents alone; the control was added last. This script
 
-* compares misses, missed bytes, requests and bytes with the stored counts, for every log and cache size of the three tests, and for
+* compares misses, missed bytes, requests and bytes with the stored counts, for every log and cache size of the four tests, and for
   the Meta CDN logs without the requests of unknown size (scripts/unknown_sizes.py),
 * charges the program, the control and GDSP 20 instead of 8 bytes for every evicted object that they remember: the whole key, time, count
   and a link, where our native cache keeps the time, the count and three bytes of a fingerprint,
@@ -14,7 +14,8 @@ the documents alone; the control was added last. This script
 
 Expected, written before the first complete run: no difference in the first part (the reviewer had already found none in the third
 test); with 20 bytes the program loses up to half a percent of its lead where objects are small, on Twitter, and next to nothing on
-disks; in the last part it keeps more than 3% (the reviewer had seen 3.4%). The dearer GDSP and the control were added after that run.
+disks; in the last part it keeps more than 3% (the reviewer had seen 3.4%). The dearer GDSP, the control and the fourth test were added
+after that run.
 
 Written after the tests. It decides nothing. Writes results/second-simulator.json and results/second-simulator.md.
 """
@@ -28,7 +29,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from rq2 import engine, followup, prepare, report, select, suite as suites, third  # noqa: E402
+from rq2 import engine, followup, fourth, prepare, report, select, suite as suites, third  # noqa: E402
 
 PROGRAM, BASE, PAPER, CONTROL = third.PROGRAM, third.BASE, third.PAPER, third.CONTROL
 NAMES = {"GDSF": BASE, "program": PROGRAM, "GDSP": PAPER, "LRU": "LRU", "control": CONTROL}
@@ -36,8 +37,9 @@ OUT = engine.ROOT / "results" / "second-simulator"
 LONGER = ("alibaba", "tencentblock")
 REPAIRED = "first, Meta CDN logs corrected"
 DEAR, DEAR_PAPER, DEAR_CONTROL = "the program, 20 bytes", "GDSP, 20 bytes", "the control, 20 bytes"
-DECIDE = {"first": followup.CONFIRMATORY, "second": followup.CONFIRMATORY, "third": third.DECIDE}
-GROUPS = {"first": ("first",), "second": ("second",), "first and second": ("first", "second"), "third": ("third",)}
+FOLDER = {REPAIRED: "readings/known-sizes", "fourth": "readings/reads"}  # where the logs are, if not with their source
+DECIDE = {"first": followup.CONFIRMATORY, "second": followup.CONFIRMATORY, "third": third.DECIDE, "fourth": fourth.NEW}
+GROUPS = {"first": ("first",), "second": ("second",), "first and second": ("first", "second"), "third": ("third",), "fourth": ("fourth",)}
 
 
 def build() -> Path:
@@ -47,9 +49,11 @@ def build() -> Path:
     return path
 
 
-def replay(program: Path, trace: Path, budgets: list[int], warmup: int, policies: str = "GPSLC", per_ghost: int = 8, lengths: Path | None = None) -> dict[str, np.ndarray]:
-    """label -> budgets x (misses, missed bytes, requests, bytes)"""
-    lines = subprocess.run([str(program), str(trace), str(lengths or "-"), str(warmup), str(per_ghost), policies, *map(str, budgets)], capture_output=True, text=True, check=True).stdout
+def replay(program: Path, trace: Path, budgets: list[int], warmup: int, policies: str = "GPSLC", per_ghost: int = 8, lengths: Path | None = None,
+           operations: Path | None = None) -> dict[str, np.ndarray]:
+    """label -> budgets x (misses, missed bytes, requests, bytes), and with a file of operations the same four for the reads alone"""
+    lines = subprocess.run([str(program), str(trace), str(lengths or "-"), str(operations or "-"), str(warmup), str(per_ghost), policies, *map(str, budgets)],
+                           capture_output=True, text=True, check=True).stdout
     rows = [line.split("\t") for line in lines.splitlines()]
     return {NAMES[n]: np.array([[int(x) for x in r[2:]] for r in rows if r[0] == n]) for n in dict.fromkeys(r[0] for r in rows)}
 
@@ -58,16 +62,17 @@ def tests() -> dict[str, list[dict]]:
     read = lambda f: json.loads((engine.ROOT / "results" / f).read_text())  # noqa: E731
     first = read("extension/test/reserve.json")
     first["policies"] |= read("followup/raw/reserve-gdsp.json")["policies"]
-    return {"first": [first], REPAIRED: [read("extension/raw/known-sizes.json")], "second": [read("followup/raw/twitter.json"), read("followup/raw/transfer.json")], "third": [read("third/raw/counts.json")]}
+    return {"first": [first], REPAIRED: [read("extension/raw/known-sizes.json")], "second": [read("followup/raw/twitter.json"), read("followup/raw/transfer.json")], "third": [read("third/raw/counts.json")],
+            "fourth": [read("fourth/raw/new-volumes.json")]}
 
 
-def replay_all(block: dict, sources=None, repaired: bool = False, **kw) -> dict:
+def replay_all(block: dict, sources=None, test: str = "", **kw) -> dict:
     """Raw counts of one block of stored results, replayed anew, in the format of rq2.final."""
     cells, logs = block["suite"]["cells"], {}
     for c in cells:
         if sources is None or c["source"] in sources:
             logs.setdefault((c["trace"], c["source"], c["warmup"]), []).append(c)
-    file = lambda source, trace: prepare.TRACES / ("readings/known-sizes" if repaired else source) / f"{trace}.rqt"  # noqa: E731
+    file = lambda source, trace: prepare.TRACES / FOLDER.get(test, source) / f"{trace}.rqt"  # noqa: E731
     lengths = kw.pop("lengths", False)
 
     def one(log):
@@ -106,7 +111,7 @@ def main() -> None:
     for test, blocks in known.items():
         compared, bad, logs = 0, [], 0
         for b in blocks:
-            n, wrong = differences(b, replay_all(b, repaired=test == REPAIRED))
+            n, wrong = differences(b, replay_all(b, test=test))
             compared, bad, logs = compared + n, bad + wrong, logs + len({c["trace"] for c in b["suite"]["cells"]})
         print(f"{test} test: {logs} logs, {compared} results, {len(bad)} different", bad[:3], flush=True)
         if bad:
@@ -114,7 +119,7 @@ def main() -> None:
         count.append([test, logs, compared, len(bad)])
         if test not in DECIDE:
             continue
-        dear[test] = [replay_all(b, policies="PSC", per_ghost=20) for b in blocks]
+        dear[test] = [replay_all(b, test=test, policies="PSC", per_ghost=20) for b in blocks]
         saved[f"20 bytes per remembered object, {test} test"] = [{"traces": [c["trace"] for c in x["suite"]["cells"]]} | {n: r["misses"]["1"] for n, r in x["policies"].items()} for x in dear[test]]
 
     rows, lost = [], {}
@@ -142,7 +147,7 @@ def main() -> None:
             ("... and next to nothing on disks", f"at most {max(disk):.2f} points", yes[max(disk) < 0.1]),
             ("with a longer request as a miss it keeps more than 3%", followup.span(keeps), yes[keeps.value > 0.03])]
     names = {PROGRAM: "**the program**", CONTROL: "control, best of 40 settings", PAPER: "GDSP, first request as in the paper", BASE: "GDSF", "LRU": "LRU"}
-    text = ["# A second simulator on the systems of all three tests", "",
+    text = ["# A second simulator on the systems of all four tests", "",
             "Written by `python scripts/second_simulator.py` after the tests. It decides nothing. The simulator, tests/second_simulator.cpp, was written by an AI reviewer",
             "from the documents alone. The control was added last.", "",
             "## The stored results, replayed anew", "", "Five policies (the program, its control, GDSF, GDSP with the first request as in the paper, LRU), three cache sizes; compared are misses and missed bytes.", "",

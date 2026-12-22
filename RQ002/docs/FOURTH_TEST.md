@@ -60,12 +60,12 @@ study's rule with 8 objects, one sampling seed.
 
 ## C. Reads and writes share the cache, but only read misses count
 
-*Added at 23:40 UTC on 2026-12-22, when all new volumes and some of the old logs had been converted, but nothing had been replayed.*
+*Added at 23:39 UTC on 2026-12-22, when all new volumes and some of the old logs had been converted, but nothing had been replayed.*
 
-Parts A and B keep writes out of the cache. Many caches in front of a disk let them in, and then a missed read costs a disk access that a missed write does not. So the first 5 million requests
-of every log, reads and writes, go through the cache as in the first three tests, and only the misses of reads count, as a share of all reads. For the new volumes and for the disk logs of the
-earlier tests, if at least 500,000 of these requests are reads. The main simulator cannot tell the two apart; the [second one](REFERENCE_CHECKS.md) can, so the policies are the five that it
-has: program, control, GDSP, GDSF, LRU. This decides nothing either.
+The replays with reads only keep writes out of the cache. Many caches in front of a disk let them in, and then a missed read costs a disk access that a missed write does not. So the
+first 5 million requests of every log, reads and writes, go through the cache as in the first three tests, and only the misses of reads count, as a share of all reads. For the new
+volumes and for the disk logs of the earlier tests, if at least 500,000 of these requests are reads. The main simulator cannot tell the two apart; the [second one](REFERENCE_CHECKS.md)
+can, so the policies are the five that it has: program, control, GDSP, GDSF, LRU. This decides nothing either.
 
 **Predictions.**
 

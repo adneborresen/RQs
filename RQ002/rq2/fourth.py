@@ -5,11 +5,12 @@
     python -m rq2.fourth              replays and writes results/fourth/
 
 Plan and predictions: docs/FOURTH_TEST.md, committed before the draw. Counts that are already stored are compared and never overwritten.
-src/disks.cpp turns the two published forms of a log into traces.
+src/disks.cpp turns the two published forms of a log into traces. Part C of the plan is scripts/read_misses.py.
 """
 from __future__ import annotations
 
 import concurrent.futures as cf
+import hashlib
 import json
 import os
 import random
@@ -39,7 +40,9 @@ SEEN = {"alibaba": (0, 1, 11, 12, 100, 103), "tencentblock": (10000, 10001, 1010
 DRAW, SEED, ENOUGH = 40, 20261224, 5_000_000  # volumes per source, seed of the draw, blocks read according to the header
 UNIT = {"cloudphysics": 512, "alibaba": 1, "tencentblock": 1, "msr": 1}  # bytes per unit of an address
 LCS = {"cloudphysics": "cloudphysics/w{:02d}_", "alibaba": "alibaba/{}.lcs.zst", "tencentblock": "tencentBlock/{}.lcs.zst", "msr": "msr/{}.csv.lcs.zst"}
-LOST = 0.001  # largest share of requests that may not be found in both files
+BASE_BLOCK = {"cloudphysics": 0, "msr": 0}  # in the others the numbers of the blocks begin elsewhere on every volume, and the first request tells where
+SKIP = {"cloudphysics-01": 30_422_853}  # so many blocks of a later time stand at the front of this file; those behind them are as many as its header counts
+OTHER = 0.05  # largest share of requests that may have no blocks
 RULE = third.RULE.format(8)
 
 
@@ -127,6 +130,7 @@ def convert(source: str, which, new: bool) -> str:
     for f in ("log", "lcs"):
         if prepare.head(pinned[f]["url"].removeprefix(prepare.BUCKET)) != pinned[f]:
             raise RuntimeError(f"{name}: the published file changed: {pinned[f]['url']}")
+    old = None if new else json.loads(suites.MANIFEST.read_text())[name]
     # A log whose header counts too few blocks cannot have enough reads. The other readings need no more than the first requests.
     wanted = [r for r in (("reads",) if new else ("reads", "blocks", *(("lengths",) if source in ("cloudphysics", "msr") else ()))) if r != "reads" or pinned["blocks_read"] >= prepare.MIN_READS]
     READINGS.mkdir(parents=True, exist_ok=True)
@@ -134,15 +138,16 @@ def convert(source: str, which, new: bool) -> str:
         curls = [subprocess.Popen(["curl", "-sS", "--fail", "--retry", "5", pinned[f]["url"]], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) for f in ("lcs", "log")]
         fds = [c.stdout.fileno() for c in curls]
         conv = subprocess.run([str(engine.BUILD / "disks"), "--lcs", f"/dev/fd/{fds[0]}", "--log", f"/dev/fd/{fds[1]}", "--unit", str(UNIT[source]), "--requests", str(prepare.READS),
-                               "--most", str(prepare.MAX_LINES), *(x for r in wanted for x in (f"--{r}", f"{d}/{r}"))], pass_fds=fds, capture_output=True, text=True)
+                               "--most", str(prepare.MAX_LINES), "--skip", str(SKIP.get(name, 0)), *(("--base", str(BASE_BLOCK[source])) if source in BASE_BLOCK else ()),
+                               *(x for r in (*wanted, "all", "operations") for x in (f"--{r}", f"{d}/{r}"))], pass_fds=fds, capture_output=True, text=True)
         for c in curls:
             c.stdout.close()
             c.wait()
         if conv.returncode:
             raise RuntimeError(f"{name}: {conv.stderr.strip()}")
         found = json.loads(conv.stdout)
-        if found["lost_on_the_way"] > LOST * found["passed_for_reads"]:
-            raise RuntimeError(f"{name}: {found['lost_on_the_way']} requests are not in both files")
+        if found["other_commands_on_the_way"] > OTHER * found["passed_for_reads"]:
+            raise RuntimeError(f"{name}: {found['other_commands_on_the_way']} requests have no blocks")
         if found["ended"] and (found["blocks_passed"], found["blocks_read_passed"]) != (pinned["blocks"], pinned["blocks_read"]):
             raise RuntimeError(f"{name}: the download broke off, or the header is wrong: {found} {pinned}")
         entry = {"found": found}
@@ -155,6 +160,7 @@ def convert(source: str, which, new: bool) -> str:
                 if "excluded" not in entry[r]:
                     (READINGS / r).mkdir(exist_ok=True)
                     os.replace(Path(d) / r, READINGS / r / f"{name}.rqt")
+        entry["mixed"] = mixed(name, Path(d), found, old)
     with prepare._lock:
         m = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
         if m.setdefault(name, entry) != entry:
@@ -163,9 +169,25 @@ def convert(source: str, which, new: bool) -> str:
     return f"{name}: {found['reads'] / found['requests']:.0%} reads, " + ", ".join(f"{r} {entry[r].get('excluded', 'ok')}" for r in ("reads", "blocks", "lengths") if r in entry)
 
 
+def mixed(name: str, d: Path, found: dict, old: dict | None) -> dict:
+    """Reads and writes as the tests replayed them, and the operation of every request. The logs of the earlier tests have to come out the same."""
+    e, operations = prepare.describe(d / "all"), (d / "operations").read_bytes()
+    if old and any(e[k] != old[k] for k in ("sha256", "warmup", "budgets")):
+        raise RuntimeError(f"{name}: not the requests that the tests replayed")
+    e["operations"] = hashlib.sha256(operations).hexdigest()
+    if why := f"only {found['reads']:,} reads in the first {found['requests']:,} requests" if found["reads"] < prepare.MIN_READS else suites.excluded(e):
+        return e | {"excluded": why}
+    (READINGS / "mixed").mkdir(exist_ok=True)
+    if not old:
+        os.replace(d / "all", READINGS / "mixed" / f"{name}.rqt")
+    os.replace(d / "operations", READINGS / "mixed" / f"{name}.operations")
+    return e
+
+
 def complete(name: str) -> bool:
     e = (json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}).get(name)
-    return bool(e) and all("excluded" in e[r] or (READINGS / r / f"{name}.rqt").exists() for r in ("reads", "blocks", "lengths") if r in e)
+    there = lambda r: (READINGS / r / f"{name}.{'operations' if r == 'mixed' else 'rqt'}").exists()  # noqa: E731
+    return bool(e) and all("excluded" in e[r] or there(r) for r in ("reads", "blocks", "lengths", "mixed") if r in e)
 
 
 def fetch() -> None:
@@ -288,6 +310,21 @@ def write_up(d: dict) -> str:
     return "\n".join(text)
 
 
+def draw(d: dict) -> None:
+    plots.by_source(report.by_source_rows(report.Scores([d]), BASE, NEW), "Fewer misses than GDSF on reads from volumes that nobody here had opened",
+                    "Frozen program of the extension; one dot per volume", OUT / "by-source.png")
+    # All four tests in one figure. The new volumes are sources of their own there, because only their reads count.
+    apart = d | {"suite": {"cells": [c | {"source": c["source"] + ", reads"} for c in d["suite"]["cells"]]}, "runs": {}, "policies": {n: d["policies"][n] for n in (PROGRAM, BASE)}}
+    every = third.all_tests(json.loads((third.OUT / "raw" / "counts.json").read_text()))
+    every._add(apart)
+    every.source = np.array(every.sources)
+    title = SOURCE | {"metacdn": "Meta CDN, corrected"} | {f"{n}, reads": f"{SOURCE[n]}, reads only" for n in NEW}
+    rows = dict(zip(every.names(), report.by_source_rows(every, BASE, every.names(), title)))
+    order = ("twitter", "cloudphysics", "alibaba", "tencentblock", *(f"{n}, reads" for n in NEW), "msr", "metastorage", "metakv", "wikimedia", "metacdn", "tencentphoto")
+    plots.by_source([rows[n] for n in order], "Fewer misses than GDSF in all four tests", f"Frozen program of the extension; one dot for each of the {len(every.traces)} systems and logs",
+                    OUT / "all-tests.png")
+
+
 # ------------------------------------------------------------------ part B: the logs of the earlier tests
 def what_is_in_them() -> str:
     manifest, rows = json.loads(MANIFEST.read_text()), []
@@ -298,9 +335,9 @@ def what_is_in_them() -> str:
         f = [manifest[suites.trace_name(*x)]["found"] for x in logs]
         reads = [100 * e["reads"] / e["requests"] for e in f]
         rows.append([title, len(f), middle(reads), sum(r < 50 for r in reads), middle([100 * e["other_length"] / e["requests"] for e in f]),
-                     middle([e["blocks"] / (e["requests"] - e["lost"]) for e in f], 1), f"{100 * max(e['lost'] / e['requests'] for e in f):.3f}"])
+                     middle([e["blocks"] / (e["requests"] - e["other_commands"]) for e in f], 1), f"{100 * max(e['other_commands'] / e['requests'] for e in f):.2f}"])
     return table(["logs", "number", "reads, % of the requests", "logs with more writes than reads", "requests with another number of blocks than the first one to the address, %", "blocks of 4 KB per request",
-                  "most requests not found in both files, %"], rows)
+                  "other commands to the disk, % of the requests, most in one log"], rows)
 
 
 def with_reading(blocks: list[dict], reading: list[dict], replaced: tuple[str, ...]) -> tuple[report.Scores, report.Scores]:
@@ -371,8 +408,7 @@ def main() -> None:
     every = third.policies()
     d = followup.save("new-volumes", third.measure(suite("reads", [(s, w) for s in NEW for w in drawn[s]]), every, third.finalists()), OUT)
     (OUT / "report.md").write_text(write_up(d))
-    rows = report.by_source_rows(report.Scores([d]), BASE, NEW)
-    plots.by_source(rows, "Fewer misses than GDSF on reads from volumes that nobody here had opened", "Frozen program of the extension; one dot per volume", OUT / "by-source.png")
+    draw(d)
     few = {n: every[n] for n in (PROGRAM, CONTROL, PAPER, BASE, "S3-FIFO", "ARC", "SIEVE", "LRU", RULE)}
     raw = {r: followup.save(r, third.measure(suite(r, known()), few, {}), OUT) for r in ("reads", "lengths", "blocks")}
     (OUT / "readings.md").write_text(readings(raw))

@@ -13,10 +13,10 @@ R, W = 12, 13  # operations in the LCS files
 
 
 def files(tmp_path, requests, unit=1, base=0, published=None, blocks=None):
-    """requests: (time, address, true length, operation). The published length of a request is that of the first one to its address."""
+    """requests: (time, address, true length, operation; None for other commands). The published length of a request is that of the first one to its address."""
     first = {}
     log = b"".join(struct.pack("<IQIq", t, a, first.setdefault(a, n), -1) for t, a, n, _ in requests)
-    cut = [(t, a * unit // 4096 + base + i, op) for t, a, n, op in requests for i in range(-(-n // 4096))]
+    cut = [(t, a * unit // 4096 + base + i, op) for t, a, n, op in requests if op for i in range(-(-n // 4096))]
     lcs = struct.pack("<QQ", 0x123456789ABCDEF0, 2).ljust(8192, b"\0") + b"".join(struct.pack("<IQIB3xq", t, b, 4096, op, -1) for t, b, op in (blocks or cut))
     (tmp_path / "log").write_bytes(zstandard.compress(published if published is not None else log))
     (tmp_path / "lcs").write_bytes(zstandard.compress(lcs))
@@ -45,8 +45,8 @@ def test_reads_lengths_and_blocks_of_a_small_log(tmp_path):
     assert reads == [(0, 6000), (0, 6000), (1, 512)]                                            # no writes, one object per address, length of its first read
     assert lengths == [(0, 6000), (1, 512), (2, 12288), (1, 512), (1, 512), (0, 6000)]
     assert blocks == [(i, 4096) for i in (0, 1, 2, 0, 1, 3, 2, 2, 0, 1)]
-    assert found == {"requests": 6, "lost": 0, "reads": 3, "blocks": 10, "blocks_read": 6, "other_length": 1, "reads_of_other_length": 1, "addresses": 2, "passed_for_reads": 6,
-                     "reads_found": 3, "lost_on_the_way": 0, "ended": True, "blocks_passed": 10, "blocks_read_passed": 6}
+    assert found == {"requests": 6, "other_commands": 0, "reads": 3, "blocks": 10, "blocks_read": 6, "other_length": 1, "reads_of_other_length": 1, "addresses": 2, "passed_for_reads": 6,
+                     "reads_found": 3, "other_commands_on_the_way": 0, "extra_blocks": 0, "blocks_passed": 10, "blocks_read_passed": 6, "ended": True}
 
 
 def test_a_first_read_with_another_length_than_the_write_before_it(tmp_path):
@@ -64,7 +64,15 @@ def test_neighbours_and_overlaps_are_cut_where_the_next_requests_fit(tmp_path):
                      (2, 50 * k, 3 * k, W), (2, 51 * k, k, R)])
     found, _, lengths, _ = run(tmp_path)
     assert [size // k for _, size in lengths] == [2, 1, 4, 1, 4, 3, 3, 1]
-    assert (found["lost"], found["other_length"], found["reads"]) == (0, 3, 1)
+    assert (found["other_commands"], found["other_length"], found["reads"]) == (0, 3, 1)
+
+
+def test_a_row_of_blocks_is_not_cut_where_only_the_next_few_requests_would_fit(tmp_path):
+    k = 4096  # from the log of machine 66; the first request has 15 blocks, but cut after three of them the next three requests find blocks, too
+    files(tmp_path, [(1, 772 * k, 16 * k, R), (1, 775 * k, 512, W), (1, 775 * k, 512, W), (1, 775 * k, 512, W), (1, 294 * k, 3 * k, W),
+                     (2, 772 * k, 15 * k, R), (2, 775 * k, 512, W), (2, 775 * k, 512, W), (2, 775 * k, 512, W), (2, 294 * k, 3 * k, W)])
+    found, reads, lengths, _ = run(tmp_path)
+    assert [-(-size // k) for _, size in lengths] == [16, 1, 1, 1, 3, 15, 1, 1, 1, 3] and found["reads"] == 2 and len(reads) == 2
 
 
 def test_sectors_another_base_and_rounded_times(tmp_path):
@@ -77,14 +85,45 @@ def test_sectors_another_base_and_rounded_times(tmp_path):
     assert run(tmp_path, unit=512) == exact
 
 
-def test_a_request_that_only_one_file_has_is_counted_as_lost(tmp_path):
+def test_a_request_without_blocks_is_another_command(tmp_path):
     requests = [(i, 4096 * (i * 7 % 50), 4096, R) for i in range(300)]
     blocks = [(t, a // 4096, op) for t, a, _, op in requests]
     files(tmp_path, requests, blocks=blocks[:100] + blocks[101:])
-    found, reads, _, _ = run(tmp_path)
-    assert (found["requests"], found["lost"], found["reads"], len(reads)) == (300, 2, 298, 298)  # and the one before it, whose end is unknown
+    found, reads, _, _ = run(tmp_path, "--operations", str(tmp_path / "operations"))
+    assert (found["requests"], found["other_commands"], found["reads"], len(reads)) == (300, 1, 299, 299)
+    assert (tmp_path / "operations").read_text() == "r" * 100 + "?" + "r" * 199
     files(tmp_path, requests, blocks=[(t, a + (i > 5) * i * 1000, op) for i, (t, a, op) in enumerate(blocks)])
     assert "do not hold the same requests" in run(tmp_path, ok=False)
+
+
+def test_commands_before_the_first_block_and_blocks_of_a_later_time(tmp_path):
+    polls = [(20 * i, 0, 255, None) for i in range(12_000)]  # more than are looked at together
+    requests = polls + [(20 * i + 3, 512 * i, 8192, R if i % 3 else W) for i in range(11_990, 12_100)]
+    requests.sort(key=lambda r: r[0])
+    files(tmp_path, requests, base=0)
+    found, reads, *_ = run(tmp_path, "--base", "0")
+    assert (found["requests"], found["other_commands"], found["reads"], found["extra_blocks"]) == (12_110, 12_000, 73, 0) and len(reads) == 73
+    lcs = zstandard.decompress((tmp_path / "lcs").read_bytes())
+    later = b"".join(struct.pack("<IQIB3xq", 500_000 + i, i, 4096, R, -1) for i in range(1000))
+    (tmp_path / "lcs").write_bytes(zstandard.compress(lcs[:8192] + later + lcs[8192:]))
+    assert "do not hold the same requests" in run(tmp_path, "--base", "0", ok=False)
+    assert run(tmp_path, "--base", "0", "--skip", "1000")[:2] == (found, reads)
+
+
+def test_the_time_tells_which_of_two_requests_to_an_address_has_the_blocks(tmp_path):
+    requests = [(i, 0, 512, None if i % 5 else R) for i in range(200)] + [(200, 40960, 4096, W)]
+    files(tmp_path, requests)
+    found, *_ = run(tmp_path, "--base", "0", "--operations", str(tmp_path / "operations"))
+    assert (tmp_path / "operations").read_text() == "r????" * 40 + "w" and found["extra_blocks"] == 0
+
+
+def test_the_log_as_it_was_replayed_with_its_operations(tmp_path):
+    requests = [(1, 0, 4096, W), (2, 0, 20000, R), (3, 81920, 100, R), (4, 0, 4096, W), (5, 409600, 512, R), (6, 81920, 100, W), (7, 0, 4096, R)]
+    blocks = [(t, a // 4096 + i, op) for t, a, n, op in requests for i in range(-(-n // 4096))]
+    files(tmp_path, requests, blocks=[b for b in blocks if b[0] != 5])
+    _, reads, *_ = run(tmp_path, "--all", str(tmp_path / "all"), "--operations", str(tmp_path / "operations"))
+    assert list(zip(*(x.tolist() for x in traces.read(tmp_path / "all")))) == [(0, 4096), (0, 4096), (1, 100), (0, 4096), (2, 512), (1, 100), (0, 4096)]  # published lengths, nothing left out
+    assert (tmp_path / "operations").read_text() == "wrrw?wr" and reads == [(0, 20480), (1, 100), (0, 20480)]
 
 
 def test_limits(tmp_path):
@@ -109,22 +148,26 @@ def test_a_broken_download_is_noticed(tmp_path):
 @pytest.mark.parametrize("seed", range(6))
 def test_random_logs_come_back_as_they_were(tmp_path, seed):
     rng, t, requests = random.Random(seed), 0, []
-    for _ in range(3000):
+    for _ in range(12_000):  # more than are looked at together
         t += rng.random() < 0.3
+        if rng.random() < 0.02 * (seed % 3):
+            requests += [(t, 0, rng.choice([192, 512]), None)] * rng.choice([1, 1, 2, 30])  # other commands, all to the first block
         if requests and rng.random() < 0.3:  # goes on where the last one ended
             a = requests[-1][1] + requests[-1][2] // 4096 * 4096 + (4096 if requests[-1][2] % 4096 else 0)
         else:
-            a = 512 * rng.randrange(20000)
+            a = 512 * rng.randrange(8, 20000)
         requests.append((t, a, rng.choice([512, 4096, 4096, 8192, 12288, 65536, 700]), rng.choice([R, W])))
     files(tmp_path, requests)
-    found, reads, lengths, blocks = run(tmp_path)
+    found, reads, lengths, blocks = run(tmp_path, "--base", "0", "--operations", str(tmp_path / "operations"))
+    assert (tmp_path / "operations").read_text() == "".join({R: "r", W: "w", None: "?"}[op] for *_, op in requests)
+    requests = [r for r in requests if r[3]]
     n = [-(-x // 4096) for _, _, x, _ in requests]
-    assert found["lost"] == 0 and found["blocks"] == sum(n) and found["reads"] == sum(op == R for *_, op in requests)
+    assert found["extra_blocks"] == 0 and found["blocks"] == sum(n) and found["reads"] == sum(op == R for *_, op in requests)
     first, wrong = {}, 0
-    for (_, a, x, _), k, (_, size) in zip(requests, n, lengths, strict=True):
-        wrong += -(-size // 4096) != k
-        first.setdefault(a, k)
-    assert wrong == 0 and found["other_length"] == sum(first[a] != k for (_, a, _, _), k in zip(requests, n))
+    for (_, a, _, _), k, (_, size) in zip(requests, n, lengths, strict=True):
+        wrong += first.setdefault((a, k), size) != size or -(-size // 4096) != k
+    first = {}
+    assert wrong == 0 and found["other_length"] == sum(first.setdefault(a, k) != k for (_, a, _, _), k in zip(requests, n))
     ids = {}
     assert [i for i, _ in reads] == [ids.setdefault(a, len(ids)) for _, a, _, op in requests if op == R]
     ids = {}

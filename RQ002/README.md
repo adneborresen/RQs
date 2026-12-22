@@ -258,8 +258,9 @@ The cache remembers 1.5 evicted objects for every object it holds, at 8 bytes ea
   count does a little better than the smooth one.
 * **Open:** whether the clock `L` measures the time away better than the number of requests. The version by requests also ignores the size and had one untuned
   constant, and the guided runs that use the clock did no better than the others.
-* **In both frozen policies the first request counts less than a hit.** This is no general rule. In four variants of GDSF it made things
-  worse on the search clusters, in 79 of 80 pairs of settings.
+* **In both frozen policies the first request counts less than a hit. Tuning on the search clusters would have advised against it**: there it makes four
+  variants of GDSF worse, in 79 of 80 pairs of settings. On the extension's unseen systems it helps. GDSF and GDSP then have 0.4 to 1.0% fewer misses, most
+  of it on CloudPhysics ([table](results/extension/gdsp-first-request.md)).
 
 | part | status |
 |---|---|

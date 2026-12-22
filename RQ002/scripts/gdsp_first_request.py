@@ -5,6 +5,7 @@
 The paper counts the first request for an object as 1/3. By mistake the grid of rq2/tuned.py has only 1/2 and 1. This script
 scores the 20 settings that were missed on the search clusters. For the other grids the best three settings there went to validation. The
 best three of the missed settings go there in any case, and the best of those is replayed on the test traffic of the extension.
+A last table shows there what a smaller credit for the first request does to three policies that are otherwise the same.
 
 Written after both tests had been opened. It decides nothing. Writes results/extension/gdsp-first-request.md.
 """
@@ -25,6 +26,19 @@ def policy(first: float, half_life: int, ghosts: float, drop: str) -> engine.Pol
     word = {1 / 3: "1/3", 0.5: "1/2", 1: "1"}[first]
     return engine.Policy(f"half-life {half_life or 'endless'}, first request {word}, {ghosts:g} ghosts, {drop} dropped", "greedydual",
                          f"1|1|40|{first}|{half_life}|{ghosts}|{drop}")
+
+
+def credit_table() -> str:
+    """Three policies with the first request counted as 1, 1/2 and 1/3 on the test traffic of the extension."""
+    kinds = {"GDSF, 40 bytes added to the size": (0, 0), "GDSP, endless memory of the count": (0, 1), "GDSP, half-life of 300,000 requests": (300000, 1)}
+    ps = {(k, f): policy(f, h, g, "oldest") for k, (h, g) in kinds.items() for f in (1, 0.5, 1 / 3)}
+    raw = followup.plain(suites.split("reserve"), {f"{k}|{f}": p for (k, f), p in ps.items()})
+    s, rows = report.Scores([raw]), []
+    for k in kinds:
+        less = [followup.fewer(s, f"{k}|{f}", f"{k}|1") for f in (0.5, 1 / 3)]
+        by = [{n: 100 * (1 - s.by_source(f"{k}|{f}")[n].mean() / s.by_source(f"{k}|1")[n].mean()) for n in followup.CONFIRMATORY} for f in (0.5, 1 / 3)]
+        rows.append([k, report.pct(s.mean(f"{k}|1", followup.CONFIRMATORY)), *(f"{followup.span(x)}; Twitter {b['twitter']:+.1f}, CloudPhysics {b['cloudphysics']:+.1f}" for x, b in zip(less, by))])
+    return report.table(["policy", "average miss ratio, first request 1", "with 1/2, fewer misses, %", "with 1/3, fewer misses, %"], rows)
 
 
 def main() -> None:
@@ -57,7 +71,9 @@ def main() -> None:
             "**Test traffic of the extension.** Average, interval and wins refer to Twitter and CloudPhysics.", "",
             followup.comparison(s, names, followup.BASE), "",
             f"The program against GDSP with the first request of the paper: {followup.span(followup.fewer(s, followup.PROGRAM, NEW))} % fewer misses, against GDSP as frozen "
-            f"{followup.span(followup.fewer(s, followup.PROGRAM, followup.GDSP))}."]
+            f"{followup.span(followup.fewer(s, followup.PROGRAM, followup.GDSP))}.", "",
+            "**Does it pay to count the first request less?** The same policies with the first request counted as 1, 1/2 and 1/3, on the same test traffic.", "",
+            credit_table()]
     path = engine.ROOT / "results/extension/gdsp-first-request.md"
     path.write_text("\n".join(text) + "\n")
     print(path.read_text())

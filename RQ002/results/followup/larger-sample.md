@@ -2,6 +2,7 @@
 
 Written by `python scripts/larger_sample.py`. Plan and predictions: last section of docs/FOLLOWUP.md, committed before these replays.
 Object miss ratios in percent. Average, interval and wins refer to Twitter and CloudPhysics.
+Meta CDN is shown as tested. These logs contain objects of unknown size, which the test took for 4 GB each. `results/extension/known-sizes.md` shows the policies without them: other numbers for this source, no other verdict.
 
 ## New traffic: the 40 systems of the extension's test
 
@@ -31,6 +32,8 @@ Byte miss ratio against GDSF, all four sources, in points: the rule, 32 objects 
 | without its hit count the rule with 64 is within 1% of the full rule | +0.21 [+0.13, +0.31] | yes |
 | the program has fewer misses than the rule with 64, interval above zero | +1.3 [+0.3, +2.4] | yes |
 | with 32 objects the rule needs more than 1.25 times the CPU time of GDSF | 3.55 | yes |
+
+The prediction on Meta CDN held only because of the objects of unknown size. Without them the gap is +0.70 points.
 
 ## The traffic on which this was noticed: the 49 systems of the main study's test
 

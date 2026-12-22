@@ -63,6 +63,7 @@ def draw(d: dict) -> None:
     every = all_tests(d)
     rows = {n: r for n, r in zip(every.names(), report.by_source_rows(every, BASE, every.names()))}
     order = ("twitter", "cloudphysics", "alibaba", "tencentblock", "msr", "metastorage", "metakv", "wikimedia", "metacdn", "tencentphoto")
+    rows["metacdn"] = (rows["metacdn"][0].replace("Meta CDN", "Meta CDN, corrected"), *rows["metacdn"][1:])
     plots.by_source([rows[n] for n in order], "Fewer misses than GDSF in all three tests", f"Frozen program of the extension; one dot for each of the {len(every.traces)} systems and logs",
                     OUT / "all-tests.png")
 

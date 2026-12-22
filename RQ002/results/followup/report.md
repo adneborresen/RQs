@@ -2,6 +2,7 @@
 
 Written by `python -m rq2.followup`. Plan and predictions: docs/FOLLOWUP.md, committed before these replays. Object miss ratios in
 percent. Average, interval and wins refer to Twitter and CloudPhysics.
+Meta CDN is shown as tested. These logs contain objects of unknown size, which the test took for 4 GB each. `results/extension/known-sizes.md` shows the policies without them: other numbers for this source, no other verdict.
 
 ## A, B and E. The extension's program on the test traffic of the main study
 

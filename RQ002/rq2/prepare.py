@@ -4,6 +4,7 @@
     python -m rq2.prepare development                  # every source with that split
     python -m rq2.prepare transfer --source wikimedia metakv
     python -m rq2.prepare sensitivity                  # two other versions of the Twitter test clusters
+    python -m rq2.prepare third                        # disk logs for the third test
 
 Each trace becomes traces/<source>/<name>.rqt plus a manifest entry with the source
 object, its ETag, what was kept and the checksum of the result. Test, transfer and reserve
@@ -35,7 +36,7 @@ MAX_LINES = 60_000_000  # give up looking for reads after this many log lines
 MIN_READS = 500_000     # traces with fewer reads than this are excluded
 WARMUP = 0.10           # share of requests used to warm up and to size the cache
 FRACTIONS = (0.01, 0.05, 0.10)
-AFTER = {"test": "development", "transfer": "development", "sensitivity": "development", "reserve": "extension"}  # split -> study to freeze first
+AFTER = {"test": "development", "transfer": "development", "sensitivity": "development", "reserve": "extension", "third": "extension"}  # split -> study to freeze first
 
 _lock = threading.Lock()
 
@@ -75,6 +76,11 @@ SOURCES = {
     "cloudphysics": ("oracle", "cache_dataset_oracleGeneral/2015_cloudphysics/w{:02d}.oracleGeneral.bin.zst"),
     "metacdn": ("oracle", "cache_dataset_oracleGeneral/2022_metaCDN/meta_{}.oracleGeneral.zst"),
     "tencentphoto": ("oracle", "cache_dataset_oracleGeneral/2018_tencentPhoto/tencent_photo{}.oracleGeneral.zst"),
+    # For the third test only, see docs/THIRD_TEST.md. The names of the volumes contain their folder.
+    "alibaba": ("oracle", "cache_dataset_oracleGeneral/2020_alibabaBlock/{}.oracleGeneral.zst"),
+    "tencentblock": ("oracle", "cache_dataset_oracleGeneral/2020_tencentBlock/{}.oracleGeneral.zst"),
+    "msr": ("oracle", "cache_dataset_oracleGeneral/2007_msr/msr_{}.oracleGeneral.zst"),
+    "metastorage": ("oracle", "cache_dataset_oracleGeneral/2022_metaStorage/block_traces_{}.oracleGeneral.bin.zst"),
     # For rq2/sensitivity.py only: the published binary files, and all operations of the raw logs.
     "twitterbin": ("oracle", "cache_dataset_oracleGeneral/2020_twitter/cluster{}.oracleGeneral.sample10.zst"),
     "twitterall": ("twitter", "cache_trace_twitter_memcache/sample10/cluster{}.sort.sample10.zst"),

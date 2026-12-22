@@ -190,7 +190,7 @@ def real(name: str, trace_names: Iterable[str], **kw) -> Suite:
 
 
 def trace_name(source: str, which: int | str) -> str:
-    return f"{source}-{which:02d}" if isinstance(which, int) else f"{source}-{which}"
+    return f"{source}-{which:02d}" if isinstance(which, int) else f"{source}-{which.rpartition('Block_')[2]}"  # volumes are listed as folder/provider and number
 
 
 def split(name: str, sources: Iterable[str] | None = None, **kw) -> Suite:

@@ -38,7 +38,7 @@ LAYOUT = {"pilot": Layout(("synthetic",), CONTRASTS),
           "development": Layout(("twitter", "transfer"), CONTRASTS, ("twitter", "cloudphysics"), ("twitter",)),
           "extension": Layout(("reserve",), ("gp",), ("twitter", "cloudphysics"), ("twitter",), "reserve")}
 SOURCE = {"twitter": "Twitter", "cloudphysics": "CloudPhysics", "wikimedia": "Wikimedia", "metakv": "Meta KV",
-          "metacdn": "Meta CDN", "tencentphoto": "Tencent photo"}
+          "metacdn": "Meta CDN", "tencentphoto": "Tencent photo", "alibaba": "Alibaba", "tencentblock": "Tencent block", "msr": "MSR Cambridge", "metastorage": "Meta storage"}
 METHOD = {"llm-guided": "LLM-guided", "llm-no-feedback": "LLM without feedback", "gp-textbook": "GP, textbook",
           "gp-mixed": "GP, mixed mutations", "gp": "GP", "random": "Random search", "session": "This session's own run",
           "llm-guided@8": "LLM-guided, first batch only", "llm-no-feedback@8": "LLM without feedback, first batch only",

@@ -37,10 +37,10 @@ def published() -> dict[str, engine.Policy]:
     return {PAPER: engine.Policy(PAPER, "greedydual", f"1|1|40|{1 / 3}|300000|1|oldest")}
 
 
-def committed() -> None:
+def committed(plan: Path = PLAN) -> None:
     git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True).stdout.strip()  # noqa: E731
-    if git("rev-parse", "--git-dir") and (git("status", "--porcelain", "--", str(PLAN)) or not git("log", "-1", "--format=%H", "--", str(PLAN))):
-        raise SystemExit("docs/FOLLOWUP.md has to be committed before the replays")
+    if git("rev-parse", "--git-dir") and (git("status", "--porcelain", "--", str(plan)) or not git("log", "-1", "--format=%H", "--", str(plan))):
+        raise SystemExit(f"{plan.relative_to(ROOT)} has to be committed before the replays")
 
 
 def save(name: str, d: dict, folder: Path = OUT) -> dict:
@@ -76,23 +76,23 @@ def without(tests: list[dict], drop: tuple[str, ...]) -> list[dict]:
     return [cut(d) for d in tests]
 
 
-def fewer(s: report.Scores, a: str, b: str, what: str = "omr") -> stats.Interval:
+def fewer(s: report.Scores, a: str, b: str, what: str = "omr", sources: tuple[str, ...] = CONFIRMATORY) -> stats.Interval:
     """How many fewer misses a has than b, or with what="bmr" how many fewer missed bytes."""
-    return stats.improvement(s.by_source(a, CONFIRMATORY, what), s.by_source(b, CONFIRMATORY, what))
+    return stats.improvement(s.by_source(a, sources, what), s.by_source(b, sources, what))
 
 
 def span(r: stats.Interval, digits: int = 1) -> str:
     return f"{100 * r.value:+.{digits}f} [{100 * r.low:+.{digits}f}, {100 * r.high:+.{digits}f}]"
 
 
-def comparison(s: report.Scores, names: dict[str, str], base: str, digits: int = 1) -> str:
+def comparison(s: report.Scores, names: dict[str, str], base: str, digits: int = 1, sources: tuple[str, ...] = CONFIRMATORY) -> str:
     """names: label in the raw counts -> label in the table"""
-    keep, rows = np.isin(s.source, CONFIRMATORY), []
+    keep, rows = np.isin(s.source, sources), []
     b = s.per_trace(base)
     for label, name in names.items():
         x = s.per_trace(label)
-        rows.append([name, pct(s.mean(label, CONFIRMATORY)), *(["", "", ""] if label == base else [
-            span(fewer(s, label, base), digits), f"{int((x < b)[keep].sum())} of {keep.sum()}", f"{100 * (x / b - 1)[keep].max():+.1f}"]),
+        rows.append([name, pct(s.mean(label, sources)), *(["", "", ""] if label == base else [
+            span(fewer(s, label, base, sources=sources), digits), f"{int((x < b)[keep].sum())} of {keep.sum()}", f"{100 * (x / b - 1)[keep].max():+.1f}"]),
             *(pct(v.mean()) for v in s.by_source(label).values())])
     return table(["policy", "average", f"fewer misses than {names[base]}, % [95%]", "systems won", "worst system, % more misses",
                   *(f"{SOURCE[n]} ({len(v)})" for n, v in s.by_source(base).items())], rows)

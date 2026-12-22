@@ -115,7 +115,7 @@ def choose() -> None:
     assert all(files[n]["log"] == old[n] for n in map(lambda x: suites.trace_name(*x), known())), "a published file changed"
     CHOICE.write_text(json.dumps({"note": "Fourth test. Drawn by rq2/fourth.py after docs/FOURTH_TEST.md was committed. log: the file as in data/sources.json; lcs: the same log with "
                                           "operations; blocks and blocks_read: from the header of the latter.", "drawn from": count, "new": drawn, "files": {}}, indent=1)[:-3]
-                      + "{\n" + ",\n".join(f'  "{n}": {json.dumps(v)}' for n, v in files.items()) + "\n }\n}\n")
+                      + "\n" + ",\n".join(f'  "{n}": {json.dumps(v)}' for n, v in files.items()) + "\n }\n}\n")
     print(f"{len(files)} logs, {sum(v['lcs']['bytes'] + v['log']['bytes'] for v in files.values()) / 1e9:.0f} GB if read to the end")
 
 

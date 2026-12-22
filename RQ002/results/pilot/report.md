@@ -58,6 +58,8 @@ By source:
 | loop | 10 | 6.84 | 12.26 | +44.2 [+44.2, +44.2] | 10 of 10 |
 | mixed | 10 | 66.98 | 66.40 | -0.9 [-1.1, -0.7] | 0 of 10 |
 
+![Candidate against comparator by source](figures/candidate-by-source.png)
+
 The traces on which the candidate loses most (at most 8):
 
 | trace | candidate OMR | comparator OMR | points | more misses, % |

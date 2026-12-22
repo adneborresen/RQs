@@ -15,11 +15,12 @@ import dataclasses
 import json
 import os
 import platform
+import statistics
 import subprocess
 import tempfile
 from pathlib import Path
 
-from . import dsl, engine, programs, select, suite as suites
+from . import dsl, engine, programs, report, select, suite as suites
 
 ROOT = engine.ROOT
 COMPILED = ("FIFO", "CLOCK", "LRU", "SIEVE", "S3-FIFO", "GDSF", "GDSF-footprint")  # written by hand
@@ -151,6 +152,33 @@ def measure(cells, policies: dict[str, engine.Policy], *, limit: int, repeats: i
     return out, expected
 
 
+# ------------------------------------------------------------------ the table
+def summary(d: dict, comparator: str) -> str:
+    """CPU time, latency and memory by policy. Per trace the median over the repeats, then the mean over
+    traces; ratios to the comparator are taken per trace and averaged geometrically. The range shows
+    the same average for the single repeats."""
+    rows = d["timings"]
+    traces_, repeats = list(dict.fromkeys(r["trace"] for r in rows)), sorted({r["repeat"] for r in rows})
+    at = {(r["policy"], r["trace"], r["repeat"]): r for r in rows}
+
+    def ratio(p: str, repeat=None) -> float:
+        value = lambda q, t: (at[q, t, repeat]["ns"] if repeat is not None  # noqa: E731
+                              else statistics.median(at[q, t, k]["ns"] for k in repeats))
+        return statistics.geometric_mean(value(p, t) / value(comparator, t) for t in traces_)
+
+    def typical(p: str, what: str) -> float:
+        return statistics.fmean(statistics.median(at[p, t, k][what] for k in repeats) for t in traces_)
+    out = []
+    for p in sorted(dict.fromkeys(r["policy"] for r in rows), key=ratio):
+        single = [ratio(p, k) for k in repeats]
+        misses = max(abs(at[p, t, 0]["misses"] / at[p, t, 0]["simulated_misses"] - 1) for t in traces_)
+        out.append([f"**{p}**" if p.startswith("candidate") else p + (" *(comparator)*" if p == comparator else ""), f"{typical(p, 'ns'):.0f}",
+                    f"{ratio(p):.2f} [{min(single):.2f}, {max(single):.2f}]", *(f"{typical(p, q):.0f}" for q in ("p50", "p99", "p999")),
+                    f"{statistics.fmean(at[p, t, 0]['table_bytes'] / at[p, t, 0]['objects'] for t in traces_):.0f}", f"{100 * misses:.2f}"])
+    return report.table(["policy", "CPU ns per request", "relative to the comparator [range of repeats]", "median latency, ns", "99th percentile", "99.9th",
+                         "bytes of metadata per object", "largest difference from the simulator's misses, %"], out)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("study", choices=sorted(select.STUDIES))
@@ -182,7 +210,11 @@ def main() -> None:
     cpu = next((x.split(":")[1].strip() for x in open("/proc/cpuinfo") if x.startswith("model name")), platform.processor())
     out.write_text('{"cpu": %s, "candidate": %s, "timings": [\n%s\n]}\n' % (
         json.dumps(cpu), json.dumps(frozen["candidate"]["rule"]), ",\n".join(map(json.dumps, rows))))
-    print("wrote", out.relative_to(ROOT))
+    text = [f"# CPU time, latency and memory: {a.study}, {a.split}", "", f"Written by `python -m rq2.native {a.study} --split {a.split}`. {cpu}, one pinned core,",
+            f"{a.repeats} repeats in changing order, {len(cells)} traces at their middle memory budget. Payload is neither stored nor copied.",
+            "Latency includes the time stamp itself.", "", summary(json.loads(out.read_text()), frozen["comparator"]["name"]), ""]
+    out.with_suffix(".md").write_text("\n".join(text))
+    print("\n".join(text))
 
 
 if __name__ == "__main__":

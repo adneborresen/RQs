@@ -100,6 +100,39 @@ def miss_curves(s, comparator: str, path: Path, names: dict[str, str]) -> bool:
     return True
 
 
+def by_source(rows: list[tuple[str, np.ndarray, float, float | None, float | None]], title: str, subtitle: str, path: Path) -> None:
+    """Fewer misses than the comparator. Per row: name, one value per trace (may be empty), mean, interval or None."""
+    fig, ax = plt.subplots(figsize=(7.6, 0.56 * len(rows) + 1.5))
+    rng = np.random.default_rng(0)
+    shown = np.concatenate([np.r_[v, m, low if low is not None else m, high if high is not None else m] for _, v, m, low, high in rows])
+    edge = 1.08 * max(abs(np.quantile(shown, 0.01)), abs(np.quantile(shown, 0.99)))
+    for i, (_, v, mean, low, high) in enumerate(rows):
+        y = len(rows) - 1 - i
+        inside = np.abs(v) <= edge
+        ax.scatter(v[inside], y + rng.uniform(-0.17, 0.17, inside.sum()), s=22, color=CANDIDATE, alpha=0.35, linewidth=0, zorder=2)
+        for x in v[~inside]:  # too far out: an arrow at the edge with the value
+            ax.annotate(f"{100 * x:+.0f}%", (np.sign(x) * edge, y), xytext=(-np.sign(x) * 14, 0), textcoords="offset points", fontsize=8, color=SOFT,
+                        ha="right" if x > 0 else "left", va="center", arrowprops={"arrowstyle": "<-", "color": SOFT, "lw": 1})
+        if low is not None:
+            ax.plot([low, high], [y, y], color=INK, linewidth=2, zorder=3)
+        ax.plot(mean, y, "o", ms=9, color=INK, mec="white", mew=2, zorder=4)
+    ax.axvline(0, color=SOFT, linewidth=1.5, linestyle=(0, (4, 2.7)), zorder=1)
+    ax.set_yticks(range(len(rows)), [r[0] for r in rows[::-1]], color=INK)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.set_xlim(-edge, edge)
+    ax.grid(axis="y", visible=False)
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{100 * v:+g}%" if v else "0%"))
+    ax.set_xlabel(" ")  # keeps the room; the two halves of the label meet at zero
+    for text, dx, side in (("← more misses", -8, "right"), ("fewer misses than the comparator →", 8, "left")):
+        ax.annotate(text, (0, 0), xycoords=("data", "axes fraction"), xytext=(dx, -30), textcoords="offset points", ha=side, color=SOFT)
+    handles = [plt.Line2D([], [], color=INK, lw=2, marker="o", ms=9, mec="white", mew=2, label="mean, 95% interval"),
+               plt.Line2D([], [], color=CANDIDATE, lw=0, marker="o", ms=5, alpha=0.5, label="one trace")]
+    fig.tight_layout(rect=(0, 0.05, 1, 0.92))
+    fig.legend(handles=handles, loc="lower left", ncols=2, bbox_to_anchor=(0.0, -0.03), labelcolor=INK)
+    _title(fig, title, subtitle)
+    _save(fig, path)
+
+
 def budgets(values: dict[int, np.ndarray], references: dict[str, float], title: str, path: Path) -> None:
     """Test score of evolutionary runs by the number of attempts they were given."""
     fig, ax = plt.subplots(figsize=(7.6, 4.2))

@@ -42,6 +42,8 @@ METHOD = {"llm-guided": "LLM-guided", "llm-no-feedback": "LLM without feedback",
           "llm-hidden": "LLM, subject hidden", "gp-after-llm": "GP after the LLM's first batch"}
 LONG = {f"{d}@{n}": n for d, budgets in (("gp-long", (32, 80, 160, 320)), ("gp-longest", (320, 640, 1600))) for n in budgets}
 METHOD |= {m: f"GP, {n:,} attempts" for m, n in LONG.items()}
+EXPLORATORY = {"gp-after-llm": "the same first eight proposals, then three rounds by the model or by GP.",
+               "llm-hidden": "the same loop with a prompt that hides what the numbers mean."}
 PAIRED_RUNS = 20
 WORST = 8  # traces shown in the table of regressions
 PRICE = (4.0, 20.0)  # list price of the model in dollars per million input and output tokens, 2026-12-22
@@ -162,6 +164,20 @@ def question1(s: Scores, frozen: dict, sources: tuple[str, ...]) -> str:
                      f"{100 * x.value:+.1f}" + ("" if few else f" [{100 * x.low:+.1f}, {100 * x.high:+.1f}]"), f"{int((c < b).sum())} of {len(c)}"])
     out.append(table(["source", "traces", "candidate OMR", "comparator OMR", "fewer misses, %", "traces won"], rows))
     return "\n".join(out)
+
+
+def by_source_rows(s: Scores, base: str, sources: tuple[str, ...]) -> list[tuple]:
+    """Input of the figure: every source with its traces, then the confirmatory average."""
+    rows = []
+    for n in s.names():
+        c, b = s.by_source("candidate")[n], s.by_source(base)[n]
+        r = stats.improvement({n: c}, {n: b})
+        few = len(c) < 10
+        rows.append((f"{SOURCE.get(n, n)} ({len(c)})", 1 - c / b, r.value, None if few else r.low, None if few else r.high))
+    if len(sources) > 1:
+        r = stats.improvement(s.by_source("candidate", sources), s.by_source(base, sources))
+        rows.append(("Average of " + " and ".join(SOURCE.get(n, n) for n in sources) if len(sources) < 3 else "Average", np.empty(0), r.value, r.low, r.high))
+    return rows
 
 
 def regressions(s: Scores, base: str) -> str:
@@ -334,6 +350,9 @@ def build(study: str) -> str:
     plots.progress({METHOD[m]: [curve(a) for a in archives[m]] for m in equal}, figures / "search-progress.png")
     plots.finalists({METHOD[m]: s.run_means(m, None) for m in archives if m in equal or m in ("llm-hidden", "gp-after-llm")},
                     s.mean(base), base, figures / "finalists-by-run.png")
+    plots.by_source(by_source_rows(s, base, sources), f"LLM candidate against {base}",
+                    "Test traffic. Mean over three memory budgets per trace. Number of traces in brackets." if study != "pilot"
+                    else "Synthetic test traffic. Number of traces in brackets.", figures / "candidate-by-source.png")
     curves = plots.miss_curves(s, base, figures / "miss-ratio-curves.png", {n: SOURCE.get(n, n) for n in s.names()})
     plain = lambda xs: " and ".join(SOURCE.get(n, n) for n in xs)  # noqa: E731
     text = [f"# Results: {study}", "",
@@ -348,14 +367,15 @@ def build(study: str) -> str:
             leaderboard(s, frozen, sources), "",
             *(["![Miss ratio by memory budget](figures/miss-ratio-curves.png)", ""] if curves else []),
             "## Question 1: candidate against comparator", "", question1(s, frozen, sources), "",
+            "![Candidate against comparator by source](figures/candidate-by-source.png)", "",
             f"The traces on which the candidate loses most (at most {WORST}):", "", regressions(s, base), "",
             "## Question 2: search methods", "", "Finalist of every run, on all test sources with equal weight:", "", run_table(s, archives, frozen, [m for m in archives if m not in LONG]), "",
             (f"Planned contrasts on {plain(outcome)} test traffic" if layout.outcome else "Planned contrasts on all test traffic")
             + ". Negative differences favour LLM-guided search.", "",
             question2(s, layout.contrasts, outcome), ""]
-    if "gp-after-llm" in s.runs:
-        text += ["Exploratory, outside the correction: the same first eight proposals, then three rounds by the model or by GP.", "",
-                 question2(s, ("gp-after-llm",), outcome), ""]
+    for m, why in EXPLORATORY.items():
+        if m in s.runs:
+            text += [f"Exploratory, outside the correction: {why}", "", question2(s, (m,), outcome), ""]
     if others:
         text += [f"The same on {plain(others)} (secondary outcome):", "", question2(s, layout.contrasts, others), ""]
     if long := [m for m in archives if m in LONG]:

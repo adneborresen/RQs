@@ -16,6 +16,7 @@ INK, SOFT, GRID, AXIS, FAINT = "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#b5b
 # color-blind readers with neighbours in this sequence.
 COLOR = {"LLM-guided": "#257de0", "GP, mixed mutations": "#f47230", "LLM without feedback": "#00b894",
          "GP, textbook": "#f2a600", "Random search": "#ee7fac"}
+COLOR["GP"] = COLOR["GP, mixed mutations"]  # the extension has one GP variant, with mixed mutations
 CANDIDATE, COMPARATOR, THIRD = "#257de0", "#f47230", "#00b894"
 percent = FuncFormatter(lambda v, _: f"{100 * v:g}%")
 
@@ -66,11 +67,11 @@ def progress(curves: dict[str, list[list[float]]], path: Path) -> None:
     _save(fig, path)
 
 
-def miss_curves(s, comparator: str, path: Path, names: dict[str, str]) -> None:
-    """Object miss ratio by memory budget, one panel per source with several budgets."""
+def miss_curves(s, comparator: str, path: Path, names: dict[str, str]) -> bool:
+    """Object miss ratio by memory budget, one panel per source with several budgets. False if there is none."""
     sources = [n for n in s.names() if len(s.cell["candidate"][s.sources.index(n)]) > 1]
     if not sources:
-        return
+        return False
     shown = {"candidate": ("LLM candidate", CANDIDATE), comparator: (comparator, COMPARATOR)}
     if comparator != "S3-FIFO":
         shown["S3-FIFO"] = ("S3-FIFO", THIRD)
@@ -96,6 +97,7 @@ def miss_curves(s, comparator: str, path: Path, names: dict[str, str]) -> None:
     fig.legend(handles=handles, loc="lower left", ncols=4, bbox_to_anchor=(0.0, -0.01), labelcolor=INK)
     _title(fig, "Object miss ratio by memory budget", "Test traffic, mean over the traces of a source. Scales differ between panels.")
     _save(fig, path)
+    return True
 
 
 def finalists(values: dict[str, np.ndarray], reference: float, name: str, path: Path) -> None:

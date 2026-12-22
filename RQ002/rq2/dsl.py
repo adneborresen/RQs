@@ -204,6 +204,19 @@ def rpn(node: Node) -> str:
     return " ".join([*(rpn(c) for c in node[1:]), node[0]])
 
 
+def from_rpn(text: str, names: tuple[str, ...] = FEATURES) -> Node:
+    """The inverse of `rpn`."""
+    stack: list[Node] = []
+    for tok in text.split():
+        n = 3 if tok == "if" else 2 if tok in BINARY else 0
+        if n:
+            stack[-n:] = [(tok, *stack[-n:])]
+        else:
+            stack.append((tok,) if tok in names else (float(tok),))
+    node, = stack
+    return node
+
+
 # ------------------------------------------------------------------ reference evaluation
 def evaluate(node: Node, f: dict[str, float]) -> float:
     op = node[0]

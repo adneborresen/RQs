@@ -9,9 +9,10 @@
 // All caches share one design: packed entries, a chained hash index with one 32-bit bucket
 // per object, 32-bit links, opaque 64-bit keys. Payload is not stored or copied.
 //
-// The rules to compile come from native_rules.hpp in the build directory, written by
-// rq2/native.py. Decisions equal those of the simulator with the same sampling seed; only
-// S3-FIFO (approximate ghost table) and GDSF (order of equal priorities) may differ slightly.
+// The rules and programs to compile come from native_rules.hpp in the build directory,
+// written by rq2/native.py. Decisions equal those of the simulator with the same sampling
+// seed. Three designs may differ slightly: S3-FIFO and programs with ghosts (approximate
+// ghost table), GDSF and programs (order of equal priorities).
 #include <sched.h>
 #include <time.h>
 #include <x86intrin.h>
@@ -153,6 +154,10 @@ struct Queue2 {
     if (a != NIL) ix.e[a].next = b; else head = b;
     if (b != NIL) ix.e[b].prev = a; else tail = a;
   }
+};
+
+struct ProgramFeatures {
+  double now, clock, prev, hits, size, gap, res, hit, past, away;
 };
 
 struct Setup {
@@ -366,6 +371,57 @@ class S3FifoCache {
 };
 
 // ---------------------------------------------------------------- GDSF
+template <class E>
+class Heap {  // binary min-heap over entries with `prio` and `pos`; 4 bytes per entry
+ public:
+  Heap(Slots<E>& ix, u32 capacity) : ix_(ix), h_(capacity) {}
+  bool empty() const { return n_ == 0; }
+  u32 size() const { return n_; }
+  u32 top() const { return h_[0]; }
+  void push(u32 s) { up(n_++, s); }
+  void pop() {
+    const u32 last = h_[--n_];
+    if (n_) down(0, last);
+  }
+  void raised(u32 s) { down(ix_.e[s].pos, s); }
+  void changed(u32 s) {
+    const u32 i = ix_.e[s].pos;
+    if (i && ix_.e[s].prio < ix_.e[h_[(i - 1) / 2]].prio) up(i, s); else down(i, s);
+  }
+
+ private:
+  void put(u32 i, u32 s) {
+    h_[i] = s;
+    ix_.e[s].pos = i;
+  }
+  void up(u32 i, u32 s) {
+    const double p = ix_.e[s].prio;
+    while (i) {
+      const u32 q = (i - 1) / 2, t = h_[q];
+      if (!(p < ix_.e[t].prio)) break;
+      put(i, t);
+      i = q;
+    }
+    put(i, s);
+  }
+  void down(u32 i, u32 s) {
+    const double p = ix_.e[s].prio;
+    for (;;) {
+      u32 c = 2 * i + 1;
+      if (c >= n_) break;
+      if (c + 1 < n_ && ix_.e[h_[c + 1]].prio < ix_.e[h_[c]].prio) ++c;
+      const u32 t = h_[c];
+      if (!(ix_.e[t].prio < p)) break;
+      put(i, t);
+      i = c;
+    }
+    put(i, s);
+  }
+  Slots<E>& ix_;
+  Table<u32> h_;
+  u32 n_ = 0;
+};
+
 #pragma pack(push, 4)
 struct Ranked : Core {
   u32 count, pos;
@@ -376,25 +432,20 @@ struct Ranked : Core {
 template <bool FOOTPRINT>
 class GdsfCache {  // 32-byte entries, 4-byte bucket, 4-byte heap slot
  public:
-  explicit GdsfCache(const Setup& s) : ix_(s.objects), heap_(s.objects), b_{s.capacity} {}
+  explicit GdsfCache(const Setup& s) : ix_(s.objects), heap_(ix_, s.objects), b_{s.capacity} {}
   bool access(u64 key, u32 size) {
     if (const u32 s = ix_.find(key); s != NIL) {
       Ranked& e = ix_.e[s];
       ++e.count;
       e.prio = priority(e);
-      down(e.pos);  // a hit never lowers a priority
+      heap_.raised(s);  // a hit never lowers a priority
       return true;
     }
     if (!b_.possible(size)) return false;
     while (!b_.fits(size)) {
-      const u32 s = heap_[0];
+      const u32 s = heap_.top();
       L_ = ix_.e[s].prio;
-      const u32 last = heap_[--n_];
-      if (n_) {
-        heap_[0] = last;
-        ix_.e[last].pos = 0;
-        down(0);
-      }
+      heap_.pop();
       b_.sub(ix_.e[s].size);
       ix_.give(s);
     }
@@ -403,46 +454,14 @@ class GdsfCache {  // 32-byte entries, 4-byte bucket, 4-byte heap slot
     Ranked& e = ix_.e[s];
     e.count = 1;
     e.prio = priority(e);
-    e.pos = n_;
-    heap_[n_++] = s;
-    up(e.pos);
+    heap_.push(s);
     return false;
   }
 
  private:
   double priority(const Ranked& e) const { return L_ + double(e.count) * 1.0e6 / double(e.size + (FOOTPRINT ? 40 : 0)); }
-  void up(u32 i) {
-    const u32 s = heap_[i];
-    const double p = ix_.e[s].prio;
-    while (i) {
-      const u32 q = (i - 1) / 2, t = heap_[q];
-      if (!(p < ix_.e[t].prio)) break;
-      heap_[i] = t;
-      ix_.e[t].pos = i;
-      i = q;
-    }
-    heap_[i] = s;
-    ix_.e[s].pos = i;
-  }
-  void down(u32 i) {
-    const u32 s = heap_[i];
-    const double p = ix_.e[s].prio;
-    for (;;) {
-      u32 c = 2 * i + 1;
-      if (c >= n_) break;
-      if (c + 1 < n_ && ix_.e[heap_[c + 1]].prio < ix_.e[heap_[c]].prio) ++c;
-      const u32 t = heap_[c];
-      if (!(ix_.e[t].prio < p)) break;
-      heap_[i] = t;
-      ix_.e[t].pos = i;
-      i = c;
-    }
-    heap_[i] = s;
-    ix_.e[s].pos = i;
-  }
   Slots<Ranked> ix_;
-  Table<u32> heap_;
-  u32 n_ = 0;
+  Heap<Ranked> heap_;
   double L_ = 0.0;
   Budget<40> b_;
 };
@@ -457,6 +476,14 @@ template <bool ON, int TAG> struct Field {
 template <int TAG> struct Field<false, TAG> {
   u32 get() const { return 0; }
   void set(u32) {}
+};
+template <class P>
+struct Prioritised : Core, Field<P::COUNT, 0>, Field<P::LAST, 1>, Field<P::INS, 2> {
+  using Count = Field<P::COUNT, 0>;
+  using Last = Field<P::LAST, 1>;
+  using Ins = Field<P::INS, 2>;
+  u32 pos;
+  double prio;
 };
 template <class Rule>
 struct Sampled : Core, Field<Rule::LAST, 0>, Field<Rule::INS, 1>, Field<Rule::HITS, 2>, Field<Rule::GAP, 3> {
@@ -562,7 +589,116 @@ class SampledCache {
   Budget<R> b_;
 };
 
+// ---------------------------------------------------------------- priority programs (docs/EXTENSION.md)
+// Evicted keys live in a hash table with buckets of eight. A new one takes the place of the
+// oldest in its bucket, so the table holds roughly the last `GHOSTS` evictions per resident.
+template <class P>
+class ProgramCache {
+  using E = Prioritised<P>;
+  static constexpr u32 R = 36 + 4 * (P::COUNT + P::LAST + P::INS);
+  static_assert(sizeof(E) + 8 == R, "the entry must be as large as its charge");
+  static constexpr bool REMEMBERS = P::GHOSTS > 0;
+
+ public:
+  explicit ProgramCache(const Setup& s)
+      : ix_(s.objects), heap_(ix_, s.objects), buckets_(REMEMBERS ? u32(P::GHOSTS * s.objects / 8) + 1 : 0),
+        ghost_(std::size_t(buckets_) * 8), b_{s.capacity} {}
+  bool access(u64 key, u32 size) {
+    ++now_;
+    if (const u32 s = ix_.find(key); s != NIL) {
+      E& e = ix_.e[s];
+      if constexpr (P::COUNT) e.E::Count::set(e.E::Count::get() + 1);
+      rank(e, now_ - e.E::Last::get(), true, 0, 0, e.prio);
+      if constexpr (P::LAST) e.E::Last::set(now_);
+      heap_.changed(s);
+      return true;
+    }
+    if (!b_.possible(size)) return false;
+    u32 past = 0, away = 0;
+    if constexpr (REMEMBERS) recall(key, past, away);
+    while (!b_.fits(size + 8 * ghosts_)) {
+      if (heap_.empty()) {  // only ghosts are left
+        std::memset(static_cast<void*>(&ghost_[0]), 0xFF, std::size_t(buckets_) * 8 * sizeof(Ghost));
+        ghosts_ = 0;
+      } else {
+        evict();
+      }
+    }
+    b_.add(size);
+    const u32 s = ix_.take(key, size);
+    E& e = ix_.e[s];
+    e.E::Count::set(0);
+    e.E::Ins::set(now_);
+    const double first = P::start(features(e, away ? away : now_, false, past, away, clock_));
+    if constexpr (P::COUNT) e.E::Count::set(first > 0 ? u32(std::min(first, 255.0)) : 0);
+    rank(e, away ? away : now_, false, past, away, clock_);
+    if constexpr (P::LAST) e.E::Last::set(now_);
+    heap_.push(s);
+    return false;
+  }
+
+ private:
+  struct Ghost { u32 time, tag; };  // tag: 24 bits of the key, 8 bits of the counter
+  ProgramFeatures features(const E& e, u32 gap, bool hit, u32 past, u32 away, double prev) const {
+    return {double(now_), clock_, prev, double(e.E::Count::get()), double(e.size), double(gap),
+            double(now_ - e.E::Ins::get()), double(hit), double(past), double(away)};
+  }
+  void rank(E& e, u32 gap, bool hit, u32 past, u32 away, double prev) {
+    const double p = P::priority(features(e, gap, hit, past, away, prev));
+    e.prio = std::isnan(p) ? -std::numeric_limits<double>::infinity() : p;
+  }
+  void evict() {
+    for (;;) {
+      const u32 s = heap_.top();
+      E& e = ix_.e[s];
+      if constexpr (P::RENEWS)
+        if (const u32 n = e.E::Count::get()) {
+          const u32 gap = now_ - e.E::Last::get();
+          if (const double c = P::renew(features(e, gap, false, 0, 0, e.prio)); c >= 0) {
+            e.E::Count::set(u32(std::min(c, double(n - 1))));
+            rank(e, gap, false, 0, 0, e.prio);
+            heap_.changed(s);
+            continue;
+          }
+        }
+      if (std::isfinite(e.prio)) clock_ = e.prio;
+      heap_.pop();
+      b_.sub(e.size);
+      if constexpr (REMEMBERS) remember(e.key, e.E::Count::get());
+      ix_.give(s);
+      return;
+    }
+  }
+  Ghost* bucket(u64 key) { return &ghost_[std::size_t((key & 0xFFFFFFFFu) * u64(buckets_) >> 32) * 8]; }
+  void recall(u64 key, u32& past, u32& away) {
+    Ghost* g = bucket(key);
+    for (int i = 0; i < 8; ++i)
+      if (g[i].time != NIL && g[i].tag >> 8 == key >> 40) {
+        past = g[i].tag & 255;
+        away = now_ - g[i].time;
+        g[i].time = NIL;
+        --ghosts_;
+        return;
+      }
+  }
+  void remember(u64 key, u32 count) {
+    Ghost* g = bucket(key);
+    int slot = 0;
+    for (int i = 0; i < 8 && g[slot].time != NIL; ++i)
+      if (g[i].time == NIL || g[i].time < g[slot].time) slot = i;
+    ghosts_ += g[slot].time == NIL;
+    g[slot] = {now_, u32(key >> 40) << 8 | std::min(count, 255u)};
+  }
+  Slots<E> ix_;
+  Heap<E> heap_;
+  u32 buckets_, ghosts_ = 0, now_ = 0;
+  Table<Ghost> ghost_;
+  double clock_ = 0.0;
+  Budget<R> b_;
+};
+
 inline vd quotient(vd a, vd b) { return a / Program::pick(b == Program::splat(0.0), Program::splat(1.0), b); }
+inline double quotient(double a, double b) { return b == 0.0 ? a : a / b; }
 #include "native_rules.hpp"
 
 // ---------------------------------------------------------------- measuring
@@ -654,6 +790,8 @@ std::map<std::string, Runner> runners() {
       {"GDSF-footprint", measure<GdsfCache<true>>}};
 #define ADD_RULE(NAME, TYPE) m[NAME] = measure<SampledCache<TYPE>>;
   NATIVE_RULES(ADD_RULE)
+#define ADD_PROGRAM(NAME, TYPE) m[NAME] = measure<ProgramCache<TYPE>>;
+  NATIVE_PROGRAMS(ADD_PROGRAM)
   return m;
 }
 

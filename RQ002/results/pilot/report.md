@@ -2,6 +2,7 @@
 
 Written by `python -m rq2.report pilot` from the raw counts in `test/`. OMR and BMR are object and byte
 miss ratios in percent. Budgets of a trace, then traces of a source, then sources weigh the same.
+All policies on all traces: `traces.csv`.
 
 * candidate: `if(hits, (size + 400) * max(age, min(130, 133120 / size) - age), (size + 400) * age + 427200)` (LLM-guided, run 4, attempt 35)
 * comparator: LRU-SP, the best baseline on validation traffic
@@ -38,8 +39,6 @@ Synthetic traffic: six patterns with ten test seeds each. Intervals cover only t
 | (oracle) farthest reuse, 8 samples | 26.40 | +13.5 [+13.4, +13.6] | 19.7 | 28.0 | 16.3 | 25.3 | 5.5 | 63.6 | 24.0 |
 | (oracle) reuse distance x size, 8 samples | 24.94 | +18.3 [+18.2, +18.3] | 19.7 | 28.0 | 16.3 | 25.3 | 5.5 | 54.8 | 25.9 |
 
-
-
 ## Question 1: candidate against comparator
 
 | condition | result | met |
@@ -59,6 +58,19 @@ By source:
 | loop | 10 | 6.84 | 12.26 | +44.2 [+44.2, +44.2] | 10 of 10 |
 | mixed | 10 | 66.98 | 66.40 | -0.9 [-1.1, -0.7] | 0 of 10 |
 
+The traces on which the candidate loses most (at most 8):
+
+| trace | candidate OMR | comparator OMR | points | more misses, % |
+|---|---:|---:|---:|---:|
+| mixed-303 | 67.05 | 66.00 | +1.05 | +1.6 |
+| mixed-308 | 67.52 | 66.73 | +0.79 | +1.2 |
+| mixed-301 | 66.96 | 66.28 | +0.68 | +1.0 |
+| bursts-309 | 19.81 | 19.14 | +0.67 | +3.5 |
+| bursts-303 | 20.35 | 19.68 | +0.67 | +3.4 |
+| bursts-301 | 20.11 | 19.47 | +0.64 | +3.3 |
+| mixed-305 | 67.26 | 66.62 | +0.63 | +1.0 |
+| bursts-310 | 20.06 | 19.44 | +0.62 | +3.2 |
+
 ## Question 2: search methods
 
 Finalist of every run, on all test sources with equal weight:
@@ -70,6 +82,8 @@ Finalist of every run, on all test sources with equal weight:
 | GP, textbook | 40 | 33.43 | 33.30 | 33.40 | 33.41 | 30.59 | 34.56 | 1.14 | 11.2 |
 | GP, mixed mutations | 40 | 33.43 | 33.34 | 33.31 | 33.56 | 31.06 | 34.54 | 0.99 | 13.7 |
 | Random search | 40 | 34.18 | 34.13 | 34.02 | 33.86 | 32.08 | 34.54 | 0.79 | 11.0 |
+
+Planned contrasts on all test traffic. Negative differences favour LLM-guided search.
 
 | LLM-guided against (runs 1-4) | misses, % | interval over runs | over traffic | over both | wins-losses | p | p, Holm | P(better) | p, unpaired, all runs |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -91,3 +105,13 @@ Finalist of every run, on all test sources with equal weight:
 | GP, textbook | 40 | 1 | 0 | 0 | 0 |
 | GP, mixed mutations | 40 | 1 | 0 | 0 | 0 |
 | Random search | 40 | 1 | 0 | 0 | 0 |
+
+## Predictions of the model (LLM-guided runs)
+
+|  | legal children | median error of the guess, points | error of 'same as the parent' | predicted to beat the parent | did beat the parent | named data sets among the best | always naming the usual ones | chance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| round 1 | 31 | 0.51 | 3.72 | 100% | 97% | 78% | 46% | 34% |
+| round 2 | 32 | 0.85 | 0.29 | 91% | 25% | 73% | 37% | 27% |
+| round 3 | 32 | 0.33 | 0.18 | 97% | 44% | 54% | 24% | 29% |
+| round 4 | 32 | 0.25 | 0.11 | 88% | 38% | 65% | 30% | 29% |
+| all rounds | 127 | 0.41 | 0.28 | 94% | 50% | 67% | 34% | 30% |

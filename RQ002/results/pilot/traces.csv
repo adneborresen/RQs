@@ -1,0 +1,1501 @@
+source,trace,policy,omr,bmr,omr_by_budget
+hot,hot-301,candidate,0.200500,0.200500,0.200500
+hot,hot-302,candidate,0.202220,0.202220,0.202220
+hot,hot-303,candidate,0.200180,0.200180,0.200180
+hot,hot-304,candidate,0.198170,0.198170,0.198170
+hot,hot-305,candidate,0.198920,0.198920,0.198920
+hot,hot-306,candidate,0.198590,0.198590,0.198590
+hot,hot-307,candidate,0.201630,0.201630,0.201630
+hot,hot-308,candidate,0.207120,0.207120,0.207120
+hot,hot-309,candidate,0.201390,0.201390,0.201390
+hot,hot-310,candidate,0.200920,0.200920,0.200920
+scan,scan-301,candidate,0.278910,0.278910,0.278910
+scan,scan-302,candidate,0.282370,0.282370,0.282370
+scan,scan-303,candidate,0.289090,0.289090,0.289090
+scan,scan-304,candidate,0.289260,0.289260,0.289260
+scan,scan-305,candidate,0.283960,0.283960,0.283960
+scan,scan-306,candidate,0.284570,0.284570,0.284570
+scan,scan-307,candidate,0.286060,0.286060,0.286060
+scan,scan-308,candidate,0.286990,0.286990,0.286990
+scan,scan-309,candidate,0.281530,0.281530,0.281530
+scan,scan-310,candidate,0.279800,0.279800,0.279800
+bursts,bursts-301,candidate,0.201050,0.201050,0.201050
+bursts,bursts-302,candidate,0.192000,0.192000,0.192000
+bursts,bursts-303,candidate,0.203460,0.203460,0.203460
+bursts,bursts-304,candidate,0.200710,0.200710,0.200710
+bursts,bursts-305,candidate,0.201180,0.201180,0.201180
+bursts,bursts-306,candidate,0.203410,0.203410,0.203410
+bursts,bursts-307,candidate,0.201290,0.201290,0.201290
+bursts,bursts-308,candidate,0.197980,0.197980,0.197980
+bursts,bursts-309,candidate,0.198110,0.198110,0.198110
+bursts,bursts-310,candidate,0.200560,0.200560,0.200560
+reversal,reversal-301,candidate,0.345360,0.345360,0.345360
+reversal,reversal-302,candidate,0.348540,0.348540,0.348540
+reversal,reversal-303,candidate,0.346940,0.346940,0.346940
+reversal,reversal-304,candidate,0.353140,0.353140,0.353140
+reversal,reversal-305,candidate,0.356380,0.356380,0.356380
+reversal,reversal-306,candidate,0.348000,0.348000,0.348000
+reversal,reversal-307,candidate,0.350260,0.350260,0.350260
+reversal,reversal-308,candidate,0.348080,0.348080,0.348080
+reversal,reversal-309,candidate,0.351300,0.351300,0.351300
+reversal,reversal-310,candidate,0.355890,0.355890,0.355890
+loop,loop-301,candidate,0.068410,0.068410,0.068410
+loop,loop-302,candidate,0.068410,0.068410,0.068410
+loop,loop-303,candidate,0.068410,0.068410,0.068410
+loop,loop-304,candidate,0.068410,0.068410,0.068410
+loop,loop-305,candidate,0.068410,0.068410,0.068410
+loop,loop-306,candidate,0.068410,0.068410,0.068410
+loop,loop-307,candidate,0.068410,0.068410,0.068410
+loop,loop-308,candidate,0.068410,0.068410,0.068410
+loop,loop-309,candidate,0.068410,0.068410,0.068410
+loop,loop-310,candidate,0.068410,0.068410,0.068410
+mixed,mixed-301,candidate,0.669560,0.664109,0.669560
+mixed,mixed-302,candidate,0.668030,0.669720,0.668030
+mixed,mixed-303,candidate,0.670510,0.666701,0.670510
+mixed,mixed-304,candidate,0.664410,0.656939,0.664410
+mixed,mixed-305,candidate,0.672580,0.671174,0.672580
+mixed,mixed-306,candidate,0.664030,0.652921,0.664030
+mixed,mixed-307,candidate,0.676810,0.671671,0.676810
+mixed,mixed-308,candidate,0.675210,0.674849,0.675210
+mixed,mixed-309,candidate,0.667930,0.667916,0.667930
+mixed,mixed-310,candidate,0.669020,0.667674,0.669020
+hot,hot-301,best of random,0.200560,0.200560,0.200560
+hot,hot-302,best of random,0.202330,0.202330,0.202330
+hot,hot-303,best of random,0.200150,0.200150,0.200150
+hot,hot-304,best of random,0.198220,0.198220,0.198220
+hot,hot-305,best of random,0.198930,0.198930,0.198930
+hot,hot-306,best of random,0.198790,0.198790,0.198790
+hot,hot-307,best of random,0.201360,0.201360,0.201360
+hot,hot-308,best of random,0.207210,0.207210,0.207210
+hot,hot-309,best of random,0.201390,0.201390,0.201390
+hot,hot-310,best of random,0.200810,0.200810,0.200810
+scan,scan-301,best of random,0.277620,0.277620,0.277620
+scan,scan-302,best of random,0.280920,0.280920,0.280920
+scan,scan-303,best of random,0.287770,0.287770,0.287770
+scan,scan-304,best of random,0.287940,0.287940,0.287940
+scan,scan-305,best of random,0.282750,0.282750,0.282750
+scan,scan-306,best of random,0.283170,0.283170,0.283170
+scan,scan-307,best of random,0.284600,0.284600,0.284600
+scan,scan-308,best of random,0.285720,0.285720,0.285720
+scan,scan-309,best of random,0.280250,0.280250,0.280250
+scan,scan-310,best of random,0.278530,0.278530,0.278530
+bursts,bursts-301,best of random,0.255080,0.255080,0.255080
+bursts,bursts-302,best of random,0.243480,0.243480,0.243480
+bursts,bursts-303,best of random,0.256610,0.256610,0.256610
+bursts,bursts-304,best of random,0.255080,0.255080,0.255080
+bursts,bursts-305,best of random,0.254160,0.254160,0.254160
+bursts,bursts-306,best of random,0.256620,0.256620,0.256620
+bursts,bursts-307,best of random,0.255940,0.255940,0.255940
+bursts,bursts-308,best of random,0.250130,0.250130,0.250130
+bursts,bursts-309,best of random,0.250090,0.250090,0.250090
+bursts,bursts-310,best of random,0.252470,0.252470,0.252470
+reversal,reversal-301,best of random,0.350860,0.350860,0.350860
+reversal,reversal-302,best of random,0.356110,0.356110,0.356110
+reversal,reversal-303,best of random,0.354130,0.354130,0.354130
+reversal,reversal-304,best of random,0.357680,0.357680,0.357680
+reversal,reversal-305,best of random,0.360340,0.360340,0.360340
+reversal,reversal-306,best of random,0.353850,0.353850,0.353850
+reversal,reversal-307,best of random,0.355770,0.355770,0.355770
+reversal,reversal-308,best of random,0.354620,0.354620,0.354620
+reversal,reversal-309,best of random,0.356320,0.356320,0.356320
+reversal,reversal-310,best of random,0.357830,0.357830,0.357830
+loop,loop-301,best of random,0.104060,0.104060,0.104060
+loop,loop-302,best of random,0.104060,0.104060,0.104060
+loop,loop-303,best of random,0.104060,0.104060,0.104060
+loop,loop-304,best of random,0.104060,0.104060,0.104060
+loop,loop-305,best of random,0.104060,0.104060,0.104060
+loop,loop-306,best of random,0.104060,0.104060,0.104060
+loop,loop-307,best of random,0.104060,0.104060,0.104060
+loop,loop-308,best of random,0.104060,0.104060,0.104060
+loop,loop-309,best of random,0.104060,0.104060,0.104060
+loop,loop-310,best of random,0.104060,0.104060,0.104060
+mixed,mixed-301,best of random,0.730330,0.605915,0.730330
+mixed,mixed-302,best of random,0.724500,0.614338,0.724500
+mixed,mixed-303,best of random,0.732600,0.602716,0.732600
+mixed,mixed-304,best of random,0.720100,0.613019,0.720100
+mixed,mixed-305,best of random,0.728910,0.620222,0.728910
+mixed,mixed-306,best of random,0.730240,0.597713,0.730240
+mixed,mixed-307,best of random,0.743640,0.624595,0.743640
+mixed,mixed-308,best of random,0.732550,0.608903,0.732550
+mixed,mixed-309,best of random,0.722240,0.613198,0.722240
+mixed,mixed-310,best of random,0.733100,0.619000,0.733100
+hot,hot-301,best of gp-textbook,0.200470,0.200470,0.200470
+hot,hot-302,best of gp-textbook,0.202260,0.202260,0.202260
+hot,hot-303,best of gp-textbook,0.200050,0.200050,0.200050
+hot,hot-304,best of gp-textbook,0.198230,0.198230,0.198230
+hot,hot-305,best of gp-textbook,0.199020,0.199020,0.199020
+hot,hot-306,best of gp-textbook,0.198500,0.198500,0.198500
+hot,hot-307,best of gp-textbook,0.201370,0.201370,0.201370
+hot,hot-308,best of gp-textbook,0.207090,0.207090,0.207090
+hot,hot-309,best of gp-textbook,0.201440,0.201440,0.201440
+hot,hot-310,best of gp-textbook,0.200940,0.200940,0.200940
+scan,scan-301,best of gp-textbook,0.277500,0.277500,0.277500
+scan,scan-302,best of gp-textbook,0.281020,0.281020,0.281020
+scan,scan-303,best of gp-textbook,0.287680,0.287680,0.287680
+scan,scan-304,best of gp-textbook,0.287800,0.287800,0.287800
+scan,scan-305,best of gp-textbook,0.282800,0.282800,0.282800
+scan,scan-306,best of gp-textbook,0.283210,0.283210,0.283210
+scan,scan-307,best of gp-textbook,0.284640,0.284640,0.284640
+scan,scan-308,best of gp-textbook,0.285850,0.285850,0.285850
+scan,scan-309,best of gp-textbook,0.280280,0.280280,0.280280
+scan,scan-310,best of gp-textbook,0.278490,0.278490,0.278490
+bursts,bursts-301,best of gp-textbook,0.222890,0.222890,0.222890
+bursts,bursts-302,best of gp-textbook,0.214910,0.214910,0.214910
+bursts,bursts-303,best of gp-textbook,0.224930,0.224930,0.224930
+bursts,bursts-304,best of gp-textbook,0.223570,0.223570,0.223570
+bursts,bursts-305,best of gp-textbook,0.224000,0.224000,0.224000
+bursts,bursts-306,best of gp-textbook,0.226930,0.226930,0.226930
+bursts,bursts-307,best of gp-textbook,0.224860,0.224860,0.224860
+bursts,bursts-308,best of gp-textbook,0.221410,0.221410,0.221410
+bursts,bursts-309,best of gp-textbook,0.219760,0.219760,0.219760
+bursts,bursts-310,best of gp-textbook,0.221820,0.221820,0.221820
+reversal,reversal-301,best of gp-textbook,0.340000,0.340000,0.340000
+reversal,reversal-302,best of gp-textbook,0.343110,0.343110,0.343110
+reversal,reversal-303,best of gp-textbook,0.343560,0.343560,0.343560
+reversal,reversal-304,best of gp-textbook,0.348450,0.348450,0.348450
+reversal,reversal-305,best of gp-textbook,0.349960,0.349960,0.349960
+reversal,reversal-306,best of gp-textbook,0.344260,0.344260,0.344260
+reversal,reversal-307,best of gp-textbook,0.344540,0.344540,0.344540
+reversal,reversal-308,best of gp-textbook,0.343590,0.343590,0.343590
+reversal,reversal-309,best of gp-textbook,0.347520,0.347520,0.347520
+reversal,reversal-310,best of gp-textbook,0.350210,0.350210,0.350210
+loop,loop-301,best of gp-textbook,0.115920,0.115920,0.115920
+loop,loop-302,best of gp-textbook,0.115920,0.115920,0.115920
+loop,loop-303,best of gp-textbook,0.115920,0.115920,0.115920
+loop,loop-304,best of gp-textbook,0.115920,0.115920,0.115920
+loop,loop-305,best of gp-textbook,0.115920,0.115920,0.115920
+loop,loop-306,best of gp-textbook,0.115920,0.115920,0.115920
+loop,loop-307,best of gp-textbook,0.115920,0.115920,0.115920
+loop,loop-308,best of gp-textbook,0.115920,0.115920,0.115920
+loop,loop-309,best of gp-textbook,0.115920,0.115920,0.115920
+loop,loop-310,best of gp-textbook,0.115920,0.115920,0.115920
+mixed,mixed-301,best of gp-textbook,0.662730,0.675305,0.662730
+mixed,mixed-302,best of gp-textbook,0.663640,0.686615,0.663640
+mixed,mixed-303,best of gp-textbook,0.666150,0.679735,0.666150
+mixed,mixed-304,best of gp-textbook,0.660520,0.672809,0.660520
+mixed,mixed-305,best of gp-textbook,0.667740,0.687213,0.667740
+mixed,mixed-306,best of gp-textbook,0.662970,0.673384,0.662970
+mixed,mixed-307,best of gp-textbook,0.673330,0.687057,0.673330
+mixed,mixed-308,best of gp-textbook,0.670690,0.689167,0.670690
+mixed,mixed-309,best of gp-textbook,0.664670,0.683336,0.664670
+mixed,mixed-310,best of gp-textbook,0.665320,0.683248,0.665320
+hot,hot-301,best of gp-mixed,0.200560,0.200560,0.200560
+hot,hot-302,best of gp-mixed,0.202330,0.202330,0.202330
+hot,hot-303,best of gp-mixed,0.200150,0.200150,0.200150
+hot,hot-304,best of gp-mixed,0.198220,0.198220,0.198220
+hot,hot-305,best of gp-mixed,0.198930,0.198930,0.198930
+hot,hot-306,best of gp-mixed,0.198790,0.198790,0.198790
+hot,hot-307,best of gp-mixed,0.201360,0.201360,0.201360
+hot,hot-308,best of gp-mixed,0.207210,0.207210,0.207210
+hot,hot-309,best of gp-mixed,0.201390,0.201390,0.201390
+hot,hot-310,best of gp-mixed,0.200810,0.200810,0.200810
+scan,scan-301,best of gp-mixed,0.277620,0.277620,0.277620
+scan,scan-302,best of gp-mixed,0.280920,0.280920,0.280920
+scan,scan-303,best of gp-mixed,0.287770,0.287770,0.287770
+scan,scan-304,best of gp-mixed,0.287940,0.287940,0.287940
+scan,scan-305,best of gp-mixed,0.282750,0.282750,0.282750
+scan,scan-306,best of gp-mixed,0.283170,0.283170,0.283170
+scan,scan-307,best of gp-mixed,0.284600,0.284600,0.284600
+scan,scan-308,best of gp-mixed,0.285720,0.285720,0.285720
+scan,scan-309,best of gp-mixed,0.280250,0.280250,0.280250
+scan,scan-310,best of gp-mixed,0.278530,0.278530,0.278530
+bursts,bursts-301,best of gp-mixed,0.255080,0.255080,0.255080
+bursts,bursts-302,best of gp-mixed,0.243480,0.243480,0.243480
+bursts,bursts-303,best of gp-mixed,0.256610,0.256610,0.256610
+bursts,bursts-304,best of gp-mixed,0.255080,0.255080,0.255080
+bursts,bursts-305,best of gp-mixed,0.254160,0.254160,0.254160
+bursts,bursts-306,best of gp-mixed,0.256620,0.256620,0.256620
+bursts,bursts-307,best of gp-mixed,0.255940,0.255940,0.255940
+bursts,bursts-308,best of gp-mixed,0.250130,0.250130,0.250130
+bursts,bursts-309,best of gp-mixed,0.250090,0.250090,0.250090
+bursts,bursts-310,best of gp-mixed,0.252470,0.252470,0.252470
+reversal,reversal-301,best of gp-mixed,0.350860,0.350860,0.350860
+reversal,reversal-302,best of gp-mixed,0.356110,0.356110,0.356110
+reversal,reversal-303,best of gp-mixed,0.354130,0.354130,0.354130
+reversal,reversal-304,best of gp-mixed,0.357680,0.357680,0.357680
+reversal,reversal-305,best of gp-mixed,0.360340,0.360340,0.360340
+reversal,reversal-306,best of gp-mixed,0.353850,0.353850,0.353850
+reversal,reversal-307,best of gp-mixed,0.355770,0.355770,0.355770
+reversal,reversal-308,best of gp-mixed,0.354620,0.354620,0.354620
+reversal,reversal-309,best of gp-mixed,0.356320,0.356320,0.356320
+reversal,reversal-310,best of gp-mixed,0.357830,0.357830,0.357830
+loop,loop-301,best of gp-mixed,0.104060,0.104060,0.104060
+loop,loop-302,best of gp-mixed,0.104060,0.104060,0.104060
+loop,loop-303,best of gp-mixed,0.104060,0.104060,0.104060
+loop,loop-304,best of gp-mixed,0.104060,0.104060,0.104060
+loop,loop-305,best of gp-mixed,0.104060,0.104060,0.104060
+loop,loop-306,best of gp-mixed,0.104060,0.104060,0.104060
+loop,loop-307,best of gp-mixed,0.104060,0.104060,0.104060
+loop,loop-308,best of gp-mixed,0.104060,0.104060,0.104060
+loop,loop-309,best of gp-mixed,0.104060,0.104060,0.104060
+loop,loop-310,best of gp-mixed,0.104060,0.104060,0.104060
+mixed,mixed-301,best of gp-mixed,0.664580,0.763581,0.664580
+mixed,mixed-302,best of gp-mixed,0.665710,0.770552,0.665710
+mixed,mixed-303,best of gp-mixed,0.666830,0.764943,0.666830
+mixed,mixed-304,best of gp-mixed,0.663650,0.760836,0.663650
+mixed,mixed-305,best of gp-mixed,0.669240,0.767247,0.669240
+mixed,mixed-306,best of gp-mixed,0.661940,0.761169,0.661940
+mixed,mixed-307,best of gp-mixed,0.669780,0.768575,0.669780
+mixed,mixed-308,best of gp-mixed,0.670180,0.771822,0.670180
+mixed,mixed-309,best of gp-mixed,0.665110,0.768351,0.665110
+mixed,mixed-310,best of gp-mixed,0.667100,0.771025,0.667100
+hot,hot-301,best of llm-no-feedback,0.200650,0.200650,0.200650
+hot,hot-302,best of llm-no-feedback,0.202450,0.202450,0.202450
+hot,hot-303,best of llm-no-feedback,0.200370,0.200370,0.200370
+hot,hot-304,best of llm-no-feedback,0.198360,0.198360,0.198360
+hot,hot-305,best of llm-no-feedback,0.199230,0.199230,0.199230
+hot,hot-306,best of llm-no-feedback,0.198810,0.198810,0.198810
+hot,hot-307,best of llm-no-feedback,0.201970,0.201970,0.201970
+hot,hot-308,best of llm-no-feedback,0.207080,0.207080,0.207080
+hot,hot-309,best of llm-no-feedback,0.201540,0.201540,0.201540
+hot,hot-310,best of llm-no-feedback,0.201120,0.201120,0.201120
+scan,scan-301,best of llm-no-feedback,0.279200,0.279200,0.279200
+scan,scan-302,best of llm-no-feedback,0.282820,0.282820,0.282820
+scan,scan-303,best of llm-no-feedback,0.289220,0.289220,0.289220
+scan,scan-304,best of llm-no-feedback,0.289300,0.289300,0.289300
+scan,scan-305,best of llm-no-feedback,0.284320,0.284320,0.284320
+scan,scan-306,best of llm-no-feedback,0.284850,0.284850,0.284850
+scan,scan-307,best of llm-no-feedback,0.286110,0.286110,0.286110
+scan,scan-308,best of llm-no-feedback,0.287130,0.287130,0.287130
+scan,scan-309,best of llm-no-feedback,0.281520,0.281520,0.281520
+scan,scan-310,best of llm-no-feedback,0.279880,0.279880,0.279880
+bursts,bursts-301,best of llm-no-feedback,0.200500,0.200500,0.200500
+bursts,bursts-302,best of llm-no-feedback,0.191850,0.191850,0.191850
+bursts,bursts-303,best of llm-no-feedback,0.203830,0.203830,0.203830
+bursts,bursts-304,best of llm-no-feedback,0.200120,0.200120,0.200120
+bursts,bursts-305,best of llm-no-feedback,0.200960,0.200960,0.200960
+bursts,bursts-306,best of llm-no-feedback,0.204110,0.204110,0.204110
+bursts,bursts-307,best of llm-no-feedback,0.201580,0.201580,0.201580
+bursts,bursts-308,best of llm-no-feedback,0.198230,0.198230,0.198230
+bursts,bursts-309,best of llm-no-feedback,0.198460,0.198460,0.198460
+bursts,bursts-310,best of llm-no-feedback,0.199440,0.199440,0.199440
+reversal,reversal-301,best of llm-no-feedback,0.344510,0.344510,0.344510
+reversal,reversal-302,best of llm-no-feedback,0.347460,0.347460,0.347460
+reversal,reversal-303,best of llm-no-feedback,0.346350,0.346350,0.346350
+reversal,reversal-304,best of llm-no-feedback,0.352020,0.352020,0.352020
+reversal,reversal-305,best of llm-no-feedback,0.353940,0.353940,0.353940
+reversal,reversal-306,best of llm-no-feedback,0.348390,0.348390,0.348390
+reversal,reversal-307,best of llm-no-feedback,0.349650,0.349650,0.349650
+reversal,reversal-308,best of llm-no-feedback,0.346110,0.346110,0.346110
+reversal,reversal-309,best of llm-no-feedback,0.351320,0.351320,0.351320
+reversal,reversal-310,best of llm-no-feedback,0.354280,0.354280,0.354280
+loop,loop-301,best of llm-no-feedback,0.082340,0.082340,0.082340
+loop,loop-302,best of llm-no-feedback,0.082340,0.082340,0.082340
+loop,loop-303,best of llm-no-feedback,0.082340,0.082340,0.082340
+loop,loop-304,best of llm-no-feedback,0.082340,0.082340,0.082340
+loop,loop-305,best of llm-no-feedback,0.082340,0.082340,0.082340
+loop,loop-306,best of llm-no-feedback,0.082340,0.082340,0.082340
+loop,loop-307,best of llm-no-feedback,0.082340,0.082340,0.082340
+loop,loop-308,best of llm-no-feedback,0.082340,0.082340,0.082340
+loop,loop-309,best of llm-no-feedback,0.082340,0.082340,0.082340
+loop,loop-310,best of llm-no-feedback,0.082340,0.082340,0.082340
+mixed,mixed-301,best of llm-no-feedback,0.669830,0.736841,0.669830
+mixed,mixed-302,best of llm-no-feedback,0.667320,0.741350,0.667320
+mixed,mixed-303,best of llm-no-feedback,0.669200,0.733996,0.669200
+mixed,mixed-304,best of llm-no-feedback,0.666870,0.731861,0.666870
+mixed,mixed-305,best of llm-no-feedback,0.674230,0.741234,0.674230
+mixed,mixed-306,best of llm-no-feedback,0.665080,0.728601,0.665080
+mixed,mixed-307,best of llm-no-feedback,0.675240,0.741882,0.675240
+mixed,mixed-308,best of llm-no-feedback,0.674840,0.744311,0.674840
+mixed,mixed-309,best of llm-no-feedback,0.669410,0.739747,0.669410
+mixed,mixed-310,best of llm-no-feedback,0.669310,0.741342,0.669310
+hot,hot-301,best of llm-guided,0.200500,0.200500,0.200500
+hot,hot-302,best of llm-guided,0.202220,0.202220,0.202220
+hot,hot-303,best of llm-guided,0.200180,0.200180,0.200180
+hot,hot-304,best of llm-guided,0.198170,0.198170,0.198170
+hot,hot-305,best of llm-guided,0.198920,0.198920,0.198920
+hot,hot-306,best of llm-guided,0.198590,0.198590,0.198590
+hot,hot-307,best of llm-guided,0.201630,0.201630,0.201630
+hot,hot-308,best of llm-guided,0.207120,0.207120,0.207120
+hot,hot-309,best of llm-guided,0.201390,0.201390,0.201390
+hot,hot-310,best of llm-guided,0.200920,0.200920,0.200920
+scan,scan-301,best of llm-guided,0.278910,0.278910,0.278910
+scan,scan-302,best of llm-guided,0.282370,0.282370,0.282370
+scan,scan-303,best of llm-guided,0.289090,0.289090,0.289090
+scan,scan-304,best of llm-guided,0.289260,0.289260,0.289260
+scan,scan-305,best of llm-guided,0.283960,0.283960,0.283960
+scan,scan-306,best of llm-guided,0.284570,0.284570,0.284570
+scan,scan-307,best of llm-guided,0.286060,0.286060,0.286060
+scan,scan-308,best of llm-guided,0.286990,0.286990,0.286990
+scan,scan-309,best of llm-guided,0.281530,0.281530,0.281530
+scan,scan-310,best of llm-guided,0.279800,0.279800,0.279800
+bursts,bursts-301,best of llm-guided,0.201050,0.201050,0.201050
+bursts,bursts-302,best of llm-guided,0.192000,0.192000,0.192000
+bursts,bursts-303,best of llm-guided,0.203460,0.203460,0.203460
+bursts,bursts-304,best of llm-guided,0.200710,0.200710,0.200710
+bursts,bursts-305,best of llm-guided,0.201180,0.201180,0.201180
+bursts,bursts-306,best of llm-guided,0.203410,0.203410,0.203410
+bursts,bursts-307,best of llm-guided,0.201290,0.201290,0.201290
+bursts,bursts-308,best of llm-guided,0.197980,0.197980,0.197980
+bursts,bursts-309,best of llm-guided,0.198110,0.198110,0.198110
+bursts,bursts-310,best of llm-guided,0.200560,0.200560,0.200560
+reversal,reversal-301,best of llm-guided,0.345360,0.345360,0.345360
+reversal,reversal-302,best of llm-guided,0.348540,0.348540,0.348540
+reversal,reversal-303,best of llm-guided,0.346940,0.346940,0.346940
+reversal,reversal-304,best of llm-guided,0.353140,0.353140,0.353140
+reversal,reversal-305,best of llm-guided,0.356380,0.356380,0.356380
+reversal,reversal-306,best of llm-guided,0.348000,0.348000,0.348000
+reversal,reversal-307,best of llm-guided,0.350260,0.350260,0.350260
+reversal,reversal-308,best of llm-guided,0.348080,0.348080,0.348080
+reversal,reversal-309,best of llm-guided,0.351300,0.351300,0.351300
+reversal,reversal-310,best of llm-guided,0.355890,0.355890,0.355890
+loop,loop-301,best of llm-guided,0.068410,0.068410,0.068410
+loop,loop-302,best of llm-guided,0.068410,0.068410,0.068410
+loop,loop-303,best of llm-guided,0.068410,0.068410,0.068410
+loop,loop-304,best of llm-guided,0.068410,0.068410,0.068410
+loop,loop-305,best of llm-guided,0.068410,0.068410,0.068410
+loop,loop-306,best of llm-guided,0.068410,0.068410,0.068410
+loop,loop-307,best of llm-guided,0.068410,0.068410,0.068410
+loop,loop-308,best of llm-guided,0.068410,0.068410,0.068410
+loop,loop-309,best of llm-guided,0.068410,0.068410,0.068410
+loop,loop-310,best of llm-guided,0.068410,0.068410,0.068410
+mixed,mixed-301,best of llm-guided,0.669560,0.664109,0.669560
+mixed,mixed-302,best of llm-guided,0.668030,0.669720,0.668030
+mixed,mixed-303,best of llm-guided,0.670510,0.666701,0.670510
+mixed,mixed-304,best of llm-guided,0.664410,0.656939,0.664410
+mixed,mixed-305,best of llm-guided,0.672580,0.671174,0.672580
+mixed,mixed-306,best of llm-guided,0.664030,0.652921,0.664030
+mixed,mixed-307,best of llm-guided,0.676810,0.671671,0.676810
+mixed,mixed-308,best of llm-guided,0.675210,0.674849,0.675210
+mixed,mixed-309,best of llm-guided,0.667930,0.667916,0.667930
+mixed,mixed-310,best of llm-guided,0.669020,0.667674,0.669020
+hot,hot-301,Random,0.341170,0.341170,0.341170
+hot,hot-302,Random,0.342790,0.342790,0.342790
+hot,hot-303,Random,0.341600,0.341600,0.341600
+hot,hot-304,Random,0.336540,0.336540,0.336540
+hot,hot-305,Random,0.340780,0.340780,0.340780
+hot,hot-306,Random,0.338060,0.338060,0.338060
+hot,hot-307,Random,0.341770,0.341770,0.341770
+hot,hot-308,Random,0.350010,0.350010,0.350010
+hot,hot-309,Random,0.342360,0.342360,0.342360
+hot,hot-310,Random,0.342080,0.342080,0.342080
+scan,scan-301,Random,0.404900,0.404900,0.404900
+scan,scan-302,Random,0.409370,0.409370,0.409370
+scan,scan-303,Random,0.416270,0.416270,0.416270
+scan,scan-304,Random,0.418770,0.418770,0.418770
+scan,scan-305,Random,0.409840,0.409840,0.409840
+scan,scan-306,Random,0.411750,0.411750,0.411750
+scan,scan-307,Random,0.414660,0.414660,0.414660
+scan,scan-308,Random,0.414730,0.414730,0.414730
+scan,scan-309,Random,0.408010,0.408010,0.408010
+scan,scan-310,Random,0.403820,0.403820,0.403820
+bursts,bursts-301,Random,0.290210,0.290210,0.290210
+bursts,bursts-302,Random,0.282960,0.282960,0.282960
+bursts,bursts-303,Random,0.295940,0.295940,0.295940
+bursts,bursts-304,Random,0.293500,0.293500,0.293500
+bursts,bursts-305,Random,0.294600,0.294600,0.294600
+bursts,bursts-306,Random,0.296090,0.296090,0.296090
+bursts,bursts-307,Random,0.291770,0.291770,0.291770
+bursts,bursts-308,Random,0.289650,0.289650,0.289650
+bursts,bursts-309,Random,0.290790,0.290790,0.290790
+bursts,bursts-310,Random,0.288770,0.288770,0.288770
+reversal,reversal-301,Random,0.448000,0.448000,0.448000
+reversal,reversal-302,Random,0.454280,0.454280,0.454280
+reversal,reversal-303,Random,0.452670,0.452670,0.452670
+reversal,reversal-304,Random,0.458030,0.458030,0.458030
+reversal,reversal-305,Random,0.458560,0.458560,0.458560
+reversal,reversal-306,Random,0.449770,0.449770,0.449770
+reversal,reversal-307,Random,0.453830,0.453830,0.453830
+reversal,reversal-308,Random,0.451860,0.451860,0.451860
+reversal,reversal-309,Random,0.456940,0.456940,0.456940
+reversal,reversal-310,Random,0.458050,0.458050,0.458050
+loop,loop-301,Random,0.094250,0.094250,0.094250
+loop,loop-302,Random,0.094250,0.094250,0.094250
+loop,loop-303,Random,0.094250,0.094250,0.094250
+loop,loop-304,Random,0.094250,0.094250,0.094250
+loop,loop-305,Random,0.094250,0.094250,0.094250
+loop,loop-306,Random,0.094250,0.094250,0.094250
+loop,loop-307,Random,0.094250,0.094250,0.094250
+loop,loop-308,Random,0.094250,0.094250,0.094250
+loop,loop-309,Random,0.094250,0.094250,0.094250
+loop,loop-310,Random,0.094250,0.094250,0.094250
+mixed,mixed-301,Random,0.832180,0.755736,0.832180
+mixed,mixed-302,Random,0.830700,0.757962,0.830700
+mixed,mixed-303,Random,0.830790,0.755888,0.830790
+mixed,mixed-304,Random,0.827360,0.753599,0.827360
+mixed,mixed-305,Random,0.835130,0.760813,0.835130
+mixed,mixed-306,Random,0.826810,0.746322,0.826810
+mixed,mixed-307,Random,0.833180,0.758551,0.833180
+mixed,mixed-308,Random,0.834330,0.763965,0.834330
+mixed,mixed-309,Random,0.832590,0.761593,0.832590
+mixed,mixed-310,Random,0.833320,0.762066,0.833320
+hot,hot-301,FIFO,0.342250,0.342250,0.342250
+hot,hot-302,FIFO,0.345500,0.345500,0.345500
+hot,hot-303,FIFO,0.340900,0.340900,0.340900
+hot,hot-304,FIFO,0.338900,0.338900,0.338900
+hot,hot-305,FIFO,0.339100,0.339100,0.339100
+hot,hot-306,FIFO,0.337950,0.337950,0.337950
+hot,hot-307,FIFO,0.343200,0.343200,0.343200
+hot,hot-308,FIFO,0.351700,0.351700,0.351700
+hot,hot-309,FIFO,0.343850,0.343850,0.343850
+hot,hot-310,FIFO,0.343500,0.343500,0.343500
+scan,scan-301,FIFO,0.403650,0.403650,0.403650
+scan,scan-302,FIFO,0.408800,0.408800,0.408800
+scan,scan-303,FIFO,0.417350,0.417350,0.417350
+scan,scan-304,FIFO,0.417300,0.417300,0.417300
+scan,scan-305,FIFO,0.410750,0.410750,0.410750
+scan,scan-306,FIFO,0.411850,0.411850,0.411850
+scan,scan-307,FIFO,0.414400,0.414400,0.414400
+scan,scan-308,FIFO,0.415300,0.415300,0.415300
+scan,scan-309,FIFO,0.407900,0.407900,0.407900
+scan,scan-310,FIFO,0.405600,0.405600,0.405600
+bursts,bursts-301,FIFO,0.247600,0.247600,0.247600
+bursts,bursts-302,FIFO,0.242800,0.242800,0.242800
+bursts,bursts-303,FIFO,0.253400,0.253400,0.253400
+bursts,bursts-304,FIFO,0.251050,0.251050,0.251050
+bursts,bursts-305,FIFO,0.256800,0.256800,0.256800
+bursts,bursts-306,FIFO,0.256300,0.256300,0.256300
+bursts,bursts-307,FIFO,0.252700,0.252700,0.252700
+bursts,bursts-308,FIFO,0.247700,0.247700,0.247700
+bursts,bursts-309,FIFO,0.245900,0.245900,0.245900
+bursts,bursts-310,FIFO,0.253850,0.253850,0.253850
+reversal,reversal-301,FIFO,0.448450,0.448450,0.448450
+reversal,reversal-302,FIFO,0.452600,0.452600,0.452600
+reversal,reversal-303,FIFO,0.451300,0.451300,0.451300
+reversal,reversal-304,FIFO,0.458900,0.458900,0.458900
+reversal,reversal-305,FIFO,0.461450,0.461450,0.461450
+reversal,reversal-306,FIFO,0.447300,0.447300,0.447300
+reversal,reversal-307,FIFO,0.454950,0.454950,0.454950
+reversal,reversal-308,FIFO,0.448150,0.448150,0.448150
+reversal,reversal-309,FIFO,0.456250,0.456250,0.456250
+reversal,reversal-310,FIFO,0.455650,0.455650,0.455650
+loop,loop-301,FIFO,1.000000,1.000000,1.000000
+loop,loop-302,FIFO,1.000000,1.000000,1.000000
+loop,loop-303,FIFO,1.000000,1.000000,1.000000
+loop,loop-304,FIFO,1.000000,1.000000,1.000000
+loop,loop-305,FIFO,1.000000,1.000000,1.000000
+loop,loop-306,FIFO,1.000000,1.000000,1.000000
+loop,loop-307,FIFO,1.000000,1.000000,1.000000
+loop,loop-308,FIFO,1.000000,1.000000,1.000000
+loop,loop-309,FIFO,1.000000,1.000000,1.000000
+loop,loop-310,FIFO,1.000000,1.000000,1.000000
+mixed,mixed-301,FIFO,0.831200,0.755356,0.831200
+mixed,mixed-302,FIFO,0.831250,0.760527,0.831250
+mixed,mixed-303,FIFO,0.829500,0.754294,0.829500
+mixed,mixed-304,FIFO,0.828150,0.754431,0.828150
+mixed,mixed-305,FIFO,0.832950,0.755641,0.832950
+mixed,mixed-306,FIFO,0.827850,0.749728,0.827850
+mixed,mixed-307,FIFO,0.832400,0.756939,0.832400
+mixed,mixed-308,FIFO,0.832300,0.761034,0.832300
+mixed,mixed-309,FIFO,0.832250,0.761895,0.832250
+mixed,mixed-310,FIFO,0.832650,0.760517,0.832650
+hot,hot-301,LRU,0.216850,0.216850,0.216850
+hot,hot-302,LRU,0.220450,0.220450,0.220450
+hot,hot-303,LRU,0.217650,0.217650,0.217650
+hot,hot-304,LRU,0.215000,0.215000,0.215000
+hot,hot-305,LRU,0.215000,0.215000,0.215000
+hot,hot-306,LRU,0.215300,0.215300,0.215300
+hot,hot-307,LRU,0.219250,0.219250,0.219250
+hot,hot-308,LRU,0.226550,0.226550,0.226550
+hot,hot-309,LRU,0.219750,0.219750,0.219750
+hot,hot-310,LRU,0.219100,0.219100,0.219100
+scan,scan-301,LRU,0.293600,0.293600,0.293600
+scan,scan-302,LRU,0.297250,0.297250,0.297250
+scan,scan-303,LRU,0.307200,0.307200,0.307200
+scan,scan-304,LRU,0.307450,0.307450,0.307450
+scan,scan-305,LRU,0.299150,0.299150,0.299150
+scan,scan-306,LRU,0.301050,0.301050,0.301050
+scan,scan-307,LRU,0.303600,0.303600,0.303600
+scan,scan-308,LRU,0.303650,0.303650,0.303650
+scan,scan-309,LRU,0.296100,0.296100,0.296100
+scan,scan-310,LRU,0.293100,0.293100,0.293100
+bursts,bursts-301,LRU,0.180650,0.180650,0.180650
+bursts,bursts-302,LRU,0.172700,0.172700,0.172700
+bursts,bursts-303,LRU,0.183200,0.183200,0.183200
+bursts,bursts-304,LRU,0.181500,0.181500,0.181500
+bursts,bursts-305,LRU,0.183000,0.183000,0.183000
+bursts,bursts-306,LRU,0.186050,0.186050,0.186050
+bursts,bursts-307,LRU,0.182900,0.182900,0.182900
+bursts,bursts-308,LRU,0.180550,0.180550,0.180550
+bursts,bursts-309,LRU,0.180250,0.180250,0.180250
+bursts,bursts-310,LRU,0.181000,0.181000,0.181000
+reversal,reversal-301,LRU,0.389550,0.389550,0.389550
+reversal,reversal-302,LRU,0.394200,0.394200,0.394200
+reversal,reversal-303,LRU,0.392200,0.392200,0.392200
+reversal,reversal-304,LRU,0.398350,0.398350,0.398350
+reversal,reversal-305,LRU,0.403500,0.403500,0.403500
+reversal,reversal-306,LRU,0.391950,0.391950,0.391950
+reversal,reversal-307,LRU,0.396600,0.396600,0.396600
+reversal,reversal-308,LRU,0.392600,0.392600,0.392600
+reversal,reversal-309,LRU,0.399550,0.399550,0.399550
+reversal,reversal-310,LRU,0.397800,0.397800,0.397800
+loop,loop-301,LRU,1.000000,1.000000,1.000000
+loop,loop-302,LRU,1.000000,1.000000,1.000000
+loop,loop-303,LRU,1.000000,1.000000,1.000000
+loop,loop-304,LRU,1.000000,1.000000,1.000000
+loop,loop-305,LRU,1.000000,1.000000,1.000000
+loop,loop-306,LRU,1.000000,1.000000,1.000000
+loop,loop-307,LRU,1.000000,1.000000,1.000000
+loop,loop-308,LRU,1.000000,1.000000,1.000000
+loop,loop-309,LRU,1.000000,1.000000,1.000000
+loop,loop-310,LRU,1.000000,1.000000,1.000000
+mixed,mixed-301,LRU,0.820150,0.734965,0.820150
+mixed,mixed-302,LRU,0.820650,0.741860,0.820650
+mixed,mixed-303,LRU,0.818050,0.733886,0.818050
+mixed,mixed-304,LRU,0.814050,0.730430,0.814050
+mixed,mixed-305,LRU,0.823200,0.736679,0.823200
+mixed,mixed-306,LRU,0.813900,0.724627,0.813900
+mixed,mixed-307,LRU,0.823350,0.740877,0.823350
+mixed,mixed-308,LRU,0.820400,0.738964,0.820400
+mixed,mixed-309,LRU,0.819250,0.739334,0.819250
+mixed,mixed-310,LRU,0.824000,0.742842,0.824000
+hot,hot-301,LFU,0.199850,0.199850,0.199850
+hot,hot-302,LFU,0.201550,0.201550,0.201550
+hot,hot-303,LFU,0.199450,0.199450,0.199450
+hot,hot-304,LFU,0.197450,0.197450,0.197450
+hot,hot-305,LFU,0.198350,0.198350,0.198350
+hot,hot-306,LFU,0.197850,0.197850,0.197850
+hot,hot-307,LFU,0.200950,0.200950,0.200950
+hot,hot-308,LFU,0.206450,0.206450,0.206450
+hot,hot-309,LFU,0.200800,0.200800,0.200800
+hot,hot-310,LFU,0.200000,0.200000,0.200000
+scan,scan-301,LFU,0.276750,0.276750,0.276750
+scan,scan-302,LFU,0.280150,0.280150,0.280150
+scan,scan-303,LFU,0.286900,0.286900,0.286900
+scan,scan-304,LFU,0.286850,0.286850,0.286850
+scan,scan-305,LFU,0.281750,0.281750,0.281750
+scan,scan-306,LFU,0.282350,0.282350,0.282350
+scan,scan-307,LFU,0.283750,0.283750,0.283750
+scan,scan-308,LFU,0.284800,0.284800,0.284800
+scan,scan-309,LFU,0.279350,0.279350,0.279350
+scan,scan-310,LFU,0.277400,0.277400,0.277400
+bursts,bursts-301,LFU,0.704650,0.704650,0.704650
+bursts,bursts-302,LFU,0.699000,0.699000,0.699000
+bursts,bursts-303,LFU,0.703600,0.703600,0.703600
+bursts,bursts-304,LFU,0.711000,0.711000,0.711000
+bursts,bursts-305,LFU,0.704250,0.704250,0.704250
+bursts,bursts-306,LFU,0.729800,0.729800,0.729800
+bursts,bursts-307,LFU,0.705050,0.705050,0.705050
+bursts,bursts-308,LFU,0.707250,0.707250,0.707250
+bursts,bursts-309,LFU,0.698400,0.698400,0.698400
+bursts,bursts-310,LFU,0.708700,0.708700,0.708700
+reversal,reversal-301,LFU,0.622350,0.622350,0.622350
+reversal,reversal-302,LFU,0.626750,0.626750,0.626750
+reversal,reversal-303,LFU,0.628000,0.628000,0.628000
+reversal,reversal-304,LFU,0.634650,0.634650,0.634650
+reversal,reversal-305,LFU,0.629250,0.629250,0.629250
+reversal,reversal-306,LFU,0.625850,0.625850,0.625850
+reversal,reversal-307,LFU,0.592500,0.592500,0.592500
+reversal,reversal-308,LFU,0.625850,0.625850,0.625850
+reversal,reversal-309,LFU,0.633450,0.633450,0.633450
+reversal,reversal-310,LFU,0.634750,0.634750,0.634750
+loop,loop-301,LFU,1.000000,1.000000,1.000000
+loop,loop-302,LFU,1.000000,1.000000,1.000000
+loop,loop-303,LFU,1.000000,1.000000,1.000000
+loop,loop-304,LFU,1.000000,1.000000,1.000000
+loop,loop-305,LFU,1.000000,1.000000,1.000000
+loop,loop-306,LFU,1.000000,1.000000,1.000000
+loop,loop-307,LFU,1.000000,1.000000,1.000000
+loop,loop-308,LFU,1.000000,1.000000,1.000000
+loop,loop-309,LFU,1.000000,1.000000,1.000000
+loop,loop-310,LFU,1.000000,1.000000,1.000000
+mixed,mixed-301,LFU,0.665750,0.611064,0.665750
+mixed,mixed-302,LFU,0.679900,0.646316,0.679900
+mixed,mixed-303,LFU,0.679650,0.633791,0.679650
+mixed,mixed-304,LFU,0.725100,0.725116,0.725100
+mixed,mixed-305,LFU,0.681900,0.637770,0.681900
+mixed,mixed-306,LFU,0.668800,0.608877,0.668800
+mixed,mixed-307,LFU,0.703450,0.659825,0.703450
+mixed,mixed-308,LFU,0.670250,0.592975,0.670250
+mixed,mixed-309,LFU,0.655500,0.598577,0.655500
+mixed,mixed-310,LFU,0.712000,0.682921,0.712000
+hot,hot-301,CLOCK,0.205350,0.205350,0.205350
+hot,hot-302,CLOCK,0.207150,0.207150,0.207150
+hot,hot-303,CLOCK,0.205050,0.205050,0.205050
+hot,hot-304,CLOCK,0.203100,0.203100,0.203100
+hot,hot-305,CLOCK,0.203750,0.203750,0.203750
+hot,hot-306,CLOCK,0.203650,0.203650,0.203650
+hot,hot-307,CLOCK,0.206750,0.206750,0.206750
+hot,hot-308,CLOCK,0.213300,0.213300,0.213300
+hot,hot-309,CLOCK,0.206800,0.206800,0.206800
+hot,hot-310,CLOCK,0.205800,0.205800,0.205800
+scan,scan-301,CLOCK,0.282500,0.282500,0.282500
+scan,scan-302,CLOCK,0.287300,0.287300,0.287300
+scan,scan-303,CLOCK,0.294000,0.294000,0.294000
+scan,scan-304,CLOCK,0.294400,0.294400,0.294400
+scan,scan-305,CLOCK,0.287950,0.287950,0.287950
+scan,scan-306,CLOCK,0.289200,0.289200,0.289200
+scan,scan-307,CLOCK,0.291150,0.291150,0.291150
+scan,scan-308,CLOCK,0.292000,0.292000,0.292000
+scan,scan-309,CLOCK,0.285350,0.285350,0.285350
+scan,scan-310,CLOCK,0.283850,0.283850,0.283850
+bursts,bursts-301,CLOCK,0.176250,0.176250,0.176250
+bursts,bursts-302,CLOCK,0.168700,0.168700,0.168700
+bursts,bursts-303,CLOCK,0.178500,0.178500,0.178500
+bursts,bursts-304,CLOCK,0.176250,0.176250,0.176250
+bursts,bursts-305,CLOCK,0.178900,0.178900,0.178900
+bursts,bursts-306,CLOCK,0.179900,0.179900,0.179900
+bursts,bursts-307,CLOCK,0.178100,0.178100,0.178100
+bursts,bursts-308,CLOCK,0.175300,0.175300,0.175300
+bursts,bursts-309,CLOCK,0.175250,0.175250,0.175250
+bursts,bursts-310,CLOCK,0.176400,0.176400,0.176400
+reversal,reversal-301,CLOCK,0.377350,0.377350,0.377350
+reversal,reversal-302,CLOCK,0.381350,0.381350,0.381350
+reversal,reversal-303,CLOCK,0.382300,0.382300,0.382300
+reversal,reversal-304,CLOCK,0.387250,0.387250,0.387250
+reversal,reversal-305,CLOCK,0.389650,0.389650,0.389650
+reversal,reversal-306,CLOCK,0.380050,0.380050,0.380050
+reversal,reversal-307,CLOCK,0.383950,0.383950,0.383950
+reversal,reversal-308,CLOCK,0.380350,0.380350,0.380350
+reversal,reversal-309,CLOCK,0.387000,0.387000,0.387000
+reversal,reversal-310,CLOCK,0.386750,0.386750,0.386750
+loop,loop-301,CLOCK,1.000000,1.000000,1.000000
+loop,loop-302,CLOCK,1.000000,1.000000,1.000000
+loop,loop-303,CLOCK,1.000000,1.000000,1.000000
+loop,loop-304,CLOCK,1.000000,1.000000,1.000000
+loop,loop-305,CLOCK,1.000000,1.000000,1.000000
+loop,loop-306,CLOCK,1.000000,1.000000,1.000000
+loop,loop-307,CLOCK,1.000000,1.000000,1.000000
+loop,loop-308,CLOCK,1.000000,1.000000,1.000000
+loop,loop-309,CLOCK,1.000000,1.000000,1.000000
+loop,loop-310,CLOCK,1.000000,1.000000,1.000000
+mixed,mixed-301,CLOCK,0.814450,0.723790,0.814450
+mixed,mixed-302,CLOCK,0.812950,0.728301,0.812950
+mixed,mixed-303,CLOCK,0.811750,0.721122,0.811750
+mixed,mixed-304,CLOCK,0.806600,0.717985,0.806600
+mixed,mixed-305,CLOCK,0.817150,0.727790,0.817150
+mixed,mixed-306,CLOCK,0.807600,0.713023,0.807600
+mixed,mixed-307,CLOCK,0.816150,0.727681,0.816150
+mixed,mixed-308,CLOCK,0.814100,0.728402,0.814100
+mixed,mixed-309,CLOCK,0.811700,0.725239,0.811700
+mixed,mixed-310,CLOCK,0.816850,0.728889,0.816850
+hot,hot-301,SIEVE,0.199850,0.199850,0.199850
+hot,hot-302,SIEVE,0.201550,0.201550,0.201550
+hot,hot-303,SIEVE,0.199450,0.199450,0.199450
+hot,hot-304,SIEVE,0.197450,0.197450,0.197450
+hot,hot-305,SIEVE,0.198350,0.198350,0.198350
+hot,hot-306,SIEVE,0.197850,0.197850,0.197850
+hot,hot-307,SIEVE,0.200950,0.200950,0.200950
+hot,hot-308,SIEVE,0.206450,0.206450,0.206450
+hot,hot-309,SIEVE,0.200800,0.200800,0.200800
+hot,hot-310,SIEVE,0.200000,0.200000,0.200000
+scan,scan-301,SIEVE,0.276750,0.276750,0.276750
+scan,scan-302,SIEVE,0.280150,0.280150,0.280150
+scan,scan-303,SIEVE,0.286900,0.286900,0.286900
+scan,scan-304,SIEVE,0.286850,0.286850,0.286850
+scan,scan-305,SIEVE,0.281750,0.281750,0.281750
+scan,scan-306,SIEVE,0.282350,0.282350,0.282350
+scan,scan-307,SIEVE,0.283750,0.283750,0.283750
+scan,scan-308,SIEVE,0.284800,0.284800,0.284800
+scan,scan-309,SIEVE,0.279350,0.279350,0.279350
+scan,scan-310,SIEVE,0.277400,0.277400,0.277400
+bursts,bursts-301,SIEVE,0.220050,0.220050,0.220050
+bursts,bursts-302,SIEVE,0.212850,0.212850,0.212850
+bursts,bursts-303,SIEVE,0.221850,0.221850,0.221850
+bursts,bursts-304,SIEVE,0.221150,0.221150,0.221150
+bursts,bursts-305,SIEVE,0.218600,0.218600,0.218600
+bursts,bursts-306,SIEVE,0.218400,0.218400,0.218400
+bursts,bursts-307,SIEVE,0.210950,0.210950,0.210950
+bursts,bursts-308,SIEVE,0.211950,0.211950,0.211950
+bursts,bursts-309,SIEVE,0.219700,0.219700,0.219700
+bursts,bursts-310,SIEVE,0.214800,0.214800,0.214800
+reversal,reversal-301,SIEVE,0.322400,0.322400,0.322400
+reversal,reversal-302,SIEVE,0.325500,0.325500,0.325500
+reversal,reversal-303,SIEVE,0.327200,0.327200,0.327200
+reversal,reversal-304,SIEVE,0.324750,0.324750,0.324750
+reversal,reversal-305,SIEVE,0.336400,0.336400,0.336400
+reversal,reversal-306,SIEVE,0.324400,0.324400,0.324400
+reversal,reversal-307,SIEVE,0.320450,0.320450,0.320450
+reversal,reversal-308,SIEVE,0.319100,0.319100,0.319100
+reversal,reversal-309,SIEVE,0.335900,0.335900,0.335900
+reversal,reversal-310,SIEVE,0.325050,0.325050,0.325050
+loop,loop-301,SIEVE,1.000000,1.000000,1.000000
+loop,loop-302,SIEVE,1.000000,1.000000,1.000000
+loop,loop-303,SIEVE,1.000000,1.000000,1.000000
+loop,loop-304,SIEVE,1.000000,1.000000,1.000000
+loop,loop-305,SIEVE,1.000000,1.000000,1.000000
+loop,loop-306,SIEVE,1.000000,1.000000,1.000000
+loop,loop-307,SIEVE,1.000000,1.000000,1.000000
+loop,loop-308,SIEVE,1.000000,1.000000,1.000000
+loop,loop-309,SIEVE,1.000000,1.000000,1.000000
+loop,loop-310,SIEVE,1.000000,1.000000,1.000000
+mixed,mixed-301,SIEVE,0.748700,0.635039,0.748700
+mixed,mixed-302,SIEVE,0.751900,0.644661,0.751900
+mixed,mixed-303,SIEVE,0.753750,0.640176,0.753750
+mixed,mixed-304,SIEVE,0.745450,0.642520,0.745450
+mixed,mixed-305,SIEVE,0.754750,0.649870,0.754750
+mixed,mixed-306,SIEVE,0.743300,0.628150,0.743300
+mixed,mixed-307,SIEVE,0.754650,0.641936,0.754650
+mixed,mixed-308,SIEVE,0.744650,0.642549,0.744650
+mixed,mixed-309,SIEVE,0.744100,0.642613,0.744100
+mixed,mixed-310,SIEVE,0.749050,0.638408,0.749050
+hot,hot-301,S3-FIFO,0.199750,0.199750,0.199750
+hot,hot-302,S3-FIFO,0.201550,0.201550,0.201550
+hot,hot-303,S3-FIFO,0.199350,0.199350,0.199350
+hot,hot-304,S3-FIFO,0.197750,0.197750,0.197750
+hot,hot-305,S3-FIFO,0.198450,0.198450,0.198450
+hot,hot-306,S3-FIFO,0.198050,0.198050,0.198050
+hot,hot-307,S3-FIFO,0.200750,0.200750,0.200750
+hot,hot-308,S3-FIFO,0.206500,0.206500,0.206500
+hot,hot-309,S3-FIFO,0.200700,0.200700,0.200700
+hot,hot-310,S3-FIFO,0.200550,0.200550,0.200550
+scan,scan-301,S3-FIFO,0.276550,0.276550,0.276550
+scan,scan-302,S3-FIFO,0.280000,0.280000,0.280000
+scan,scan-303,S3-FIFO,0.286900,0.286900,0.286900
+scan,scan-304,S3-FIFO,0.286950,0.286950,0.286950
+scan,scan-305,S3-FIFO,0.281550,0.281550,0.281550
+scan,scan-306,S3-FIFO,0.282400,0.282400,0.282400
+scan,scan-307,S3-FIFO,0.283650,0.283650,0.283650
+scan,scan-308,S3-FIFO,0.284850,0.284850,0.284850
+scan,scan-309,S3-FIFO,0.279450,0.279450,0.279450
+scan,scan-310,S3-FIFO,0.277650,0.277650,0.277650
+bursts,bursts-301,S3-FIFO,0.241100,0.241100,0.241100
+bursts,bursts-302,S3-FIFO,0.234150,0.234150,0.234150
+bursts,bursts-303,S3-FIFO,0.244950,0.244950,0.244950
+bursts,bursts-304,S3-FIFO,0.241150,0.241150,0.241150
+bursts,bursts-305,S3-FIFO,0.240250,0.240250,0.240250
+bursts,bursts-306,S3-FIFO,0.244100,0.244100,0.244100
+bursts,bursts-307,S3-FIFO,0.239300,0.239300,0.239300
+bursts,bursts-308,S3-FIFO,0.239550,0.239550,0.239550
+bursts,bursts-309,S3-FIFO,0.236900,0.236900,0.236900
+bursts,bursts-310,S3-FIFO,0.241800,0.241800,0.241800
+reversal,reversal-301,S3-FIFO,0.326150,0.326150,0.326150
+reversal,reversal-302,S3-FIFO,0.326150,0.326150,0.326150
+reversal,reversal-303,S3-FIFO,0.328050,0.328050,0.328050
+reversal,reversal-304,S3-FIFO,0.330900,0.330900,0.330900
+reversal,reversal-305,S3-FIFO,0.332800,0.332800,0.332800
+reversal,reversal-306,S3-FIFO,0.330850,0.330850,0.330850
+reversal,reversal-307,S3-FIFO,0.326650,0.326650,0.326650
+reversal,reversal-308,S3-FIFO,0.327300,0.327300,0.327300
+reversal,reversal-309,S3-FIFO,0.329250,0.329250,0.329250
+reversal,reversal-310,S3-FIFO,0.333700,0.333700,0.333700
+loop,loop-301,S3-FIFO,0.246350,0.246350,0.246350
+loop,loop-302,S3-FIFO,0.246350,0.246350,0.246350
+loop,loop-303,S3-FIFO,0.246350,0.246350,0.246350
+loop,loop-304,S3-FIFO,0.246350,0.246350,0.246350
+loop,loop-305,S3-FIFO,0.246350,0.246350,0.246350
+loop,loop-306,S3-FIFO,0.246350,0.246350,0.246350
+loop,loop-307,S3-FIFO,0.246350,0.246350,0.246350
+loop,loop-308,S3-FIFO,0.246350,0.246350,0.246350
+loop,loop-309,S3-FIFO,0.246350,0.246350,0.246350
+loop,loop-310,S3-FIFO,0.246350,0.246350,0.246350
+mixed,mixed-301,S3-FIFO,0.741900,0.620424,0.741900
+mixed,mixed-302,S3-FIFO,0.744300,0.629947,0.744300
+mixed,mixed-303,S3-FIFO,0.742550,0.621983,0.742550
+mixed,mixed-304,S3-FIFO,0.730800,0.609940,0.730800
+mixed,mixed-305,S3-FIFO,0.743750,0.624874,0.743750
+mixed,mixed-306,S3-FIFO,0.735200,0.610348,0.735200
+mixed,mixed-307,S3-FIFO,0.745050,0.625471,0.745050
+mixed,mixed-308,S3-FIFO,0.740050,0.623319,0.740050
+mixed,mixed-309,S3-FIFO,0.737300,0.618877,0.737300
+mixed,mixed-310,S3-FIFO,0.740900,0.627132,0.740900
+hot,hot-301,ARC,0.199800,0.199800,0.199800
+hot,hot-302,ARC,0.201500,0.201500,0.201500
+hot,hot-303,ARC,0.199550,0.199550,0.199550
+hot,hot-304,ARC,0.197450,0.197450,0.197450
+hot,hot-305,ARC,0.198400,0.198400,0.198400
+hot,hot-306,ARC,0.197950,0.197950,0.197950
+hot,hot-307,ARC,0.200900,0.200900,0.200900
+hot,hot-308,ARC,0.206400,0.206400,0.206400
+hot,hot-309,ARC,0.200800,0.200800,0.200800
+hot,hot-310,ARC,0.200050,0.200050,0.200050
+scan,scan-301,ARC,0.276750,0.276750,0.276750
+scan,scan-302,ARC,0.280150,0.280150,0.280150
+scan,scan-303,ARC,0.286950,0.286950,0.286950
+scan,scan-304,ARC,0.286900,0.286900,0.286900
+scan,scan-305,ARC,0.281750,0.281750,0.281750
+scan,scan-306,ARC,0.282350,0.282350,0.282350
+scan,scan-307,ARC,0.283800,0.283800,0.283800
+scan,scan-308,ARC,0.284800,0.284800,0.284800
+scan,scan-309,ARC,0.279300,0.279300,0.279300
+scan,scan-310,ARC,0.277500,0.277500,0.277500
+bursts,bursts-301,ARC,0.188750,0.188750,0.188750
+bursts,bursts-302,ARC,0.179550,0.179550,0.179550
+bursts,bursts-303,ARC,0.191850,0.191850,0.191850
+bursts,bursts-304,ARC,0.190400,0.190400,0.190400
+bursts,bursts-305,ARC,0.191050,0.191050,0.191050
+bursts,bursts-306,ARC,0.196200,0.196200,0.196200
+bursts,bursts-307,ARC,0.190050,0.190050,0.190050
+bursts,bursts-308,ARC,0.189200,0.189200,0.189200
+bursts,bursts-309,ARC,0.187700,0.187700,0.187700
+bursts,bursts-310,ARC,0.189100,0.189100,0.189100
+reversal,reversal-301,ARC,0.345800,0.345800,0.345800
+reversal,reversal-302,ARC,0.347450,0.347450,0.347450
+reversal,reversal-303,ARC,0.350100,0.350100,0.350100
+reversal,reversal-304,ARC,0.355250,0.355250,0.355250
+reversal,reversal-305,ARC,0.353500,0.353500,0.353500
+reversal,reversal-306,ARC,0.352200,0.352200,0.352200
+reversal,reversal-307,ARC,0.350050,0.350050,0.350050
+reversal,reversal-308,ARC,0.351350,0.351350,0.351350
+reversal,reversal-309,ARC,0.351700,0.351700,0.351700
+reversal,reversal-310,ARC,0.355000,0.355000,0.355000
+loop,loop-301,ARC,1.000000,1.000000,1.000000
+loop,loop-302,ARC,1.000000,1.000000,1.000000
+loop,loop-303,ARC,1.000000,1.000000,1.000000
+loop,loop-304,ARC,1.000000,1.000000,1.000000
+loop,loop-305,ARC,1.000000,1.000000,1.000000
+loop,loop-306,ARC,1.000000,1.000000,1.000000
+loop,loop-307,ARC,1.000000,1.000000,1.000000
+loop,loop-308,ARC,1.000000,1.000000,1.000000
+loop,loop-309,ARC,1.000000,1.000000,1.000000
+loop,loop-310,ARC,1.000000,1.000000,1.000000
+mixed,mixed-301,ARC,0.774850,0.667089,0.774850
+mixed,mixed-302,ARC,0.778550,0.677433,0.778550
+mixed,mixed-303,ARC,0.775850,0.667914,0.775850
+mixed,mixed-304,ARC,0.766150,0.659603,0.766150
+mixed,mixed-305,ARC,0.778950,0.674981,0.778950
+mixed,mixed-306,ARC,0.769350,0.657332,0.769350
+mixed,mixed-307,ARC,0.779900,0.675634,0.779900
+mixed,mixed-308,ARC,0.777550,0.675827,0.777550
+mixed,mixed-309,ARC,0.774100,0.674193,0.774100
+mixed,mixed-310,ARC,0.778400,0.676545,0.778400
+hot,hot-301,GDSF,0.199900,0.199900,0.199900
+hot,hot-302,GDSF,0.201550,0.201550,0.201550
+hot,hot-303,GDSF,0.199400,0.199400,0.199400
+hot,hot-304,GDSF,0.197350,0.197350,0.197350
+hot,hot-305,GDSF,0.198350,0.198350,0.198350
+hot,hot-306,GDSF,0.197850,0.197850,0.197850
+hot,hot-307,GDSF,0.200950,0.200950,0.200950
+hot,hot-308,GDSF,0.206450,0.206450,0.206450
+hot,hot-309,GDSF,0.200800,0.200800,0.200800
+hot,hot-310,GDSF,0.200100,0.200100,0.200100
+scan,scan-301,GDSF,0.276850,0.276850,0.276850
+scan,scan-302,GDSF,0.280200,0.280200,0.280200
+scan,scan-303,GDSF,0.286850,0.286850,0.286850
+scan,scan-304,GDSF,0.286750,0.286750,0.286750
+scan,scan-305,GDSF,0.281750,0.281750,0.281750
+scan,scan-306,GDSF,0.282350,0.282350,0.282350
+scan,scan-307,GDSF,0.283750,0.283750,0.283750
+scan,scan-308,GDSF,0.284850,0.284850,0.284850
+scan,scan-309,GDSF,0.279350,0.279350,0.279350
+scan,scan-310,GDSF,0.277350,0.277350,0.277350
+bursts,bursts-301,GDSF,0.218800,0.218800,0.218800
+bursts,bursts-302,GDSF,0.212650,0.212650,0.212650
+bursts,bursts-303,GDSF,0.223300,0.223300,0.223300
+bursts,bursts-304,GDSF,0.219500,0.219500,0.219500
+bursts,bursts-305,GDSF,0.221450,0.221450,0.221450
+bursts,bursts-306,GDSF,0.220200,0.220200,0.220200
+bursts,bursts-307,GDSF,0.219800,0.219800,0.219800
+bursts,bursts-308,GDSF,0.216550,0.216550,0.216550
+bursts,bursts-309,GDSF,0.214450,0.214450,0.214450
+bursts,bursts-310,GDSF,0.218900,0.218900,0.218900
+reversal,reversal-301,GDSF,0.372100,0.372100,0.372100
+reversal,reversal-302,GDSF,0.373100,0.373100,0.373100
+reversal,reversal-303,GDSF,0.371850,0.371850,0.371850
+reversal,reversal-304,GDSF,0.381600,0.381600,0.381600
+reversal,reversal-305,GDSF,0.375650,0.375650,0.375650
+reversal,reversal-306,GDSF,0.369900,0.369900,0.369900
+reversal,reversal-307,GDSF,0.375800,0.375800,0.375800
+reversal,reversal-308,GDSF,0.375050,0.375050,0.375050
+reversal,reversal-309,GDSF,0.379750,0.379750,0.379750
+reversal,reversal-310,GDSF,0.380800,0.380800,0.380800
+loop,loop-301,GDSF,1.000000,1.000000,1.000000
+loop,loop-302,GDSF,1.000000,1.000000,1.000000
+loop,loop-303,GDSF,1.000000,1.000000,1.000000
+loop,loop-304,GDSF,1.000000,1.000000,1.000000
+loop,loop-305,GDSF,1.000000,1.000000,1.000000
+loop,loop-306,GDSF,1.000000,1.000000,1.000000
+loop,loop-307,GDSF,1.000000,1.000000,1.000000
+loop,loop-308,GDSF,1.000000,1.000000,1.000000
+loop,loop-309,GDSF,1.000000,1.000000,1.000000
+loop,loop-310,GDSF,1.000000,1.000000,1.000000
+mixed,mixed-301,GDSF,0.546600,0.731087,0.546600
+mixed,mixed-302,GDSF,0.547500,0.725862,0.547500
+mixed,mixed-303,GDSF,0.556100,0.755081,0.556100
+mixed,mixed-304,GDSF,0.553050,0.716302,0.553050
+mixed,mixed-305,GDSF,0.551400,0.718859,0.551400
+mixed,mixed-306,GDSF,0.555850,0.758568,0.555850
+mixed,mixed-307,GDSF,0.561400,0.765263,0.561400
+mixed,mixed-308,GDSF,0.555150,0.735552,0.555150
+mixed,mixed-309,GDSF,0.551650,0.761400,0.551650
+mixed,mixed-310,GDSF,0.555300,0.768250,0.555300
+hot,hot-301,Sampled LRU,0.226990,0.226990,0.226990
+hot,hot-302,Sampled LRU,0.230660,0.230660,0.230660
+hot,hot-303,Sampled LRU,0.227250,0.227250,0.227250
+hot,hot-304,Sampled LRU,0.224720,0.224720,0.224720
+hot,hot-305,Sampled LRU,0.224730,0.224730,0.224730
+hot,hot-306,Sampled LRU,0.225240,0.225240,0.225240
+hot,hot-307,Sampled LRU,0.229140,0.229140,0.229140
+hot,hot-308,Sampled LRU,0.236710,0.236710,0.236710
+hot,hot-309,Sampled LRU,0.228640,0.228640,0.228640
+hot,hot-310,Sampled LRU,0.228180,0.228180,0.228180
+scan,scan-301,Sampled LRU,0.302270,0.302270,0.302270
+scan,scan-302,Sampled LRU,0.306770,0.306770,0.306770
+scan,scan-303,Sampled LRU,0.316550,0.316550,0.316550
+scan,scan-304,Sampled LRU,0.315690,0.315690,0.315690
+scan,scan-305,Sampled LRU,0.308520,0.308520,0.308520
+scan,scan-306,Sampled LRU,0.309410,0.309410,0.309410
+scan,scan-307,Sampled LRU,0.312340,0.312340,0.312340
+scan,scan-308,Sampled LRU,0.313020,0.313020,0.313020
+scan,scan-309,Sampled LRU,0.305460,0.305460,0.305460
+scan,scan-310,Sampled LRU,0.302790,0.302790,0.302790
+bursts,bursts-301,Sampled LRU,0.189030,0.189030,0.189030
+bursts,bursts-302,Sampled LRU,0.180370,0.180370,0.180370
+bursts,bursts-303,Sampled LRU,0.192010,0.192010,0.192010
+bursts,bursts-304,Sampled LRU,0.189410,0.189410,0.189410
+bursts,bursts-305,Sampled LRU,0.191570,0.191570,0.191570
+bursts,bursts-306,Sampled LRU,0.193060,0.193060,0.193060
+bursts,bursts-307,Sampled LRU,0.190200,0.190200,0.190200
+bursts,bursts-308,Sampled LRU,0.187960,0.187960,0.187960
+bursts,bursts-309,Sampled LRU,0.187180,0.187180,0.187180
+bursts,bursts-310,Sampled LRU,0.188010,0.188010,0.188010
+reversal,reversal-301,Sampled LRU,0.391850,0.391850,0.391850
+reversal,reversal-302,Sampled LRU,0.396350,0.396350,0.396350
+reversal,reversal-303,Sampled LRU,0.395960,0.395960,0.395960
+reversal,reversal-304,Sampled LRU,0.401380,0.401380,0.401380
+reversal,reversal-305,Sampled LRU,0.405970,0.405970,0.405970
+reversal,reversal-306,Sampled LRU,0.393090,0.393090,0.393090
+reversal,reversal-307,Sampled LRU,0.399520,0.399520,0.399520
+reversal,reversal-308,Sampled LRU,0.394190,0.394190,0.394190
+reversal,reversal-309,Sampled LRU,0.401440,0.401440,0.401440
+reversal,reversal-310,Sampled LRU,0.401200,0.401200,0.401200
+loop,loop-301,Sampled LRU,0.369510,0.369510,0.369510
+loop,loop-302,Sampled LRU,0.369510,0.369510,0.369510
+loop,loop-303,Sampled LRU,0.369510,0.369510,0.369510
+loop,loop-304,Sampled LRU,0.369510,0.369510,0.369510
+loop,loop-305,Sampled LRU,0.369510,0.369510,0.369510
+loop,loop-306,Sampled LRU,0.369510,0.369510,0.369510
+loop,loop-307,Sampled LRU,0.369510,0.369510,0.369510
+loop,loop-308,Sampled LRU,0.369510,0.369510,0.369510
+loop,loop-309,Sampled LRU,0.369510,0.369510,0.369510
+loop,loop-310,Sampled LRU,0.369510,0.369510,0.369510
+mixed,mixed-301,Sampled LRU,0.820080,0.734495,0.820080
+mixed,mixed-302,Sampled LRU,0.820230,0.740939,0.820230
+mixed,mixed-303,Sampled LRU,0.818170,0.733564,0.818170
+mixed,mixed-304,Sampled LRU,0.814590,0.730812,0.814590
+mixed,mixed-305,Sampled LRU,0.823310,0.736663,0.823310
+mixed,mixed-306,Sampled LRU,0.814730,0.726018,0.814730
+mixed,mixed-307,Sampled LRU,0.822880,0.740747,0.822880
+mixed,mixed-308,Sampled LRU,0.821450,0.740721,0.821450
+mixed,mixed-309,Sampled LRU,0.818990,0.738057,0.818990
+mixed,mixed-310,Sampled LRU,0.824460,0.743127,0.824460
+hot,hot-301,GDSF-footprint,0.199900,0.199900,0.199900
+hot,hot-302,GDSF-footprint,0.201550,0.201550,0.201550
+hot,hot-303,GDSF-footprint,0.199400,0.199400,0.199400
+hot,hot-304,GDSF-footprint,0.197350,0.197350,0.197350
+hot,hot-305,GDSF-footprint,0.198350,0.198350,0.198350
+hot,hot-306,GDSF-footprint,0.197850,0.197850,0.197850
+hot,hot-307,GDSF-footprint,0.200950,0.200950,0.200950
+hot,hot-308,GDSF-footprint,0.206450,0.206450,0.206450
+hot,hot-309,GDSF-footprint,0.200800,0.200800,0.200800
+hot,hot-310,GDSF-footprint,0.200100,0.200100,0.200100
+scan,scan-301,GDSF-footprint,0.276850,0.276850,0.276850
+scan,scan-302,GDSF-footprint,0.280200,0.280200,0.280200
+scan,scan-303,GDSF-footprint,0.286850,0.286850,0.286850
+scan,scan-304,GDSF-footprint,0.286750,0.286750,0.286750
+scan,scan-305,GDSF-footprint,0.281750,0.281750,0.281750
+scan,scan-306,GDSF-footprint,0.282350,0.282350,0.282350
+scan,scan-307,GDSF-footprint,0.283750,0.283750,0.283750
+scan,scan-308,GDSF-footprint,0.284850,0.284850,0.284850
+scan,scan-309,GDSF-footprint,0.279350,0.279350,0.279350
+scan,scan-310,GDSF-footprint,0.277350,0.277350,0.277350
+bursts,bursts-301,GDSF-footprint,0.220850,0.220850,0.220850
+bursts,bursts-302,GDSF-footprint,0.214000,0.214000,0.214000
+bursts,bursts-303,GDSF-footprint,0.223750,0.223750,0.223750
+bursts,bursts-304,GDSF-footprint,0.220850,0.220850,0.220850
+bursts,bursts-305,GDSF-footprint,0.221750,0.221750,0.221750
+bursts,bursts-306,GDSF-footprint,0.222050,0.222050,0.222050
+bursts,bursts-307,GDSF-footprint,0.221550,0.221550,0.221550
+bursts,bursts-308,GDSF-footprint,0.218300,0.218300,0.218300
+bursts,bursts-309,GDSF-footprint,0.216050,0.216050,0.216050
+bursts,bursts-310,GDSF-footprint,0.220300,0.220300,0.220300
+reversal,reversal-301,GDSF-footprint,0.369400,0.369400,0.369400
+reversal,reversal-302,GDSF-footprint,0.371600,0.371600,0.371600
+reversal,reversal-303,GDSF-footprint,0.369000,0.369000,0.369000
+reversal,reversal-304,GDSF-footprint,0.375250,0.375250,0.375250
+reversal,reversal-305,GDSF-footprint,0.373950,0.373950,0.373950
+reversal,reversal-306,GDSF-footprint,0.367200,0.367200,0.367200
+reversal,reversal-307,GDSF-footprint,0.372550,0.372550,0.372550
+reversal,reversal-308,GDSF-footprint,0.371500,0.371500,0.371500
+reversal,reversal-309,GDSF-footprint,0.377250,0.377250,0.377250
+reversal,reversal-310,GDSF-footprint,0.376400,0.376400,0.376400
+loop,loop-301,GDSF-footprint,1.000000,1.000000,1.000000
+loop,loop-302,GDSF-footprint,1.000000,1.000000,1.000000
+loop,loop-303,GDSF-footprint,1.000000,1.000000,1.000000
+loop,loop-304,GDSF-footprint,1.000000,1.000000,1.000000
+loop,loop-305,GDSF-footprint,1.000000,1.000000,1.000000
+loop,loop-306,GDSF-footprint,1.000000,1.000000,1.000000
+loop,loop-307,GDSF-footprint,1.000000,1.000000,1.000000
+loop,loop-308,GDSF-footprint,1.000000,1.000000,1.000000
+loop,loop-309,GDSF-footprint,1.000000,1.000000,1.000000
+loop,loop-310,GDSF-footprint,1.000000,1.000000,1.000000
+mixed,mixed-301,GDSF-footprint,0.550350,0.708233,0.550350
+mixed,mixed-302,GDSF-footprint,0.552250,0.714519,0.552250
+mixed,mixed-303,GDSF-footprint,0.559550,0.725530,0.559550
+mixed,mixed-304,GDSF-footprint,0.556800,0.705641,0.556800
+mixed,mixed-305,GDSF-footprint,0.557350,0.711886,0.557350
+mixed,mixed-306,GDSF-footprint,0.551950,0.702184,0.551950
+mixed,mixed-307,GDSF-footprint,0.575900,0.757672,0.575900
+mixed,mixed-308,GDSF-footprint,0.563700,0.725060,0.563700
+mixed,mixed-309,GDSF-footprint,0.558500,0.731254,0.558500
+mixed,mixed-310,GDSF-footprint,0.556250,0.718373,0.556250
+hot,hot-301,Hyperbolic,0.205590,0.205590,0.205590
+hot,hot-302,Hyperbolic,0.207900,0.207900,0.207900
+hot,hot-303,Hyperbolic,0.205300,0.205300,0.205300
+hot,hot-304,Hyperbolic,0.202960,0.202960,0.202960
+hot,hot-305,Hyperbolic,0.203590,0.203590,0.203590
+hot,hot-306,Hyperbolic,0.203570,0.203570,0.203570
+hot,hot-307,Hyperbolic,0.206650,0.206650,0.206650
+hot,hot-308,Hyperbolic,0.213260,0.213260,0.213260
+hot,hot-309,Hyperbolic,0.207210,0.207210,0.207210
+hot,hot-310,Hyperbolic,0.206100,0.206100,0.206100
+scan,scan-301,Hyperbolic,0.284060,0.284060,0.284060
+scan,scan-302,Hyperbolic,0.287150,0.287150,0.287150
+scan,scan-303,Hyperbolic,0.294780,0.294780,0.294780
+scan,scan-304,Hyperbolic,0.294430,0.294430,0.294430
+scan,scan-305,Hyperbolic,0.289450,0.289450,0.289450
+scan,scan-306,Hyperbolic,0.289440,0.289440,0.289440
+scan,scan-307,Hyperbolic,0.291380,0.291380,0.291380
+scan,scan-308,Hyperbolic,0.292400,0.292400,0.292400
+scan,scan-309,Hyperbolic,0.286680,0.286680,0.286680
+scan,scan-310,Hyperbolic,0.284080,0.284080,0.284080
+bursts,bursts-301,Hyperbolic,0.212890,0.212890,0.212890
+bursts,bursts-302,Hyperbolic,0.206210,0.206210,0.206210
+bursts,bursts-303,Hyperbolic,0.217720,0.217720,0.217720
+bursts,bursts-304,Hyperbolic,0.215250,0.215250,0.215250
+bursts,bursts-305,Hyperbolic,0.215890,0.215890,0.215890
+bursts,bursts-306,Hyperbolic,0.217240,0.217240,0.217240
+bursts,bursts-307,Hyperbolic,0.213690,0.213690,0.213690
+bursts,bursts-308,Hyperbolic,0.211090,0.211090,0.211090
+bursts,bursts-309,Hyperbolic,0.212020,0.212020,0.212020
+bursts,bursts-310,Hyperbolic,0.214040,0.214040,0.214040
+reversal,reversal-301,Hyperbolic,0.380570,0.380570,0.380570
+reversal,reversal-302,Hyperbolic,0.384700,0.384700,0.384700
+reversal,reversal-303,Hyperbolic,0.385790,0.385790,0.385790
+reversal,reversal-304,Hyperbolic,0.391940,0.391940,0.391940
+reversal,reversal-305,Hyperbolic,0.393060,0.393060,0.393060
+reversal,reversal-306,Hyperbolic,0.383120,0.383120,0.383120
+reversal,reversal-307,Hyperbolic,0.388230,0.388230,0.388230
+reversal,reversal-308,Hyperbolic,0.383030,0.383030,0.383030
+reversal,reversal-309,Hyperbolic,0.391960,0.391960,0.391960
+reversal,reversal-310,Hyperbolic,0.390360,0.390360,0.390360
+loop,loop-301,Hyperbolic,0.280090,0.280090,0.280090
+loop,loop-302,Hyperbolic,0.280090,0.280090,0.280090
+loop,loop-303,Hyperbolic,0.280090,0.280090,0.280090
+loop,loop-304,Hyperbolic,0.280090,0.280090,0.280090
+loop,loop-305,Hyperbolic,0.280090,0.280090,0.280090
+loop,loop-306,Hyperbolic,0.280090,0.280090,0.280090
+loop,loop-307,Hyperbolic,0.280090,0.280090,0.280090
+loop,loop-308,Hyperbolic,0.280090,0.280090,0.280090
+loop,loop-309,Hyperbolic,0.280090,0.280090,0.280090
+loop,loop-310,Hyperbolic,0.280090,0.280090,0.280090
+mixed,mixed-301,Hyperbolic,0.811990,0.718965,0.811990
+mixed,mixed-302,Hyperbolic,0.813040,0.728130,0.813040
+mixed,mixed-303,Hyperbolic,0.810530,0.719760,0.810530
+mixed,mixed-304,Hyperbolic,0.806080,0.716295,0.806080
+mixed,mixed-305,Hyperbolic,0.815180,0.722972,0.815180
+mixed,mixed-306,Hyperbolic,0.807570,0.711911,0.807570
+mixed,mixed-307,Hyperbolic,0.816160,0.727817,0.816160
+mixed,mixed-308,Hyperbolic,0.813820,0.727676,0.813820
+mixed,mixed-309,Hyperbolic,0.811540,0.724219,0.811540
+mixed,mixed-310,Hyperbolic,0.815200,0.727078,0.815200
+hot,hot-301,Hyperbolic-size,0.205590,0.205590,0.205590
+hot,hot-302,Hyperbolic-size,0.207900,0.207900,0.207900
+hot,hot-303,Hyperbolic-size,0.205300,0.205300,0.205300
+hot,hot-304,Hyperbolic-size,0.202960,0.202960,0.202960
+hot,hot-305,Hyperbolic-size,0.203590,0.203590,0.203590
+hot,hot-306,Hyperbolic-size,0.203570,0.203570,0.203570
+hot,hot-307,Hyperbolic-size,0.206650,0.206650,0.206650
+hot,hot-308,Hyperbolic-size,0.213260,0.213260,0.213260
+hot,hot-309,Hyperbolic-size,0.207210,0.207210,0.207210
+hot,hot-310,Hyperbolic-size,0.206100,0.206100,0.206100
+scan,scan-301,Hyperbolic-size,0.284060,0.284060,0.284060
+scan,scan-302,Hyperbolic-size,0.287150,0.287150,0.287150
+scan,scan-303,Hyperbolic-size,0.294780,0.294780,0.294780
+scan,scan-304,Hyperbolic-size,0.294430,0.294430,0.294430
+scan,scan-305,Hyperbolic-size,0.289450,0.289450,0.289450
+scan,scan-306,Hyperbolic-size,0.289440,0.289440,0.289440
+scan,scan-307,Hyperbolic-size,0.291380,0.291380,0.291380
+scan,scan-308,Hyperbolic-size,0.292400,0.292400,0.292400
+scan,scan-309,Hyperbolic-size,0.286680,0.286680,0.286680
+scan,scan-310,Hyperbolic-size,0.284080,0.284080,0.284080
+bursts,bursts-301,Hyperbolic-size,0.212890,0.212890,0.212890
+bursts,bursts-302,Hyperbolic-size,0.206210,0.206210,0.206210
+bursts,bursts-303,Hyperbolic-size,0.217720,0.217720,0.217720
+bursts,bursts-304,Hyperbolic-size,0.215250,0.215250,0.215250
+bursts,bursts-305,Hyperbolic-size,0.215890,0.215890,0.215890
+bursts,bursts-306,Hyperbolic-size,0.217240,0.217240,0.217240
+bursts,bursts-307,Hyperbolic-size,0.213690,0.213690,0.213690
+bursts,bursts-308,Hyperbolic-size,0.211090,0.211090,0.211090
+bursts,bursts-309,Hyperbolic-size,0.212020,0.212020,0.212020
+bursts,bursts-310,Hyperbolic-size,0.214040,0.214040,0.214040
+reversal,reversal-301,Hyperbolic-size,0.380570,0.380570,0.380570
+reversal,reversal-302,Hyperbolic-size,0.384700,0.384700,0.384700
+reversal,reversal-303,Hyperbolic-size,0.385790,0.385790,0.385790
+reversal,reversal-304,Hyperbolic-size,0.391940,0.391940,0.391940
+reversal,reversal-305,Hyperbolic-size,0.393060,0.393060,0.393060
+reversal,reversal-306,Hyperbolic-size,0.383120,0.383120,0.383120
+reversal,reversal-307,Hyperbolic-size,0.388230,0.388230,0.388230
+reversal,reversal-308,Hyperbolic-size,0.383030,0.383030,0.383030
+reversal,reversal-309,Hyperbolic-size,0.391960,0.391960,0.391960
+reversal,reversal-310,Hyperbolic-size,0.390360,0.390360,0.390360
+loop,loop-301,Hyperbolic-size,0.280090,0.280090,0.280090
+loop,loop-302,Hyperbolic-size,0.280090,0.280090,0.280090
+loop,loop-303,Hyperbolic-size,0.280090,0.280090,0.280090
+loop,loop-304,Hyperbolic-size,0.280090,0.280090,0.280090
+loop,loop-305,Hyperbolic-size,0.280090,0.280090,0.280090
+loop,loop-306,Hyperbolic-size,0.280090,0.280090,0.280090
+loop,loop-307,Hyperbolic-size,0.280090,0.280090,0.280090
+loop,loop-308,Hyperbolic-size,0.280090,0.280090,0.280090
+loop,loop-309,Hyperbolic-size,0.280090,0.280090,0.280090
+loop,loop-310,Hyperbolic-size,0.280090,0.280090,0.280090
+mixed,mixed-301,Hyperbolic-size,0.703720,0.770201,0.703720
+mixed,mixed-302,Hyperbolic-size,0.702930,0.772948,0.702930
+mixed,mixed-303,Hyperbolic-size,0.703290,0.763750,0.703290
+mixed,mixed-304,Hyperbolic-size,0.702640,0.766991,0.702640
+mixed,mixed-305,Hyperbolic-size,0.707520,0.771845,0.707520
+mixed,mixed-306,Hyperbolic-size,0.702630,0.762682,0.702630
+mixed,mixed-307,Hyperbolic-size,0.708150,0.771246,0.708150
+mixed,mixed-308,Hyperbolic-size,0.706870,0.774016,0.706870
+mixed,mixed-309,Hyperbolic-size,0.705540,0.772435,0.705540
+mixed,mixed-310,Hyperbolic-size,0.704130,0.774077,0.704130
+hot,hot-301,Size-adjusted LRU,0.226990,0.226990,0.226990
+hot,hot-302,Size-adjusted LRU,0.230660,0.230660,0.230660
+hot,hot-303,Size-adjusted LRU,0.227250,0.227250,0.227250
+hot,hot-304,Size-adjusted LRU,0.224720,0.224720,0.224720
+hot,hot-305,Size-adjusted LRU,0.224730,0.224730,0.224730
+hot,hot-306,Size-adjusted LRU,0.225240,0.225240,0.225240
+hot,hot-307,Size-adjusted LRU,0.229140,0.229140,0.229140
+hot,hot-308,Size-adjusted LRU,0.236710,0.236710,0.236710
+hot,hot-309,Size-adjusted LRU,0.228640,0.228640,0.228640
+hot,hot-310,Size-adjusted LRU,0.228180,0.228180,0.228180
+scan,scan-301,Size-adjusted LRU,0.302270,0.302270,0.302270
+scan,scan-302,Size-adjusted LRU,0.306770,0.306770,0.306770
+scan,scan-303,Size-adjusted LRU,0.316550,0.316550,0.316550
+scan,scan-304,Size-adjusted LRU,0.315690,0.315690,0.315690
+scan,scan-305,Size-adjusted LRU,0.308520,0.308520,0.308520
+scan,scan-306,Size-adjusted LRU,0.309410,0.309410,0.309410
+scan,scan-307,Size-adjusted LRU,0.312340,0.312340,0.312340
+scan,scan-308,Size-adjusted LRU,0.313020,0.313020,0.313020
+scan,scan-309,Size-adjusted LRU,0.305460,0.305460,0.305460
+scan,scan-310,Size-adjusted LRU,0.302790,0.302790,0.302790
+bursts,bursts-301,Size-adjusted LRU,0.189030,0.189030,0.189030
+bursts,bursts-302,Size-adjusted LRU,0.180370,0.180370,0.180370
+bursts,bursts-303,Size-adjusted LRU,0.192010,0.192010,0.192010
+bursts,bursts-304,Size-adjusted LRU,0.189410,0.189410,0.189410
+bursts,bursts-305,Size-adjusted LRU,0.191570,0.191570,0.191570
+bursts,bursts-306,Size-adjusted LRU,0.193060,0.193060,0.193060
+bursts,bursts-307,Size-adjusted LRU,0.190200,0.190200,0.190200
+bursts,bursts-308,Size-adjusted LRU,0.187960,0.187960,0.187960
+bursts,bursts-309,Size-adjusted LRU,0.187180,0.187180,0.187180
+bursts,bursts-310,Size-adjusted LRU,0.188010,0.188010,0.188010
+reversal,reversal-301,Size-adjusted LRU,0.391850,0.391850,0.391850
+reversal,reversal-302,Size-adjusted LRU,0.396350,0.396350,0.396350
+reversal,reversal-303,Size-adjusted LRU,0.395960,0.395960,0.395960
+reversal,reversal-304,Size-adjusted LRU,0.401380,0.401380,0.401380
+reversal,reversal-305,Size-adjusted LRU,0.405970,0.405970,0.405970
+reversal,reversal-306,Size-adjusted LRU,0.393090,0.393090,0.393090
+reversal,reversal-307,Size-adjusted LRU,0.399520,0.399520,0.399520
+reversal,reversal-308,Size-adjusted LRU,0.394190,0.394190,0.394190
+reversal,reversal-309,Size-adjusted LRU,0.401440,0.401440,0.401440
+reversal,reversal-310,Size-adjusted LRU,0.401200,0.401200,0.401200
+loop,loop-301,Size-adjusted LRU,0.369510,0.369510,0.369510
+loop,loop-302,Size-adjusted LRU,0.369510,0.369510,0.369510
+loop,loop-303,Size-adjusted LRU,0.369510,0.369510,0.369510
+loop,loop-304,Size-adjusted LRU,0.369510,0.369510,0.369510
+loop,loop-305,Size-adjusted LRU,0.369510,0.369510,0.369510
+loop,loop-306,Size-adjusted LRU,0.369510,0.369510,0.369510
+loop,loop-307,Size-adjusted LRU,0.369510,0.369510,0.369510
+loop,loop-308,Size-adjusted LRU,0.369510,0.369510,0.369510
+loop,loop-309,Size-adjusted LRU,0.369510,0.369510,0.369510
+loop,loop-310,Size-adjusted LRU,0.369510,0.369510,0.369510
+mixed,mixed-301,Size-adjusted LRU,0.710130,0.763684,0.710130
+mixed,mixed-302,Size-adjusted LRU,0.709510,0.768941,0.709510
+mixed,mixed-303,Size-adjusted LRU,0.709530,0.758470,0.709530
+mixed,mixed-304,Size-adjusted LRU,0.708390,0.760875,0.708390
+mixed,mixed-305,Size-adjusted LRU,0.713230,0.765793,0.713230
+mixed,mixed-306,Size-adjusted LRU,0.709980,0.757995,0.709980
+mixed,mixed-307,Size-adjusted LRU,0.714350,0.766517,0.714350
+mixed,mixed-308,Size-adjusted LRU,0.712510,0.767698,0.712510
+mixed,mixed-309,Size-adjusted LRU,0.712800,0.769283,0.712800
+mixed,mixed-310,Size-adjusted LRU,0.710200,0.767957,0.710200
+hot,hot-301,LRU-SP,0.200610,0.200610,0.200610
+hot,hot-302,LRU-SP,0.202250,0.202250,0.202250
+hot,hot-303,LRU-SP,0.200130,0.200130,0.200130
+hot,hot-304,LRU-SP,0.198120,0.198120,0.198120
+hot,hot-305,LRU-SP,0.199160,0.199160,0.199160
+hot,hot-306,LRU-SP,0.198720,0.198720,0.198720
+hot,hot-307,LRU-SP,0.201450,0.201450,0.201450
+hot,hot-308,LRU-SP,0.207050,0.207050,0.207050
+hot,hot-309,LRU-SP,0.201570,0.201570,0.201570
+hot,hot-310,LRU-SP,0.200900,0.200900,0.200900
+scan,scan-301,LRU-SP,0.277820,0.277820,0.277820
+scan,scan-302,LRU-SP,0.281360,0.281360,0.281360
+scan,scan-303,LRU-SP,0.288090,0.288090,0.288090
+scan,scan-304,LRU-SP,0.287820,0.287820,0.287820
+scan,scan-305,LRU-SP,0.282930,0.282930,0.282930
+scan,scan-306,LRU-SP,0.283470,0.283470,0.283470
+scan,scan-307,LRU-SP,0.284980,0.284980,0.284980
+scan,scan-308,LRU-SP,0.285970,0.285970,0.285970
+scan,scan-309,LRU-SP,0.280450,0.280450,0.280450
+scan,scan-310,LRU-SP,0.278500,0.278500,0.278500
+bursts,bursts-301,LRU-SP,0.194670,0.194670,0.194670
+bursts,bursts-302,LRU-SP,0.186520,0.186520,0.186520
+bursts,bursts-303,LRU-SP,0.196780,0.196780,0.196780
+bursts,bursts-304,LRU-SP,0.194640,0.194640,0.194640
+bursts,bursts-305,LRU-SP,0.197230,0.197230,0.197230
+bursts,bursts-306,LRU-SP,0.197660,0.197660,0.197660
+bursts,bursts-307,LRU-SP,0.195140,0.195140,0.195140
+bursts,bursts-308,LRU-SP,0.193030,0.193030,0.193030
+bursts,bursts-309,LRU-SP,0.191370,0.191370,0.191370
+bursts,bursts-310,LRU-SP,0.194360,0.194360,0.194360
+reversal,reversal-301,LRU-SP,0.360270,0.360270,0.360270
+reversal,reversal-302,LRU-SP,0.362960,0.362960,0.362960
+reversal,reversal-303,LRU-SP,0.364250,0.364250,0.364250
+reversal,reversal-304,LRU-SP,0.368430,0.368430,0.368430
+reversal,reversal-305,LRU-SP,0.371490,0.371490,0.371490
+reversal,reversal-306,LRU-SP,0.363440,0.363440,0.363440
+reversal,reversal-307,LRU-SP,0.367280,0.367280,0.367280
+reversal,reversal-308,LRU-SP,0.362420,0.362420,0.362420
+reversal,reversal-309,LRU-SP,0.369240,0.369240,0.369240
+reversal,reversal-310,LRU-SP,0.369280,0.369280,0.369280
+loop,loop-301,LRU-SP,0.122630,0.122630,0.122630
+loop,loop-302,LRU-SP,0.122630,0.122630,0.122630
+loop,loop-303,LRU-SP,0.122630,0.122630,0.122630
+loop,loop-304,LRU-SP,0.122630,0.122630,0.122630
+loop,loop-305,LRU-SP,0.122630,0.122630,0.122630
+loop,loop-306,LRU-SP,0.122630,0.122630,0.122630
+loop,loop-307,LRU-SP,0.122630,0.122630,0.122630
+loop,loop-308,LRU-SP,0.122630,0.122630,0.122630
+loop,loop-309,LRU-SP,0.122630,0.122630,0.122630
+loop,loop-310,LRU-SP,0.122630,0.122630,0.122630
+mixed,mixed-301,LRU-SP,0.662810,0.710326,0.662810
+mixed,mixed-302,LRU-SP,0.664960,0.727376,0.664960
+mixed,mixed-303,LRU-SP,0.659980,0.705134,0.659980
+mixed,mixed-304,LRU-SP,0.658680,0.703308,0.658680
+mixed,mixed-305,LRU-SP,0.666240,0.712424,0.666240
+mixed,mixed-306,LRU-SP,0.660880,0.705303,0.660880
+mixed,mixed-307,LRU-SP,0.671610,0.724284,0.671610
+mixed,mixed-308,LRU-SP,0.667270,0.716618,0.667270
+mixed,mixed-309,LRU-SP,0.663540,0.719750,0.663540
+mixed,mixed-310,LRU-SP,0.664070,0.715339,0.664070
+hot,hot-301,Frequency per byte,0.200400,0.200400,0.200400
+hot,hot-302,Frequency per byte,0.202220,0.202220,0.202220
+hot,hot-303,Frequency per byte,0.200110,0.200110,0.200110
+hot,hot-304,Frequency per byte,0.198370,0.198370,0.198370
+hot,hot-305,Frequency per byte,0.198910,0.198910,0.198910
+hot,hot-306,Frequency per byte,0.198700,0.198700,0.198700
+hot,hot-307,Frequency per byte,0.201430,0.201430,0.201430
+hot,hot-308,Frequency per byte,0.207200,0.207200,0.207200
+hot,hot-309,Frequency per byte,0.201370,0.201370,0.201370
+hot,hot-310,Frequency per byte,0.200970,0.200970,0.200970
+scan,scan-301,Frequency per byte,0.277720,0.277720,0.277720
+scan,scan-302,Frequency per byte,0.281030,0.281030,0.281030
+scan,scan-303,Frequency per byte,0.287810,0.287810,0.287810
+scan,scan-304,Frequency per byte,0.287800,0.287800,0.287800
+scan,scan-305,Frequency per byte,0.282860,0.282860,0.282860
+scan,scan-306,Frequency per byte,0.283210,0.283210,0.283210
+scan,scan-307,Frequency per byte,0.284610,0.284610,0.284610
+scan,scan-308,Frequency per byte,0.285680,0.285680,0.285680
+scan,scan-309,Frequency per byte,0.280270,0.280270,0.280270
+scan,scan-310,Frequency per byte,0.278730,0.278730,0.278730
+bursts,bursts-301,Frequency per byte,0.371660,0.371660,0.371660
+bursts,bursts-302,Frequency per byte,0.363820,0.363820,0.363820
+bursts,bursts-303,Frequency per byte,0.382600,0.382600,0.382600
+bursts,bursts-304,Frequency per byte,0.372460,0.372460,0.372460
+bursts,bursts-305,Frequency per byte,0.368870,0.368870,0.368870
+bursts,bursts-306,Frequency per byte,0.374380,0.374380,0.374380
+bursts,bursts-307,Frequency per byte,0.363830,0.363830,0.363830
+bursts,bursts-308,Frequency per byte,0.373610,0.373610,0.373610
+bursts,bursts-309,Frequency per byte,0.352590,0.352590,0.352590
+bursts,bursts-310,Frequency per byte,0.377580,0.377580,0.377580
+reversal,reversal-301,Frequency per byte,0.376540,0.376540,0.376540
+reversal,reversal-302,Frequency per byte,0.382160,0.382160,0.382160
+reversal,reversal-303,Frequency per byte,0.381800,0.381800,0.381800
+reversal,reversal-304,Frequency per byte,0.387260,0.387260,0.387260
+reversal,reversal-305,Frequency per byte,0.391950,0.391950,0.391950
+reversal,reversal-306,Frequency per byte,0.381450,0.381450,0.381450
+reversal,reversal-307,Frequency per byte,0.381650,0.381650,0.381650
+reversal,reversal-308,Frequency per byte,0.383920,0.383920,0.383920
+reversal,reversal-309,Frequency per byte,0.387430,0.387430,0.387430
+reversal,reversal-310,Frequency per byte,0.383810,0.383810,0.383810
+loop,loop-301,Frequency per byte,0.092210,0.092210,0.092210
+loop,loop-302,Frequency per byte,0.092210,0.092210,0.092210
+loop,loop-303,Frequency per byte,0.092210,0.092210,0.092210
+loop,loop-304,Frequency per byte,0.092210,0.092210,0.092210
+loop,loop-305,Frequency per byte,0.092210,0.092210,0.092210
+loop,loop-306,Frequency per byte,0.092210,0.092210,0.092210
+loop,loop-307,Frequency per byte,0.092210,0.092210,0.092210
+loop,loop-308,Frequency per byte,0.092210,0.092210,0.092210
+loop,loop-309,Frequency per byte,0.092210,0.092210,0.092210
+loop,loop-310,Frequency per byte,0.092210,0.092210,0.092210
+mixed,mixed-301,Frequency per byte,0.662210,0.760938,0.662210
+mixed,mixed-302,Frequency per byte,0.661980,0.766422,0.661980
+mixed,mixed-303,Frequency per byte,0.663270,0.762742,0.663270
+mixed,mixed-304,Frequency per byte,0.662250,0.759023,0.662250
+mixed,mixed-305,Frequency per byte,0.667670,0.767044,0.667670
+mixed,mixed-306,Frequency per byte,0.658730,0.757345,0.658730
+mixed,mixed-307,Frequency per byte,0.667020,0.766670,0.667020
+mixed,mixed-308,Frequency per byte,0.666760,0.767085,0.666760
+mixed,mixed-309,Frequency per byte,0.663160,0.766261,0.663160
+mixed,mixed-310,Frequency per byte,0.664790,0.769600,0.664790
+hot,hot-301,"LRU-2, no history",0.200530,0.200530,0.200530
+hot,hot-302,"LRU-2, no history",0.202330,0.202330,0.202330
+hot,hot-303,"LRU-2, no history",0.200250,0.200250,0.200250
+hot,hot-304,"LRU-2, no history",0.198110,0.198110,0.198110
+hot,hot-305,"LRU-2, no history",0.199030,0.199030,0.199030
+hot,hot-306,"LRU-2, no history",0.198770,0.198770,0.198770
+hot,hot-307,"LRU-2, no history",0.201680,0.201680,0.201680
+hot,hot-308,"LRU-2, no history",0.207020,0.207020,0.207020
+hot,hot-309,"LRU-2, no history",0.201450,0.201450,0.201450
+hot,hot-310,"LRU-2, no history",0.200710,0.200710,0.200710
+scan,scan-301,"LRU-2, no history",0.277560,0.277560,0.277560
+scan,scan-302,"LRU-2, no history",0.281140,0.281140,0.281140
+scan,scan-303,"LRU-2, no history",0.287620,0.287620,0.287620
+scan,scan-304,"LRU-2, no history",0.287590,0.287590,0.287590
+scan,scan-305,"LRU-2, no history",0.282450,0.282450,0.282450
+scan,scan-306,"LRU-2, no history",0.282960,0.282960,0.282960
+scan,scan-307,"LRU-2, no history",0.284460,0.284460,0.284460
+scan,scan-308,"LRU-2, no history",0.285540,0.285540,0.285540
+scan,scan-309,"LRU-2, no history",0.280180,0.280180,0.280180
+scan,scan-310,"LRU-2, no history",0.278160,0.278160,0.278160
+bursts,bursts-301,"LRU-2, no history",0.229670,0.229670,0.229670
+bursts,bursts-302,"LRU-2, no history",0.218130,0.218130,0.218130
+bursts,bursts-303,"LRU-2, no history",0.231930,0.231930,0.231930
+bursts,bursts-304,"LRU-2, no history",0.226300,0.226300,0.226300
+bursts,bursts-305,"LRU-2, no history",0.226860,0.226860,0.226860
+bursts,bursts-306,"LRU-2, no history",0.228800,0.228800,0.228800
+bursts,bursts-307,"LRU-2, no history",0.229060,0.229060,0.229060
+bursts,bursts-308,"LRU-2, no history",0.226150,0.226150,0.226150
+bursts,bursts-309,"LRU-2, no history",0.224540,0.224540,0.224540
+bursts,bursts-310,"LRU-2, no history",0.225230,0.225230,0.225230
+reversal,reversal-301,"LRU-2, no history",0.339740,0.339740,0.339740
+reversal,reversal-302,"LRU-2, no history",0.342300,0.342300,0.342300
+reversal,reversal-303,"LRU-2, no history",0.342950,0.342950,0.342950
+reversal,reversal-304,"LRU-2, no history",0.349460,0.349460,0.349460
+reversal,reversal-305,"LRU-2, no history",0.351580,0.351580,0.351580
+reversal,reversal-306,"LRU-2, no history",0.343590,0.343590,0.343590
+reversal,reversal-307,"LRU-2, no history",0.345120,0.345120,0.345120
+reversal,reversal-308,"LRU-2, no history",0.342950,0.342950,0.342950
+reversal,reversal-309,"LRU-2, no history",0.347460,0.347460,0.347460
+reversal,reversal-310,"LRU-2, no history",0.349620,0.349620,0.349620
+loop,loop-301,"LRU-2, no history",0.138510,0.138510,0.138510
+loop,loop-302,"LRU-2, no history",0.138510,0.138510,0.138510
+loop,loop-303,"LRU-2, no history",0.138510,0.138510,0.138510
+loop,loop-304,"LRU-2, no history",0.138510,0.138510,0.138510
+loop,loop-305,"LRU-2, no history",0.138510,0.138510,0.138510
+loop,loop-306,"LRU-2, no history",0.138510,0.138510,0.138510
+loop,loop-307,"LRU-2, no history",0.138510,0.138510,0.138510
+loop,loop-308,"LRU-2, no history",0.138510,0.138510,0.138510
+loop,loop-309,"LRU-2, no history",0.138510,0.138510,0.138510
+loop,loop-310,"LRU-2, no history",0.138510,0.138510,0.138510
+mixed,mixed-301,"LRU-2, no history",0.748550,0.628844,0.748550
+mixed,mixed-302,"LRU-2, no history",0.752100,0.641482,0.752100
+mixed,mixed-303,"LRU-2, no history",0.755570,0.636028,0.755570
+mixed,mixed-304,"LRU-2, no history",0.740670,0.630272,0.740670
+mixed,mixed-305,"LRU-2, no history",0.754650,0.643001,0.754650
+mixed,mixed-306,"LRU-2, no history",0.746070,0.621683,0.746070
+mixed,mixed-307,"LRU-2, no history",0.756650,0.641397,0.756650
+mixed,mixed-308,"LRU-2, no history",0.747360,0.637400,0.747360
+mixed,mixed-309,"LRU-2, no history",0.748530,0.637752,0.748530
+mixed,mixed-310,"LRU-2, no history",0.745540,0.631859,0.745540
+hot,hot-301,"(oracle) farthest reuse, 8 samples",0.196700,0.196700,0.196700
+hot,hot-302,"(oracle) farthest reuse, 8 samples",0.198880,0.198880,0.198880
+hot,hot-303,"(oracle) farthest reuse, 8 samples",0.196270,0.196270,0.196270
+hot,hot-304,"(oracle) farthest reuse, 8 samples",0.194180,0.194180,0.194180
+hot,hot-305,"(oracle) farthest reuse, 8 samples",0.195610,0.195610,0.195610
+hot,hot-306,"(oracle) farthest reuse, 8 samples",0.195080,0.195080,0.195080
+hot,hot-307,"(oracle) farthest reuse, 8 samples",0.198260,0.198260,0.198260
+hot,hot-308,"(oracle) farthest reuse, 8 samples",0.203660,0.203660,0.203660
+hot,hot-309,"(oracle) farthest reuse, 8 samples",0.198280,0.198280,0.198280
+hot,hot-310,"(oracle) farthest reuse, 8 samples",0.197350,0.197350,0.197350
+scan,scan-301,"(oracle) farthest reuse, 8 samples",0.274810,0.274810,0.274810
+scan,scan-302,"(oracle) farthest reuse, 8 samples",0.277980,0.277980,0.277980
+scan,scan-303,"(oracle) farthest reuse, 8 samples",0.284590,0.284590,0.284590
+scan,scan-304,"(oracle) farthest reuse, 8 samples",0.285010,0.285010,0.285010
+scan,scan-305,"(oracle) farthest reuse, 8 samples",0.279660,0.279660,0.279660
+scan,scan-306,"(oracle) farthest reuse, 8 samples",0.280220,0.280220,0.280220
+scan,scan-307,"(oracle) farthest reuse, 8 samples",0.281650,0.281650,0.281650
+scan,scan-308,"(oracle) farthest reuse, 8 samples",0.282670,0.282670,0.282670
+scan,scan-309,"(oracle) farthest reuse, 8 samples",0.276990,0.276990,0.276990
+scan,scan-310,"(oracle) farthest reuse, 8 samples",0.275610,0.275610,0.275610
+bursts,bursts-301,"(oracle) farthest reuse, 8 samples",0.162900,0.162900,0.162900
+bursts,bursts-302,"(oracle) farthest reuse, 8 samples",0.156910,0.156910,0.156910
+bursts,bursts-303,"(oracle) farthest reuse, 8 samples",0.165300,0.165300,0.165300
+bursts,bursts-304,"(oracle) farthest reuse, 8 samples",0.163240,0.163240,0.163240
+bursts,bursts-305,"(oracle) farthest reuse, 8 samples",0.164780,0.164780,0.164780
+bursts,bursts-306,"(oracle) farthest reuse, 8 samples",0.166750,0.166750,0.166750
+bursts,bursts-307,"(oracle) farthest reuse, 8 samples",0.164030,0.164030,0.164030
+bursts,bursts-308,"(oracle) farthest reuse, 8 samples",0.162250,0.162250,0.162250
+bursts,bursts-309,"(oracle) farthest reuse, 8 samples",0.162300,0.162300,0.162300
+bursts,bursts-310,"(oracle) farthest reuse, 8 samples",0.162460,0.162460,0.162460
+reversal,reversal-301,"(oracle) farthest reuse, 8 samples",0.248410,0.248410,0.248410
+reversal,reversal-302,"(oracle) farthest reuse, 8 samples",0.252100,0.252100,0.252100
+reversal,reversal-303,"(oracle) farthest reuse, 8 samples",0.251470,0.251470,0.251470
+reversal,reversal-304,"(oracle) farthest reuse, 8 samples",0.255710,0.255710,0.255710
+reversal,reversal-305,"(oracle) farthest reuse, 8 samples",0.256400,0.256400,0.256400
+reversal,reversal-306,"(oracle) farthest reuse, 8 samples",0.250710,0.250710,0.250710
+reversal,reversal-307,"(oracle) farthest reuse, 8 samples",0.252870,0.252870,0.252870
+reversal,reversal-308,"(oracle) farthest reuse, 8 samples",0.249660,0.249660,0.249660
+reversal,reversal-309,"(oracle) farthest reuse, 8 samples",0.255620,0.255620,0.255620
+reversal,reversal-310,"(oracle) farthest reuse, 8 samples",0.256760,0.256760,0.256760
+loop,loop-301,"(oracle) farthest reuse, 8 samples",0.054770,0.054770,0.054770
+loop,loop-302,"(oracle) farthest reuse, 8 samples",0.054770,0.054770,0.054770
+loop,loop-303,"(oracle) farthest reuse, 8 samples",0.054770,0.054770,0.054770
+loop,loop-304,"(oracle) farthest reuse, 8 samples",0.054770,0.054770,0.054770
+loop,loop-305,"(oracle) farthest reuse, 8 samples",0.054770,0.054770,0.054770
+loop,loop-306,"(oracle) farthest reuse, 8 samples",0.054770,0.054770,0.054770
+loop,loop-307,"(oracle) farthest reuse, 8 samples",0.054770,0.054770,0.054770
+loop,loop-308,"(oracle) farthest reuse, 8 samples",0.054770,0.054770,0.054770
+loop,loop-309,"(oracle) farthest reuse, 8 samples",0.054770,0.054770,0.054770
+loop,loop-310,"(oracle) farthest reuse, 8 samples",0.054770,0.054770,0.054770
+mixed,mixed-301,"(oracle) farthest reuse, 8 samples",0.635730,0.491882,0.635730
+mixed,mixed-302,"(oracle) farthest reuse, 8 samples",0.634390,0.493663,0.634390
+mixed,mixed-303,"(oracle) farthest reuse, 8 samples",0.637270,0.493875,0.637270
+mixed,mixed-304,"(oracle) farthest reuse, 8 samples",0.632950,0.489178,0.632950
+mixed,mixed-305,"(oracle) farthest reuse, 8 samples",0.637890,0.492881,0.637890
+mixed,mixed-306,"(oracle) farthest reuse, 8 samples",0.634980,0.485457,0.634980
+mixed,mixed-307,"(oracle) farthest reuse, 8 samples",0.637400,0.493166,0.637400
+mixed,mixed-308,"(oracle) farthest reuse, 8 samples",0.635370,0.495492,0.635370
+mixed,mixed-309,"(oracle) farthest reuse, 8 samples",0.636210,0.494801,0.636210
+mixed,mixed-310,"(oracle) farthest reuse, 8 samples",0.636340,0.496681,0.636340
+hot,hot-301,"(oracle) reuse distance x size, 8 samples",0.196700,0.196700,0.196700
+hot,hot-302,"(oracle) reuse distance x size, 8 samples",0.198880,0.198880,0.198880
+hot,hot-303,"(oracle) reuse distance x size, 8 samples",0.196270,0.196270,0.196270
+hot,hot-304,"(oracle) reuse distance x size, 8 samples",0.194180,0.194180,0.194180
+hot,hot-305,"(oracle) reuse distance x size, 8 samples",0.195610,0.195610,0.195610
+hot,hot-306,"(oracle) reuse distance x size, 8 samples",0.195080,0.195080,0.195080
+hot,hot-307,"(oracle) reuse distance x size, 8 samples",0.198260,0.198260,0.198260
+hot,hot-308,"(oracle) reuse distance x size, 8 samples",0.203660,0.203660,0.203660
+hot,hot-309,"(oracle) reuse distance x size, 8 samples",0.198280,0.198280,0.198280
+hot,hot-310,"(oracle) reuse distance x size, 8 samples",0.197350,0.197350,0.197350
+scan,scan-301,"(oracle) reuse distance x size, 8 samples",0.274810,0.274810,0.274810
+scan,scan-302,"(oracle) reuse distance x size, 8 samples",0.277980,0.277980,0.277980
+scan,scan-303,"(oracle) reuse distance x size, 8 samples",0.284590,0.284590,0.284590
+scan,scan-304,"(oracle) reuse distance x size, 8 samples",0.285010,0.285010,0.285010
+scan,scan-305,"(oracle) reuse distance x size, 8 samples",0.279660,0.279660,0.279660
+scan,scan-306,"(oracle) reuse distance x size, 8 samples",0.280220,0.280220,0.280220
+scan,scan-307,"(oracle) reuse distance x size, 8 samples",0.281650,0.281650,0.281650
+scan,scan-308,"(oracle) reuse distance x size, 8 samples",0.282670,0.282670,0.282670
+scan,scan-309,"(oracle) reuse distance x size, 8 samples",0.276990,0.276990,0.276990
+scan,scan-310,"(oracle) reuse distance x size, 8 samples",0.275610,0.275610,0.275610
+bursts,bursts-301,"(oracle) reuse distance x size, 8 samples",0.162900,0.162900,0.162900
+bursts,bursts-302,"(oracle) reuse distance x size, 8 samples",0.156910,0.156910,0.156910
+bursts,bursts-303,"(oracle) reuse distance x size, 8 samples",0.165300,0.165300,0.165300
+bursts,bursts-304,"(oracle) reuse distance x size, 8 samples",0.163240,0.163240,0.163240
+bursts,bursts-305,"(oracle) reuse distance x size, 8 samples",0.164780,0.164780,0.164780
+bursts,bursts-306,"(oracle) reuse distance x size, 8 samples",0.166750,0.166750,0.166750
+bursts,bursts-307,"(oracle) reuse distance x size, 8 samples",0.164030,0.164030,0.164030
+bursts,bursts-308,"(oracle) reuse distance x size, 8 samples",0.162250,0.162250,0.162250
+bursts,bursts-309,"(oracle) reuse distance x size, 8 samples",0.162300,0.162300,0.162300
+bursts,bursts-310,"(oracle) reuse distance x size, 8 samples",0.162460,0.162460,0.162460
+reversal,reversal-301,"(oracle) reuse distance x size, 8 samples",0.248410,0.248410,0.248410
+reversal,reversal-302,"(oracle) reuse distance x size, 8 samples",0.252100,0.252100,0.252100
+reversal,reversal-303,"(oracle) reuse distance x size, 8 samples",0.251470,0.251470,0.251470
+reversal,reversal-304,"(oracle) reuse distance x size, 8 samples",0.255710,0.255710,0.255710
+reversal,reversal-305,"(oracle) reuse distance x size, 8 samples",0.256400,0.256400,0.256400
+reversal,reversal-306,"(oracle) reuse distance x size, 8 samples",0.250710,0.250710,0.250710
+reversal,reversal-307,"(oracle) reuse distance x size, 8 samples",0.252870,0.252870,0.252870
+reversal,reversal-308,"(oracle) reuse distance x size, 8 samples",0.249660,0.249660,0.249660
+reversal,reversal-309,"(oracle) reuse distance x size, 8 samples",0.255620,0.255620,0.255620
+reversal,reversal-310,"(oracle) reuse distance x size, 8 samples",0.256760,0.256760,0.256760
+loop,loop-301,"(oracle) reuse distance x size, 8 samples",0.054770,0.054770,0.054770
+loop,loop-302,"(oracle) reuse distance x size, 8 samples",0.054770,0.054770,0.054770
+loop,loop-303,"(oracle) reuse distance x size, 8 samples",0.054770,0.054770,0.054770
+loop,loop-304,"(oracle) reuse distance x size, 8 samples",0.054770,0.054770,0.054770
+loop,loop-305,"(oracle) reuse distance x size, 8 samples",0.054770,0.054770,0.054770
+loop,loop-306,"(oracle) reuse distance x size, 8 samples",0.054770,0.054770,0.054770
+loop,loop-307,"(oracle) reuse distance x size, 8 samples",0.054770,0.054770,0.054770
+loop,loop-308,"(oracle) reuse distance x size, 8 samples",0.054770,0.054770,0.054770
+loop,loop-309,"(oracle) reuse distance x size, 8 samples",0.054770,0.054770,0.054770
+loop,loop-310,"(oracle) reuse distance x size, 8 samples",0.054770,0.054770,0.054770
+mixed,mixed-301,"(oracle) reuse distance x size, 8 samples",0.546790,0.605850,0.546790
+mixed,mixed-302,"(oracle) reuse distance x size, 8 samples",0.547210,0.607129,0.547210
+mixed,mixed-303,"(oracle) reuse distance x size, 8 samples",0.550300,0.606663,0.550300
+mixed,mixed-304,"(oracle) reuse distance x size, 8 samples",0.545600,0.601552,0.545600
+mixed,mixed-305,"(oracle) reuse distance x size, 8 samples",0.550190,0.605704,0.550190
+mixed,mixed-306,"(oracle) reuse distance x size, 8 samples",0.544160,0.598505,0.544160
+mixed,mixed-307,"(oracle) reuse distance x size, 8 samples",0.550700,0.606502,0.550700
+mixed,mixed-308,"(oracle) reuse distance x size, 8 samples",0.550790,0.610307,0.550790
+mixed,mixed-309,"(oracle) reuse distance x size, 8 samples",0.548620,0.609926,0.548620
+mixed,mixed-310,"(oracle) reuse distance x size, 8 samples",0.548940,0.610232,0.548940

@@ -83,6 +83,12 @@ def parse(text: str) -> Program:
     return check(Program(tuple(dsl.parse(given[n], FEATURES) for n in PARTS), ghosts))
 
 
+def from_args(args: str) -> Program:
+    """The program behind an engine policy."""
+    ghosts, *parts = args.split("|")
+    return Program(tuple(dsl.from_rpn(p, FEATURES) for p in parts), float(ghosts))
+
+
 def check(p: Program) -> Program:
     for part in p.parts:
         dsl.validate(part)

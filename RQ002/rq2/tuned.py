@@ -30,7 +30,7 @@ def families() -> dict[str, list[engine.Policy]]:
 
 
 def main() -> None:
-    dev, val = search.SUITES["development"](1), select.VALIDATION["development"]()
+    dev, val = search.SUITES["development"](1), select.STUDIES["development"].validation()
     out = {"note": "Winners of three grids of 40 configurations. See rq2/tuned.py.", "families": {}}
     for name, policies in families().items():
         assert len(policies) == 40

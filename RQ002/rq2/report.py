@@ -2,13 +2,16 @@
 
     python -m rq2.report pilot
     python -m rq2.report development
+    python -m rq2.report extension
 
-Writes results/<study>/report.md and results/<study>/figures/*.png. The statistics are
-those fixed in docs/PREREGISTRATION.md.
+Writes results/<study>/report.md, results/<study>/traces.csv and results/<study>/figures/*.png.
+The statistics are those fixed in docs/PREREGISTRATION.md and docs/EXTENSION.md.
 """
 from __future__ import annotations
 
 import argparse
+import csv
+import dataclasses
 import json
 import statistics
 from pathlib import Path
@@ -18,19 +21,35 @@ import numpy as np
 from . import engine, plots, search, select, stats
 
 ROOT = engine.ROOT
-TESTS = {"pilot": ("synthetic",), "development": ("twitter", "transfer")}
-CONFIRMATORY = ("twitter", "cloudphysics")  # enough independent traces for an interval
-SOURCE = {"twitter": "Twitter", "cloudphysics": "CloudPhysics", "wikimedia": "Wikimedia", "metakv": "Meta KV"}
-METHOD = {"llm-guided": "LLM-guided", "llm-no-feedback": "LLM without feedback", "gp-textbook": "GP, textbook",
-          "gp-mixed": "GP, mixed mutations", "random": "Random search", "session": "This session's own run"}
+
+
+@dataclasses.dataclass(frozen=True)
+class Layout:
+    tests: tuple[str, ...]      # files in results/<study>/test
+    contrasts: tuple[str, ...]  # methods that LLM-guided search is tested against
+    confirmatory: tuple[str, ...] | None = None  # sources with enough independent traces for an interval; None: all
+    outcome: tuple[str, ...] | None = None       # sources that decide the outcome of a search run
+
+
 CONTRASTS = ("gp-textbook", "gp-mixed", "llm-no-feedback", "random")
+LAYOUT = {"pilot": Layout(("synthetic",), CONTRASTS),
+          "development": Layout(("twitter", "transfer"), CONTRASTS, ("twitter", "cloudphysics"), ("twitter",)),
+          "extension": Layout(("reserve",), ("gp",), ("twitter", "cloudphysics"), ("twitter",))}
+SOURCE = {"twitter": "Twitter", "cloudphysics": "CloudPhysics", "wikimedia": "Wikimedia", "metakv": "Meta KV",
+          "metacdn": "Meta CDN", "tencentphoto": "Tencent photo"}
+METHOD = {"llm-guided": "LLM-guided", "llm-no-feedback": "LLM without feedback", "gp-textbook": "GP, textbook",
+          "gp-mixed": "GP, mixed mutations", "gp": "GP", "random": "Random search", "session": "This session's own run",
+          "llm-hidden": "LLM, subject hidden"}
+METHOD |= {f"{d}@{n}": f"GP, {n:,} attempts ({r} runs)" for d, r, budgets in (("gp-long", 10, (32, 80, 160, 320)), ("gp-longest", 3, (320, 640, 1600)))
+           for n in budgets}
 PAIRED_RUNS = 20
+WORST = 8  # traces shown in the table of regressions
 
 
 class Scores:
     """Miss ratios per trace, averaged over sampling seeds and memory budgets."""
 
-    def __init__(self, study: str, tests: tuple[str, ...] | None = None):
+    def __init__(self, study: str):
         self.traces: list[str] = []
         self.sources: list[str] = []
         self.budgets: list[int] = []  # number of budgets per trace
@@ -38,7 +57,7 @@ class Scores:
         self.byte: dict[str, list[np.ndarray]] = {}
         self.runs: dict[str, dict[int, list[float]]] = {}  # method -> run -> per trace OMR
         self.policy: dict[str, tuple[str, str]] = {}
-        for t in tests or TESTS[study]:
+        for t in LAYOUT[study].tests:
             self._add(json.loads((ROOT / "results" / study / "test" / f"{t}.json").read_text()))
         self.source = np.array(self.sources)
 
@@ -97,6 +116,9 @@ def table(head: list[str], rows: list[list], align: str | None = None) -> str:
 
 def label_of(label: str) -> str:
     return {"candidate": "**LLM candidate**", "Sampled LRU": "LRU on 8 samples", "GDSF-footprint": "GDSF, metadata counted as size",
+            "tuned S3-FIFO": "S3-FIFO, best of 40 settings", "tuned LRU-SP": "LRU-SP, best of 40 settings",
+            "tuned GreedyDual without a clock": "GreedyDual without a clock, best of 40 settings",
+            "candidate of the main study": "candidate of the main study (rule on 8 samples)",
             **{f"best of {m}": f"best rule of {v}" for m, v in METHOD.items()}}.get(label, label)
 
 
@@ -141,6 +163,24 @@ def question1(s: Scores, frozen: dict, sources: tuple[str, ...]) -> str:
     return "\n".join(out)
 
 
+def regressions(s: Scores, base: str) -> str:
+    """The traces on which the candidate loses most to the comparator, in points of OMR."""
+    c, b = s.per_trace("candidate"), s.per_trace(base)
+    order = np.argsort(b - c)[:WORST]
+    return table(["trace", "candidate OMR", "comparator OMR", "points", "more misses, %"],
+                 [[s.traces[i], pct(c[i]), pct(b[i]), f"{100 * (c[i] - b[i]):+.2f}", f"{100 * (c[i] / b[i] - 1):+.1f}"] for i in order if c[i] > b[i]])
+
+
+def write_traces(s: Scores, path: Path) -> None:
+    """OMR and BMR of every policy on every trace, averaged over budgets and seeds."""
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["source", "trace", "policy", "omr", "bmr", "omr_by_budget"])
+        for p in s.cell:
+            for i, (o, v) in enumerate(zip(s.cell[p], s.byte[p])):
+                w.writerow([s.sources[i], s.traces[i], p, f"{o.mean():.6f}", f"{v.mean():.6f}", " ".join(f"{x:.6f}" for x in o)])
+
+
 # ------------------------------------------------------------------ question 2
 def run_table(s: Scores, archives: dict[str, list[dict]], frozen: dict) -> str:
     rows = []
@@ -157,16 +197,16 @@ def run_table(s: Scores, archives: dict[str, list[dict]], frozen: dict) -> str:
                   "standard deviation", "wasted attempts per run"], rows)
 
 
-def question2(s: Scores, sources: tuple[str, ...]) -> str:
-    """The four planned contrasts of LLM-guided evolution, on one set of sources."""
-    n = min(PAIRED_RUNS, *(len(s.runs[m]) for m in ("llm-guided", *CONTRASTS)))
+def question2(s: Scores, contrasts: tuple[str, ...], sources: tuple[str, ...]) -> str:
+    """The planned contrasts of LLM-guided evolution, on one set of sources."""
+    n = min(PAIRED_RUNS, *(len(s.runs[m]) for m in ("llm-guided", *contrasts)))
     runs = list(range(1, n + 1))
     keep = np.isin(s.source, sources)
     a = s.run_means("llm-guided", sources, runs)
-    p = {m: stats.signed_rank(a - s.run_means(m, sources, runs)) for m in CONTRASTS}
+    p = {m: stats.signed_rank(a - s.run_means(m, sources, runs)) for m in contrasts}
     adjusted = stats.holm(p)
     rows = []
-    for m in CONTRASTS:
+    for m in contrasts:
         b = s.run_means(m, sources, runs)
         d = stats.method_difference(s.matrix("llm-guided", runs)[:, keep], s.matrix(m, runs)[:, keep], s.source[keep].tolist())
         all_a, all_b = s.run_means("llm-guided", sources), s.run_means(m, sources)
@@ -200,47 +240,107 @@ def cost_table(archives: dict[str, list[dict]]) -> str:
     return table(["method", "runs", "replay CPU seconds per run", "output tokens per run", "input tokens per run", "model seconds per run"], rows)
 
 
+# ------------------------------------------------------------------ predictions of the model
+def by_label(trace_omr: dict[str, float]) -> dict[str, float]:
+    """OMR under the labels that the prompts use: letters for real traces, pattern names in the pilot."""
+    if "-" in (first := next(iter(trace_omr))) and not first.startswith("twitter"):
+        kinds = list(dict.fromkeys(t.rsplit("-", 1)[0] for t in trace_omr))
+        return {k: float(np.mean([v for t, v in trace_omr.items() if t.rsplit("-", 1)[0] == k])) for k in kinds}
+    return dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", trace_omr.values()))
+
+
+def predictions(archives: list[dict]) -> str:
+    """How well does the model foresee its own results?
+
+    Error: distance between the predicted and the measured mean OMR, against the simplest guess,
+    which is that a child scores like its first parent. Clusters: the share of the named data sets
+    that are among the k that improve most (k = number of names), against two guesses that need no
+    insight: k random data sets, and the k that improve most often over all other runs.
+    """
+    calls = []
+    for run, d in enumerate(archives):
+        by_id = {a["id"]: a for a in d["attempts"]}
+        for a in d["attempts"]:
+            if a["status"] == "ok" and a["round"] and a.get("parents") and by_id[a["parents"][0]]["status"] == "ok":
+                parent = by_id[a["parents"][0]]
+                before, after = by_label(parent["trace_omr"]), by_label(a["trace_omr"])
+                gain = np.array([before[k] - after[k] for k in before])
+                named = {list(before).index(x) for x in a.get("improves", [])}
+                calls.append((run, a["round"], a.get("expected"), a["omr"], parent["omr"], gain, named))
+    if not any(c[2] for c in calls):
+        return ""
+    often = {}  # how often every data set is among the three that improve most, without one run
+    for run in range(len(archives)):
+        often[run] = np.sum([np.isin(np.arange(len(c[5])), np.argsort(-c[5])[:3]) for c in calls if c[0] != run], axis=0)
+    rows = []
+    for name, some in [*((f"round {r}", [c for c in calls if c[1] == r]) for r in range(1, search.ROUNDS + 1)), ("all rounds", calls)]:
+        guess = np.array([abs(c[2] - c[3]) for c in some if c[2] is not None])
+        naive = np.array([abs(c[4] - c[3]) for c in some if c[2] is not None])
+        up = np.mean([(c[2] < c[4]) for c in some if c[2] is not None])
+        came = np.mean([(c[3] < c[4]) for c in some if c[2] is not None])
+        hit, rare, chance = [], [], []
+        for run, _, _, _, _, gain, named in some:
+            if named:
+                k = len(named)
+                best = set(np.argsort(-gain)[:k].tolist())
+                hit.append(len(best & named) / k)
+                rare.append(len(best & set(np.argsort(-often[run])[:k].tolist())) / k)
+                chance.append(k / len(gain))
+        rows.append([name, len(some), f"{100 * np.median(guess):.2f}", f"{100 * np.median(naive):.2f}", f"{100 * up:.0f}%", f"{100 * came:.0f}%",
+                     f"{100 * np.mean(hit):.0f}%", f"{100 * np.mean(rare):.0f}%", f"{100 * np.mean(chance):.0f}%"])
+    return table(["", "legal children", "median error of the guess, points", "error of 'same as the parent'", "predicted to beat the parent",
+                  "did beat the parent", "named data sets among the best", "always naming the usual ones", "chance"], rows)
+
+
 # ------------------------------------------------------------------ the report
 def build(study: str) -> str:
-    frozen = json.loads(select.frozen_path(study).read_text())
+    frozen, layout = json.loads(select.frozen_path(study).read_text()), LAYOUT[study]
     s = Scores(study)
     out_dir = ROOT / "results" / study
     figures = out_dir / "figures"
     figures.mkdir(parents=True, exist_ok=True)
     archives = {m: [d for _, d in select.archives(study, m)] for m in METHOD if m in frozen["runs"]}
-    sources = CONFIRMATORY if study == "development" else tuple(s.names())
-    base = frozen["comparator"]["name"]
-    plots.progress({METHOD[m]: [curve(a) for a in r] for m, r in archives.items() if m != "session"}, figures / "search-progress.png")
-    plots.miss_curves(s, base, figures / "miss-ratio-curves.png", {n: SOURCE.get(n, n) for n in s.names()})
-    plots.finalists({METHOD[m]: s.run_means(m, None) for m in archives if m != "session"},
+    equal = [m for m in archives if m in ("llm-guided", *layout.contrasts)]
+    sources = layout.confirmatory or tuple(s.names())
+    outcome = layout.outcome or tuple(s.names())
+    others = tuple(n for n in s.names() if n not in outcome)
+    base, candidate = frozen["comparator"]["name"], frozen["candidate"]
+    write_traces(s, out_dir / "traces.csv")
+    plots.progress({METHOD[m]: [curve(a) for a in archives[m]] for m in equal}, figures / "search-progress.png")
+    plots.finalists({METHOD[m]: s.run_means(m, None) for m in archives if m in equal or m == "llm-hidden"},
                     s.mean(base), base, figures / "finalists-by-run.png")
+    curves = plots.miss_curves(s, base, figures / "miss-ratio-curves.png", {n: SOURCE.get(n, n) for n in s.names()})
+    plain = lambda xs: " and ".join(SOURCE.get(n, n) for n in xs)  # noqa: E731
     text = [f"# Results: {study}", "",
             "Written by `python -m rq2.report " + study + "` from the raw counts in `test/`. OMR and BMR are object and byte",
-            "miss ratios in percent. Budgets of a trace, then traces of a source, then sources weigh the same.", "",
-            f"* candidate: `{frozen['candidate']['rule']}` ({METHOD[frozen['candidate']['method']]}, run {frozen['candidate']['run']}, "
-            f"attempt {frozen['candidate']['id']})", f"* comparator: {base}, the best baseline on validation traffic", "",
+            "miss ratios in percent. Budgets of a trace, then traces of a source, then sources weigh the same.",
+            "All policies on all traces: `traces.csv`.", "",
+            f"* candidate: `{candidate['rule']}` ({METHOD[candidate['method']]}, run {candidate['run']}, attempt {candidate['id']})",
+            f"* comparator: {base}, the best baseline on validation traffic", "",
             "## Leaderboard", "",
-            ("OMR and interval: " + " and ".join(SOURCE[n] for n in sources) + ", equal weight. BMR: all sources." if study == "development"
+            (f"OMR and interval: {plain(sources)}, equal weight. BMR: all sources." if layout.confirmatory
              else "Synthetic traffic: six patterns with ten test seeds each. Intervals cover only the randomness of the generators."), "",
             leaderboard(s, frozen, sources), "",
-            "![Miss ratio by memory budget](figures/miss-ratio-curves.png)" if study == "development" else "", "",
+            *(["![Miss ratio by memory budget](figures/miss-ratio-curves.png)", ""] if curves else []),
             "## Question 1: candidate against comparator", "", question1(s, frozen, sources), "",
-            "## Question 2: search methods", "", "Finalist of every run, on all test sources with equal weight:", "", run_table(s, archives, frozen), ""]
-    if study == "development":
-        text += ["Planned contrasts, on Twitter test clusters (primary outcome). Negative differences favour LLM-guided search.", "",
-                 question2(s, ("twitter",)), "", "The same on the other systems (secondary outcome):", "",
-                 question2(s, tuple(n for n in s.names() if n != "twitter")), ""]
-    else:
-        text += [question2(s, sources), ""]
+            f"The traces on which the candidate loses most (at most {WORST}):", "", regressions(s, base), "",
+            "## Question 2: search methods", "", "Finalist of every run, on all test sources with equal weight:", "", run_table(s, archives, frozen), "",
+            (f"Planned contrasts on {plain(outcome)} test traffic" if layout.outcome else "Planned contrasts on all test traffic")
+            + ". Negative differences favour LLM-guided search.", "",
+            question2(s, layout.contrasts, outcome), ""]
+    if others:
+        text += [f"The same on {plain(others)} (secondary outcome):", "", question2(s, layout.contrasts, others), ""]
     text += ["![Search progress](figures/search-progress.png)", "", "![Finalists by run](figures/finalists-by-run.png)", "",
-             "## Cost of the searches", "", cost_table(archives), ""]
+             "## Cost of the searches", "", cost_table({m: a for m, a in archives.items() if "@" not in m}), ""]
+    if foreseen := predictions(archives["llm-guided"]):
+        text += ["## Predictions of the model (LLM-guided runs)", "", foreseen, ""]
     (out_dir / "report.md").write_text("\n".join(text))
     return "\n".join(text)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("study", choices=sorted(TESTS))
+    ap.add_argument("study", choices=sorted(LAYOUT))
     print(build(ap.parse_args().study))
 
 

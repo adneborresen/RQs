@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from rq2 import dsl, engine, native, suite as suites, traces
+from rq2 import dsl, engine, native, programs, suite as suites, traces
 
 RULES = {
     "Sampled LRU": "age",
@@ -12,7 +12,15 @@ RULES = {
     "gap without hits": "max(gap, age) - 0.5 * gap",
     "constants and max": "max(3, min(hits, 7)) - age / (gap - gap)",
 }
-EXACT = {"FIFO", "CLOCK", "LRU", "SIEVE", *RULES}
+PROGRAMS = {
+    "program: LRU": "priority: now",
+    "program: GDSF": "priority: clock + (hits + 1) * 1000000 / size",
+    "program: CLOCK by size": "priority: clock + 1000000 / (size + 40); renew: hits / 2",
+    "program: ghosts": "priority: clock + if(hits, min(hits, 9) + 1, 0.6) * 1000000 / (size + 40); "
+                       "start: past / 2 + (away > 0) * 5 / (1 + away * clock / now * size / 1000000); ghosts: 1",
+    "program: all fields": "priority: now - min(gap, res) + 1000 * hits; renew: hits / 2 - (gap > 9000); start: past; ghosts: 2",
+}
+EXACT = {"FIFO", "CLOCK", "LRU", "SIEVE", "program: LRU", *RULES}
 
 
 def varied_sizes(path):
@@ -30,6 +38,7 @@ def measured(tmp_path_factory):
     cells.append(suites.Cell("varied", "varied", str(f), traces.sha256(f), 1_000_000, 10_000))
     named = engine.BASELINES | {engine.GDSF_FOOTPRINT.name: engine.GDSF_FOOTPRINT}
     policies = {n: named[n] for n in native.COMPILED} | {n: engine.rule(r) for n, r in RULES.items()}
+    policies |= {n: programs.policy(p) for n, p in PROGRAMS.items()}
     out = native.measure(cells, policies, limit=0, repeats=1, core=0, directory=tmp_path_factory.mktemp("native"))
     assert len(out[0]) == len(cells) * len(policies)
     return out
@@ -42,8 +51,9 @@ def test_same_misses_as_the_simulator(measured):
         if t.policy in EXACT:
             assert t.misses == want, t
         elif t.trace.endswith("varied.rqt"):
-            # S3-FIFO has an approximate ghost table and GDSF another order among equal
-            # priorities. With equal sizes that order decides a lot, so the pilot is no test.
+            # S3-FIFO and programs with ghosts have an approximate ghost table; GDSF and programs
+            # another order among equal priorities. With equal sizes that order decides a lot,
+            # so the pilot is no test for them.
             assert abs(t.misses - want) <= 0.01 * want, t
 
 
@@ -53,6 +63,10 @@ def test_tables_have_the_charged_size(measured):
         if t.policy == "S3-FIFO":  # 24 per entry and room for as many ghosts
             assert t.table_bytes <= 32 * t.objects + 64
             continue
+        if t.policy in PROGRAMS:
+            p, fields = programs.parse(PROGRAMS[t.policy]), {"program: LRU": 0, "program: all fields": 3}.get(t.policy, 1)
+            assert 0 <= t.table_bytes - (36 + 4 * fields + 8 * p.ghosts) * t.objects <= 64, t
+            continue
         per_object = links.get(t.policy) or 20 + dsl.state_bytes(dsl.parse(RULES[t.policy]))
         assert t.table_bytes == per_object * t.objects, t
 
@@ -60,3 +74,5 @@ def test_tables_have_the_charged_size(measured):
 def test_rpn_round_trip():
     for r in RULES.values():
         assert native.node_of(engine.rule(r)) == dsl.parse(r)
+    for p in PROGRAMS.values():
+        assert native.node_of(programs.policy(p)).args() == programs.parse(p).args()

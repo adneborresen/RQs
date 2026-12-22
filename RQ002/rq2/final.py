@@ -2,8 +2,9 @@
 
     python -m rq2.final pilot
     python -m rq2.final development
+    python -m rq2.final extension
 
-Reads frozen/<study>.json and nothing else about the search. The file has to be committed
+Reads frozen/*.json and nothing else about the search. The files have to be committed
 first, so that git shows the finalists were fixed before the test traffic was opened. The
 commit is stored with the results. Tables are made later, by rq2.report.
 """
@@ -19,26 +20,42 @@ from . import engine, select, suite as suites
 ROOT = engine.ROOT
 SEEDS = (201, 202, 203, 204, 205)  # sampling seeds; the finalist of each run uses the first only
 TEST = {"pilot": {"synthetic": lambda: suites.pilot("test")},
-        "development": {"twitter": lambda: suites.twitter("test"), "transfer": lambda: suites.split("transfer")}}
+        "development": {"twitter": lambda: suites.twitter("test"), "transfer": lambda: suites.split("transfer")},
+        "extension": {"reserve": lambda: suites.split("reserve")}}
+# Every study replays the finalists it needs from these files.
+NEEDS = {"pilot": ("pilot",), "development": ("development", "tuned"), "extension": ("extension", "development", "tuned")}
 
 
-def frozen_commit(study: str) -> str | None:
-    """The commit that fixed the finalists; refuses to go on if they are not committed."""
-    path = select.frozen_path(study).relative_to(ROOT)
+def frozen_commits(study: str) -> dict[str, str] | None:
+    """The commits that fixed the finalists; refuses to go on if one is missing or changed."""
     git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True)  # noqa: E731
     if git("rev-parse").returncode:
         print("not a git checkout: cannot check when the finalists were frozen")
         return None
-    if git("status", "--porcelain", "--", str(path)).stdout.strip():
-        raise SystemExit(f"{path} has uncommitted changes. Commit the finalists before opening the test traffic.")
-    return git("log", "-1", "--format=%H", "--", str(path)).stdout.strip()
+    out = {}
+    for name in NEEDS[study]:
+        path = str(select.frozen_path(name).relative_to(ROOT))
+        out[name] = git("log", "-1", "--format=%H", "--", path).stdout.strip()
+        if not out[name] or git("status", "--porcelain", "--", path).stdout.strip():
+            raise SystemExit(f"{path} is not committed. Commit the finalists before opening the test traffic.")
+    return out
 
 
-def policies(frozen: dict) -> dict[str, engine.Policy]:
+def load(name: str) -> dict:
+    return json.loads(select.frozen_path(name).read_text())
+
+
+def policies(study: str) -> dict[str, engine.Policy]:
     """label -> policy, for everything that is reported with all seeds."""
-    out = {"candidate": engine.rule(frozen["candidate"]["rule"])}
+    frozen, policy = load(study), select.STUDIES[study].policy
+    out = {"candidate": policy(frozen["candidate"]["rule"])}
     for m, c in frozen["best_of_method"].items():
-        out[f"best of {m}"] = engine.rule(c["rule"])
+        out[f"best of {m}"] = policy(c["rule"])
+    if study == "extension":
+        out["candidate of the main study"] = engine.rule(load("development")["candidate"]["rule"])
+    if "tuned" in NEEDS[study]:
+        for family, d in load("tuned")["families"].items():
+            out[f"tuned {family}"] = engine.Policy(*(d["winner"][k] for k in ("name", "kind", "args")))
     out |= {p.name: p for p in select.ESTABLISHED}
     out["(oracle) farthest reuse, 8 samples"] = engine.Policy("oracle", "oracle", "8|dist")
     out["(oracle) reuse distance x size, 8 samples"] = engine.Policy("oracle", "oracle", "8|size")
@@ -52,8 +69,9 @@ def row(p: engine.Policy, scores: dict[int, suites.Score]) -> dict:
             "signature": {str(k): x.signature for k, x in scores.items()}}
 
 
-def measure(s: suites.Suite, frozen: dict) -> dict:
-    main_, runs = policies(frozen), {(m, r): engine.rule(e["rule"]) for m, by in frozen["runs"].items() for r, e in by.items()}
+def measure(s: suites.Suite, study: str) -> dict:
+    policy = select.STUDIES[study].policy
+    main_, runs = policies(study), {(m, r): policy(e["rule"]) for m, by in load(study)["runs"].items() for r, e in by.items()}
     by_seed = {k: s.evaluate(list(main_.values()), seed=k) for k in SEEDS}
     out = {"suite": s.describe(), "seeds": list(SEEDS), "requests": list(by_seed[SEEDS[0]][0].requests),
            "bytes": list(by_seed[SEEDS[0]][0].bytes), "policies": {}, "runs": {}}
@@ -71,13 +89,12 @@ def main() -> None:
     ap.add_argument("--suites", nargs="*", help="default: all test suites of the study")
     a = ap.parse_args()
     engine.build()
-    commit = frozen_commit(a.study)
-    frozen = json.loads(select.frozen_path(a.study).read_text())
+    commits = frozen_commits(a.study)
     for name, make in TEST[a.study].items():
         if a.suites and name not in a.suites:
             continue
         t = time.time()
-        d = {"study": a.study, "test": name, "frozen_commit": commit, **measure(make(), frozen)}
+        d = {"study": a.study, "test": name, "frozen_commits": commits, **measure(make(), a.study)}
         out = ROOT / "results" / a.study / "test" / f"{name}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(select.dump(d))

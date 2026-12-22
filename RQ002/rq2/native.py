@@ -2,9 +2,11 @@
 
     python -m rq2.native pilot
     python -m rq2.native development [--split test] [--repeats 5] [--core 3]
+    python -m rq2.native extension [--split reserve]
 
-Rules are compiled to C++. The caches hold packed entries of exactly the size charged in
-docs/MEMORY.md, and their misses are compared with the simulator's. Run it on an idle machine.
+Rules and programs are compiled to C++. The caches hold packed entries of exactly the size
+charged in docs/MEMORY.md and docs/EXTENSION.md, and their misses are compared with the
+simulator's. Run it on an idle machine.
 """
 from __future__ import annotations
 
@@ -17,11 +19,11 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import dsl, engine, select, suite as suites
+from . import dsl, engine, programs, select, suite as suites
 
 ROOT = engine.ROOT
 COMPILED = ("FIFO", "CLOCK", "LRU", "SIEVE", "S3-FIFO", "GDSF", "GDSF-footprint")  # written by hand
-INEXACT = ("S3-FIFO", "GDSF", "GDSF-footprint")  # misses may differ slightly, so tables get 2% spare room
+INEXACT = ("S3-FIFO", "GDSF", "GDSF-footprint")  # misses may differ slightly, so tables get 2% spare room; so do programs
 SEED = 1
 
 
@@ -59,16 +61,47 @@ def cpp(node: dsl.Node) -> str:
     return f"quotient({a[0]}, {a[1]})" if op == "/" else f"({a[0]} {op} {a[1]})"
 
 
-def header(rules: dict[str, dsl.Node]) -> str:
-    out, names = ["// Written by rq2/native.py."], []
+def scalar(node: dsl.Node) -> str:
+    """The same for the expressions of a program, which are evaluated on one object at a time."""
+    op = node[0]
+    if len(node) == 1:
+        return repr(op) if isinstance(op, float) else f"f.{op}"
+    a = [scalar(c) for c in node[1:]]
+    if op == "if":
+        return f"({a[0]} > 0.0 ? {a[1]} : {a[2]})"
+    if op in "<>":
+        return f"double({a[0]} {op} {a[1]})"
+    if op in ("min", "max"):
+        return f"std::{op}({a[0]}, {a[1]})"  # returns the first argument unless the second is strictly better
+    return f"quotient({a[0]}, {a[1]})" if op == "/" else f"({a[0]} {op} {a[1]})"
+
+
+def struct_of(name: str, p: programs.Program) -> str:
+    f = p.features
+    remembers = p.ghosts > 0 and bool(f & {"past", "away"})
+    renews = p.parts[1] != (-1.0,)
+    flags = {"COUNT": "hits" in f or (remembers and "past" in f), "LAST": "gap" in f, "INS": "res" in f, "RENEWS": renews}
+    return "\n".join([f"struct {name} {{  // {p.show()}",
+                      "  static constexpr bool " + ", ".join(f"{k} = {str(v).lower()}" for k, v in flags.items()) + ";",
+                      f"  static constexpr double GHOSTS = {p.ghosts if remembers else 0.0!r};",
+                      *(f"  static double {n}([[maybe_unused]] const ProgramFeatures& f) {{ return {scalar(e)}; }}"
+                        for n, e in zip(programs.PARTS, p.parts)), "};"])
+
+
+def header(rules: dict[str, dsl.Node | programs.Program]) -> str:
+    out, names, long = ["// Written by rq2/native.py."], [], []
     for i, (name, node) in enumerate(rules.items()):
+        if isinstance(node, programs.Program):
+            out.append(struct_of(f"Program{i}", node))
+            long.append(f"X({json.dumps(name)}, Program{i})")
+            continue
         f = dsl.features(node)
         flags = {"LAST": bool(f & {"age", "gap"}), "INS": "res" in f, "HITS": "hits" in f, "GAP": "gap" in f}
         out += [f"struct Rule{i} {{  // {dsl.show(node)}",
                 "  static constexpr bool " + ", ".join(f"{k} = {str(v).lower()}" for k, v in flags.items()) + ";",
                 f"  static vd score([[maybe_unused]] const vd* f) {{ return {cpp(node)}; }}", "};"]
         names.append(f"X({json.dumps(name)}, Rule{i})")
-    return "\n".join(out) + "\n#define NATIVE_RULES(X) " + " ".join(names) + "\n"
+    return "\n".join(out) + f"\n#define NATIVE_RULES(X) {' '.join(names)}\n#define NATIVE_PROGRAMS(X) {' '.join(long)}\n"
 
 
 def build(rules: dict[str, dsl.Node], directory: Path = engine.BUILD) -> Path:
@@ -81,17 +114,13 @@ def build(rules: dict[str, dsl.Node], directory: Path = engine.BUILD) -> Path:
 
 
 # ------------------------------------------------------------------ measuring
-def node_of(p: engine.Policy) -> dsl.Node | None:
-    """The rule behind an engine policy, or None if it is not a rule on eight samples."""
+def node_of(p: engine.Policy) -> dsl.Node | programs.Program | None:
+    """The rule or program behind an engine policy; None if it is neither, or a rule on more than eight samples."""
+    if p.kind == "program":
+        return programs.from_args(p.args)
     if p.kind != "rule" or not p.args.startswith(f"{engine.SAMPLE}|"):
         return None
-    stack: list = []
-    for tok in p.args.split("|")[1].split():
-        n = 3 if tok == "if" else 2 if tok in dsl.BINARY else 0
-        args = stack[len(stack) - n:] if n else []
-        del stack[len(stack) - n:]
-        stack.append((tok, *args) if n else (tok,) if tok in dsl.FEATURES else (float(tok),))
-    return stack[0]
+    return dsl.from_rpn(p.args.split("|")[1])
 
 
 def measure(cells, policies: dict[str, engine.Policy], *, limit: int, repeats: int, core: int,
@@ -107,7 +136,7 @@ def measure(cells, policies: dict[str, engine.Policy], *, limit: int, repeats: i
     expected = {(str(ROOT / c.path), c.budget, n): r.misses for (c, n), r in zip(jobs, sim)}
     with tempfile.NamedTemporaryFile("w", suffix=".tsv", delete=False) as f:
         for (c, n), r in zip(jobs, sim):
-            room = r.peak_objects + (r.peak_objects // 50 + 16 if n in INEXACT else 0)
+            room = r.peak_objects + (r.peak_objects // 50 + 16 if n in INEXACT or policies[n].kind == "program" else 0)
             f.write(f"{ROOT / c.path}\t{limit}\t{c.warmup}\t{c.budget}\t{SEED}\t{room}\t{n}\n")
     try:
         p = subprocess.run([str(binary), f.name, str(core), str(repeats)], capture_output=True, text=True)
@@ -124,7 +153,7 @@ def measure(cells, policies: dict[str, engine.Policy], *, limit: int, repeats: i
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("study", choices=sorted(select.VALIDATION))
+    ap.add_argument("study", choices=sorted(select.STUDIES))
     ap.add_argument("--split", default="test")
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--core", type=int, default=(os.cpu_count() or 1) - 1)
@@ -139,7 +168,10 @@ def main() -> None:
     if a.study == "pilot":  # one seed per pattern: these replays take milliseconds
         cells = list({c.source: c for c in cells}.values())
     named = {p.name: p for p in select.ESTABLISHED}
-    policies = {"candidate": engine.rule(frozen["candidate"]["rule"])}
+    policies = {"candidate": select.STUDIES[a.study].policy(frozen["candidate"]["rule"])}
+    if a.study == "extension":
+        main_study = json.loads(select.frozen_path("development").read_text())
+        policies["candidate of the main study"] = engine.rule(main_study["candidate"]["rule"])
     policies |= {n: named[n] for n in (*COMPILED, "Sampled LRU", "LRU-SP")}
     policies.setdefault(frozen["comparator"]["name"], named[frozen["comparator"]["name"]])
     timings, expected = measure(cells, policies, limit=s.limit, repeats=a.repeats, core=a.core)

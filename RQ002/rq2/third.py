@@ -50,15 +50,15 @@ def measure(s: suites.Suite, ps: dict, runs: dict) -> dict:
 
 
 def all_tests(third: dict) -> report.Scores:
-    """The program and GDSF on the traffic of all three tests."""
+    """The program and GDSF on the traffic of all three tests, the Meta CDN logs without the requests of unknown size."""
     read = lambda f: json.loads((ROOT / "results" / f).read_text())  # noqa: E731
-    blocks = [read("extension/test/reserve.json"), read("followup/raw/twitter.json"), read("followup/raw/transfer.json"), third]
+    blocks = [*followup.repaired(), read("followup/raw/twitter.json"), read("followup/raw/transfer.json"), third]
     return report.Scores([b | {"runs": {}, "policies": {n: b["policies"][n] for n in (PROGRAM, BASE)}} for b in blocks])
 
 
 def draw(d: dict) -> None:
     rows = report.by_source_rows(report.Scores([d]), BASE, DECIDE)
-    plots.by_source(rows[:-1] + [("Average of the first three", *rows[-1][1:])], "Fewer misses than GDSF on untouched disk logs", "Frozen program of the extension; one dot per system",
+    plots.by_source(rows[:-1] + [("Average of the first three", *rows[-1][1:])], "Fewer misses than GDSF on disk logs that nobody here had opened", "Frozen program of the extension; one dot per system",
                     OUT / "by-source.png")
     every = all_tests(d)
     rows = {n: r for n, r in zip(every.names(), report.by_source_rows(every, BASE, every.names()))}

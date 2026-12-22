@@ -32,7 +32,8 @@ pilot: engine
 	python3 -m rq2.pilot
 
 # One command to evaluate the frozen finalists: downloads the test traffic, replays, compares every count with the
-# stored ones, writes the reports and holds them against an independent analysis.
+# stored ones, writes the reports and holds them against an independent analysis and the README. unknown_sizes.py
+# repeats the replays of the Meta CDN logs without the objects of unknown size.
 finalists: all
 	python3 -m rq2.prepare test
 	python3 -m rq2.prepare transfer
@@ -41,7 +42,8 @@ finalists: all
 	python3 -m rq2.prepare reserve
 	python3 -m rq2.final extension
 	python3 -m rq2.report extension
-	python3 -m pytest -q tests/test_recheck.py
+	python3 scripts/unknown_sizes.py
+	python3 -m pytest -q tests/test_recheck.py tests/test_readme.py
 
 clean:
 	rm -rf $(BUILD)

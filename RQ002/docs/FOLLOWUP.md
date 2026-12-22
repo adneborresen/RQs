@@ -84,3 +84,6 @@ five seeds of the tests differ by 0.002 points on this traffic. On the 19 Twitte
 **What came of it.** Added after the replays, which ended at 16:28 UTC, and the timing, which ended at 16:52. All six predictions held, in all eight parts. With 64
 objects the rule has 1.7% fewer misses than GDSF [1.1, 2.4], with 32 it has 1.4% fewer [0.5, 2.2]. The CPU time is 3.6 times that of GDSF with 32 objects and 10
 times with 64, which was timed along although the plan names only 32.
+
+**Correction,** added after the third test. Prediction 3 held only because of a [fault in the Meta CDN logs](DATA.md). The rule with 64 objects was 4.1 points above GDSF there, but
+only 0.7 points without the objects of unknown size (`results/extension/known-sizes.md`). So it meets the condition on single sources. It still fails the one on CPU time.

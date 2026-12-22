@@ -37,18 +37,32 @@ was measured on Twitter and CloudPhysics and is not measured again.
 
 ## What came of it
 
-Added after the replays, which ended at 19:30 UTC ([all numbers](../results/third/report.md)). Five of the 125 logs dropped out under the fixed rule, so 104 systems count. The verdict is the same
+Added after the replays, which ended at 19:30 UTC ([all numbers](../results/third/report.md)). Five of the 125 logs dropped out under the fixed rule. Of the other 120, 104 belong to the three sources that decide. The verdict is the same
 as in the first test: the program has 4.1% fewer misses than GDSF [3.4, 4.9], wins on 101 systems, and both other conditions hold.
 
-Predictions 1 to 6 held in all twelve parts. **Prediction 7 did not:** no established policy beats GDSF on Alibaba or Tencent, GDSF is the best of the 17 on both. So the caution in it was
-unnecessary; the program is ahead of the best established policy on all three sources.
+Predictions 1 to 6 held in all twelve parts. **Prediction 7 did not:** none of the 17 beats GDSF by more than 1% on Alibaba or Tencent. GDSF is the best of
+them on CloudPhysics and Alibaba; on Tencent its variant that counts bookkeeping as part of the size is ahead by less than 0.01%. The caution was right all the same: GDSP, which is
+not one of the 17, has 2.8 and 2.5% fewer misses than GDSF there. The program is ahead of GDSP, too: by 1.3% on CloudPhysics [0.8, 1.9], 2.8% on Alibaba [2.1, 3.7] and 2.5% on
+Tencent [1.8, 3.3].
 
 Three things that no prediction mentioned:
 
-* On the five periods of Meta's storage the program has 0.5% more misses than GDSF, and there LRU beats both.
+* On the five periods of Meta's storage the program has 0.5% more misses than GDSF, and LRU is level with GDSF. But there the number in the log names a block of 40 MB of which each request
+  reads a part, and the replay counts a later read of another part as a hit. So these logs say little about any policy.
 * The finalist that validation had preferred among the 20 guided runs has 4.3% fewer misses than GDSF [3.5, 5.1], 0.2% fewer than the program [0.0, 0.4]. It comes from an ordinary run with 32
   attempts, without the head start of the program's author.
 * The finalists of genetic programming do no more than GDSF here: between 0.01% more and 0.08% fewer misses.
 
-`tests/test_recheck.py` recomputes the main numbers with the second analysis program. After the test we replayed the logs with
+### A correction to the plan
+
+"For these logs we know nothing" was wrong for two of the five sources. On 21 December, before the first search on real traffic, one of our agents had opened the published run archive of
+PolicySmith. It holds miss ratios of 14 established policies at one cache size for nearly all of the 106 CloudPhysics machines and for the 14 volumes of MSR Cambridge. The author of the
+program had read the averages: GDSF was the best of them on CloudPhysics. What remains true: nobody here had opened any of the logs, and none of our policies had run on them. Our
+notes held no such figures for Alibaba and Tencent. On these two alone the program has 5.3% fewer misses than GDSF [4.3, 6.3] and wins on 58 of 59 volumes. A reviewer found this
+after the test.
+
+### Checks
+
+`tests/test_recheck.py` recomputes the main numbers with the second analysis program, and a [second simulator](../results/second-simulator.md) reproduces the counts of the
+program, GDSF, GDSP and LRU exactly. After the test we replayed the logs with
 [two other readings](../results/third/readings.md) of what an object is.

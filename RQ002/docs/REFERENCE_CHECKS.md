@@ -25,6 +25,17 @@ sequences that separate two readings agree.
 The pool of remembered candidates (`docs/RELATIVES.md`, last section) has a second implementation in `tests/test_pool.py`, by the
 author of the first. 150 random cases agree in every eviction.
 
+## A second simulator on the real logs
+
+The references above replay short random traces. `tests/second_simulator.cpp` is fast enough for the real ones. An AI reviewer who tried to refute
+the third test wrote it from the documents alone, for LRU, GDSF, GDSP and the frozen program of the extension. `python scripts/second_simulator.py`
+compares it with the stored results of all three tests, for every log and every cache size: misses, missed bytes, requests and bytes. All
+2,640 results agree exactly ([table](../results/second-simulator.md)). The test suite lets both replay 90 random traces.
+
+In the first run 36 results differed, all of them on the three Meta CDN logs. The second simulator added up bytes in 32 bits, and these logs contain objects
+of 4,294,967,295 bytes. So our simulator was right, but the size was not: it stands for "unknown" ([DATA.md](DATA.md)). None of our own checks had asked
+whether the sizes in the published files are plausible. Now 30 of the 90 random traces contain such sizes.
+
 ## Checks against libCacheSim
 
 Two builds were compared with this engine: the cacheMon repository named in the brief
@@ -110,7 +121,7 @@ study's rule against their rivals, and the finalists of guided search against th
 ## Where the running times and sizes in the README come from
 
 * `make pilot`, 2 minutes: 72 s measured in a fresh clone on the machine of this project, with four cores (Intel Xeon, 2.1 GHz).
-* `make finalists`, 4 hours: the CPU times of all its replays, stored when they ran, add up to 15.1 hours. That is 3.8 hours on four cores.
+* `make finalists`, 4 hours: the CPU times of all its replays, stored when they ran, add up to 15.8 hours, 0.7 of them for the corrected Meta CDN logs. That is 4.0 hours on four cores.
 * 7.5 GB to download: an estimate. For each of its 105 logs we took the compressed bytes per line from the first 3 MB of the file, times the number of lines read.
 * 4 GB of disk: the converted traces of its three splits take 4.0 GB. The third test needs another 4.1 GB and 7.8 hours of CPU time.
 

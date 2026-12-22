@@ -61,6 +61,10 @@ def main() -> None:
     if TIMES.exists():
         ratio = report.cpu_ratio(json.loads(TIMES.read_text())["timings"], "candidate on 32 residents", base)
         held.append(("with 32 objects the rule needs more than 1.25 times the CPU time of GDSF", f"{ratio:.2f}", ratio > 1.25))
+    true_gap = None
+    if (engine.ROOT / "results/extension/raw/known-sizes.json").exists():
+        r = report.Scores(followup.repaired())
+        true_gap = 100 * (r.mean(big, ("metacdn",)) - r.mean(base, ("metacdn",)))
     order = [f"{n}, {k} objects" for n in (RULE, OLD) for k in (8, 32, 64)] + [f"{NO_COUNT}, 64 objects", "the program of the extension", base]
     names = {n: "GDSF" if n == base else f"**{n}**" if n in (big, small) else n for n in order}
 
@@ -74,10 +78,11 @@ def main() -> None:
                                      {n: np.concatenate([gdsf[n], s.by_source(base)[n]]) for n in x}) if f"{label}, {k} objects" in s.cell else None
             rows.append([label, k, report.pct(np.mean([v.mean() for v in x.values()])), followup.span(stats.improvement(x, gdsf)), followup.span(both) if both else ""])
     text = ["# The main study's rule with a larger sample", "", "Written by `python scripts/larger_sample.py`. Plan and predictions: last section of docs/FOLLOWUP.md, committed before these replays.",
-            "Object miss ratios in percent. Average, interval and wins refer to Twitter and CloudPhysics.", "",
+            "Object miss ratios in percent. Average, interval and wins refer to Twitter and CloudPhysics.", report.CDN_NOTE, "",
             "## New traffic: the 40 systems of the extension's test", "", followup.comparison(s, names, base), "",
             "Byte miss ratio against GDSF, all four sources, in points: " + ", ".join(f"{n} {100 * (s.mean(n, None, 'bmr') - s.mean(base, None, 'bmr')):+.2f}" for n in (small, big)) + ".", "",
             "## Predictions", "", report.table(["prediction", "result", "held"], [[p, r, "yes" if ok else "**no**"] for p, r, ok in held], "llr"), "",
+            *([f"The prediction on Meta CDN held only because of the objects of unknown size. Without them the gap is {true_gap:+.2f} points.", ""] if true_gap is not None else []),
             "## The traffic on which this was noticed: the 49 systems of the main study's test", "",
             report.table(["policy", "objects per eviction", "average", "fewer misses than GDSF, % [95%]", "both tests together, 89 systems"], rows, "lrrrr"), ""]
     (followup.OUT / "larger-sample.md").write_text("\n".join(text))

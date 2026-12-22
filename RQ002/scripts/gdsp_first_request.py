@@ -69,7 +69,7 @@ def main() -> None:
             f"**Selection.** For every grid the best three settings on the search clusters went to validation. The third best of the old grid has {report.pct(third)}%, the best",
             f"missed one {report.pct(new[0][0])}%, so " + ("one of the missed settings would have gone to validation." if new[0][0] < third else "none of the missed settings would have got there and the choice would have been the same."),
             f"Taken there all the same, the best of three missed settings has {report.pct(value)}% on the validation clusters ({best.name}), the frozen one {report.pct(frozen['validation'])}%.", "",
-            "**Test traffic of the extension.** Average, interval and wins refer to Twitter and CloudPhysics.", "",
+            f"**Test traffic of the extension.** Average, interval and wins refer to Twitter and CloudPhysics. {report.CDN_NOTE}", "",
             followup.comparison(s, names, followup.BASE), "",
             f"The program against GDSP with the first request of the paper: {followup.span(followup.fewer(s, followup.PROGRAM, NEW))} % fewer misses, against GDSP as frozen "
             f"{followup.span(followup.fewer(s, followup.PROGRAM, followup.GDSP))}.", "",

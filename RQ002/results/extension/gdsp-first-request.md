@@ -34,7 +34,7 @@ With 1/3 the miss ratio is higher than with 1/2 in 20 of 20 cases and higher tha
 missed one 39.16%, so none of the missed settings would have got there and the choice would have been the same.
 Taken there all the same, the best of three missed settings has 54.66% on the validation clusters (half-life 300000, first request 1/3, 1 ghosts, oldest dropped), the frozen one 54.96%.
 
-**Test traffic of the extension.** Average, interval and wins refer to Twitter and CloudPhysics.
+**Test traffic of the extension.** Average, interval and wins refer to Twitter and CloudPhysics. Meta CDN is shown as tested. These logs contain objects of unknown size, which the test took for 4 GB each. `results/extension/known-sizes.md` shows the policies without them: other numbers for this source, no other verdict.
 
 | policy | average | fewer misses than GDSF, % [95%] | systems won | worst system, % more misses | Twitter (10) | CloudPhysics (30) | Meta CDN (3) | Tencent photo (2) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

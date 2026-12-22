@@ -85,10 +85,22 @@ next access and never writes it: a converted record has 8 bytes, a dense object 
 a size. Operations are not in these files, so reads and writes are both replayed. The size
 of the first request to an object is used throughout.
 
-In disk logs an object is an address, and its size the length of the request. The files of CloudPhysics
-and MSR Cambridge give each address one length only. In those of Alibaba, Tencent and Meta storage 25, 28 and 41% of
-the requests (median log) have another length than the first to the same address. The replay ignores
-that; `scripts/block_sizes.py` tries two other readings (`results/third/readings.md`).
+In the logs of CloudPhysics, MSR Cambridge, Alibaba and Tencent an object is an address, and its size the length of the
+request. The files of the first two give each address one length only. In those of Alibaba and Tencent 25 and 28% of the
+requests (median log) have another length than the first to the same address. The replay ignores that;
+`scripts/block_sizes.py` and `scripts/second_simulator.py` try three other readings.
+
+**Meta storage is different.** There the number names a block of 40 MB of which each request reads a part, and the size in
+the published file is the length of that part (41% of the requests have another length than the first). The replay
+counts a later read of another part as a hit, so these five logs say little about any policy. We noticed this only after the third
+test. The logs belong to no average of miss ratios that decides anything; without them the condition on bytes holds as well.
+
+**Meta CDN has objects of unknown size.** The original text logs give 0.3 to 0.4% of the objects the size -1. The published binary files
+turn that into 4,294,967,295 bytes, and we took it at its word. These objects make up 95% of all bytes, so the budgets of the three logs
+were 14 to 20 times too large, and their byte miss ratios mean nothing. We noticed this only after all tests.
+`scripts/unknown_sizes.py` replays the logs without these objects; with `--origin` it also looks up the first million records of every
+binary log in the text log: all 18,635 records of 4,294,967,295 bytes have -1 there ([results](../results/extension/known-sizes.md)). The
+raw results of the test stay as they were. In all other logs the largest object has 236 MB.
 
 Object numbers count first appearances. They carry no information about the future, and no
 policy reads them for anything but equality.

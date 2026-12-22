@@ -39,6 +39,8 @@ LAYOUT = {"pilot": Layout(("synthetic",), CONTRASTS),
           "extension": Layout(("reserve",), ("gp",), ("twitter", "cloudphysics"), ("twitter",), "reserve")}
 SOURCE = {"twitter": "Twitter", "cloudphysics": "CloudPhysics", "wikimedia": "Wikimedia", "metakv": "Meta KV",
           "metacdn": "Meta CDN", "tencentphoto": "Tencent photo", "alibaba": "Alibaba", "tencentblock": "Tencent block", "msr": "MSR Cambridge", "metastorage": "Meta storage"}
+CDN_NOTE = ("Meta CDN is shown as tested. These logs contain objects of unknown size, which the test took for 4 GB each. "
+            "`results/extension/known-sizes.md` shows the policies without them: other numbers for this source, no other verdict.")
 METHOD = {"llm-guided": "LLM-guided", "llm-no-feedback": "LLM without feedback", "gp-textbook": "GP, textbook",
           "gp-mixed": "GP, mixed mutations", "gp": "GP", "random": "Random search", "session": "This session's own run",
           "llm-guided@8": "LLM-guided, first batch only", "llm-no-feedback@8": "LLM without feedback, first batch only",
@@ -622,6 +624,7 @@ def build(study: str) -> str:
             "Written by `python -m rq2.report " + study + "` from the raw counts in `test/`. OMR and BMR are object and byte",
             "miss ratios in percent. Budgets of a trace, then traces of a source, then sources weigh the same.",
             "All policies on all traces: `traces.csv`. The finalist of every search run: `runs.csv`.", "",
+            *([CDN_NOTE, ""] if study == "extension" else []),
             f"* candidate: `{candidate['rule']}` ({METHOD[candidate['method']]}, run {candidate['run']}, attempt {candidate['id']})",
             f"* comparator: {base}, the best baseline on validation traffic", "",
             "## Leaderboard", "",

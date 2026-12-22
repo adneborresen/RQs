@@ -76,6 +76,17 @@ def without(tests: list[dict], drop: tuple[str, ...]) -> list[dict]:
     return [cut(d) for d in tests]
 
 
+def repaired() -> list[dict]:
+    """The raw counts of the extension's test, but the Meta CDN logs without the requests whose size is unknown (scripts/unknown_sizes.py)."""
+    read = lambda f: json.loads((ROOT / "results" / f).read_text())  # noqa: E731
+    first, new = read("extension/test/reserve.json"), read("extension/raw/known-sizes.json")
+    for later in ("reserve-gdsp", "reserve-larger-sample"):
+        first["policies"] |= read(f"followup/raw/{later}.json")["policies"]
+    logs = tuple(c["trace"] for c in new["suite"]["cells"])
+    common = [n for n in first["policies"] if n in new["policies"]]
+    return [d | {"policies": {n: d["policies"][n] for n in common}} for d in (*without([first], logs), new)]
+
+
 def fewer(s: report.Scores, a: str, b: str, what: str = "omr", sources: tuple[str, ...] = CONFIRMATORY) -> stats.Interval:
     """How many fewer misses a has than b, or with what="bmr" how many fewer missed bytes."""
     return stats.improvement(s.by_source(a, sources, what), s.by_source(b, sources, what))
@@ -154,7 +165,7 @@ def write_up(tests: list[dict], gdsp: dict, charged_: dict, free_: dict) -> str:
     ]
     held.sort(key=lambda x: x[0])
     text = ["# Follow-up tests", "", "Written by `python -m rq2.followup`. Plan and predictions: docs/FOLLOWUP.md, committed before these replays. Object miss ratios in",
-            "percent. Average, interval and wins refer to Twitter and CloudPhysics.", "",
+            "percent. Average, interval and wins refer to Twitter and CloudPhysics.", report.CDN_NOTE, "",
             "## A, B and E. The extension's program on the test traffic of the main study", "", comparison(s, names, base), "",
             f"Without the two clusters that had been seen before ({', '.join(SEEN)}): {span(fewer(rest, PROGRAM, base))}. Byte miss ratio of the program, all sources: "
             f"{100 * (s.mean(PROGRAM, None, 'bmr') - s.mean(base, None, 'bmr')):+.2f} points against GDSF.", "",

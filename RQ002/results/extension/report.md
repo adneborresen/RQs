@@ -4,6 +4,8 @@ Written by `python -m rq2.report extension` from the raw counts in `test/`. OMR 
 miss ratios in percent. Budgets of a trace, then traces of a source, then sources weigh the same.
 All policies on all traces: `traces.csv`. The finalist of every search run: `runs.csv`.
 
+Meta CDN is shown as tested. These logs contain objects of unknown size, which the test took for 4 GB each. `results/extension/known-sizes.md` shows the policies without them: other numbers for this source, no other verdict.
+
 * candidate: `priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5` (This session's own run, run 1, attempt 84)
 * comparator: GDSF, the best baseline on validation traffic
 

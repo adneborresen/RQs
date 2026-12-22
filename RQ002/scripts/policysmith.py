@@ -98,7 +98,8 @@ def main() -> None:
     both = suites.Suite("main test", suites.twitter("test").cells + suites.split("transfer", ["cloudphysics"]).cells)
     text = ["# The rule printed in the PolicySmith paper on this study's test traffic", "",
             "Written by `python scripts/policysmith.py` after both tests had been opened. It decides nothing. The rule is rebuilt from the",
-            "paper alone, its open points are listed in docs/RELATIVES.md. Percentiles are free of charge. Positive numbers: more misses.", "",
+            "paper alone, its open points are listed in docs/RELATIVES.md. Percentiles are free of charge. Positive numbers: more misses.",
+            report.CDN_NOTE, "",
             f"Of 40 settings the best three on development traffic went to validation. Chosen: {winner.name}",
             f"(development {report.pct(next(o for o, p in scored if p is winner))}, validation {report.pct(validated[0][0])}; "
             f"GDSF {report.pct(dev.measure([named['GDSF']])[0].omr)} and {report.pct(val.measure([named['GDSF']])[0].omr)}).", "",

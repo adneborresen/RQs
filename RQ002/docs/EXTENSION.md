@@ -133,6 +133,15 @@ uses other clusters than this one.
 4. The best grid setting, a capped count with ghosts, does better than the median guided run (validation 54.46% against 54.87%).
    No language model took part in the 40 attempts of that grid, but hindsight chose what it varies.
 
+**What came of them** (added after the test, which had 10 Twitter clusters left):
+
+| prediction | outcome |
+|---|---|
+| 1. the candidate beats GDSF on Twitter, by less than 2.7% | **half right**: it beats GDSF, by 3.3% |
+| 2. guided runs and genetic programming differ by less than 1% | **wrong**, by a hair: the guided runs have 1.14% fewer misses |
+| 3. no gain from attempts 9 to 32 | right: 0.01% fewer misses |
+| 4. the best grid setting beats the median guided run | right: 34.36% against 34.93% |
+
 ## Changes
 
 Made before any validation score was computed and before any reserve trace was downloaded.

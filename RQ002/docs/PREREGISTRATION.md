@@ -215,6 +215,15 @@ They change no decision. They are here so that nobody has to wonder whether an e
 4. The guided runs will do no better on test with all 32 attempts than with their first eight, which the model made before
    it saw any result of its own (validation 56.20% against 55.80%).
 
+**What came of them** (added after the test):
+
+| prediction | outcome |
+|---|---|
+| 1. GDSF beats the candidate on the Twitter test clusters | **wrong**, by a hair: 38.32% against 38.23% for the candidate |
+| 2. no gain from feedback | right: 0.4% more misses with feedback, negligible |
+| 3. the eight finalists that spare new objects do worse than the other twelve | right, p = 0.00002; they are again the eight worst |
+| 4. no gain from attempts 9 to 32 | right: 0.1% more misses |
+
 Corrections to the description of the methods. The code had these properties from the start.
 
 * **Parents.** GP picks parents from the four best rules only. The guided prompt says to build on them

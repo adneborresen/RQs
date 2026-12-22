@@ -199,6 +199,20 @@ trace was downloaded.
   One bug came to light: two runs that differ by equally many misses did not share a rank, because the last digit
   of a floating-point number broke the tie. It moved one p-value from 0.00014 to 0.00017 and is repaired.
 
+### Predictions, written after validation and before any test trace was downloaded
+
+They change no decision. They are here so that nobody has to wonder whether an explanation was found afterwards.
+
+1. GDSF will have fewer misses than the candidate of the main study on the Twitter test clusters. On validation it has 54.91%, the
+   best rule of all guided runs 55.70%.
+2. `llm-guided` will not beat `llm-no-feedback` on test. It was better on development traffic (median 39.58% against 39.78%) and
+   worse on validation (56.20% against 55.82%), so the feedback seems to have taught it the development clusters.
+3. One idea carries most of that damage. Eight of the 20 guided finalists spare an object without hits for its first 1,300 to 3,000
+   requests (the last property in `rq2/mechanisms.py`); no finalist without feedback does. The model gave its source: the prompt says that
+   two development clusters reread 90% of their objects within about 1,200 requests. These eight are the eight worst
+   guided finalists on validation (median 56.51% against 55.97% for the other twelve). They will be worse on test too
+   (exact two-sided Mann-Whitney test, 5%).
+
 Corrections to the description of the methods. The code had these properties from the start.
 
 * **Parents.** GP picks parents from the four best rules only. The guided prompt says to build on them

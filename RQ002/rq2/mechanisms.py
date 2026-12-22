@@ -5,13 +5,17 @@
 
 Every property is tested by evaluating the formulas at a grid of plausible values. It counts if
 it holds at more than half of the points where it can be judged. Reads the frozen finalists and
-writes results/<study>/mechanisms.md.
+writes results/<study>/mechanisms.md. Once the test has run, a second table asks whether guided finalists with
+a property did better or worse on validation and test than those without.
 """
 from __future__ import annotations
 
 import argparse
 import itertools
 import json
+
+import numpy as np
+from scipy import stats as sp
 
 from . import dsl, engine, programs, report, select
 
@@ -146,6 +150,21 @@ def finalists(study: str, best: bool) -> dict[str, dict[int, str]]:
     return out
 
 
+def with_and_without(study: str, tests, points, parse) -> str:
+    """Median miss ratio of the guided finalists that have a property and of those that lack it."""
+    frozen = json.loads(select.frozen_path(study).read_text())["runs"]["llm-guided"]
+    runs = sorted(map(int, frozen))
+    validation = 100 * np.array([frozen[str(r)]["validation"] for r in runs])
+    test = 100 * report.Scores(study).run_means("llm-guided", report.LAYOUT[study].outcome)
+    rows = []
+    for text, holds in tests:
+        w = np.array([has(parse(frozen[str(r)]["rule"]), holds, points) for r in runs])
+        if min(w.sum(), (~w).sum()) >= 4:
+            rows.append([text, f"{w.sum()} / {(~w).sum()}", *(f"{np.median(x[w]):.2f} / {np.median(x[~w]):.2f}" for x in (validation, test)),
+                         f"{sp.mannwhitneyu(test[w], test[~w], method='exact').pvalue:.2g}"])
+    return report.table(["property", "runs with / without", "validation OMR, median", "test OMR, median", "p (test)"], rows)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("study", choices=sorted(LANGUAGE))
@@ -162,6 +181,9 @@ def main() -> None:
             "counts if it holds at more than half of the points where it can be judged. The runs did not see each other's results. But all",
             "proposals of the LLM arms come from one model, so twenty runs with the same idea are not twenty independent discoveries.", "",
             report.table(["property", "LRU-SP" if a.study == "development" else "GDSF", *(report.METHOD.get(m, m) for m in order)], rows), ""]
+    if not a.best and all((ROOT / "results" / a.study / "test" / f"{t}.json").exists() for t in report.LAYOUT[a.study].tests):
+        text += ["LLM-guided finalists with a property against those without, where both groups have at least four runs. Exact Mann-Whitney", "test on the Twitter test clusters, not corrected for the number of properties.", "",
+                 with_and_without(a.study, tests, points, parse), ""]
     print("\n".join(text))
     if not a.best:
         (ROOT / "results" / a.study / "mechanisms.md").write_text("\n".join(text))

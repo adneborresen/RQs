@@ -86,7 +86,7 @@ Time is measured in requests, not in seconds.
 
 They pin every object to the size of its first record, and that record is often a missed
 read with an empty value. Such an object shrinks to the length of its key. In the first
-five million records of clusters 13, 35 and 52, 30%, 60% and 11% of the objects are listed
-at that length. The files also keep writes as if they were reads. A size-aware rule would
+five million records of clusters 13, 35 and 52, 30%, 53% and 18% of the objects are listed
+at that length (recounted after the tests; an earlier version said 30%, 60% and 11%). The files also keep writes as if they were reads. A size-aware rule would
 see tiny objects that do not exist. Results on the published files are reported as a
 sensitivity check.

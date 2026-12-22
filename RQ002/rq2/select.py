@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import statistics
 from pathlib import Path
 from typing import Callable
 
@@ -121,7 +122,7 @@ def main() -> None:
     out.write_text(dump(d))
     for m, c in d["best_of_method"].items():
         v = sorted(e["validation"] for e in d["runs"][m].values())
-        print(f"{m:16} {len(v):3} runs  validation: best {v[0]:.5f}  median {v[len(v) // 2]:.5f}  worst {v[-1]:.5f}   {c['rule']}")
+        print(f"{m:16} {len(v):3} runs  validation: best {v[0]:.5f}  median {statistics.median(v):.5f}  worst {v[-1]:.5f}   {c['rule']}")
     print("comparator: ", d["comparator"]["name"], f"{d['comparator']['validation']:.5f}")
     print("candidate:  ", d["candidate"]["rule"], f"{d['candidate']['validation']:.5f}  (run {d['candidate']['run']}, #{d['candidate']['id']})")
     print("wrote", out.relative_to(ROOT))

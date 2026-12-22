@@ -31,7 +31,8 @@ test: engine
 pilot: engine
 	python3 -m rq2.pilot
 
-# One command to evaluate the frozen finalists: downloads the test traffic, replays, writes the reports.
+# One command to evaluate the frozen finalists: downloads the test traffic, replays, compares every count with the
+# stored ones, writes the reports and holds them against an independent analysis.
 finalists: all
 	python3 -m rq2.prepare test
 	python3 -m rq2.prepare transfer
@@ -40,6 +41,7 @@ finalists: all
 	python3 -m rq2.prepare reserve
 	python3 -m rq2.final extension
 	python3 -m rq2.report extension
+	python3 -m pytest -q tests/test_recheck.py
 
 clean:
 	rm -rf $(BUILD)

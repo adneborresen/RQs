@@ -105,7 +105,7 @@ Change in the gap with cuts in other saving of $0.50 per $1 of deposit, and with
 
 The order of the designs is the same in every row. What changes with family money is whether a design ends up above or below zero.
 
-**Other sources of the money.** If all family money is new, or if what is not new comes from the child's accounts first, the order of the designs stays the same, and the steeper grant still narrows the gap under five patterns. The exception is giving like planned education saving. There the source decides:
+**Other sources of the money.** If all family money is new, or if what is not new comes from the child's accounts first, the order of the designs stays the same, and the steeper grant still narrows the gap under five patterns. The exception is giving like planned education saving, where the result depends on the amount and the source:
 
 <!-- table:design_sources -->
 | A year | Where the money comes from | Current opt-in | Uniform, automatic | Progressive, automatic | Steeper, automatic | Larger budget: $1,000 for every child |

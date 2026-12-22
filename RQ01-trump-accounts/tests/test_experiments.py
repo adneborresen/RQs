@@ -40,6 +40,8 @@ def test_family_saving(world):
     assert half.of_which_moved_from_child_accounts == pytest.approx(half.contributions_per_child_year / 2, rel=0.02)
     both = s.loc["combined central"]
     assert both.of_which_from_parents_saving > 0 and both.cut_per_dollar_of_deposit > 0.04
+    moved = s.of_which_moved_from_child_accounts
+    assert moved["combined, all new"] == 0 and moved["combined, child's accounts first"] == pytest.approx(2 * moved["combined central"], rel=0.05)
     assert np.allclose(s.gap_change_pct, 100 * s.gap_change / s.gap_no_program)
 
 
@@ -53,6 +55,23 @@ def test_family_responses_are_what_they_are_called(world):
         new = flows["family_new"].sum() / flows["family_total"].sum()
         assert new == pytest.approx(1 if name.endswith("new") else 0, abs=1e-3), name
     assert money["top_stays_out, new"]["family_total"][-1] == 0
+
+
+def test_sources_of_family_money_in_the_combined_case(world):
+    new, child, parents = (np.array(x) for x in ([.7, .5, .35, .25, .1], CFG["contributions"]["shifted_central"], CFG["contributions"]["from_parents_central"]))
+    r = {source: ex.run(world, ex.combined(CFG, world, NOW, source=source)) for source in ex.SOURCES}
+    share = lambda source, flow, fifths=slice(None): (r[source].ledger[flow] / r[source].ledger["family_total"])[fifths]
+    enough = slice(2, None)  # children in the three highest fifths have enough other saving to move what is asked
+    assert np.allclose(share("as assumed", "family_new"), new, atol=0.03) and np.allclose(share("child's accounts first", "family_new"), new, atol=0.03)
+    assert np.allclose(share("as assumed", "family_redirected", enough), child[enough], atol=0.02)
+    assert np.allclose(share("child's accounts first", "family_redirected", enough), (child + parents)[enough], atol=0.02)
+    assert np.allclose(share("all new", "family_new"), 1) and all((x.displacement == 0.5) for x in (ex.combined(CFG, world, NOW, source=s) for s in ex.SOURCES))
+    assert r["all new"].gap_change[0] > r["as assumed"].gap_change[0] > r["child's accounts first"].gap_change[0]  # the more is new to the highest fifth's children, the wider
+    few = CFG | {"contributions": CFG["contributions"] | {"pace_all_children": 45, "pace_per_child": 100}}
+    t = ex.design_patterns(few, world).set_index(["source", "pace", "pattern", "scenario"]).gap_change
+    for source in ex.SOURCES:
+        assert t[source, 100, "education", "current"] == pytest.approx(r[source].gap_change[0])
+        assert t[source, 45, "signups", "current"] == pytest.approx(ex.run(world, ex.combined(CFG, world, NOW, "signups", 45, source)).gap_change[0])
 
 
 def test_the_main_table_runs_every_response_under_every_receipt_scenario(world):

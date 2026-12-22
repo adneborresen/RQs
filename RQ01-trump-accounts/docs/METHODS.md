@@ -72,7 +72,7 @@ The model follows 24,000 simulated children, 4,800 in each fifth of parental inc
 ## Experiments
 
 1. **Reaching children:** no program, the current program under six receipt scenarios, and automatic payment.
-2. **Changes in saving:** each behavior alone, a combined case, and 504 combinations of receipt, cuts, amount, spread and source. The example of $500 a year from three sources follows one child born in January 2027.
+2. **Changes in saving:** each behavior alone, a combined case with three answers to where the family money comes from, and 504 combinations of receipt, cuts, amount, spread and source. The example of $500 a year from three sources follows one child born in January 2027.
 3. **Equal federal deposits:** the current program against automatic grants with the same expected federal deposits in nominal dollars. Published weights by fifth, lowest to highest, are rescaled to that budget: uniform (1, 1, 1, 1, 1), progressive (1.5, 1.25, 1, 0.75, 0.5) and steeper (2, 1.5, 1, 0.5, 0). A $1,000 payment to every child is shown apart, with its extra cost. Tax revenue and administration are not included, so equal deposits do not mean equal total cost. Automatic grants are also paid earlier: in present value, at 1.6% a year, they cost $568 per child instead of $528.
 
 **Break-even.** For each receipt gap the model finds the cut in other saving per highest-fifth recipient that leaves the dollar gap unchanged. The largest cut allowed is $1 per $1, right after the deposit, by every highest-fifth family that saves. Larger cuts are marked as out of reach.
@@ -98,7 +98,7 @@ The model follows 24,000 simulated children, 4,800 in each fifth of parental inc
 - **Against payments not used in the fit:** the model gives 2.31 to 2.37 million payments by 21 December 2026, against a reported "more than $2.4 billion".
 - **Alternative routes:** formulas against month-by-month loops, and two ways of computing group averages.
 - **Rebuilt from these documents:** another AI agent, without access to the code, wrote its own version of the model. Where the gap moves by more than $500, its 504 combinations differ from this model's by 0.3% in the median, and nine in ten by less than 2.5%. The points it had to guess have since been added to this page.
-- **Planted errors:** 220 errors were put into the code one at a time, most of them by another AI agent. The tests catch 215; the other five change no result.
+- **Planted errors:** 230 errors were put into the code one at a time, most of them by another AI agent. The tests catch 225; the other five change no result.
 - **Reproducibility:** fixed seeds; `run_all.py` recomputes every table, compares it with the committed version and reports failure if any number differs by more than 0.1%.
 
 ## Known limits

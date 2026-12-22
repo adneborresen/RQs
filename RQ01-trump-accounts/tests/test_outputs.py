@@ -126,7 +126,7 @@ def readme_statements() -> list[str]:
         f"With all responses at once the gap widens by {money(middle.gap_change)}, or {middle.gap_change_pct:.0f}%: cuts of ${middle.displacement:.2f} per $1, and ${middle.pace:.0f} a year spread like planned education saving, "
         f"the most uneven pattern. Of that money {pct(new_share[0])} is new in the lowest fifth and {pct(new_share[-1])} in the highest. The rest comes half from the child's other accounts and half from the parents' own savings. "
         f"If it came from the child's accounts first, the gap would widen by {money(SAVING.gap_change[FIRST])}",
-        f"if savers in every fifth cut $1 per $1, the gap narrows on {pct(MARKET.share_of_paths_narrowing['displacement high'])} of market paths",
+        f"if savers in every fifth cut $1 per $1, the gap narrows on {pct(MARKET.share_of_paths_narrowing['displacement high'])} of the simulated market paths",
         "the weights are {} in the progressive design and {} in the steeper one".format(*(" and ".join((", ".join(f"{x:g}" for x in w[:-1]), f"{w[-1]:g}")) for w in CFG["designs"]["progressive_weights"].values())),
         f"savers also cut ${middle.displacement:.2f} per $1 of deposit, and the share of the money that is new falls from {pct(new_share[0])} in the lowest fifth to {pct(new_share[-1])} in the highest. "
         "The rest comes half from the child's other accounts and half from the parents' own savings",
@@ -260,7 +260,7 @@ def test_claims_without_a_number():
     assert len(held[["wave", "family"]].drop_duplicates()) == 5
     step = T["levers"].set_index("lever").change_in_gap
     assert step["receipt gap"] == pytest.approx(step["new family money, highest fifth"], rel=0.05)  # one point of receipt counts as much as $1 a year
-    assert max(OFFSET[:2] + EAGER[:2]) < 100 * (NOW.receipt_highest - NOW.receipt_lowest) < OFFSET[2] < EAGER[2]  # "cannot offset the 25 points assumed"
+    assert max(OFFSET[:2] + EAGER[:2]) < 100 * (NOW.receipt_highest - NOW.receipt_lowest) < OFFSET[2] < EAGER[2]  # "do not offset the 25 points assumed"
     assert AT_45["pennsylvania, new"] > 3 * NOW.gap_change  # it adds "more than twice" what the deposit does
     money_first = [float(a) > float(b) for a, b in IMPORTANCE]
     assert money_first == [True, True, False]  # which assumption matters most depends on the range

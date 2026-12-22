@@ -8,7 +8,7 @@
 
 **Little, compared with the market. In their first 24 weeks the accounts bought about $10.2 billion of US stocks, 0.013% of what those stocks are worth. Under the assumptions here, $2.1 to $10.2 billion of that was additional demand, $8.0 billion in the middle case. The true share has not been measured and could lie below that range.**
 
-From 2027 to 2030 the accounts might buy $4.0 to $15.8 billion a year. Of that, $1.8 to $15.8 billion would be additional: between 0.002% and 0.020% of the market each year. After 2030 less is left on balance, $0.6 to $1.6 billion a year in the middle case, because young adults start to sell.
+From 2027 to 2030 the accounts might buy $4.0 to $15.8 billion a year. Of that, $1.8 to $15.8 billion would be additional: between 0.002% and 0.020% of the market each year. From 2031 to 2044 less is left on balance, because young adults start to sell: on average $0.6 billion a year in the middle case, and between −$1.4 and +$5.6 billion across the cases.
 
 *Additional demand* means extra buying at unchanged prices. Three things are kept apart:
 
@@ -49,7 +49,7 @@ What would have happened to the money otherwise is assumed as follows:
 
 - **Families.** The only survey found suggests few transfers: 16% of parents who planned to give would use money they would otherwise invest, and 31% money they would otherwise put into a savings account [E4]. With 16% instead of half, the middle case for 2027–30 would be $7.5 billion a year instead of $6.3 billion.
 - **Buyers of Treasury debt.** In the year to September 2026 foreign investors bought 17% of the new marketable debt, the Federal Reserve 17%, money market funds 12% and households directly 8% [E6]. What they give up to buy a little more is not known.
-- **Left out:** families may cut other saving because of the $1,000. The main study tests cuts of up to $0.19 per $1 on average, which would lower the additional demand from federal money a little further.
+- **Left out:** families may cut other saving because of the $1,000. The main study tests cuts of up to $0.21 per $1 on average, which would lower the additional demand from federal money a little further.
 
 ## The years ahead
 

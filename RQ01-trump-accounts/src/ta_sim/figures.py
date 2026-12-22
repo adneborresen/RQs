@@ -136,9 +136,15 @@ def break_even(t: dict[str, pd.DataFrame]) -> None:
          Line2D([], [], color=AQUA, lw=2, label="Moved from child accounts, spread like education saving")], "Break-even cut, by type of family money:")
 
 
+def by_pattern(t: dict[str, pd.DataFrame], source="as assumed") -> pd.DataFrame:
+    """The designs under every giving pattern, for one answer to where the family money comes from."""
+    d = t["designs_patterns"]
+    return d[d.source == source]
+
+
 def designs(t: dict[str, pd.DataFrame]) -> None:
     """Figure 3: allocation of the same federal deposits; market ranges apart from behavioral scenarios."""
-    s, m, g = t["designs_summary"], t["market_summary"], t["designs_patterns"]
+    s, m, g = t["designs_summary"], t["market_summary"], by_pattern(t)
     m = m[m.market_model.str.startswith("main")].set_index("scenario")
     row = s[(s.receipt == "central") & (s.behavior == "deposit only")].set_index("scenario")
     names = {"current": "Current opt-in:\n$1,000 if a parent asks", "uniform": f"Uniform, automatic:\n{money(row.federal_deposit_per_child['uniform'])} for every child",

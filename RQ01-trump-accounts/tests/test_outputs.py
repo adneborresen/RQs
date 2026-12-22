@@ -27,11 +27,13 @@ REACH, SAVING, MARKET = T["reach_summary"].set_index("scenario"), T["saving_summ
 NOW, ROBUST, GRID = REACH.loc["current: central"], T["robustness"].set_index(["scenario", "baseline"]), T["saving_grid"]
 KIDS = T["child_distribution"].set_index(["scenario", "income_fifth", "measure"]).sort_index()
 DESIGNS = T["designs_summary"].query("receipt == 'central' and behavior == 'deposit only'").set_index("scenario")
-PATTERNS = T["designs_patterns"].set_index(["pace", "pattern", "scenario"]).gap_change.unstack()
+BY_SOURCE = T["designs_patterns"].set_index(["source", "pace", "pattern", "scenario"]).gap_change.unstack()
+PATTERNS = BY_SOURCE.loc["as assumed"]
 AT_45 = T["combinations"].query("pace == 45 and receipt == 'central'").set_index("scenario").gap_change
 ERRORS = pd.read_csv(ROOT / "data/processed/scf_baseline_errors.csv").set_index("statistic")
 GRID_CHECK, LIMITS = T["grid_checks"].set_index("baseline"), T["break_even_limits"].set_index(["highest_fifth_savers_cut", "saver_odds"])
 UNSEEN = T["unseen_cuts"].set_index(["fifth_that_cuts", "savings_would_have_grown"])
+FIRST = "combined, child's accounts first"
 OFFSET, EAGER = ([100 * LIMITS.receipt_gap_offset[rule, odds] for rule in ("$1 per $1, right after the deposit", "$1 per $1, in equal steps to age 18", "until the child has no more at 18")] for odds in (1, 5))
 GAPS, DEPOSIT = ROBUST.gap_no_program["federal deposit only"], ROBUST.gap_change["federal deposit only"]
 LIMITED = [money(GAPS[f"529 saving stops at ${limit:,} per child"]) for limit in CFG["assets"]["education_balance_limits"]]
@@ -73,6 +75,8 @@ def readme_statements() -> list[str]:
     top = T["saving_by_fifth"].query("income_fifth == 'highest'").set_index("scenario")
     moved, new = top.loc["contributions education, all moved"], top.loc["contributions education, new"]
     share, ratios, ratio_automatic = ROBUST.gap_change_pct["federal deposit only"], ROBUST.loc["federal deposit only"], ROBUST.ratio_after["automatic"]
+    extreme, small = 100 * ROBUST.gain_highest["automatic"] / ROBUST.gap_no_program["automatic"], GAPS.min()  # all of the highest fifth and none of the lowest
+    few_points, steep = T["combinations"].query("receipt == 'high' and scenario == 'savers cut other saving'").iloc[0], [BY_SOURCE.steep[:, pace, "education"] for pace in (45, 100)]
     levers, highest = T["levers"].set_index("lever").change_in_gap, KIDS.loc["federal deposit only", "highest"]
     opt_in = [f"current: {k}" for k in CFG["receipt"]["scenarios"]]
     at_100 = [k for k in SAVING.index if k.startswith("contributions") and k.endswith("new")]
@@ -87,14 +91,17 @@ def readme_statements() -> list[str]:
     return [
         f"If {pct(NOW.receipt_lowest)} of the lowest fifth and {pct(NOW.receipt_highest)} of the highest receive it, an assumption based on similar programs, the gap at 18 grows by {money(NOW.gap_change)}. "
         f"That is {share.min():.0f}% to {share.max():.0f}%, depending on the starting data.",
-        f"received it soon after birth and nobody in the lowest did, the gap would grow by about {hundreds(REACH.gain_highest['automatic'])}, or {100 * REACH.gain_highest['automatic'] / NOW.gap_no_program:.0f}%",
-        f"cut $1 per $1 of deposit, the gap would still grow, by {money(AT_45['savers cut other saving'])} instead of {money(NOW.gap_change)}",
+        f"received it soon after birth and nobody in the lowest did, the gap would grow by about {hundreds(REACH.gain_highest['automatic'])}, or {extreme.min():.0f}% to {extreme.max():.0f}%",
+        f"cut $1 per $1 of deposit, the gap would still grow, by {money(AT_45['savers cut other saving'])} instead of {money(NOW.gap_change)}. "
+        f"With a smaller difference in receipt, such as {pct(few_points.receipt_lowest)} against {pct(few_points.receipt_highest)}, it would {'narrow' if few_points.gap_change < -50 else 'widen'}",
         f"US stocks go on earning {100 * annualized(load_history()['r_equity'].values):.2f}% a year above inflation",
-        f"new money given as in Pennsylvania would add about {hundreds(AT_45['pennsylvania, new'] - NOW.gap_change)} to the gap, more than twice the {money(NOW.gap_change)} from the deposit",
+        f"giving as in Pennsylvania would add about {hundreds(AT_45['pennsylvania, new'] - NOW.gap_change)} to the gap if the money is new, more than twice the {money(NOW.gap_change)} from the deposit, "
+        f"but only about {hundreds(AT_45['pennsylvania, moved'] - NOW.gap_change)} if it is moved",
         "in the narrowest range tested: family money of ${} to ${} a year, no more uneven than in Pennsylvania".format(*CFG["sensitivity"]["repeats"]["runs"]["sensitivity_low_pace_and_spread"]["contribution_pace"]),
-        f"$45 a year per child, the total change is {signed_hundreds(AT_45['top_stays_out, new'])} if the highest fifth adds nothing and {signed_hundreds(AT_45['nothing else changes'])} if every fifth adds the same. "
-        f"It is {signed_hundreds(AT_45['uk_trust_fund, new'])} to {signed_hundreds(AT_45['pennsylvania, new'])} if giving follows similar programs in the UK and Pennsylvania. "
-        f"It is {signed_hundreds(AT_45['education, new'])} if giving follows today's education saving, or {signed_hundreds(AT_45['education, moved'])} if that money is only moved",
+        f"suppose all of it is new. The total change is then {signed_hundreds(AT_45['top_stays_out, new'])} if the highest fifth adds nothing and {signed_hundreds(AT_45['equal, new'])} if every fifth adds the same. "
+        f"It is {signed_hundreds(AT_45['uk_trust_fund, new'])} to {signed_hundreds(AT_45['pennsylvania, new'])} if giving follows similar programs in the UK and Pennsylvania, "
+        f"and {signed_hundreds(AT_45['education, new'])} if it follows today's education saving. If the money is only moved from other savings, the last three become "
+        + "{}, {} and {}.".format(*(signed_hundreds(AT_45[f"{k}, moved"]) for k in ("uk_trust_fund", "pennsylvania", "education"))),
         f"narrow the gap by {hundreds(-DESIGNS.gap_change['progressive'])} to {hundreds(-DESIGNS.gap_change['steep'])} before any family money",
         f"One child in ten holds {pct(highest.held_by_top_10pct['without program'])} of the highest fifth's savings. In the main case the median child goes from nothing to about {hundreds(highest.p50['with program'])} in the highest fifth",
         f"receives the deposit {100 * (NOW.receipt_highest - NOW.receipt_lowest):.0f} points more often. The gap would stay the same if children in the lowest fifth received about "
@@ -106,7 +113,7 @@ def readme_statements() -> list[str]:
         f"{100 * NOW.receipt_lowest:.0f} against {100 * NOW.receipt_highest:.0f} is {NOW.receipt_lowest / NOW.receipt_highest:.2f}",
         f"In the highest fifth {pct(highest.share_with_nothing['without program'])} of children have no such savings, and two surveyed families supply {pct(held_by_largest(2))} of the average. "
         f"The gap has a standard error of {money(ERRORS.se['gap_at_18'])}, and other data and settings give {hundreds(GAPS.min())} to {hundreds(GAPS.max())}",
-        f"It ends with {ratios.ratio_after.min():.0f} to {ratios.ratio_after.max():.0f} times as much under the current program, and {ratio_automatic.min():.0f} to {ratio_automatic.max():.0f} times with automatic payment",
+        f"With central receipt it ends with {ratios.ratio_after.min():.0f} to {ratios.ratio_after.max():.0f} times as much, and with automatic payment {ratio_automatic.min():.0f} to {ratio_automatic.max():.0f} times",
         f"average {money(late.automatic_gain - late.current_gain)} less than with automatic payment: {money(late.lost_never_received)} from children who never receive the deposit and {money(late.lost_to_delay)} from receiving it late",
         f"the central {signed(NOW.gap_change)} becomes {signed(REACH.gap_change['current: central, lowest fifths later'])}",
         f"payments equal to {PAID:,} deposits, about {pct(PAID / BIRTHS)} of children born since January 2025",
@@ -116,15 +123,20 @@ def readme_statements() -> list[str]:
         f"change the gap by {money(round(other.min()))} to {money(other.max())} in the cases tested",
         f"they offset {OFFSET[0]:.0f} points, or {EAGER[0]:.0f} if savers are likelier to claim. Spread evenly over the years to 18, they offset {OFFSET[1]:.0f} to {EAGER[1]:.0f}. "
         f"Only if these families cut until the child is no better off do they offset more, {OFFSET[2]:.0f} to {EAGER[2]:.0f}.",
-        f"for every response at once the gap widens by {money(middle.gap_change)}, or {middle.gap_change_pct:.0f}%: ${middle.pace:.0f} a year like planned education saving, "
-        f"{pct(new_share[0])} of it new in the lowest fifth and {pct(new_share[-1])} in the highest, and cuts of ${middle.displacement:.2f} per $1",
+        f"With all responses at once the gap widens by {money(middle.gap_change)}, or {middle.gap_change_pct:.0f}%: cuts of ${middle.displacement:.2f} per $1, and ${middle.pace:.0f} a year spread like planned education saving, "
+        f"the most uneven pattern. Of that money {pct(new_share[0])} is new in the lowest fifth and {pct(new_share[-1])} in the highest. The rest comes half from the child's other accounts and half from the parents' own savings. "
+        f"If it came from the child's accounts first, the gap would widen by {money(SAVING.gap_change[FIRST])}",
+        f"if savers in every fifth cut $1 per $1, the gap narrows on {pct(MARKET.share_of_paths_narrowing['displacement high'])} of market paths",
         "the weights are {} in the progressive design and {} in the steeper one".format(*(" and ".join((", ".join(f"{x:g}" for x in w[:-1]), f"{w[-1]:g}")) for w in CFG["designs"]["progressive_weights"].values())),
-        f"savers also cut ${middle.displacement:.2f} per $1 of deposit, and the share of the money that is new falls from {pct(new_share[0])} in the lowest fifth to {pct(new_share[-1])} in the highest",
+        f"savers also cut ${middle.displacement:.2f} per $1 of deposit, and the share of the money that is new falls from {pct(new_share[0])} in the lowest fifth to {pct(new_share[-1])} in the highest. "
+        "The rest comes half from the child's other accounts and half from the parents' own savings",
         f"It narrows the gap by {money(-with_cuts.gap_change['uniform'])} if savers cut ${middle.displacement:.2f} per $1",
         f"one dollar per dollar at about {OFFSET[0]:.0f} points",
         f"received the deposit 20 points more often. The gap would narrow by {money(-reversed_receipt['none'])}, but widen by {money(reversed_receipt['new money, like early sign-ups'])} with new family money",
         f"makes them {100 * (DESIGNS.pv_deposit_per_child['uniform'] / DESIGNS.pv_deposit_per_child['current'] - 1):.0f}% more expensive in present value",
-        f"by {-DESIGNS.gap_change_pct['progressive']:.1f}% or {-DESIGNS.gap_change_pct['steep']:.1f}% of the starting gap",
+        f"by {-DESIGNS.gap_change_pct['progressive']:.1f}% or {-DESIGNS.gap_change_pct['steep']:.1f}% of the starting gap, "
+        f"and by {-100 * DESIGNS.gap_change['progressive'] / small:.1f}% or {-100 * DESIGNS.gap_change['steep'] / small:.1f}% of the smallest one tested",
+        "the change runs from {} to {} at $45 a year and from {} to {} at $100".format(*(signed(x) for s in steep for x in (s.min(), s.max()))),
         f"cost {money(DESIGNS.extra_deposit_per_child['universal_1000'])} more per child than the central case, or about ${DESIGNS.extra_cost_billion['universal_1000']:.1f} billion",
         f"Effect on the central result, {signed(NOW.gap_change)}",
         f"{signed(MARKET.gap_change_p10['current: central'])} to {signed(MARKET.gap_change_p90['current: central'])} between the 10th and 90th percentile, "
@@ -185,7 +197,8 @@ def results_statements() -> list[str]:
         "The draw used here gives {} for moved money that follows education saving and {} for sign-up giving. ".format(*(signed(SAVING.gap_change[k]) for k in moved))
         + "The average draw gives {} and {}".format(signed(round(REDRAWS.gap_change_mean[moved[0]], -1)), signed(REDRAWS.gap_change_mean[moved[1]])),
         f"the ratio rises in {GRID_CHECK.ratio_rises['income rank persists for 70%']} of the {len(GRID)} combinations, all of them with giving that follows education saving",
-        f"but {highest_share['federal deposit only']} of the total. If families add $100 a year the way they now save for education, it gains {highest_share['contributions education, new']}",
+        f"but {highest_share['federal deposit only']} of the total. If families add $100 a year the way they now save for education, it gains {highest_share['contributions education, new']} "
+        f"if that money is new and {highest_share['contributions education, all moved']} if it is only moved",
         f"the gap narrows by {money(-AT_45['top_stays_out, new'])} at the pace of giving seen so far ($45 a year per child)",
         f"the difference between nothing and about {hundreds(NOW.gain_lowest / NOW.receipt_lowest)}",
     ]
@@ -263,9 +276,19 @@ def test_claims_about_family_responses():
 
 
 def test_claims_about_designs():
-    assert (PATTERNS.loc[45].steep < 0).all() and set(PATTERNS.index[PATTERNS.steep > 0]) == {(100, "education")}
-    ordered = PATTERNS[["current", "uniform", "universal_1000", "progressive", "steep"]].values
-    assert (np.diff(ordered, axis=1) < 0).all()  # "the order of the designs is the same in every row"
+    assert (PATTERNS.loc[45].steep < 0).all()  # the figure's description
+    others = BY_SOURCE.drop("education", level="pattern")
+    assert len(others) == 5 * 2 * 3 and (others.steep < 0).all()  # "under five of the six giving patterns, whatever the amount and source tested"
+    ordered = BY_SOURCE[["current", "uniform", "universal_1000", "progressive", "steep"]].values
+    assert (np.diff(ordered, axis=1) < 0).all()  # "the order of the designs is the same in every row", whatever the source
+
+
+def test_strongest_results_against_the_hypotheses():
+    against = T["market_summary"][T["market_summary"].gap_change_p50.abs() > 50].set_index(["market_model", "scenario"])[["share_of_paths_widening", "share_of_paths_narrowing"]].min(axis=1)
+    assert set(against.groupby("market_model").idxmax().map(lambda x: x[1])) == {"displacement high"}  # H9 names the case whose direction is least stable
+    narrowing = -T["designs_summary"].query("behavior == 'deposit only' and scenario in ['progressive', 'steep']").set_index(["scenario", "receipt"]).gap_change_pct
+    assert narrowing.groupby("scenario").idxmax().map(lambda x: x[1]).eq("high").all() and narrowing["progressive", "high"] > 5  # H8
+    assert -100 * DESIGNS.gap_change["progressive"] / GAPS.min() > 5
 
 
 def test_claims_about_random_draws():

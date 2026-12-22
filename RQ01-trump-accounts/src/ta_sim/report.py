@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from .fetch import ROOT
-from .figures import money, signed
+from .figures import by_pattern, money, signed
 from .hypotheses import WITHIN
 
 README, RESULTS = ROOT / "README.md", ROOT / "docs" / "RESULTS.md"
@@ -124,7 +124,7 @@ def _grants(t) -> dict[str, list[float]]:
 
 
 def designs(t) -> str:
-    d, m, g, (low, high) = t["designs_summary"], _main_market(t), t["designs_patterns"].set_index(["pace", "scenario", "pattern"]).gap_change.sort_index(), _paces(t)
+    d, m, g, (low, high) = t["designs_summary"], _main_market(t), by_pattern(t).set_index(["pace", "scenario", "pattern"]).gap_change.sort_index(), _paces(t)
     d = d[d.receipt == "central"].pivot(index="scenario", columns="behavior")
     grant = {"current": "$1,000 if a parent asks", "uniform": money(d[("federal_deposit_per_child", "deposit only")]["uniform"]) + " each"}
     grant |= {k: " / ".join(money(x) for x in v) for k, v in _grants(t).items()}
@@ -155,20 +155,25 @@ def contrary(t) -> dict[str, str]:
     narrow = group("sensitivity_low_pace_and_spread_indices")
     family, deposit = (narrow[[k for k in narrow.index if k.startswith(w)][0]] for w in ("family", "federal"))
     gain = lambda case, name="529s in age-based target portfolios": robust[name, case] - robust[name, "federal deposit only"]
-    offset, steep = 100 * t["break_even_limits"].receipt_gap_offset, t["designs_summary"].query("scenario == 'steep' and receipt == 'central' and behavior == 'deposit only'").gap_change_pct.iloc[0]
+    offset, steep = 100 * t["break_even_limits"].receipt_gap_offset, t["designs_summary"].query("scenario == 'steep' and behavior == 'deposit only'").set_index("receipt")
+    auto = t["robustness"].query("scenario == 'automatic'")
+    smallest, stock = auto.gap_no_program.min(), "equity return 3 points lower"
     rises, main = grid.loc["income rank persists for 70%"], [k for k in market.index.levels[0] if k.startswith("main")][0]
     moved, within = "contributions education, all moved", parts[(parts.hypothesis == "H4") & parts.part.str.contains("within reach")].observed.iloc[0].split()
     return {
         "H1": f"With equal receipt, but later claims in the lower fifths, the gap still widens by {money(reach.gap_change['current: equal, lowest fifths later'])}",
-        "H2": f"If all of the highest fifth received it soon after birth and none of the lowest did, the change would be {100 * reach.gain_highest['automatic'] / reach.gap_no_program['automatic']:.1f}%",
+        "H2": f"If all of the highest fifth received it soon after birth and none of the lowest did, the change would be {100 * reach.gain_highest['automatic'] / reach.gap_no_program['automatic']:.1f}%, "
+              f"or {100 * (auto.gain_highest / auto.gap_no_program).max():.1f}% with the smallest starting gap",
         "H3": f"With high receipt, waiting explains {pct(delay['current: high'])} of the shortfall, against {pct(delay['current: central'])} in the central case",
         "H4": f"Cuts were enough in only {within[0]} of the {within[2]} receipt gaps where the rule expected it. The gap in receipt that they can offset "
               f"runs from {offset.min():.0f} to {offset.max():.0f} points, depending on how and when savers cut and how likely they are to claim",
         "H5": f"With at most $50 a year, spread no more unevenly than in Pennsylvania, the deposit explains more of the spread in results: {pct(deposit)} against {pct(family)}",
         "H6": f"As first coded, moved money changed the gap {parts[parts.hypothesis == 'H6 as first coded'].observed.iloc[0]} as much as new money, not under 25%. With one observed 529 mix it is still {pct(gain(moved) / gain('contributions education, new'))}",
         "H7": f"If 30% of children change income rank, the ratio rises in {rises.ratio_rises} of {rises.combinations} combinations",
-        "H8": f"The steeper grant narrows it by {-steep:.1f}%. Where the lowest fifth claims more, automatic payment widens the gap by {money(-reach.gap_change['current: reversed'])} compared with today's program",
-        "H9": f"If family money is only moved, the gap narrows on {pct(market[main, moved])} of market paths, {pct(market['equity return 3 points lower', moved])} if stocks return 3 points less"}
+        "H8": f"The steeper grant narrows it by {-steep.gap_change_pct['central']:.1f}%, by {-steep.gap_change_pct['high']:.1f}% with high receipt and by {-100 * steep.gap_change['central'] / smallest:.1f}% "
+              f"with the smallest starting gap. In the last two cases the progressive grant passes 5% too. Where the lowest fifth claims more, automatic payment widens the gap by {money(-reach.gap_change['current: reversed'])} compared with today's program",
+        "H9": f"If savers cut $1 per $1 of deposit, the gap narrows on {pct(market[main, 'displacement high'])} of market paths, {pct(market[stock, 'displacement high'])} if stocks return 3 points less. "
+              f"If $100 a year of family money is only moved, on {pct(market[main, moved])} and {pct(market[stock, moved])}"}
 
 
 def scorecard(t) -> str:
@@ -220,9 +225,17 @@ def unseen(t) -> str:
 
 
 def design_patterns(t) -> str:
-    g = t["designs_patterns"].set_index(["pace", "pattern", "scenario"]).gap_change
+    g = by_pattern(t).set_index(["pace", "pattern", "scenario"]).gap_change
     rows = [[f"${pace}", label, *(signed(g[pace, k, x]) for x in DESIGNS)] for pace in _paces(t) for k, label in PATTERNS.items()]
     return markdown(["A year", "Who gives", *(x.strip("*") for x in DESIGNS.values())], rows, left=2)
+
+
+def design_sources(t) -> str:
+    """The designs with giving like planned education saving, by where the money comes from."""
+    names = {"all new": "All of it is new", "as assumed": "Partly new, as in the table above", "child's accounts first": "Same, the rest from the child's accounts first"}
+    g = t["designs_patterns"].query("pattern == 'education'").set_index(["pace", "source", "scenario"]).gap_change
+    rows = [[f"${pace}", label, *(signed(g[pace, k, x]) for x in DESIGNS)] for pace in _paces(t) for k, label in names.items()]
+    return markdown(["A year", "Where the money comes from", *(x.strip("*") for x in DESIGNS.values())], rows, left=2)
 
 
 def starting(t) -> str:
@@ -264,7 +277,7 @@ def markets(t) -> str:
 
 
 TABLES = {"combinations": combinations, "by_fifth": by_fifth, "reach": reach, "financing": financing, "sources": sources, "designs": designs, "scorecard": scorecard}
-MORE = {"levers": levers, "giving": giving, "other_money": other_money, "limits": limits, "unseen": unseen, "design_patterns": design_patterns, "waiting": waiting, "markets": markets, "starting": starting}
+MORE = {"levers": levers, "giving": giving, "other_money": other_money, "limits": limits, "unseen": unseen, "design_patterns": design_patterns, "design_sources": design_sources, "waiting": waiting, "markets": markets, "starting": starting}
 BLOCK = r"(<!-- table:{0} -->\n)(?:(?!<!-- table:).)*?(<!-- /table -->)"
 
 

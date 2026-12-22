@@ -18,6 +18,7 @@ from .setup import (World, contribution_pattern, current_design, equal_budget_de
 FIFTHS = ["lowest", "second", "middle", "fourth", "highest"]
 PATTERNS = ("equal", "signups", "uk_trust_fund", "pennsylvania", "education")
 ALL_PATTERNS = ("top_stays_out", *PATTERNS)  # the first was added after review and is run for new money only
+SOURCES = ("as assumed", "all new", "child's accounts first")  # of family money in the combined case; the last two were added after review
 
 
 # ---------------------------------------------------------------- summaries
@@ -149,16 +150,22 @@ def saving_scenarios(cfg: dict, world: World, receipt="central") -> dict[str, tu
     out["share gifts to claimed accounts"] = ({"share_gift": 1}, with_share_gift(now, cfg))
     out["existing balances moved in"] = ({"stock_transfer": c["stock_transfer"]}, now.but(stock_transfer=c["stock_transfer"]))
     out["parents save less elsewhere"] = ({"parent_offset": 1}, now.but(parent_offset=1.0))
-    out["combined central"] = ({"displacement": d["central"], "pace": c["pace_per_child"], "pattern": "education", "shifted": "central"},
-                               combined(cfg, world, now))
+    for source in SOURCES:
+        name = "combined central" if source == "as assumed" else f"combined, {source}"
+        out[name] = ({"displacement": d["central"], "pace": c["pace_per_child"], "pattern": "education", "shifted": source}, combined(cfg, world, now, source=source))
     return out
 
 
-def combined(cfg: dict, world: World, sc: Scenario, pattern="education", pace: float | None = None) -> Scenario:
-    """Central displacement plus family money, by default at the central pace, financed as in the central split."""
+def combined(cfg: dict, world: World, sc: Scenario, pattern="education", pace: float | None = None, source="as assumed") -> Scenario:
+    """Central displacement plus family money, by default at the central pace.
+
+    `source`: "as assumed" takes what is not new half from the child's other accounts and half from the parents' own
+    saving, "child's accounts first" takes it from the child's accounts as far as they reach, "all new" from neither.
+    """
     c = cfg["contributions"]
-    return with_contributions(sc.but(displacement=cfg["displacement"]["per_saver"]["central"]), cfg, world, pace or c["pace_per_child"], pattern,
-                              shifted=c["shifted_central"], from_parents=c["from_parents_central"])
+    child, parents = np.array(c["shifted_central"]), np.array(c["from_parents_central"])
+    shifted, own = {"as assumed": (child, parents), "all new": (0.0, 0.0), "child's accounts first": (child + parents, 0.0)}[source]
+    return with_contributions(sc.but(displacement=cfg["displacement"]["per_saver"]["central"]), cfg, world, pace or c["pace_per_child"], pattern, shifted=shifted, from_parents=own)
 
 
 def experiment_saving(cfg: dict, world: World) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -288,10 +295,10 @@ def experiment_designs(cfg: dict, world: World) -> tuple[pd.DataFrame, pd.DataFr
 
 
 def design_patterns(cfg: dict, world: World) -> pd.DataFrame:
-    """The same designs, central receipt, with family money that follows each giving pattern at two paces."""
+    """The same designs, central receipt, with family money that follows each giving pattern at two paces, by where the money comes from."""
     now, c = current_design(cfg), cfg["contributions"]
-    return pd.DataFrame([summary_row(name, run(world, design), pace=pace, pattern=pattern) for pace in (c["pace_all_children"], c["pace_per_child"])
-                         for pattern in ALL_PATTERNS for name, design in equal_budget_designs(cfg, combined(cfg, world, now, pattern, pace)).items()])
+    return pd.DataFrame([summary_row(name, run(world, design), source=source, pace=pace, pattern=pattern) for source in SOURCES for pace in (c["pace_all_children"], c["pace_per_child"])
+                         for pattern in ALL_PATTERNS for name, design in equal_budget_designs(cfg, combined(cfg, world, now, pattern, pace, source)).items()])
 
 
 def pv_of_deposits(cfg: dict, world: World, sc: Scenario) -> float:

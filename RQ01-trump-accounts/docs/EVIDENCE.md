@@ -122,7 +122,7 @@ What is known about each uncertain input, what points the other way, and the ran
 - In Denmark, above, nearly all the saving that a tax subsidy attracted was moved.
 - Among parents planning to give to a Trump Account, 31% would use money they would otherwise put into a savings account and 16% money for other investments (Omni Calculator).
 
-**Assumed.** Six patterns of giving, from one in which the highest fifth adds nothing to the pattern of planned 529 saving. Three sources: new, half moved, all moved. The combined case lets the share that is new fall from 70% in the lowest fifth to 10% in the highest. The values are judgment.
+**Assumed.** Six patterns of giving, from one in which the highest fifth adds nothing to the pattern of planned 529 saving. Three sources: new, half moved, all moved. The combined case lets the share that is new fall from 70% in the lowest fifth to 10% in the highest, and takes the rest half from the child's other accounts and half from the parents' own savings. It is also run with all of the money new, and with the rest taken from the child's accounts first. The values are judgment.
 
 ---
 

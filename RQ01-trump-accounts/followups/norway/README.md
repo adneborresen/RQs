@@ -49,7 +49,7 @@ A deposit for one year of births costs NOK 2.82 billion. Any one of these change
 
 **The fiscal rule** says that use of the fund should over time follow its expected real return, estimated at 3%. The finance ministry has estimated that 2.7% in normal years already does so [N4]. More oil money would therefore use room that is kept for bad years.
 
-**The way of paying can matter as much as the design.** With lower child benefit and a flat deposit, each income group as a whole gets back what it pays, but individual families do not. A family with a newborn receives 50,000 and gives up child benefit worth 36,400 over 18 years. A family with a ten-year-old only pays, about 18,600. With higher taxes, the highest fifth of taxpayers pays 46% of the bill and the lowest 6%.
+**The way of paying can matter as much as the design.** With lower child benefit and a flat deposit, each income group as a whole gets back what it pays, but individual families do not. A family with a newborn receives 50,000 and gives up child benefit over 18 years with a present value of 36,400. A family with a ten-year-old only pays, about 18,600 in present value. With higher taxes, the highest fifth of taxpayers pays 46% of the bill and the lowest 6%.
 
 <!-- table:financing -->
 | Net NOK per newborn, paid by | Deposit | Lowest | Second | Middle | Fourth | Highest |

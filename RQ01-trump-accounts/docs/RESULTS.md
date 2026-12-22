@@ -84,7 +84,7 @@ Change in the gap when families add $100 a year per child on average, including 
 
 ## Designs under every giving pattern
 
-Change in the gap with cuts in other saving of $0.50 per $1 of deposit, and with family money of which 70% is new in the lowest fifth, falling to 10% in the highest. The first four designs spend the same federal deposits.
+Change in the gap with cuts in other saving of $0.50 per $1 of deposit, and with family money of which 70% is new in the lowest fifth, falling to 10% in the highest. The rest comes half from the child's other accounts and half from the parents' own savings. The first four designs spend the same federal deposits.
 
 <!-- table:design_patterns -->
 | A year | Who gives | Current opt-in | Uniform, automatic | Progressive, automatic | Steeper, automatic | Larger budget: $1,000 for every child |
@@ -104,6 +104,19 @@ Change in the gap with cuts in other saving of $0.50 per $1 of deposit, and with
 <!-- /table -->
 
 The order of the designs is the same in every row. What changes with family money is whether a design ends up above or below zero.
+
+**Other sources of the money.** If all family money is new, or if what is not new comes from the child's accounts first, the order of the designs stays the same, and the steeper grant still narrows the gap under five patterns. The exception is giving like planned education saving. There the source decides:
+
+<!-- table:design_sources -->
+| A year | Where the money comes from | Current opt-in | Uniform, automatic | Progressive, automatic | Steeper, automatic | Larger budget: $1,000 for every child |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| $45 | All of it is new | +⁠$6,211 | +⁠$5,521 | +⁠$3,736 | +⁠$1,951 | +⁠$5,360 |
+| $45 | Partly new, as in the table above | +⁠$4,116 | +⁠$3,425 | +⁠$1,640 | −⁠$144 | +⁠$3,265 |
+| $45 | Same, the rest from the child's accounts first | +⁠$2,024 | +⁠$1,332 | −⁠$453 | −⁠$2,237 | +⁠$1,173 |
+| $100 | All of it is new | +⁠$13,241 | +⁠$12,550 | +⁠$10,765 | +⁠$8,981 | +⁠$12,390 |
+| $100 | Partly new, as in the table above | +⁠$8,568 | +⁠$7,877 | +⁠$6,092 | +⁠$4,307 | +⁠$7,717 |
+| $100 | Same, the rest from the child's accounts first | +⁠$3,938 | +⁠$3,245 | +⁠$1,459 | −⁠$326 | +⁠$3,086 |
+<!-- /table -->
 
 ## Payments so far
 
@@ -152,7 +165,7 @@ The same behavior on 2,000 market paths. The spread comes only from markets.
 
 ![Three bar charts. With family money of up to 200 dollars a year and as uneven as education saving, family money is involved in 94 percent of the variation and the deposit in 3 percent. With at most 50 dollars, the shares are 72 and 18 percent. With at most 50 dollars and no more unevenness than in Pennsylvania, they are 33 and 55 percent.](../figures/fig4_sensitivity.png)
 
-The answer depends on the ranges, so three sets of ranges are shown. They are choices made for this study, not probabilities. The deposit's share comes almost entirely from the difference in receipt between the fifths.
+The answer depends on the ranges, so three sets of ranges are shown. They are choices made for this study, not probabilities. In panels b and c the deposit's share comes mostly from the difference in receipt between the fifths.
 
 In all three, family money per child is the same however many children have an account. If it rose and fell with that number instead, the deposit's share in panel a would be 13 percent, because the receipt gap would then also decide who gets family money. Family money would still be involved in 92 percent.
 
@@ -196,6 +209,6 @@ Paraphrased. The [evidence notes](EVIDENCE.md#5-earlier-analyses-and-both-sides-
 | Claim | In this study |
 |---|---|
 | An equal deposit reduces inequality | In relative terms, yes. In dollars, not by itself: an equal deposit leaves the gap unchanged. It narrows if high-income families save less in response, or if low-income families save more |
-| The benefits go mainly to better-off families | From the deposit alone, the highest fifth gains more than any other, but 24% of the total. If families add $100 a year the way they now save for education, it gains 65% |
+| The benefits go mainly to better-off families | From the deposit alone, the highest fifth gains more than any other, but 24% of the total. If families add $100 a year the way they now save for education, it gains 65% if that money is new and 40% if it is only moved |
 | Better-off families will not bother, or will only move money | If the highest fifth adds nothing, the gap narrows by $928 at the pace of giving seen so far ($45 a year per child). If families only move money, it has about a fifth of the effect of new money, when giving follows education saving |
 | It is too small to matter | For the gap, the deposit alone changes it by 1% to 3%. For a child with no other savings who receives it, it is the difference between nothing and about $2,800 |

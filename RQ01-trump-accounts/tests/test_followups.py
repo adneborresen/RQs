@@ -215,7 +215,7 @@ def norway_statements(t) -> list[str]:
         f"{b['planned use with the deposit, % of the fund']:.3f}% of the fund. The fund then gives up about NOK {b['fund income given up every year per year of births, NOK million']:.0f} million of income every year",
         f"NOK {b['cut in child benefit that pays for it, NOK a month per child']:.0f} less a month per child, a cut of {b['same, % of child benefit']:.0f}%",
         f"{b['rise in personal taxes that pays for it, %']:.2f}% more in income, bracket and wealth taxes",
-        f"gives up child benefit worth {kr(b['child benefit a newborn' + chr(39) + 's family gives up over 18 years, present value, NOK'])} over 18 years. "
+        f"gives up child benefit over 18 years with a present value of {kr(b['child benefit a newborn' + chr(39) + 's family gives up over 18 years, present value, NOK'])}. "
         f"A family with a ten-year-old only pays, about {kr(b['child benefit given up for a child aged ten, present value, NOK'])}",
         f"a promise that falls due 25 years later, as NOK {b['same cost as payments at 25, NOK billion, 25 years later']:.2f} billion",
         f"With returns of 1.5% or 4.5%, the birth deposit would be worth NOK {kr(disc.birth_deposit_at_25_low_return[0.03])} or {kr(disc.birth_deposit_at_25_high_return[0.03])} at 25",
@@ -236,7 +236,7 @@ def equity_statements(t) -> list[str]:
     pace, most = t["family_pace"].dollars_per_child_a_year.round().astype(int), ahead("bought", "high, with Treasury's projected payments")
     assert 0.38 < h.change_in_value[2040] / h.value[2040] < 0.42  # "two fifths"
     assert t["flows"].query("case == 'middle' and year > 2029").federal.max() < 0.35  # "fade out after 2029"
-    bought, cuts = first.bought["total"], pipeline.read()["saving_summary"].set_index("scenario").cut_per_dollar_of_deposit
+    bought, cuts = first.bought["total"], max(pipeline.read()[k].cut_per_dollar_of_deposit.max() for k in ("saving_grid", "combinations", "saving_summary"))
     price, inflow, debt = (US["quoted"][k] for k in ("fund_price", "fund_inflow", "new_treasury_debt"))
     assert round(inflow["since_launch"] / bought - 1) == 3 and inflow["half_year_before"] > inflow["since_launch"]  # "three times as much", "more still"
     held, notice, gift = US["quoted"]["foundation_dell_shares"], US["quoted"]["foundation_prices"], 6.25
@@ -259,7 +259,8 @@ def equity_statements(t) -> list[str]:
         f"${inflow['since_launch']:.1f} billion since 2 July, ${inflow['half_year_before']:.1f} billion in the half-year before",
         f"foreign investors bought {share('foreign investors')} of the new marketable debt, the Federal Reserve {share('Federal Reserve')}, money market funds {share('money market funds')} "
         f"and households directly {share('households')}",
-        f"After 2030 less is left on balance, ${later.after_transfers_and_sales['middle']:.1f} to ${later.after_transfers_and_additional_sales['middle']:.1f} billion a year in the middle case",
+        f"on average ${later.after_transfers_and_sales['middle']:.1f} billion a year in the middle case, "
+        f"and between −${-later.after_transfers_and_sales['low']:.1f} and +${later.after_transfers_and_sales['high']:.1f} billion across the cases",
         f"it shows {us.bn(later.after_transfers_and_additional_sales['low'])} instead of {us.bn(later.after_transfers_and_sales['low'])} for 2031–44 in the low case, "
         f"and {us.bn(later.after_transfers_and_additional_sales['middle'])} instead of {us.bn(later.after_transfers_and_sales['middle'])} in the middle case",
         f"about {y.pct_of_one_trading_day['first 24 weeks, bought']:.0f}% of one day's trading in US shares and funds [E8], and about {y.pct_of_buybacks['first 24 weeks, bought']:.0f}% of what the companies",
@@ -267,7 +268,7 @@ def equity_statements(t) -> list[str]:
         f"the high case would be about ${most.billion:.0f} billion a year, {most.pct_of_us_equities:.3f}% of the market",
         f"imply ${pace[0]} a year per child until 7 October, ${pace[1]} from then to 24 November, and ${pace[2]} in the last four weeks",
         f"family money stays at its average pace since launch, ${pace[3]} a year per child",
-        f"The main study tests cuts of up to ${cuts['displacement high']:.2f} per $1 on average",
+        f"The main study tests cuts of up to ${cuts:.2f} per $1 on average",
         f"sales at 18 exceed additional demand from {starts(additional - h.sold_at_18)} and all purchases from {starts(h.bought_less_sold)}. "
         f"If every account were sold in full at 18, they would do so from {starts(additional - h.turned_18)} and {starts(h.bought_less_all_leaving)}",
     ]

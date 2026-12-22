@@ -56,6 +56,9 @@ EXPLORATORY = [
 ]
 RELAYED = ("These rounds bring 24 more attempts, and the calls of round two also carried the request that started this project (see the\n"
            "changes in docs/EXTENSION.md). So the difference is not the effect of feedback alone.")
+# The sentences of the plan, and the methods that LLM-guided search must beat significantly for each of them.
+CLAIMS = {"LLM-guided evolution finds better policies than genetic programming": ("gp-textbook", "gp-mixed", "gp"),
+          "Feedback helps": ("llm-no-feedback",)}
 FORMULAS = ("LRU-SP", "tuned LRU-SP")  # published scores that the finalists of all runs are held against
 PAIRED_RUNS = 20
 MARGIN = 0.01  # a smaller relative difference between methods is called negligible
@@ -120,8 +123,8 @@ class Scores:
         return np.array([by[r] for r in (runs or sorted(by))])
 
     def run_means(self, method: str, sources=None, runs=None) -> np.ndarray:
-        m = self.matrix(method, runs)
-        return np.mean([m[:, self.source == s].mean(axis=1) for s in sources or self.names()], axis=0)
+        m = self.matrix(method, runs)  # rounded, so that equally many misses are equal numbers
+        return np.round(np.mean([m[:, self.source == s].mean(axis=1) for s in sources or self.names()], axis=0), 12)
 
 
 def pct(x: float, digits: int = 2) -> str:
@@ -325,41 +328,72 @@ def run_table(s: Scores, archives: dict[str, list[dict]], frozen: dict, methods:
 
 
 def verdict(value: float, adjusted: float, both: stats.Interval | None, pairs: int, leaning: int) -> str:
-    """The words of the plan: significant after Holm's correction, below 1%, equivalent."""
+    """The words of the plan: significant after Holm's correction, negligible below 1%, equivalent."""
     if 2 / 2 ** pairs >= 0.05:
         return "too few pairs for the test"
     if adjusted < 0.05 and leaning * value < 0:  # a few large differences against many small ones
         return "test and mean point in opposite directions"
     out = ("fewer misses" if value < 0 else "more misses") if adjusted < 0.05 else "no clear difference"
-    if abs(value) < MARGIN and adjusted < 0.05:
-        out += ", but below 1%"
+    if abs(value) < MARGIN:
+        out += ", negligible"
     if both and -MARGIN < both.low and both.high < MARGIN:
         out += "; equivalent"
     return out
 
 
-def question2(s: Scores, contrasts: tuple[str, ...], sources: tuple[str, ...], first: str = "llm-guided") -> str:
-    """One method against others, paired by run number, on one set of sources. Intervals over traffic only
-    where every source has enough traces."""
-    many = all((s.source == n).sum() >= FEW for n in sources)
-    n = min(PAIRED_RUNS, *(len(s.runs[m]) for m in (first, *contrasts)))
+@dataclasses.dataclass(frozen=True)
+class Contrast:
+    """One method against another, paired by run number."""
+    a: np.ndarray  # outcome of every paired run, first method
+    b: np.ndarray
+    difference: dict[str, stats.Interval]
+    p: float
+    adjusted: float
+    words: str
+
+
+def compare(s: Scores, against: tuple[str, ...], sources: tuple[str, ...], first: str = "llm-guided") -> dict[str, Contrast]:
+    many = enough(s, sources)
+    n = min(PAIRED_RUNS, *(len(s.runs[m]) for m in (first, *against)))
     runs = list(range(1, n + 1))
     keep = np.isin(s.source, sources)
-    a = s.run_means(first, sources, runs)
-    p = {m: stats.signed_rank(a - s.run_means(m, sources, runs)) for m in contrasts}
-    adjusted = stats.holm(p)
-    rows = []
-    for m in contrasts:
-        b = s.run_means(m, sources, runs)
+    a, b = s.run_means(first, sources, runs), {m: s.run_means(m, sources, runs) for m in against}
+    p = {m: stats.signed_rank(a - b[m]) for m in against}
+    adjusted, out = stats.holm(p), {}
+    for m in against:
         d = stats.method_difference(s.matrix(first, runs)[:, keep], s.matrix(m, runs)[:, keep], s.source[keep].tolist())
-        all_a, all_b = s.run_means(first, sources), s.run_means(m, sources)
+        words = verdict(d["runs"].value, adjusted[m], d["both"] if many else None, n, stats.leaning(a - b[m]))
+        out[m] = Contrast(a, b[m], d, p[m], adjusted[m], words)
+    return out
+
+
+def enough(s: Scores, sources: tuple[str, ...]) -> bool:
+    """Intervals over traffic need enough traces in every source."""
+    return all((s.source == n).sum() >= FEW for n in sources)
+
+
+def question2(s: Scores, against: tuple[str, ...], sources: tuple[str, ...], first: str = "llm-guided") -> str:
+    many, rows, n = enough(s, sources), [], 0
+    for m, c in compare(s, against, sources, first).items():
+        all_a, all_b, n = s.run_means(first, sources), s.run_means(m, sources), len(c.a)
         span = lambda i: f"[{100 * i.low:+.2f}, {100 * i.high:+.2f}]"  # noqa: E731
-        rows.append([METHOD[m], f"{100 * d['runs'].value:+.2f}", verdict(d["runs"].value, adjusted[m], d["both"] if many else None, n, stats.leaning(a - b)),
-                     span(d["runs"]), *([span(d["traffic"]), span(d["both"])] if many else []),
-                     f"{int((a < b).sum())}-{int((a > b).sum())}" + (f"-{int((a == b).sum())}" if (a == b).any() else ""),
-                     f"{p[m]:.2g}", f"{adjusted[m]:.2g}", f"{stats.superiority(all_a, all_b):.2f}", f"{stats.mann_whitney(all_a, all_b):.2g}"])
+        rows.append([METHOD[m], f"{100 * c.difference['runs'].value:+.2f}", c.words,
+                     span(c.difference["runs"]), *([span(c.difference["traffic"]), span(c.difference["both"])] if many else []),
+                     f"{int((c.a < c.b).sum())}-{int((c.a > c.b).sum())}" + (f"-{int((c.a == c.b).sum())}" if (c.a == c.b).any() else ""),
+                     f"{c.p:.2g}", f"{c.adjusted:.2g}", f"{stats.superiority(all_a, all_b):.2f}", f"{stats.mann_whitney(all_a, all_b):.2g}"])
     return table([f"{METHOD[first]} against (runs 1-{n})", "misses, %", "in words", "interval over runs", *(["over traffic", "over both"] if many else []),
                   "wins-losses", "p", "p, Holm", "P(better)", "p, unpaired, all runs"], rows, "lrl" + "r" * (8 if many else 6))
+
+
+def claims(found: dict[str, Contrast]) -> str:
+    """Do the sentences of the plan hold?"""
+    out = []
+    for sentence, needed in CLAIMS.items():
+        if rivals := [m for m in needed if m in found]:
+            small = [METHOD[m] for m in rivals if "negligible" in found[m].words]
+            out.append(f'* "{sentence}": **{"supported" if all(found[m].words.startswith("fewer misses") for m in rivals) else "not supported"}**'
+                       + (f", and the difference to {' and '.join(small)} is negligible" if small else "") + ".")
+    return "\n".join(out)
 
 
 def formula_table(s: Scores, methods: list[str], comparator: str, sources: tuple[str, ...]) -> str:
@@ -564,7 +598,9 @@ def build(study: str) -> str:
             "Best development OMR after so many attempts, median over runs:", "", progress_table(archives, arms), "",
             f"Planned contrasts. Test traffic: {traffic}. Negative differences favour LLM-guided search. p is the exact signed-rank test over",
             "runs with the traffic fixed. \"Equivalent\": the interval over runs and traffic together lies within 1%.", "",
-            question2(s, layout.contrasts, outcome), ""]
+            question2(s, layout.contrasts, outcome), "",
+            *(["The sentences of the plan. Each needs a significant advantage over every method named there; below 1% a difference is negligible.", "",
+               claims(compare(s, layout.contrasts, outcome)), ""] if study != "pilot" else [])]
     text += ["Finalists of all runs against published formulas, more misses in % [interval over traffic], and how many runs beat them:", "",
              formula_table(s, [m for m in archives if m not in LONG and m != "session"], base, outcome), "",
              "How the children were made:", "", children_table(archives, [m for m in arms if m != "random"]), ""]
@@ -587,6 +623,7 @@ def build(study: str) -> str:
         variant, = {d["method"] for m in long for d in archives[m]}
         text += ["### More attempts for genetic programming", "",
                  f"The variant with the better validation median ({METHOD[variant]}) with larger budgets, looked at after several numbers of attempts.",
+                 "These runs continue the first ten main runs of this variant, so the row with 32 attempts is no new evidence.",
                  f"Test on {plain(outcome)}.", "",
                  run_table(s, archives, frozen, [*long, "llm-guided"], outcome), "", "![GP by number of attempts](figures/gp-attempts.png)", ""]
     text += ["![Search progress](figures/search-progress.png)", "", "![Finalists by run](figures/finalists-by-run.png)", "",

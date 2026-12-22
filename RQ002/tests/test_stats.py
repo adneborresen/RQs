@@ -104,8 +104,9 @@ def test_verdict_uses_the_words_of_the_plan():
     from rq2 import report
     i = lambda low, high: stats.Interval(0.0, low, high)
     assert report.verdict(-0.05, 0.001, i(-0.07, -0.03), 20, -1) == "fewer misses"
-    assert report.verdict(-0.005, 0.001, i(-0.012, -0.001), 20, -1) == "fewer misses, but below 1%"
-    assert report.verdict(-0.005, 0.001, i(-0.009, -0.001), 20, -1) == "fewer misses, but below 1%; equivalent"
+    assert report.verdict(-0.005, 0.001, i(-0.012, -0.001), 20, -1) == "fewer misses, negligible"
+    assert report.verdict(-0.005, 0.001, i(-0.009, -0.001), 20, -1) == "fewer misses, negligible; equivalent"
+    assert report.verdict(-0.005, 0.3, i(-0.012, 0.001), 20, -1) == "no clear difference, negligible"
     assert report.verdict(0.02, 0.2, i(-0.01, 0.05), 20, 1) == "no clear difference"
     assert report.verdict(-0.1, 0.12, None, 4, -1) == "too few pairs for the test"
     lopsided = [0.0001 * i for i in range(1, 19)] + [-0.01, -0.02]  # 18 runs slightly worse, two much better

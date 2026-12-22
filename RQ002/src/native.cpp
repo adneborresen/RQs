@@ -4,10 +4,11 @@
 //
 //   native <jobs.tsv> <core> <repeats>
 //
-// A job is: trace, limit, warm-up, budget, seed, policy, objects. `objects` is the peak
-// number of residents, known from the simulator; tables are allocated for exactly that many.
-// All caches share one design: packed entries, a chained hash index with one 32-bit bucket
-// per object, 32-bit links, opaque 64-bit keys. Payload is not stored or copied.
+// A job is: trace, limit, warm-up, budget, seed, objects, fixed, policy. Tables are allocated
+// for `objects` residents; a cache without a free entry evicts. `fixed` decides how memory is
+// paid, see Budget. All caches share one design: packed entries, a chained hash index with one
+// 32-bit bucket per object, 32-bit links, opaque 64-bit keys. GDSF and the programs share one
+// heap. Payload is not stored or copied.
 //
 // The rules and programs to compile come from native_rules.hpp in the build directory,
 // written by rq2/native.py. Decisions equal those of the simulator with the same sampling
@@ -22,6 +23,7 @@
 #include <map>
 #include <memory>
 #include <numeric>
+#include <random>
 
 #include "common.hpp"
 #include "rule.hpp"
@@ -31,9 +33,9 @@ namespace rq {
 std::size_t g_bytes = 0;  // bytes held by all tables of the cache under test
 
 template <class T>
-class Table {  // fixed array on the heap whose size is accounted for
+class Table {  // fixed array that starts at a cache line and whose size is accounted for
  public:
-  explicit Table(std::size_t n) : n_(n), p_(static_cast<T*>(std::malloc(std::max<std::size_t>(1, n) * sizeof(T)))) {
+  explicit Table(std::size_t n) : n_(n), p_(static_cast<T*>(std::aligned_alloc(64, (n * sizeof(T) / 64 + 1) * 64))) {
     RQ_CHECK(p_, "out of memory");
     std::memset(static_cast<void*>(p_), 0xFF, n * sizeof(T));  // NIL links; also touches the pages before timing
     g_bytes += n * sizeof(T);
@@ -79,7 +81,6 @@ class Index {
   }
   void unlink(u32 s) { *pointer_to(s, e[s].key) = e[s].chain; }
   void relocated(u32 from, u32 to) { *pointer_to(from, e[to].key) = to; }  // entry was copied
-  u32 capacity() const { return cap_; }
   Table<E> e;
 
  private:
@@ -99,12 +100,7 @@ class Slots : public Index<E> {  // hands out entries; free ones are linked thro
   using Index<E>::Index;
   u32 take(u64 key, u32 size) {
     u32 s = free_;
-    if (s != NIL) {
-      free_ = this->e[s].chain;
-    } else {
-      s = used_++;
-      RQ_CHECK(s < this->capacity(), "more residents than planned");
-    }
+    if (s != NIL) free_ = this->e[s].chain; else s = used_++;  // Budget has checked that there is room
     this->e[s].key = key;
     this->e[s].size = size;
     this->link(s);
@@ -164,21 +160,40 @@ struct Setup {
   u64 capacity;  // budget minus the header
   u32 objects;
   u64 seed;
+  bool fixed;
 };
 
+// Bytes in use. As in docs/MEMORY.md, a resident is charged its payload and R bytes and a ghost 8
+// bytes, although the tables are larger while fewer objects are resident. With `fixed`, the tables
+// are paid in full from the start and payload gets the rest, so the budget is never exceeded.
+// Declare it after the tables of a cache.
 template <u32 R>
-struct Budget {  // bytes in use, charged as in docs/MEMORY.md
-  u64 cap, used = 0;
-  bool fits(u32 size) const { return used + size + R <= cap; }
-  bool possible(u32 size) const { return u64(size) + R <= cap; }
-  void add(u32 size) { used += size + R; }
-  void sub(u32 size) { used -= size + R; }
+class Budget {
+ public:
+  explicit Budget(const Setup& s) : charge(s.fixed ? 0 : R), ghost(s.fixed ? 0 : 8), room_(s.objects) {
+    RQ_CHECK(!s.fixed || g_bytes < s.capacity, "the tables alone exceed the budget");
+    cap = s.capacity - (s.fixed ? g_bytes : 0);
+  }
+  bool fits(u64 size) const { return used_ + size + charge <= cap && n_ < room_; }
+  bool possible(u32 size) const { return u64(size) + charge <= cap; }
+  void add(u32 size) { used_ += size + charge; ++n_; }
+  void sub(u32 size) { used_ -= size + charge; --n_; }
+  u64 payload() const { return used_ - u64(charge) * n_; }
+  u32 residents() const { return n_; }
+  u64 cap;
+  const u32 charge, ghost;
+
+ private:
+  const u32 room_;
+  u32 n_ = 0;
+  u64 used_ = 0;
 };
 
 template <bool SECOND_CHANCE>
 class FifoCache {  // FIFO and CLOCK
  public:
-  explicit FifoCache(const Setup& s) : ix_(s.objects), b_{s.capacity} {}
+  explicit FifoCache(const Setup& s) : ix_(s.objects), b_(s) {}
+  const auto& budget() const { return b_; }
   bool access(u64 key, u32 size) {
     if (const u32 s = ix_.find(key); s != NIL) {
       if constexpr (SECOND_CHANCE) ix_.e[s].size |= FLAG;
@@ -208,7 +223,8 @@ class FifoCache {  // FIFO and CLOCK
 
 class LruCache {
  public:
-  explicit LruCache(const Setup& s) : ix_(s.objects), b_{s.capacity} {}
+  explicit LruCache(const Setup& s) : ix_(s.objects), b_(s) {}
+  const auto& budget() const { return b_; }
   bool access(u64 key, u32 size) {
     if (const u32 s = ix_.find(key); s != NIL) {
       if (q_.head != s) {
@@ -237,7 +253,8 @@ class LruCache {
 
 class SieveCache {
  public:
-  explicit SieveCache(const Setup& s) : ix_(s.objects), b_{s.capacity} {}
+  explicit SieveCache(const Setup& s) : ix_(s.objects), b_(s) {}
+  const auto& budget() const { return b_; }
   bool access(u64 key, u32 size) {
     if (const u32 s = ix_.find(key); s != NIL) {
       ix_.e[s].size |= FLAG;
@@ -275,28 +292,29 @@ class S3FifoCache {
   static constexpr u32 COUNT_SHIFT = 29, COUNT_ONE = 1u << COUNT_SHIFT, IN_MAIN = 0x80000000u;
 
  public:
-  explicit S3FifoCache(const Setup& s) : ix_(s.objects), cap_(s.capacity), buckets_(s.objects / 8 + 1), ghost_(std::size_t(buckets_) * 8) {
-    capS_ = cap_ / 10;
-    capM_ = cap_ - capS_;
-    capQ_ = cap_ * 9 / 10;
+  explicit S3FifoCache(const Setup& s) : ix_(s.objects), buckets_(s.objects / 8 + 1), ghost_(std::size_t(buckets_) * 8), b_(s) {
+    capS_ = b_.cap / 10;
+    capM_ = b_.cap - capS_;
+    capQ_ = b_.cap * 9 / 10;
   }
+  const auto& budget() const { return b_; }
   bool access(u64 key, u32 size) {
     if (const u32 s = ix_.find(key); s != NIL) {
       u32& v = ix_.e[s].size;
       if (((v >> COUNT_SHIFT) & 3) < 3) v += COUNT_ONE;
       return true;
     }
-    const u32 f = size + 20;
-    if (f > cap_) return false;
+    if (!b_.possible(size)) return false;
     const bool ghost_hit = forget(key);
-    while (bytes_[0] + bytes_[1] + f + 8 * ghosts_ > cap_) {
+    while (!b_.fits(size + u64(b_.ghost) * ghosts_)) {
       full_ = true;
       if (bytes_[1] > capM_ || q_[0].tail == NIL) evict_main(); else evict_small();
     }
     const bool to_main = ghost_hit || (!full_ && bytes_[0] >= capS_);
     const u32 s = ix_.take(key, size | (to_main ? IN_MAIN : 0));
     q_[to_main].push(ix_, s);
-    bytes_[to_main] += f;
+    bytes_[to_main] += size + b_.charge;
+    b_.add(size);
     return false;
   }
 
@@ -335,7 +353,7 @@ class S3FifoCache {
   void evict_small() {
     while (q_[0].tail != NIL) {
       const u32 s = q_[0].pop(ix_);
-      const u32 v = ix_.e[s].size, f = (v & SIZE_MASK) + 20;
+      const u32 v = ix_.e[s].size, f = (v & SIZE_MASK) + b_.charge;
       bytes_[0] -= f;
       if (((v >> COUNT_SHIFT) & 3) >= 2) {
         ix_.e[s].size = (v & SIZE_MASK) | IN_MAIN;
@@ -343,6 +361,7 @@ class S3FifoCache {
         bytes_[1] += f;
       } else {
         remember(ix_.e[s].key, f);
+        b_.sub(v & SIZE_MASK);
         ix_.give(s);
         return;
       }
@@ -351,12 +370,13 @@ class S3FifoCache {
   void evict_main() {
     while (q_[1].tail != NIL) {
       const u32 s = q_[1].pop(ix_);
-      const u32 v = ix_.e[s].size, c = (v >> COUNT_SHIFT) & 3, f = (v & SIZE_MASK) + 20;
+      const u32 v = ix_.e[s].size, c = (v >> COUNT_SHIFT) & 3;
       if (c) {
         ix_.e[s].size = v - COUNT_ONE;
         q_[1].push(ix_, s);
       } else {
-        bytes_[1] -= f;
+        bytes_[1] -= (v & SIZE_MASK) + b_.charge;
+        b_.sub(v & SIZE_MASK);
         ix_.give(s);
         return;
       }
@@ -364,87 +384,90 @@ class S3FifoCache {
   }
   Slots<Linked1> ix_;
   Queue1 q_[2];
-  u64 bytes_[2] = {0, 0}, cap_, capS_, capM_, capQ_, inserted_ = 0, ghosts_ = 0;
+  u64 bytes_[2] = {0, 0}, capS_, capM_, capQ_, inserted_ = 0, ghosts_ = 0;
   u32 buckets_, clock_ = 0;
   Table<Ghost> ghost_;
   bool full_ = false;
+  Budget<20> b_;
 };
 
 // ---------------------------------------------------------------- GDSF
+// Min-heap with four children per node. The priorities are kept in the heap itself, so that moving
+// an entry down reads neighbouring nodes instead of entries all over the memory.
+#pragma pack(push, 4)
+struct Node {
+  double prio;
+  u32 slot;
+};
+#pragma pack(pop)
 template <class E>
-class Heap {  // binary min-heap over entries with `prio` and `pos`; 4 bytes per entry
+class Heap {  // 12 bytes per entry; the entry knows its position in `pos`
  public:
   Heap(Slots<E>& ix, u32 capacity) : ix_(ix), h_(capacity) {}
   bool empty() const { return n_ == 0; }
-  u32 size() const { return n_; }
-  u32 top() const { return h_[0]; }
-  void push(u32 s) { up(n_++, s); }
+  const Node& top() const { return h_[0]; }
+  double priority(u32 s) const { return h_[ix_.e[s].pos].prio; }
+  void push(u32 s, double p) { up(n_++, {p, s}); }
   void pop() {
-    const u32 last = h_[--n_];
+    const Node last = h_[--n_];
     if (n_) down(0, last);
   }
-  void raised(u32 s) { down(ix_.e[s].pos, s); }
-  void changed(u32 s) {
+  void change(u32 s, double p) {
     const u32 i = ix_.e[s].pos;
-    if (i && ix_.e[s].prio < ix_.e[h_[(i - 1) / 2]].prio) up(i, s); else down(i, s);
+    if (p < h_[i].prio) up(i, {p, s}); else down(i, {p, s});
   }
 
  private:
-  void put(u32 i, u32 s) {
-    h_[i] = s;
-    ix_.e[s].pos = i;
+  void put(u32 i, const Node& x) {
+    h_[i] = x;
+    ix_.e[x.slot].pos = i;
   }
-  void up(u32 i, u32 s) {
-    const double p = ix_.e[s].prio;
-    while (i) {
-      const u32 q = (i - 1) / 2, t = h_[q];
-      if (!(p < ix_.e[t].prio)) break;
-      put(i, t);
-      i = q;
-    }
-    put(i, s);
+  void up(u32 i, const Node x) {
+    for (u32 parent; i && x.prio < h_[parent = (i - 1) / 4].prio; i = parent) put(i, h_[parent]);
+    put(i, x);
   }
-  void down(u32 i, u32 s) {
-    const double p = ix_.e[s].prio;
+  void down(u32 i, const Node x) {
     for (;;) {
-      u32 c = 2 * i + 1;
-      if (c >= n_) break;
-      if (c + 1 < n_ && ix_.e[h_[c + 1]].prio < ix_.e[h_[c]].prio) ++c;
-      const u32 t = h_[c];
-      if (!(ix_.e[t].prio < p)) break;
-      put(i, t);
-      i = c;
+      const u64 first = 4 * u64(i) + 1, end = std::min<u64>(first + 4, n_);
+      if (first >= n_) break;
+      u32 least = u32(first);
+      double p = h_[first].prio;
+      for (u64 c = first + 1; c < end; ++c) {
+        const bool less = h_[c].prio < p;
+        p = less ? h_[c].prio : p;
+        least = less ? u32(c) : least;
+      }
+      if (!(p < x.prio)) break;
+      put(i, h_[least]);
+      i = least;
     }
-    put(i, s);
+    put(i, x);
   }
   Slots<E>& ix_;
-  Table<u32> h_;
+  Table<Node> h_;
   u32 n_ = 0;
 };
 
 #pragma pack(push, 4)
-struct Ranked : Core {
-  u32 count, pos;
-  double prio;
-};
+struct Ranked : Core { u32 count, pos; };
 #pragma pack(pop)
 
 template <bool FOOTPRINT>
-class GdsfCache {  // 32-byte entries, 4-byte bucket, 4-byte heap slot
+class GdsfCache {  // 24-byte entries, 4-byte bucket, 12-byte heap node
  public:
-  explicit GdsfCache(const Setup& s) : ix_(s.objects), heap_(ix_, s.objects), b_{s.capacity} {}
+  explicit GdsfCache(const Setup& s) : ix_(s.objects), heap_(ix_, s.objects), b_(s) {}
+  const auto& budget() const { return b_; }
   bool access(u64 key, u32 size) {
     if (const u32 s = ix_.find(key); s != NIL) {
       Ranked& e = ix_.e[s];
       ++e.count;
-      e.prio = priority(e);
-      heap_.raised(s);  // a hit never lowers a priority
+      heap_.change(s, priority(e));
       return true;
     }
     if (!b_.possible(size)) return false;
     while (!b_.fits(size)) {
-      const u32 s = heap_.top();
-      L_ = ix_.e[s].prio;
+      const auto [p, s] = heap_.top();
+      L_ = p;
       heap_.pop();
       b_.sub(ix_.e[s].size);
       ix_.give(s);
@@ -453,8 +476,7 @@ class GdsfCache {  // 32-byte entries, 4-byte bucket, 4-byte heap slot
     const u32 s = ix_.take(key, size);
     Ranked& e = ix_.e[s];
     e.count = 1;
-    e.prio = priority(e);
-    heap_.push(s);
+    heap_.push(s, priority(e));
     return false;
   }
 
@@ -483,7 +505,6 @@ struct Prioritised : Core, Field<P::COUNT, 0>, Field<P::LAST, 1>, Field<P::INS, 
   using Last = Field<P::LAST, 1>;
   using Ins = Field<P::INS, 2>;
   u32 pos;
-  double prio;
 };
 template <class Rule>
 struct Sampled : Core, Field<Rule::LAST, 0>, Field<Rule::INS, 1>, Field<Rule::HITS, 2>, Field<Rule::GAP, 3> {
@@ -501,7 +522,8 @@ class SampledCache {
   static_assert(sizeof(E) + 4 == R, "the entry must be as large as its charge");
 
  public:
-  explicit SampledCache(const Setup& s) : ix_(s.objects), rng_(s.seed), b_{s.capacity} {}
+  explicit SampledCache(const Setup& s) : ix_(s.objects), rng_(s.seed), b_(s) {}
+  const auto& budget() const { return b_; }
   bool access(u64 key, u32 size) {
     ++now_;
     if (const u32 s = ix_.find(key); s != NIL) {
@@ -513,7 +535,6 @@ class SampledCache {
     }
     if (!b_.possible(size)) return false;
     if (b_.fits(size)) {
-      RQ_CHECK(n_ < ix_.capacity(), "more residents than planned");
       put(n_++, key, size);
       return false;
     }
@@ -596,27 +617,28 @@ template <class P>
 class ProgramCache {
   using E = Prioritised<P>;
   static constexpr u32 R = 36 + 4 * (P::COUNT + P::LAST + P::INS);
-  static_assert(sizeof(E) + 8 == R, "the entry must be as large as its charge");
+  static_assert(sizeof(E) + 4 + sizeof(Node) == R, "the entry must be as large as its charge");
   static constexpr bool REMEMBERS = P::GHOSTS > 0;
 
  public:
   explicit ProgramCache(const Setup& s)
       : ix_(s.objects), heap_(ix_, s.objects), buckets_(REMEMBERS ? u32(P::GHOSTS * s.objects / 8) + 1 : 0),
-        ghost_(std::size_t(buckets_) * 8), b_{s.capacity} {}
+        ghost_(std::size_t(buckets_) * 8), b_(s) {}
+  const auto& budget() const { return b_; }
   bool access(u64 key, u32 size) {
     ++now_;
     if (const u32 s = ix_.find(key); s != NIL) {
       E& e = ix_.e[s];
       if constexpr (P::COUNT) e.E::Count::set(e.E::Count::get() + 1);
-      rank(e, now_ - e.E::Last::get(), true, 0, 0, e.prio);
+      const double p = rank(e, now_ - e.E::Last::get(), true, 0, 0, heap_.priority(s));
       if constexpr (P::LAST) e.E::Last::set(now_);
-      heap_.changed(s);
+      heap_.change(s, p);
       return true;
     }
     if (!b_.possible(size)) return false;
     u32 past = 0, away = 0;
     if constexpr (REMEMBERS) recall(key, past, away);
-    while (!b_.fits(size + 8 * ghosts_)) {
+    while (!b_.fits(size + u64(b_.ghost) * ghosts_)) {
       if (heap_.empty()) {  // only ghosts are left
         std::memset(static_cast<void*>(&ghost_[0]), 0xFF, std::size_t(buckets_) * 8 * sizeof(Ghost));
         ghosts_ = 0;
@@ -631,9 +653,9 @@ class ProgramCache {
     e.E::Ins::set(now_);
     const double first = P::start(features(e, away ? away : now_, false, past, away, clock_));
     if constexpr (P::COUNT) e.E::Count::set(first > 0 ? u32(std::min(first, 255.0)) : 0);
-    rank(e, away ? away : now_, false, past, away, clock_);
+    const double p = rank(e, away ? away : now_, false, past, away, clock_);
     if constexpr (P::LAST) e.E::Last::set(now_);
-    heap_.push(s);
+    heap_.push(s, p);
     return false;
   }
 
@@ -643,25 +665,24 @@ class ProgramCache {
     return {double(now_), clock_, prev, double(e.E::Count::get()), double(e.size), double(gap),
             double(now_ - e.E::Ins::get()), double(hit), double(past), double(away)};
   }
-  void rank(E& e, u32 gap, bool hit, u32 past, u32 away, double prev) {
+  double rank(const E& e, u32 gap, bool hit, u32 past, u32 away, double prev) const {
     const double p = P::priority(features(e, gap, hit, past, away, prev));
-    e.prio = std::isnan(p) ? -std::numeric_limits<double>::infinity() : p;
+    return std::isnan(p) ? -std::numeric_limits<double>::infinity() : p;
   }
   void evict() {
     for (;;) {
-      const u32 s = heap_.top();
+      const auto [prio, s] = heap_.top();
       E& e = ix_.e[s];
       if constexpr (P::RENEWS)
         if (const u32 n = e.E::Count::get()) {
           const u32 gap = now_ - e.E::Last::get();
-          if (const double c = P::renew(features(e, gap, false, 0, 0, e.prio)); c >= 0) {
+          if (const double c = P::renew(features(e, gap, false, 0, 0, prio)); c >= 0) {
             e.E::Count::set(u32(std::min(c, double(n - 1))));
-            rank(e, gap, false, 0, 0, e.prio);
-            heap_.changed(s);
+            heap_.change(s, rank(e, gap, false, 0, 0, prio));
             continue;
           }
         }
-      if (std::isfinite(e.prio)) clock_ = e.prio;
+      if (std::isfinite(prio)) clock_ = prio;
       heap_.pop();
       b_.sub(e.size);
       if constexpr (REMEMBERS) remember(e.key, e.E::Count::get());
@@ -711,6 +732,7 @@ struct Job {
   std::string trace, policy;
   u64 limit, warmup, budget, seed;
   u32 objects;
+  bool fixed;
 };
 
 inline double cpu_seconds() {
@@ -741,7 +763,7 @@ double ticks_per_ns() {
 
 template <class Cache>
 void measure(const std::vector<Request>& req, const Job& j, int repeat) {
-  const Setup setup{j.budget - FIXED_BYTES, j.objects, j.seed};
+  const Setup setup{j.budget - FIXED_BYTES, j.objects, j.seed, j.fixed};
   // 1. Throughput: no timer inside the loop.
   u64 misses = 0;
   double ns = 0;
@@ -755,8 +777,9 @@ void measure(const std::vector<Request>& req, const Job& j, int repeat) {
     ns = 1e9 * (cpu_seconds() - t0) / double(req.size() - j.warmup);
   }
   // 2. Latency: a time stamp around every request, in a histogram of 1 tick up to 64K ticks.
+  // Between two requests it looks up how full the cache is.
   std::vector<u32> hist(1u << 16, 0);
-  u64 longest = 0;
+  u64 longest = 0, payload = 0, residents = 0;
   {
     Cache c(setup);
     for (u64 i = 0; i < j.warmup; ++i) c.access(req[i].key, req[i].size);
@@ -766,6 +789,8 @@ void measure(const std::vector<Request>& req, const Job& j, int repeat) {
       const u64 d = ticks() - a;
       ++hist[std::min<u64>(d, hist.size() - 1)];
       longest = std::max(longest, d);
+      payload = std::max(payload, c.budget().payload());
+      residents += c.budget().residents();
     }
   }
   const double total = double(req.size() - j.warmup), scale = 1.0 / ticks_per_ns();
@@ -775,9 +800,10 @@ void measure(const std::vector<Request>& req, const Job& j, int repeat) {
       if ((seen += hist[t]) >= q * total) return double(t) * scale;
     return double(hist.size()) * scale;
   };
-  std::printf("%s\t%llu\t%s\t%d\t%.3f\t%.1f\t%.1f\t%.1f\t%.1f\t%.1f\t%llu\t%zu\t%u\n", j.trace.c_str(),
-              (unsigned long long)j.budget, j.policy.c_str(), repeat, ns, quantile(0.5), quantile(0.99), quantile(0.999),
-              quantile(0.9999), double(longest) * scale, (unsigned long long)misses, bytes, j.objects);
+  std::printf("%s\t%llu\t%s\t%d\t%d\t%.3f\t%.1f\t%.1f\t%.1f\t%.1f\t%.1f\t%llu\t%zu\t%u\t%llu\t%.1f\n", j.trace.c_str(),
+              (unsigned long long)j.budget, j.policy.c_str(), int(j.fixed), repeat, ns, quantile(0.5), quantile(0.99),
+              quantile(0.999), quantile(0.9999), double(longest) * scale, (unsigned long long)misses, bytes, j.objects,
+              (unsigned long long)(FIXED_BYTES + bytes + payload), double(residents) / total);
   std::fflush(stdout);
 }
 
@@ -807,7 +833,7 @@ int main(int argc, char** argv) {
   std::vector<Job> jobs;
   std::ifstream in(argv[1]);
   Job j;
-  while (in >> j.trace >> j.limit >> j.warmup >> j.budget >> j.seed >> j.objects && std::getline(in >> std::ws, j.policy)) jobs.push_back(j);
+  while (in >> j.trace >> j.limit >> j.warmup >> j.budget >> j.seed >> j.objects >> j.fixed && std::getline(in >> std::ws, j.policy)) jobs.push_back(j);
   RQ_CHECK(!jobs.empty(), "no jobs in %s", argv[1]);
   const auto run = runners();
   std::string loaded;
@@ -821,13 +847,14 @@ int main(int argc, char** argv) {
     const u64 n = list[0]->limit ? std::min(list[0]->limit, tr.n) : tr.n;
     req.resize(n);
     for (u64 i = 0; i < n; ++i) req[i] = {Rng(tr.req[i].id).next(), tr.req[i].size};  // opaque keys
-    for (int r = 0; r < repeats; ++r)
-      for (std::size_t k = 0; k < list.size(); ++k) {
-        const Job& x = *list[(k + std::size_t(r) * 7) % list.size()];  // another order every time
-        const auto f = run.find(x.policy);
-        RQ_CHECK(f != run.end(), "unknown policy '%s'", x.policy.c_str());
-        f->second(req, x, r);
+    for (int r = 0; r < repeats; ++r) {
+      std::shuffle(list.begin(), list.end(), std::mt19937(unsigned(r)));  // another order every time
+      for (const Job* x : list) {
+        const auto f = run.find(x->policy);
+        RQ_CHECK(f != run.end(), "unknown policy '%s'", x->policy.c_str());
+        f->second(req, *x, r);
       }
+    }
   }
   return 0;
 }

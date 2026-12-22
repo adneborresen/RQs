@@ -6,7 +6,8 @@
 
 Rules and programs are compiled to C++. The caches hold packed entries of exactly the size
 charged in docs/MEMORY.md and docs/EXTENSION.md, and their misses are compared with the
-simulator's. Run it on an idle machine.
+simulator's. Candidate and comparator run once more with tables of a fixed size that are paid
+in full from the budget. Run it on an idle machine.
 """
 from __future__ import annotations
 
@@ -33,6 +34,7 @@ class Timing:
     trace: str
     budget: int
     policy: str
+    fixed: bool       # tables paid in full from the start, for the mean number of residents
     repeat: int
     ns: float         # CPU time per request, no timer in the loop
     p50: float        # latencies in ns, one time stamp before and after each request
@@ -42,7 +44,9 @@ class Timing:
     longest: float
     misses: int
     table_bytes: int  # everything the cache allocated
-    objects: int      # residents the tables have room for: the simulator's peak
+    objects: int      # residents the tables have room for: by default the simulator's peak
+    peak_bytes: int   # tables, header and the largest payload ever held
+    mean_objects: float
 
 
 # ------------------------------------------------------------------ rules to C++
@@ -81,7 +85,8 @@ def struct_of(name: str, p: programs.Program) -> str:
     f = p.features
     remembers = p.ghosts > 0 and bool(f & {"past", "away"})
     renews = p.parts[1] != (-1.0,)
-    flags = {"COUNT": "hits" in f or (remembers and "past" in f), "LAST": "gap" in f, "INS": "res" in f, "RENEWS": renews}
+    # A renewal needs the counter even if no expression reads it; the simulator does not charge it then.
+    flags = {"COUNT": "hits" in f or (remembers and "past" in f) or renews, "LAST": "gap" in f, "INS": "res" in f, "RENEWS": renews}
     return "\n".join([f"struct {name} {{  // {p.show()}",
                       "  static constexpr bool " + ", ".join(f"{k} = {str(v).lower()}" for k, v in flags.items()) + ";",
                       f"  static constexpr double GHOSTS = {p.ghosts if remembers else 0.0!r};",
@@ -124,21 +129,10 @@ def node_of(p: engine.Policy) -> dsl.Node | programs.Program | None:
     return dsl.from_rpn(p.args.split("|")[1])
 
 
-def measure(cells, policies: dict[str, engine.Policy], *, limit: int, repeats: int, core: int,
-            directory: Path = engine.BUILD) -> tuple[list[Timing], dict]:
-    """Time every policy on every cell. Also returns the simulator's misses, by (trace, budget, policy)."""
-    rules = {n: node_of(p) for n, p in policies.items() if node_of(p)}
-    unknown = set(policies) - set(rules) - set(COMPILED)
-    if unknown:
-        raise ValueError(f"no native version of {sorted(unknown)}")
-    binary = build(rules, directory)
-    jobs = [(c, n) for c in cells for n in policies]
-    sim = engine.run([engine.Job(str(ROOT / c.path), policies[n], c.budget, c.warmup, limit, True, SEED) for c, n in jobs])
-    expected = {(str(ROOT / c.path), c.budget, n): r.misses for (c, n), r in zip(jobs, sim)}
+def run(binary: Path, jobs: list[tuple], core: int, repeats: int) -> list[Timing]:
+    """Jobs: trace, limit, warm-up, budget, seed, objects, fixed, policy."""
     with tempfile.NamedTemporaryFile("w", suffix=".tsv", delete=False) as f:
-        for (c, n), r in zip(jobs, sim):
-            room = r.peak_objects + (r.peak_objects // 50 + 16 if n in INEXACT or policies[n].kind == "program" else 0)
-            f.write(f"{ROOT / c.path}\t{limit}\t{c.warmup}\t{c.budget}\t{SEED}\t{room}\t{n}\n")
+        f.writelines("\t".join(map(str, j)) + "\n" for j in jobs)
     try:
         p = subprocess.run([str(binary), f.name, str(core), str(repeats)], capture_output=True, text=True)
     finally:
@@ -148,16 +142,53 @@ def measure(cells, policies: dict[str, engine.Policy], *, limit: int, repeats: i
     out = []
     for line in p.stdout.splitlines():
         t = line.split("\t")
-        out.append(Timing(t[0], int(t[1]), t[2], int(t[3]), *map(float, t[4:10]), *map(int, t[10:13])))
+        out.append(Timing(t[0], int(t[1]), t[2], t[3] == "1", int(t[4]), *map(float, t[5:11]), *map(int, t[11:15]), float(t[15])))
+    return out
+
+
+def measure(cells, policies: dict[str, engine.Policy], *, limit: int, repeats: int, core: int,
+            directory: Path = engine.BUILD, fixed: tuple[str, ...] = ()) -> tuple[list[Timing], dict]:
+    """Time every policy on every cell, and those in `fixed` once more with fixed tables. Also returns
+    the simulator's misses, by (trace, budget, policy)."""
+    rules = {n: node_of(p) for n, p in policies.items() if node_of(p)}
+    unknown = set(policies) - set(rules) - set(COMPILED)
+    if unknown:
+        raise ValueError(f"no native version of {sorted(unknown)}")
+    binary = build(rules, directory)
+    jobs = [(c, n) for c in cells for n in policies]
+    sim = engine.run([engine.Job(str(ROOT / c.path), policies[n], c.budget, c.warmup, limit, True, SEED) for c, n in jobs])
+    expected = {(str(ROOT / c.path), c.budget, n): r.misses for (c, n), r in zip(jobs, sim)}
+    job = lambda c, n, room, how: (ROOT / c.path, limit, c.warmup, c.budget, SEED, room, how, n)  # noqa: E731
+    out = run(binary, [job(c, n, r.peak_objects + (r.peak_objects // 50 + 16 if n in INEXACT or policies[n].kind == "program" else 0), 0)
+                       for (c, n), r in zip(jobs, sim)], core, repeats)
+    if fixed:
+        mean = {(t.trace, t.budget, t.policy): round(t.mean_objects) for t in out if t.repeat == 0}
+        out += run(binary, [job(c, n, mean[str(ROOT / c.path), c.budget, n], 1) for c, n in jobs if n in fixed], core, 1)
     return out, expected
 
 
-# ------------------------------------------------------------------ the table
+# ------------------------------------------------------------------ the tables
+def fixed_table(d: dict, comparator: str) -> str:
+    """Misses if the tables are paid in full, so that nothing ever exceeds the budget."""
+    rows = [r for r in d["timings"] if r["fixed"]]
+    at = {(r["policy"], r["trace"]): r for r in rows}
+    traces_ = list(dict.fromkeys(r["trace"] for r in rows))
+    out = []
+    for p in dict.fromkeys(r["policy"] for r in rows):
+        more = [at[p, t]["misses"] / at[p, t]["simulated_misses"] - 1 for t in traces_]
+        against = lambda what: 100 * (statistics.geometric_mean(at[p, t][what] / at[comparator, t][what] for t in traces_) - 1)  # noqa: E731
+        out.append([p, f"{100 * max(at[p, t]['peak_bytes'] / at[p, t]['budget'] for t in traces_):.1f}",
+                    f"{100 * statistics.fmean(more):+.1f} [{100 * min(more):+.1f}, {100 * max(more):+.1f}]",
+                    f"{against('misses'):+.1f}", f"{against('simulated_misses'):+.1f}"])
+    return report.table(["policy", "largest use of the budget, %", "misses against the simulator, % [range over traces]",
+                         "misses against the comparator, %", "the same in the simulator, %"], out)
+
+
 def summary(d: dict, comparator: str) -> str:
     """CPU time, latency and memory by policy. Per trace the median over the repeats, then the mean over
     traces; ratios to the comparator are taken per trace and averaged geometrically. The range shows
     the same average for the single repeats."""
-    rows = d["timings"]
+    rows = [r for r in d["timings"] if not r["fixed"]]
     traces_, repeats = list(dict.fromkeys(r["trace"] for r in rows)), sorted({r["repeat"] for r in rows})
     at = {(r["policy"], r["trace"], r["repeat"]): r for r in rows}
 
@@ -170,11 +201,14 @@ def summary(d: dict, comparator: str) -> str:
     for p in sorted(dict.fromkeys(r["policy"] for r in rows), key=ratio):
         single = [ratio(p, k) for k in repeats]
         misses = max(abs(at[p, t, 0]["misses"] / at[p, t, 0]["simulated_misses"] - 1) for t in traces_)
+        by_trace = [report.cpu_ratio([r for r in rows if r["trace"] == t], p, comparator) for t in traces_]
         out.append([f"**{p}**" if p.startswith("candidate") else p + (" *(comparator)*" if p == comparator else ""), f"{typical(p, 'ns'):.0f}",
-                    f"{ratio(p):.2f} [{min(single):.2f}, {max(single):.2f}]", *(f"{typical(p, q):.0f}" for q in ("p50", "p99", "p999")),
-                    f"{statistics.fmean(at[p, t, 0]['table_bytes'] / at[p, t, 0]['objects'] for t in traces_):.0f}", f"{100 * misses:.2f}"])
-    return report.table(["policy", "CPU ns per request", "relative to the comparator [range of repeats]", "median latency, ns", "99th percentile", "99.9th",
-                         "bytes of metadata per object", "largest difference from the simulator's misses, %"], out)
+                    f"{ratio(p):.2f} [{min(single):.2f}, {max(single):.2f}]", f"{min(by_trace):.2f} to {max(by_trace):.2f}",
+                    *(f"{typical(p, q):.0f}" for q in ("p50", "p99", "p999")),
+                    f"{statistics.fmean(at[p, t, 0]['table_bytes'] / at[p, t, 0]['objects'] for t in traces_):.0f}",
+                    f"{100 * max(at[p, t, 0]['peak_bytes'] / at[p, t, 0]['budget'] for t in traces_):.0f}", f"{100 * misses:.2f}"])
+    return report.table(["policy", "CPU ns per request", "relative to the comparator [range of repeats]", "single traces", "median latency, ns", "99th percentile", "99.9th",
+                         "bytes of metadata per object", "largest use of the budget, %", "largest difference from the simulator's misses, %"], out)
 
 
 def main() -> None:
@@ -200,7 +234,7 @@ def main() -> None:
         policies["candidate of the main study"] = engine.rule(main_study["candidate"]["rule"])
     policies |= {n: named[n] for n in (*COMPILED, "Sampled LRU", "LRU-SP")}
     policies.setdefault(frozen["comparator"]["name"], named[frozen["comparator"]["name"]])
-    timings, expected = measure(cells, policies, limit=s.limit, repeats=a.repeats, core=a.core)
+    timings, expected = measure(cells, policies, limit=s.limit, repeats=a.repeats, core=a.core, fixed=("candidate", frozen["comparator"]["name"]))
     names = {str(ROOT / c.path): c.trace for c in cells}
     out = ROOT / "results" / a.study / f"native-{a.split}.json"
     rows = [{**dataclasses.asdict(t), "trace": names[t.trace], "simulated_misses": expected[t.trace, t.budget, t.policy]}
@@ -210,7 +244,10 @@ def main() -> None:
         json.dumps(cpu), json.dumps(frozen["candidate"]["rule"]), ",\n".join(map(json.dumps, rows))))
     text = [f"# CPU time, latency and memory: {a.study}, {a.split}", "", f"Written by `python -m rq2.native {a.study} --split {a.split}`. {cpu}, one pinned core,",
             f"{a.repeats} repeats in changing order, {len(cells)} traces at their middle memory budget. Payload is neither stored nor copied.",
-            "Latency includes the time stamp itself.", "", summary(json.loads(out.read_text()), frozen["comparator"]["name"]), ""]
+            "Latency includes the time stamp itself, about 20 ns.", "", summary(d := json.loads(out.read_text()), frozen["comparator"]["name"]), "",
+            "The tables have room for the largest number of objects that is ever resident, while the budget only pays for the objects",
+            "resident now. So a cache can hold more than its budget. In the next table it cannot: its tables have room for the mean number",
+            "of objects, are paid in full from the start, and the payload gets the rest.", "", fixed_table(d, frozen["comparator"]["name"]), ""]
     out.with_suffix(".md").write_text("\n".join(text))
     print("\n".join(text))
 

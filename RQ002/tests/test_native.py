@@ -15,6 +15,7 @@ RULES = {
 PROGRAMS = {
     "program: LRU": "priority: now",
     "program: GDSF": "priority: clock + (hits + 1) * 1000000 / size",
+    "program: CLOCK": "priority: if(hit, prev, now); renew: 0",
     "program: CLOCK by size": "priority: clock + 1000000 / (size + 40); renew: hits / 2",
     "program: ghosts": "priority: clock + if(hits, min(hits, 9) + 1, 0.6) * 1000000 / (size + 40); "
                        "start: past / 2 + (away > 0) * 5 / (1 + away * clock / now * size / 1000000); ghosts: 1",
@@ -39,14 +40,16 @@ def measured(tmp_path_factory):
     named = engine.BASELINES | {engine.GDSF_FOOTPRINT.name: engine.GDSF_FOOTPRINT}
     policies = {n: named[n] for n in native.COMPILED} | {n: engine.rule(r) for n, r in RULES.items()}
     policies |= {n: programs.policy(p) for n, p in PROGRAMS.items()}
-    out = native.measure(cells, policies, limit=0, repeats=1, core=0, directory=tmp_path_factory.mktemp("native"))
-    assert len(out[0]) == len(cells) * len(policies)
+    out = native.measure(cells, policies, limit=0, repeats=1, core=0, directory=tmp_path_factory.mktemp("native"), fixed=tuple(policies))
+    assert len(out[0]) == 2 * len(cells) * len(policies)
     return out
 
 
 def test_same_misses_as_the_simulator(measured):
     timings, expected = measured
     for t in timings:
+        if t.fixed:
+            continue
         want = expected[t.trace, t.budget, t.policy]
         if t.policy in EXACT:
             assert t.misses == want, t
@@ -55,6 +58,15 @@ def test_same_misses_as_the_simulator(measured):
             # another order among equal priorities. With equal sizes that order decides a lot,
             # so the pilot is no test for them.
             assert abs(t.misses - want) <= 0.01 * want, t
+
+
+def test_fixed_tables_never_exceed_the_budget(measured):
+    timings, expected = measured
+    for t in timings:
+        if t.fixed:
+            assert t.peak_bytes <= t.budget and t.mean_objects <= t.objects, t
+            if t.trace.endswith("varied.rqt"):
+                assert abs(t.misses / expected[t.trace, t.budget, t.policy] - 1) < 0.05, t
 
 
 def test_tables_have_the_charged_size(measured):

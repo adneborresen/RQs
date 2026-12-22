@@ -169,21 +169,33 @@ def cpu_ratio(timings: list[dict], policy: str, comparator: str, repeat: int | N
     geometric mean over the traces. With `repeat`, from this repeat alone."""
     ns: dict[tuple[str, str], list[float]] = {}
     for r in timings:
-        if repeat is None or r["repeat"] == repeat:
+        if not r["fixed"] and repeat in (None, r["repeat"]):
             ns.setdefault((r["policy"], r["trace"]), []).append(r["ns"])
     return statistics.geometric_mean(statistics.median(ns[policy, t]) / statistics.median(ns[comparator, t])
                                      for t in dict.fromkeys(r["trace"] for r in timings))
 
 
-def cpu_condition(study: str, comparator: str) -> tuple[str, str]:
-    """Result and verdict of the CPU condition; unverified until rq2.native has run for the frozen candidate."""
+CPU_LIMIT = 1.25
+
+
+def native_conditions(study: str, comparator: str) -> tuple[tuple[str, str], tuple[str, str]]:
+    """Results and verdicts for memory and CPU time; unverified until rq2.native has run for the frozen
+    candidate, undecided if the repeats lie on both sides of the limit."""
     path = ROOT / "results" / study / f"native-{LAYOUT[study].native}.json"
     d = json.loads(path.read_text()) if path.exists() else {}
+    charged = "charged bytes: never, checked by the simulator after every request"
     if d.get("candidate") != json.loads(select.frozen_path(study).read_text())["candidate"]["rule"]:
-        return "not measured", "unverified"
-    single = [cpu_ratio(d["timings"], "candidate", comparator, k) for k in sorted({r["repeat"] for r in d["timings"]})]
-    x = cpu_ratio(d["timings"], "candidate", comparator)
-    return f"{100 * (x - 1):+.0f}% (single repeats {100 * (min(single) - 1):+.0f}% to {100 * (max(single) - 1):+.0f}%)", "yes" if x <= 1.25 else "no"
+        return (charged, "yes, as charged"), ("not measured", "unverified")
+    rows = d["timings"]
+    most = {p: max(r["peak_bytes"] / r["budget"] for r in rows if r["policy"] == p and not r["fixed"]) for p in ("candidate", comparator)}
+    single = [cpu_ratio(rows, "candidate", comparator, k) for k in sorted({r["repeat"] for r in rows})]
+    traces = [cpu_ratio([r for r in rows if r["trace"] == t], "candidate", comparator) for t in dict.fromkeys(r["trace"] for r in rows)]
+    met = "yes" if max(single) <= CPU_LIMIT else "no" if min(single) > CPU_LIMIT else "undecided"
+    more = lambda x: f"{100 * (x - 1):+.0f}%"  # noqa: E731
+    return ((f"{charged}. Native tables, sized for the largest number of objects: up to {100 * most['candidate']:.0f}% of the budget "
+             f"(comparator {100 * most[comparator]:.0f}%)", "yes, as charged"),
+            (f"{more(cpu_ratio(rows, 'candidate', comparator))} (single repeats {more(min(single))} to {more(max(single))}, single traces {more(min(traces))} "
+             f"to {more(max(traces))}, {sum(x > CPU_LIMIT for x in traces)} of {len(traces)} above the limit)", met))
 
 
 def question1(study: str, s: Scores, frozen: dict, sources: tuple[str, ...]) -> str:
@@ -193,15 +205,16 @@ def question1(study: str, s: Scores, frozen: dict, sources: tuple[str, ...]) -> 
     bmr = s.mean("candidate", None, "bmr") - s.mean(base, None, "bmr")
     worst = max(((s.by_source("candidate")[n].mean() - s.by_source(base)[n].mean()), n) for n in s.names())
     yes = lambda x: "yes" if x else "no"  # noqa: E731
-    cpu = cpu_condition(study, base)
-    met = [yes(r.low > 0), yes(bmr <= 0.01), yes(worst[0] <= 0.02), "yes", cpu[1]]
+    memory, cpu = native_conditions(study, base)
+    met = [yes(r.low > 0), yes(bmr <= 0.01), yes(worst[0] <= 0.02), memory[1], cpu[1]]
+    verdict_ = next((x for x in ("no", "unverified", "undecided") if x in met), "yes")
     out.append(table(["condition", "result", "met"], [
         ["1. fewer misses, interval above zero", str(r), met[0]],
         ["2a. BMR rises by at most 1 point", f"{100 * bmr:+.2f} points", met[1]],
         ["2b. no source's OMR rises by more than 2 points", f"worst: {SOURCE.get(worst[1], worst[1])} {100 * worst[0]:+.2f} points", met[2]],
-        ["3a. memory budget never exceeded", "checked by the engine after every request", met[3]],
+        ["3a. memory budget never exceeded", memory[0], met[3]],
         ["3b. at most 25% more CPU time per request", cpu[0], met[4]],
-        ["**practical win**", "all of them", f"**{'no' if 'no' in met else 'unverified' if 'unverified' in met else 'yes'}**"]], "lrl"))
+        ["**practical win**", "all of them", f"**{verdict_}**"]], "lrl"))
     out.append(f"\nSecond check of condition 1, decides nothing: a sign-flip test over traces gives p = {p:.2g}.\n\nBy source:\n")
     rows = []
     for n in s.names():

@@ -98,13 +98,15 @@ Planned contrasts on all test traffic. Negative differences favour LLM-guided se
 
 ## Cost of the searches
 
-| method | runs | replay CPU seconds per run | output tokens per run | input tokens per run | model seconds per run |
-|---|---:|---:|---:|---:|---:|
-| LLM-guided | 4 | 1 | 16,158 | 196,326 | 148 |
-| LLM without feedback | 4 | 1 | 19,954 | 252,030 | 185 |
-| GP, textbook | 40 | 1 | 0 | 0 | 0 |
-| GP, mixed mutations | 40 | 1 | 0 | 0 | 0 |
-| Random search | 40 | 1 | 0 | 0 | 0 |
+| method | runs | replay CPU seconds | model calls | input tokens | output tokens | model seconds | model cost, $ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| LLM-guided | 4 | 1 | 4 | 19,541 | 21,544 | 197 | 0.51 |
+| LLM without feedback | 4 | 1 | 4 | 9,804 | 19,954 | 185 | 0.44 |
+| GP, textbook | 40 | 1 | 0 | 0 | 0 | 0 | 0 |
+| GP, mixed mutations | 40 | 1 | 0 | 0 | 0 | 0 | 0 |
+| Random search | 40 | 1 | 0 | 0 | 0 | 0 | 0 |
+
+Per run. Tokens of our own prompts; the harness added about 60,557 tokens to every call. List price on 2026-12-22: $4 per million input tokens and $20 per million output tokens.
 
 ## Predictions of the model (LLM-guided runs)
 

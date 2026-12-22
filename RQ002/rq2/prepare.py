@@ -3,6 +3,7 @@
     python -m rq2.prepare pin                          # record size and ETag of every source file, download nothing
     python -m rq2.prepare development                  # every source with that split
     python -m rq2.prepare transfer --source wikimedia metakv
+    python -m rq2.prepare sensitivity                  # two other versions of the Twitter test clusters
 
 Each trace becomes traces/<source>/<name>.rqt plus a manifest entry with the source
 object, its ETag, what was kept and the checksum of the result.
@@ -68,10 +69,19 @@ SOURCES = {
     "cloudphysics": ("oracle", "cache_dataset_oracleGeneral/2015_cloudphysics/w{:02d}.oracleGeneral.bin.zst"),
     "metacdn": ("oracle", "cache_dataset_oracleGeneral/2022_metaCDN/meta_{}.oracleGeneral.zst"),
     "tencentphoto": ("oracle", "cache_dataset_oracleGeneral/2018_tencentPhoto/tencent_photo{}.oracleGeneral.zst"),
+    # For rq2/sensitivity.py only: the published binary files, and all operations of the raw logs.
+    "twitterbin": ("oracle", "cache_dataset_oracleGeneral/2020_twitter/cluster{}.oracleGeneral.sample10.zst"),
+    "twitterall": ("twitter", "cache_trace_twitter_memcache/sample10/cluster{}.sort.sample10.zst"),
 }
+BINARY = "every record; next_access_vtime skipped; size of the first request to a key"
 KEPT = {"twitter": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
         "metakv": "reads (GET, GET_LEASE) only, repeated op_count times, sizes repaired, see docs/DATA.md",
-        "oracle": "every record; next_access_vtime skipped; size of the first request to a key"}
+        "twitterall": "every operation counts as a request; sizes repaired, see docs/DATA.md"}
+
+
+def load_splits() -> dict:
+    splits = json.loads((ROOT / "data" / "splits.json").read_text())
+    return splits | {s: {"sensitivity": splits["twitter"]["test"]} for s in ("twitterbin", "twitterall")}
 
 
 def pin(splits: dict) -> None:
@@ -95,15 +105,19 @@ def prepare(source: str, which) -> str:
         raise RuntimeError(f"{name}: the published file changed: {src} instead of {pinned}")
     t0 = time.time()
     curl = subprocess.Popen(["curl", "-sS", "--retry", "5", src["url"]], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    everything = source == "twitterall"  # the first READS operations of any kind; the file of reads is thrown away
+    files = ["--out", f"{out}.reads", "--all-ops", str(out)] if everything else ["--out", str(out)]
     conv = subprocess.run([str(engine.BUILD / "prep"), "--format", fmt, "--reads", str(READS), "--max-lines",
-                           str(MAX_LINES), "--out", str(out)], stdin=curl.stdout, capture_output=True, text=True)
+                           str(READS if everything else MAX_LINES), *files], stdin=curl.stdout, capture_output=True, text=True)
     curl.stdout.close()
     curl.wait()
     if conv.returncode:
         raise RuntimeError(f"{name}: {conv.stderr.strip()}")
     kept = json.loads(conv.stdout)
-    entry = {"source": src, "conversion": {"kept": KEPT[fmt], **kept}, "seconds": round(time.time() - t0, 1)}
-    if kept["reads"] < MIN_READS:
+    if everything:
+        Path(f"{out}.reads").unlink()
+    entry = {"source": src, "conversion": {"kept": KEPT.get(source, BINARY), **kept}, "seconds": round(time.time() - t0, 1)}
+    if kept["lines" if everything else "reads"] < MIN_READS:
         entry["excluded"] = f"only {kept['reads']} reads in {kept['lines']} lines"
         out.unlink()
     else:
@@ -121,7 +135,7 @@ def main() -> None:
     ap.add_argument("--jobs", type=int, default=4)
     a = ap.parse_args()
     subprocess.run(["make", "-s", "-C", str(ROOT), "all", f"BUILD={engine.BUILD}"], check=True)
-    splits = json.loads((ROOT / "data" / "splits.json").read_text())
+    splits = load_splits()
     if a.split == "pin":
         return pin(splits)
     todo = [(s, w) for s in a.source for w in splits.get(s, {}).get(a.split, [])]

@@ -1,0 +1,30 @@
+[
+ {
+  "rule": "if(hits, (size + 400) * max(age, min(130, 133120 / size) - age), (size + 400) * age + 427200)",
+  "tolerance": 0.0,
+  "cost": 22.8,
+  "development": 0.29637314814814814,
+  "validation": 0.2956842592592593
+ },
+ {
+  "rule": "if(hits, size * max(age, min(100, 100000 / size) - age), size + 400000)",
+  "tolerance": 0.0001,
+  "cost": 16.0,
+  "development": 0.29596666666666666,
+  "validation": 0.295275
+ },
+ {
+  "rule": "if(hits, size * max(age, 100000 / size - age), size + 400000)",
+  "tolerance": 0.002,
+  "cost": 14.0,
+  "development": 0.2980462962962963,
+  "validation": 0.29738611111111113
+ },
+ {
+  "rule": "if(hits, size * max(age, 100000 / size), size + 400000)",
+  "tolerance": 0.008,
+  "cost": 12.0,
+  "development": 0.30166851851851856,
+  "validation": 0.300887962962963
+ }
+]

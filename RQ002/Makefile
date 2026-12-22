@@ -3,7 +3,7 @@ CXX ?= g++
 # -ffp-contract=off keeps scores identical across CPUs: no fused multiply-add.
 CXXFLAGS ?= -std=c++20 -O3 -march=native -ffp-contract=off -Wall -Wextra -Wshadow -pthread
 
-.PHONY: all engine native test clean
+.PHONY: all engine native test pilot finalists clean
 all: engine $(BUILD)/prep
 engine: $(BUILD)/rqsim
 native: $(BUILD)/native
@@ -22,6 +22,20 @@ $(BUILD)/native: src/native.cpp src/rule.hpp src/common.hpp $(BUILD)/native_rule
 
 test: engine
 	python3 -m pytest -q
+
+# One command to repeat the pilot, searches included, and compare every number with the stored ones.
+pilot: engine
+	python3 -m rq2.pilot
+
+# One command to evaluate the frozen finalists: downloads the test traffic, replays, writes the reports.
+finalists: all
+	python3 -m rq2.prepare test
+	python3 -m rq2.prepare transfer
+	python3 -m rq2.final development
+	python3 -m rq2.report development
+	python3 -m rq2.prepare reserve
+	python3 -m rq2.final extension
+	python3 -m rq2.report extension
 
 clean:
 	rm -rf $(BUILD)

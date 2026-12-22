@@ -40,10 +40,11 @@ SOURCE = {"twitter": "Twitter", "cloudphysics": "CloudPhysics", "wikimedia": "Wi
 METHOD = {"llm-guided": "LLM-guided", "llm-no-feedback": "LLM without feedback", "gp-textbook": "GP, textbook",
           "gp-mixed": "GP, mixed mutations", "gp": "GP", "random": "Random search", "session": "This session's own run",
           "llm-hidden": "LLM, subject hidden"}
-METHOD |= {f"{d}@{n}": f"GP, {n:,} attempts ({r} runs)" for d, r, budgets in (("gp-long", 10, (32, 80, 160, 320)), ("gp-longest", 3, (320, 640, 1600)))
-           for n in budgets}
+LONG = {f"{d}@{n}": n for d, budgets in (("gp-long", (32, 80, 160, 320)), ("gp-longest", (320, 640, 1600))) for n in budgets}
+METHOD |= {m: f"GP, {n:,} attempts" for m, n in LONG.items()}
 PAIRED_RUNS = 20
 WORST = 8  # traces shown in the table of regressions
+PRICE = (4.0, 20.0)  # list price of the model in dollars per million input and output tokens, 2026-12-22
 
 
 class Scores:
@@ -182,12 +183,10 @@ def write_traces(s: Scores, path: Path) -> None:
 
 
 # ------------------------------------------------------------------ question 2
-def run_table(s: Scores, archives: dict[str, list[dict]], frozen: dict) -> str:
+def run_table(s: Scores, archives: dict[str, list[dict]], frozen: dict, methods: list[str], sources=None) -> str:
     rows = []
-    for m in METHOD:
-        if m not in s.runs:
-            continue
-        t = s.run_means(m, None)
+    for m in methods:
+        t = s.run_means(m, sources)
         v = [e["validation"] for e in frozen["runs"][m].values()]
         d = [curve(a)[-1] for a in archives[m]]
         waste = statistics.fmean(sum(a["status"] != "ok" for a in x["attempts"]) for x in archives[m])
@@ -229,15 +228,39 @@ def curve(archive: dict) -> list[float]:
     return out
 
 
-def cost_table(archives: dict[str, list[dict]]) -> str:
+def cost_table(study: str, methods: list[str]) -> str:
+    """Computing and model cost per run. The calls went through a harness that adds a long prompt of its
+    own to every call; a line fitted to all calls (input tokens against characters of our prompt)
+    separates its constant share from ours."""
+    calls: dict[str, list[tuple[int, dict]]] = {m: [] for m in methods}
+    cpu, runs = {}, {}
+    for m in methods:
+        done = select.archives(study, m)
+        runs[m] = len(done)
+        cpu[m] = statistics.fmean(sum(a.get("cpu_seconds", 0) for a in d["attempts"] if a["round"]) for _, d in done)
+        for n, d in done:
+            for a in d["attempts"]:
+                if a.get("call", {}).get("output_tokens"):
+                    text = ROOT / "results" / study / m / f"run-{n:03d}" / f"round-{a['round']}.prompt.md"
+                    calls[m].append((len(text.read_text()), a["call"]))
+    everything = [c for by in calls.values() for c in by]
+    harness = float(np.polyfit([n for n, _ in everything], [c["input_tokens"] for _, c in everything], 1)[1]) if everything else 0.0
     rows = []
-    for m, runs in archives.items():
-        calls = [a["call"] for r in runs for a in r["attempts"] if a.get("call", {}).get("output_tokens")]
-        cpu = [sum(a.get("cpu_seconds", 0) for a in r["attempts"] if a["round"]) for r in runs]
-        rows.append([METHOD[m], len(runs), f"{statistics.fmean(cpu):.0f}",
-                     *([f"{sum(c['output_tokens'] for c in calls) / len(runs):,.0f}", f"{sum(c['input_tokens'] for c in calls) / len(runs):,.0f}",
-                        f"{sum(c['seconds'] for c in calls) / len(runs):.0f}"] if calls else ["0", "0", "0"] if m != "session" else ["-"] * 3)])
-    return table(["method", "runs", "replay CPU seconds per run", "output tokens per run", "input tokens per run", "model seconds per run"], rows)
+    for m in methods:
+        row = [METHOD[m], runs[m], f"{cpu[m]:.0f}"]
+        if calls[m]:
+            n = len(calls[m]) / search.ROUNDS  # runs whose calls were recorded
+            out, own = (sum(x) / n for x in ([c["output_tokens"] for _, c in calls[m]], [c["input_tokens"] - harness for _, c in calls[m]]))
+            row += [search.ROUNDS, f"{own:,.0f}", f"{out:,.0f}", f"{sum(c['seconds'] for _, c in calls[m]) / n:.0f}",
+                    f"{(own * PRICE[0] + out * PRICE[1]) / 1e6:.2f}"]
+        else:
+            row += ["-"] * 5 if m == "session" else ["0"] * 5
+        rows.append(row)
+    text = table(["method", "runs", "replay CPU seconds", "model calls", "input tokens", "output tokens", "model seconds", "model cost, $"], rows)
+    if everything:
+        text += (f"\n\nPer run. Tokens of our own prompts; the harness added about {harness:,.0f} tokens to every call. List price on 2026-12-22: "
+                 f"${PRICE[0]:g} per million input tokens and ${PRICE[1]:g} per million output tokens.")
+    return text
 
 
 # ------------------------------------------------------------------ predictions of the model
@@ -274,6 +297,8 @@ def predictions(archives: list[dict]) -> str:
         often[run] = np.sum([np.isin(np.arange(len(c[5])), np.argsort(-c[5])[:3]) for c in calls if c[0] != run], axis=0)
     rows = []
     for name, some in [*((f"round {r}", [c for c in calls if c[1] == r]) for r in range(1, search.ROUNDS + 1)), ("all rounds", calls)]:
+        if not some:
+            continue
         guess = np.array([abs(c[2] - c[3]) for c in some if c[2] is not None])
         naive = np.array([abs(c[4] - c[3]) for c in some if c[2] is not None])
         up = np.mean([(c[2] < c[4]) for c in some if c[2] is not None])
@@ -324,14 +349,23 @@ def build(study: str) -> str:
             *(["![Miss ratio by memory budget](figures/miss-ratio-curves.png)", ""] if curves else []),
             "## Question 1: candidate against comparator", "", question1(s, frozen, sources), "",
             f"The traces on which the candidate loses most (at most {WORST}):", "", regressions(s, base), "",
-            "## Question 2: search methods", "", "Finalist of every run, on all test sources with equal weight:", "", run_table(s, archives, frozen), "",
+            "## Question 2: search methods", "", "Finalist of every run, on all test sources with equal weight:", "", run_table(s, archives, frozen, [m for m in archives if m not in LONG]), "",
             (f"Planned contrasts on {plain(outcome)} test traffic" if layout.outcome else "Planned contrasts on all test traffic")
             + ". Negative differences favour LLM-guided search.", "",
             question2(s, layout.contrasts, outcome), ""]
     if others:
         text += [f"The same on {plain(others)} (secondary outcome):", "", question2(s, layout.contrasts, others), ""]
+    if long := [m for m in archives if m in LONG]:
+        points = {}
+        for m in long:  # where both kinds of long runs reach the same budget, show them together
+            points[LONG[m]] = np.concatenate([points.get(LONG[m], np.empty(0)), s.run_means(m, outcome)])
+        plots.budgets(points, {f"LLM-guided, {search.ROUNDS * search.CHILDREN} attempts (median)": float(np.median(s.run_means("llm-guided", outcome)))},
+                      "What evolution gains from more attempts", figures / "gp-attempts.png")
+        text += ["### More attempts for genetic programming", "",
+                 f"The better GP variant with larger budgets, looked at after several numbers of attempts. Test on {plain(outcome)}.", "",
+                 run_table(s, archives, frozen, long, outcome), "", "![GP by number of attempts](figures/gp-attempts.png)", ""]
     text += ["![Search progress](figures/search-progress.png)", "", "![Finalists by run](figures/finalists-by-run.png)", "",
-             "## Cost of the searches", "", cost_table({m: a for m, a in archives.items() if "@" not in m}), ""]
+             "## Cost of the searches", "", cost_table(study, [m for m in archives if m not in LONG]), ""]
     if foreseen := predictions(archives["llm-guided"]):
         text += ["## Predictions of the model (LLM-guided runs)", "", foreseen, ""]
     (out_dir / "report.md").write_text("\n".join(text))

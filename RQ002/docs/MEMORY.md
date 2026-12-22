@@ -55,6 +55,13 @@ time stamp (section 4.2 of their paper), and 4 bytes is the smallest practical s
 Exact byte-sized ghost queues need more. LFU's frequency nodes are
 free. Sampled rules pay for the fields that their native implementation really has.
 
+The native caches in `src/native.cpp` hold their entries in exactly the charged sizes, with
+one exception that favours the baselines again: FIFO, CLOCK and S3-FIFO use a 4-byte link
+per entry instead of a ring, so they need 24 bytes and are charged 20. With a ring, entries
+that are kept move in memory and the index has to follow. Native tables are allocated for the
+peak number of residents, which is known here from the simulator. A real cache has to guess
+it or grow.
+
 Left out for everyone alike: allocator fragmentation, locks, and expiry times.
 Results with all metadata charges set to zero are reported next to the main results,
 so a reader can see how much depends on this table.

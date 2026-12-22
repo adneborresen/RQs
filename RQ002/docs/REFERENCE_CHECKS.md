@@ -1,4 +1,18 @@
-# Checks against libCacheSim
+# Independent checks of the simulator
+
+## A second simulator, written from the text alone
+
+`tests/reference_sim.py` implements all policies in plain Python. It was written from
+`docs/SIMULATOR_SPEC.md` and `docs/MEMORY.md` without looking at the C++ engine. Both
+replay random traces with random sizes, budgets and settings; compared are misses, missed
+bytes, peak memory and every single eviction. 9,000 of 9,000 cases agree. The test suite
+repeats 360 of them; `python tests/test_against_reference.py 9000 4` repeats all, on four processes.
+
+Priority programs (`docs/EXTENSION.md`) have their own Python reference in
+`tests/test_program.py`: 150 random programs agree, and six known policies written as
+programs evict exactly what their hand-written versions evict.
+
+## Checks against libCacheSim
 
 Two builds were compared with this engine: the cacheMon repository named in the brief
 (commit `f7c85f8a`, August 2024, "snapshot") and the maintained upstream repository
@@ -21,7 +35,7 @@ differently. libCacheSim prints four decimals, so "agree" means within 0.00005.
 
 Raw numbers: `results/libcachesim.json`.
 
-## What the comparison revealed
+### What the comparison revealed
 
 **ARC's ghost lists are not bounded when object sizes differ.** ARC promises that its
 two resident and two ghost lists together describe at most twice the cache size.
@@ -37,8 +51,9 @@ simulator's output shows this.
   keeps the published limits.
 
 This project therefore uses the bounded version as its ARC baseline. With objects of
-one size it equals a transcription of the published pseudocode, eviction for eviction
-(`tests/test_published_arc.py`).
+one size and metadata off it equals a transcription of the published pseudocode, eviction
+for eviction (`tests/test_published_arc.py`). With metadata on, ghosts take space that the
+published algorithm does not know about, so no such comparison exists.
 
 **ARC's target barely moves.** libCacheSim adds a plain ratio (about 1) to a target
 that is measured in bytes. The baseline here moves the target by the size of the

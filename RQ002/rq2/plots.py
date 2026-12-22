@@ -100,6 +100,30 @@ def miss_curves(s, comparator: str, path: Path, names: dict[str, str]) -> bool:
     return True
 
 
+def budgets(values: dict[int, np.ndarray], references: dict[str, float], title: str, path: Path) -> None:
+    """Test score of evolutionary runs by the number of attempts they were given."""
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    x = sorted(values)
+    color = COLOR["GP"]
+    for n in x:
+        ax.scatter(np.full(len(values[n]), n), values[n], s=30, color=color, alpha=0.45, linewidth=0, zorder=2)
+    ax.plot(x, [np.median(values[n]) for n in x], color=color, marker="o", ms=8, mec="white", mew=2, zorder=3)
+    handles = [plt.Line2D([], [], color=color, lw=2, marker="o", ms=8, mec="white", label="GP (median)")]
+    for name, y in references.items():
+        handles.append(ax.axhline(y, color=SOFT, linewidth=1.5, linestyle=(0, (4, 2.7)), zorder=1, label=f"{name}: {100 * y:.2f}%"))
+    ax.set_xscale("log")
+    ax.set_xticks(x, [f"{n:,}" for n in x])
+    ax.minorticks_off()
+    ax.set_xlim(x[0] / 1.15, x[-1] * 1.15)
+    ax.grid(axis="x", visible=False)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{100 * v:.1f}%"))
+    ax.set_xlabel("attempts per run")
+    fig.tight_layout(rect=(0, 0.06, 1, 0.93))
+    fig.legend(handles=handles, loc="lower left", ncols=3, bbox_to_anchor=(0.0, -0.02), labelcolor=INK)
+    _title(fig, title, "Object miss ratio of the runs' finalists on held-out Twitter clusters. One dot per run.")
+    _save(fig, path)
+
+
 def finalists(values: dict[str, np.ndarray], reference: float, name: str, path: Path) -> None:
     """Test score of every run's finalist."""
     order = list(values)

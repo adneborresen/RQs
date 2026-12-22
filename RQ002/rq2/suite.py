@@ -21,6 +21,7 @@ SPLITS = ROOT / "data" / "splits.json"
 PILOT_DIR = ROOT / "traces" / "pilot"
 MAX_FIRST_READS = 0.95  # above this share of first-time reads no cache can do anything
 TIMEOUT = 120.0         # seconds per replay; a rule that exceeds it scores nothing
+BATCH = 16  # policies replayed before the results are saved
 
 
 @dataclasses.dataclass(frozen=True)
@@ -133,10 +134,19 @@ class Suite:
         return scores
 
     def evaluate(self, policies: Sequence[engine.Policy], seed: int | None = None) -> list[Score]:
-        """Replays are deterministic, so finished ones are remembered on disk."""
+        """Replays are deterministic, so finished ones are remembered on disk, batch by batch."""
         seed = self.seed if seed is None else seed
         keys = [f"{_kind(p)}|{p.args}|{seed if p.randomised else 0}" for p in policies]
-        todo = {k: p for k, p in zip(keys, policies) if k not in self._memo}
+        todo = list({k: p for k, p in zip(keys, policies) if k not in self._memo}.items())
+        for i in range(0, len(todo), BATCH):
+            self._replay(dict(todo[i:i + BATCH]), seed)
+        out = []
+        for k in keys:
+            q, m, b, mb, sig, sec, late = self._memo[k]
+            out.append(Score(self.cells, tuple(q), tuple(m), tuple(b), tuple(mb), sig, sec, late))
+        return out
+
+    def _replay(self, todo: dict[str, engine.Policy], seed: int) -> None:
         jobs = [engine.Job(str(ROOT / c.path), p, c.budget, c.warmup, self.limit, self.metadata, seed, TIMEOUT)
                 for p in todo.values() for c in self.cells]
         results = engine.run(jobs)
@@ -154,11 +164,6 @@ class Suite:
             self._memo_file.parent.mkdir(parents=True, exist_ok=True)
             with open(self._memo_file, "a") as f:
                 f.write("".join(lines))
-        out = []
-        for k in keys:
-            q, m, b, mb, sig, sec, late = self._memo[k]
-            out.append(Score(self.cells, tuple(q), tuple(m), tuple(b), tuple(mb), sig, sec, late))
-        return out
 
 
 # ------------------------------------------------------------------ the suites of this project

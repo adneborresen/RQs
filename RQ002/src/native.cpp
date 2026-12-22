@@ -528,6 +528,8 @@ struct Sampled : Core, Field<Rule::LAST, 0>, Field<Rule::INS, 1>, Field<Rule::HI
 template <class Rule>
 class SampledCache {
   using E = Sampled<Rule>;
+  static constexpr u32 K = Rule::SAMPLES;  // residents compared per eviction, scored eight at a time
+  static_assert(K % LANES == 0);
   static constexpr u32 R = 20 + 4 * (Rule::LAST + Rule::INS + Rule::HITS + Rule::GAP);
   static_assert(sizeof(E) + 4 == R, "the entry must be as large as its charge");
 
@@ -576,11 +578,11 @@ class SampledCache {
     b_.add(size);
   }
   u32 victim() {
-    u32 slot[LANES], m = 0;
-    if (n_ <= LANES) {
+    u32 slot[K], m = 0;
+    if (n_ <= K) {
       for (; m < n_; ++m) slot[m] = m;
     } else {
-      while (m < LANES) {
+      while (m < K) {
         const u32 j = rng_.draw(n_);
         bool dup = false;
         for (u32 q = 0; q < m; ++q) dup |= slot[q] == j;
@@ -589,6 +591,12 @@ class SampledCache {
         slot[m++] = j;
       }
     }
+    u32 best = 0;
+    double top = -std::numeric_limits<double>::infinity();
+    for (u32 first = 0; first < K && first < m; first += LANES) score(slot + first, std::min(m - first, u32(LANES)), first, best, top);
+    return slot[best];
+  }
+  void score(const u32* slot, u32 m, u32 first, u32& best, double& top) const {
     alignas(64) double a[N_FEATURES][LANES] = {};
     for (u32 q = 0; q < m; ++q) {
       const E& e = ix_.e[slot[q]];
@@ -602,17 +610,14 @@ class SampledCache {
     }
     vd f[N_FEATURES];
     std::memcpy(f, a, sizeof(a));
-    alignas(64) double score[LANES];
+    alignas(64) double s[LANES];
     const vd v = Rule::score(f);
-    std::memcpy(score, &v, sizeof(score));
-    u32 best = 0;
-    double top = -std::numeric_limits<double>::infinity();
+    std::memcpy(s, &v, sizeof(s));
     for (u32 q = 0; q < m; ++q) {
-      const bool better = score[q] > top;
-      top = better ? score[q] : top;
-      best = better ? q : best;
+      const bool better = s[q] > top;
+      top = better ? s[q] : top;
+      best = better ? first + q : best;
     }
-    return slot[best];
   }
   Index<E> ix_;
   Rng rng_;

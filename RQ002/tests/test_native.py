@@ -21,7 +21,8 @@ PROGRAMS = {
                        "start: past / 2 + (away > 0) * 5 / (1 + away * clock / now * size / 1000000); ghosts: 1",
     "program: all fields": "priority: now - min(gap, res) + 1000 * hits; renew: hits / 2 - (gap > 9000); start: past; ghosts: 2",
 }
-EXACT = {"FIFO", "CLOCK", "LRU", "SIEVE", "program: LRU", *RULES}
+MORE = {"all five, 16 residents": ("all five", 16), "size only, 32 residents": ("size only", 32)}  # name -> rule, residents per eviction
+EXACT = {"FIFO", "CLOCK", "LRU", "SIEVE", "program: LRU", *RULES, *MORE}
 
 
 def varied_sizes(path):
@@ -39,7 +40,7 @@ def measured(tmp_path_factory):
     cells.append(suites.Cell("varied", "varied", str(f), traces.sha256(f), 1_000_000, 10_000))
     named = engine.BASELINES | {engine.GDSF_FOOTPRINT.name: engine.GDSF_FOOTPRINT}
     policies = {n: named[n] for n in native.COMPILED} | {n: engine.rule(r) for n, r in RULES.items()}
-    policies |= {n: programs.policy(p) for n, p in PROGRAMS.items()}
+    policies |= {n: programs.policy(p) for n, p in PROGRAMS.items()} | {n: engine.rule(RULES[r], k=k) for n, (r, k) in MORE.items()}
     out = native.measure(cells, policies, limit=0, repeats=1, core=0, directory=tmp_path_factory.mktemp("native"), fixed=tuple(policies))
     assert len(out[0]) == 2 * len(cells) * len(policies)
     return out
@@ -88,7 +89,7 @@ def test_tables_have_the_charged_size(measured):
             p, fields = programs.parse(PROGRAMS[t.policy]), {"program: LRU": 0, "program: all fields": 3}.get(t.policy, 1)
             assert 0 <= t.table_bytes - (36 + 4 * fields + 8 * p.ghosts) * t.objects <= 64, t
             continue
-        per_object = links.get(t.policy) or 20 + dsl.state_bytes(dsl.parse(RULES[t.policy]))
+        per_object = links.get(t.policy) or 20 + dsl.state_bytes(dsl.parse(RULES[MORE.get(t.policy, (t.policy,))[0]]))
         assert t.table_bytes == per_object * t.objects, t
 
 

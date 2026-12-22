@@ -36,6 +36,8 @@ Both tests of the program together:
 
 The program against GDSP with the paper's first request, both tests together: +1.3 [+0.9, +1.8], against GDSP from the grid +1.7 [+1.2, +2.2], against the control +0.8 [+0.5, +1.1].
 
+Missed bytes, both tests together, the program against GDSF +2.6 [+1.9, +3.3], S3-FIFO -5.6 [-8.4, -3.4], ARC -4.1 [-6.8, -2.1], GDSP (2000), first request as in the paper -3.3 [-5.7, -1.6] (fewer in %).
+
 ## C. Search methods, finalists of single runs on the test traffic of the main study
 
 19 Twitter clusters:
@@ -55,6 +57,12 @@ Both tests together, 29 Twitter clusters:
 | LLM-guided against (runs 1-20) | misses, % | in words | interval over runs | over traffic | over both | wins-losses | p | p, Holm | P(better) | p, unpaired, all runs |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | GP | -1.07 | fewer misses | [-1.35, -0.78] | [-2.21, -0.07] | [-2.27, -0.04] | 19-1 | 5.7e-06 | 5.7e-06 | 0.95 | 1.3e-06 |
+
+Both tests together, 60 CloudPhysics machines:
+
+| LLM-guided against (runs 1-20) | misses, % | in words | interval over runs | over traffic | over both | wins-losses | p | p, Holm | P(better) | p, unpaired, all runs |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| GP | -1.26 | fewer misses | [-1.67, -0.88] | [-1.58, -0.98] | [-1.80, -0.80] | 19-1 | 3.8e-06 | 3.8e-06 | 0.96 | 7.7e-07 |
 
 What do rounds two to four add? 19 Twitter clusters:
 

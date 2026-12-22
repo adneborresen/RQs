@@ -4,6 +4,9 @@
     python -m rq2.native development [--split test] [--repeats 5] [--core 3]
     python -m rq2.native extension [--split reserve]
 
+Not asked for by the plan: --source cloudphysics, and --variants, which times candidate and comparator next to the
+control (extension) or to the candidate on 32 instead of eight residents (main study).
+
 Rules and programs are compiled to C++. The caches hold packed entries of exactly the size
 charged in docs/MEMORY.md and docs/EXTENSION.md, and their misses are compared with the
 simulator's. Candidate and comparator run once more with tables of a fixed size that are paid
@@ -22,12 +25,14 @@ import tempfile
 import time
 from pathlib import Path
 
-from . import dsl, engine, programs, report, select, suite as suites
+from . import dsl, engine, programs, report, select, suite as suites, tuned
 
 ROOT = engine.ROOT
 COMPILED = ("FIFO", "CLOCK", "LRU", "SIEVE", "S3-FIFO", "GDSF", "GDSF-footprint")  # written by hand
 INEXACT = ("S3-FIFO", "GDSF", "GDSF-footprint")  # misses may differ slightly, so tables get 2% spare room; so do programs
 SEED = 1
+CONTROL = "GDSF with a capped count and ghosts"  # the best of three grids without a language model
+MORE = 32  # residents per eviction in the variant of the main study's candidate
 
 
 @dataclasses.dataclass(frozen=True)
@@ -95,7 +100,7 @@ def struct_of(name: str, p: programs.Program) -> str:
                         for n, e in zip(programs.PARTS, p.parts)), "};"])
 
 
-def header(rules: dict[str, dsl.Node | programs.Program]) -> str:
+def header(rules: dict[str, dsl.Node | programs.Program], samples: dict[str, int]) -> str:
     out, names, long = ["// Written by rq2/native.py."], [], []
     for i, (name, node) in enumerate(rules.items()):
         if isinstance(node, programs.Program):
@@ -106,28 +111,28 @@ def header(rules: dict[str, dsl.Node | programs.Program]) -> str:
         flags = {"LAST": bool(f & {"age", "gap"}), "INS": "res" in f, "HITS": "hits" in f, "GAP": "gap" in f}
         out += [f"struct Rule{i} {{  // {dsl.show(node)}",
                 "  static constexpr bool " + ", ".join(f"{k} = {str(v).lower()}" for k, v in flags.items()) + ";",
+                f"  static constexpr unsigned SAMPLES = {samples.get(name, engine.SAMPLE)};",
                 f"  static vd score([[maybe_unused]] const vd* f) {{ return {cpp(node)}; }}", "};"]
         names.append(f"X({json.dumps(name)}, Rule{i})")
     return "\n".join(out) + f"\n#define NATIVE_RULES(X) {' '.join(names)}\n#define NATIVE_PROGRAMS(X) {' '.join(long)}\n"
 
 
-def build(rules: dict[str, dsl.Node], directory: Path = engine.BUILD) -> Path:
+def build(rules: dict[str, dsl.Node], directory: Path = engine.BUILD, samples: dict[str, int] | None = None) -> Path:
+    """`samples`: residents per eviction of the rules that look at more than eight."""
     directory.mkdir(parents=True, exist_ok=True)
-    h = directory / "native_rules.hpp"
-    if not h.exists() or h.read_text() != header(rules):
-        h.write_text(header(rules))
+    h, text = directory / "native_rules.hpp", header(rules, samples or {})
+    if not h.exists() or h.read_text() != text:
+        h.write_text(text)
     subprocess.run(["make", "-s", "-C", str(ROOT), "native", f"BUILD={directory}"], check=True)
     return directory / "native"
 
 
 # ------------------------------------------------------------------ measuring
 def node_of(p: engine.Policy) -> dsl.Node | programs.Program | None:
-    """The rule or program behind an engine policy; None if it is neither, or a rule on more than eight samples."""
+    """The rule or program behind an engine policy; None if it is neither."""
     if p.kind == "program":
         return programs.from_args(p.args)
-    if p.kind != "rule" or not p.args.startswith(f"{engine.SAMPLE}|"):
-        return None
-    return dsl.from_rpn(p.args.split("|")[1])
+    return dsl.from_rpn(p.args.split("|")[1]) if p.kind == "rule" else None
 
 
 def run(binary: Path, jobs: list[tuple], core: int, repeats: int) -> list[Timing]:
@@ -157,7 +162,7 @@ def measure(cells, policies: dict[str, engine.Policy], *, limit: int, repeats: i
     unknown = set(policies) - set(rules) - set(COMPILED)
     if unknown:
         raise ValueError(f"no native version of {sorted(unknown)}")
-    binary = build(rules, directory)
+    binary = build(rules, directory, {n: int(p.args.split("|")[0]) for n, p in policies.items() if p.kind == "rule"})
     jobs = [(c, n) for c in cells for n in policies]
     sim = engine.run([engine.Job(str(ROOT / c.path), policies[n], c.budget, c.warmup, limit, True, SEED) for c, n in jobs])
     expected = {(str(ROOT / c.path), c.budget, n): r.misses for (c, n), r in zip(jobs, sim)}
@@ -219,10 +224,10 @@ def summary(d: dict, comparator: str) -> str:
 
 
 def write_up(study: str, where: str, stored: Path, comparator: str) -> None:
-    d, (split, _, source) = json.loads(stored.read_text()), where.partition("-")
+    d = json.loads(stored.read_text())
     repeats, traces_ = (len({r[k] for r in d["timings"]}) for k in ("repeat", "trace"))
     text = [f"# CPU time, latency and memory: {study}, {where.replace('-', ', ')}", "",
-            f"Written by `python -m rq2.native {study} --split {split}{f' --source {source}' if source else ''}`. {d['cpu']}, one pinned core,",
+            f"Written by `{d.get('command', f'python -m rq2.native {study} --split {where}')}`. {d['cpu']}, one pinned core,",
             f"{repeats} repeats in changing order, {traces_} traces at their middle memory budget. Payload is neither stored nor copied.",
             "Latency includes the time stamp itself, about 20 ns. The relative CPU time is taken per trace and averaged geometrically, so it",
             "is not the quotient of the two averages in the first column.", "", summary(d, comparator), "",
@@ -239,12 +244,13 @@ def main() -> None:
     ap.add_argument("study", choices=sorted(select.STUDIES))
     ap.add_argument("--split", default="test")
     ap.add_argument("--source", default="twitter", help="another source of the split, which the plan does not ask for: cloudphysics")
+    ap.add_argument("--variants", action="store_true", help="only candidate, comparator, and the control (extension) or the candidate on 32 residents (main study)")
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--core", type=int, default=(os.cpu_count() or 1) - 1)
     ap.add_argument("--tables-only", action="store_true", help="write the tables again from the stored timings")
     a = ap.parse_args()
     frozen = json.loads(select.frozen_path(a.study).read_text())
-    where = a.split if a.source == "twitter" else f"{a.split}-{a.source}"
+    where = a.split + (f"-{a.source}" if a.source != "twitter" else "") + ("-variants" if a.variants else "")
     out = ROOT / "results" / a.study / f"native-{where}.json"
     if a.tables_only:
         return write_up(a.study, where, out, frozen["comparator"]["name"])
@@ -258,18 +264,28 @@ def main() -> None:
         cells = list({c.source: c for c in cells}.values())
     named = {p.name: p for p in select.ESTABLISHED}
     policies = {"candidate": select.STUDIES[a.study].policy(frozen["candidate"]["rule"])}
-    if a.study == "extension":
-        main_study = json.loads(select.frozen_path("development").read_text())
-        policies["candidate of the main study"] = engine.rule(main_study["candidate"]["rule"])
-    policies |= {n: named[n] for n in (*COMPILED, "Sampled LRU", "LRU-SP")}
+    if a.variants:
+        if a.study == "extension":
+            grid = json.loads(tuned.path("extension").read_text())["families"][CONTROL]["winner"]
+            policies["control"] = engine.Policy("control", grid["kind"], grid["args"])
+        else:
+            policies[f"candidate on {MORE} residents"] = engine.rule(frozen["candidate"]["rule"], k=MORE)
+    else:
+        if a.study == "extension":
+            main_study = json.loads(select.frozen_path("development").read_text())
+            policies["candidate of the main study"] = engine.rule(main_study["candidate"]["rule"])
+        policies |= {n: named[n] for n in (*COMPILED, "Sampled LRU", "LRU-SP")}
     policies.setdefault(frozen["comparator"]["name"], named[frozen["comparator"]["name"]])
-    timings, expected = measure(cells, policies, limit=s.limit, repeats=a.repeats, core=a.core, fixed=("candidate", frozen["comparator"]["name"]))
+    fixed = tuple(policies) if a.variants else ("candidate", frozen["comparator"]["name"])
+    timings, expected = measure(cells, policies, limit=s.limit, repeats=a.repeats, core=a.core, fixed=fixed)
     names = {str(ROOT / c.path): c.trace for c in cells}
     rows = [{**dataclasses.asdict(t), "trace": names[t.trace], "simulated_misses": expected[t.trace, t.budget, t.policy]}
             for t in timings]
     cpu = next((x.split(":")[1].strip() for x in open("/proc/cpuinfo") if x.startswith("model name")), platform.processor())
-    out.write_text('{"cpu": %s, "candidate": %s, "timings": [\n%s\n]}\n' % (
-        json.dumps(cpu), json.dumps(frozen["candidate"]["rule"]), ",\n".join(map(json.dumps, rows))))
+    extra = "" if where == a.split else ', "command": %s' % json.dumps(
+        f"python -m rq2.native {a.study} --split {a.split}" + (f" --source {a.source}" if a.source != "twitter" else "") + (" --variants" if a.variants else ""))
+    out.write_text('{"cpu": %s, "candidate": %s%s, "timings": [\n%s\n]}\n' % (
+        json.dumps(cpu), json.dumps(frozen["candidate"]["rule"]), extra, ",\n".join(map(json.dumps, rows))))
     write_up(a.study, where, out, frozen["comparator"]["name"])
 
 

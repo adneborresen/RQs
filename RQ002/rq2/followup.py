@@ -76,8 +76,9 @@ def without(tests: list[dict], drop: tuple[str, ...]) -> list[dict]:
     return [cut(d) for d in tests]
 
 
-def fewer(s: report.Scores, a: str, b: str) -> stats.Interval:
-    return stats.improvement(s.by_source(a, CONFIRMATORY), s.by_source(b, CONFIRMATORY))
+def fewer(s: report.Scores, a: str, b: str, what: str = "omr") -> stats.Interval:
+    """How many fewer misses a has than b, or with what="bmr" how many fewer missed bytes."""
+    return stats.improvement(s.by_source(a, CONFIRMATORY, what), s.by_source(b, CONFIRMATORY, what))
 
 
 def span(r: stats.Interval, digits: int = 1) -> str:
@@ -160,10 +161,13 @@ def write_up(tests: list[dict], gdsp: dict, charged_: dict, free_: dict) -> str:
             "The program against the shorter versions and the control, fewer misses in %: " + ", ".join(f"{names[k]} {span(v)}" for k, v in against.items()) + ".", "",
             "Both tests of the program together:", "", comparison(both, known, base), "",
             f"The program against GDSP with the paper's first request, both tests together: {span(fewer(both, PROGRAM, PAPER))}, against GDSP from the grid {span(fewer(both, PROGRAM, GDSP))}, against the control {span(fewer(both, PROGRAM, CONTROL))}.", "",
+            "Missed bytes, both tests together, the program against " + ", ".join(f"{names.get(k, k)} {span(fewer(both, PROGRAM, k, 'bmr'))}" for k in (base, "S3-FIFO", "ARC", PAPER))
+            + " (fewer in %).", "",
             "## C. Search methods, finalists of single runs on the test traffic of the main study", "",
             f"{size['twitter']} Twitter clusters:", "", report.question2(s, ("gp",), ("twitter",)), "",
             f"{size['cloudphysics']} CloudPhysics machines:", "", report.question2(s, ("gp",), ("cloudphysics",)), "",
-            f"Both tests together, {int((both.source == 'twitter').sum())} Twitter clusters:", "", report.question2(both, ("gp",), ("twitter",)), "",
+            *(x for n, things in (("twitter", "Twitter clusters"), ("cloudphysics", "CloudPhysics machines"))
+              for x in (f"Both tests together, {int((both.source == n).sum())} {things}:", "", report.question2(both, ("gp",), (n,)), "")),
             f"What do rounds two to four add? {size['twitter']} Twitter clusters:", "", report.question2(s, ("llm-guided@8",), ("twitter",)), "",
             "Median miss ratio of the finalists on the Twitter clusters: " + ", ".join(f"{METHOD[m]} {pct(float(np.median(s.run_means(m, ('twitter',)))))}" for m in ("llm-guided", "llm-guided@8", "gp"))
             + f", GDSF {pct(s.mean(base, ('twitter',)))}.", "",

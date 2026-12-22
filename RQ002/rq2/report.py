@@ -244,6 +244,13 @@ def curve(archive: dict) -> list[float]:
     return out
 
 
+def progress_table(archives: dict[str, list[dict]], methods: list[str]) -> str:
+    """How much of the way is covered after each round? Round one precedes all feedback."""
+    marks = [search.CHILDREN * r for r in range(search.ROUNDS + 1)]
+    rows = [[METHOD[m], *(pct(statistics.median(curve(a)[n] for a in archives[m])) for n in marks)] for m in methods]
+    return table(["method", *(f"{n} attempts" if n else "best starting point" for n in marks)], rows)
+
+
 def cost_table(study: str, methods: list[str]) -> str:
     """Computing and model cost per run. The calls went through a harness that adds a long prompt of its
     own to every call; a line fitted to all calls (input tokens against characters of our prompt)
@@ -370,6 +377,7 @@ def build(study: str) -> str:
             "![Candidate against comparator by source](figures/candidate-by-source.png)", "",
             f"The traces on which the candidate loses most (at most {WORST}):", "", regressions(s, base), "",
             "## Question 2: search methods", "", "Finalist of every run, on all test sources with equal weight:", "", run_table(s, archives, frozen, [m for m in archives if m not in LONG]), "",
+            "Best development OMR after so many attempts, median over runs:", "", progress_table(archives, [m for m in archives if m in (*equal, *EXPLORATORY)]), "",
             (f"Planned contrasts on {plain(outcome)} test traffic" if layout.outcome else "Planned contrasts on all test traffic")
             + ". Negative differences favour LLM-guided search.", "",
             question2(s, layout.contrasts, outcome), ""]

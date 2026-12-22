@@ -85,6 +85,16 @@ Finalist of every run, on all test sources with equal weight:
 | GP, mixed mutations | 40 | 33.43 | 33.34 | 33.31 | 33.56 | 31.06 | 34.54 | 0.99 | 13.7 |
 | Random search | 40 | 34.18 | 34.13 | 34.02 | 33.86 | 32.08 | 34.54 | 0.79 | 11.0 |
 
+Best development OMR after so many attempts, median over runs:
+
+| method | best starting point | 8 attempts | 16 attempts | 24 attempts | 32 attempts |
+|---|---:|---:|---:|---:|---:|
+| LLM-guided | 34.54 | 30.41 | 30.37 | 30.10 | 29.85 |
+| LLM without feedback | 34.54 | 30.24 | 29.94 | 29.94 | 29.90 |
+| GP, textbook | 34.54 | 34.54 | 34.49 | 33.66 | 33.43 |
+| GP, mixed mutations | 34.54 | 34.54 | 34.50 | 34.21 | 33.43 |
+| Random search | 34.54 | 34.54 | 34.54 | 34.54 | 34.18 |
+
 Planned contrasts on all test traffic. Negative differences favour LLM-guided search.
 
 | LLM-guided against (runs 1-4) | misses, % | interval over runs | over traffic | over both | wins-losses | p | p, Holm | P(better) | p, unpaired, all runs |

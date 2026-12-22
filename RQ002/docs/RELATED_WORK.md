@@ -1,8 +1,8 @@
 # Related work
 
 Collected before the main search by three AI agents that read the papers, in some cases also
-the released code and data. Section 6 was added by a fourth, during the extension. Statements marked *(abstract)* rest on an abstract or a
-bibliography entry. Nobody has checked these notes by hand.
+the released code and data. Sections 6 and 7 were added by two more, during the extension. Statements marked *(abstract)* rest on
+an abstract or a bibliography entry. Nobody has checked these notes by hand.
 
 ## 1. Scores that were already published
 
@@ -19,6 +19,8 @@ and **tuning** if it differs only in constants or exponents. `f` stands for `hit
 | HC-Size, same paper | divide by size as well | `size * res / f` |
 | Size-adjusted LRU, PSS ([survey](https://www.comp.nus.edu.sg/~cs6203/guidelines/topic4/cache/survey-web-cache.pdf)) | evict max size × idle time | `size * age` |
 | [LRU-SP](https://www.is.kyusan-u.ac.jp/~chengk/pub/papers/compsac00_A07-07.pdf) | evict max size × idle time / references | `size * age / f` |
+| [Streaming proxy](https://xiaodongzhang1911.github.io/Zhang-papers/TR-03-4.pdf) (Chen et al. 2003), without durations | evict min rate × min(1, mean gap / idle time) / size | `size * (res - age) / min(f, (res - age) / age)` |
+| [Patent US 9,355,043](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9355043) (Sadok et al., filed 2011), claim 3 | evict min references / idle time × min(1, mean gap / idle time) | `age / min(f, (res - age) / age)` |
 | MIX (survey) | latency^0.1 × f / (idle time × size) | `size * age / f` when all latencies are equal |
 | [GDSF](https://eclass-b.uoa.gr/modules/document/file.php/D245/2015/HPL-98-69R1_GDS.pdf) | evict min L + f / size, L = last evicted priority | about `age - k * f / size` if L grows steadily; the exact policy needs a global clock |
 | [LHD](https://www.usenix.org/system/files/conference/nsdi18/nsdi18-beckmann.pdf) | evict min hit probability / (size × expected remaining lifetime) | `size * g(age, gap)` with a learned g |
@@ -27,8 +29,8 @@ and **tuning** if it differs only in constants or exponents. `f` stands for `hit
 | [Redis](https://redis.io/docs/latest/develop/reference/eviction/) | idle time, or a decaying counter, over 5 samples | `age` |
 | [GL-Cache](https://www.usenix.org/system/files/fast23-yang.pdf), [Segcache](https://www.usenix.org/system/files/nsdi21-yang.pdf) | group utility 1 / (size × age); frequency / size | `size * age`; `size / f` |
 
-The agents found no published closed form that combines size with a *ratio* of idle time and
-reuse gap. LHD learns such a dependence instead of writing it down.
+The two rows with `mean gap / idle time` were found only after the searches, see section 7. Before, this page said that
+no published formula combines size with a ratio of idle time and reuse gap. That was wrong.
 
 Two warnings from this literature shaped the study:
 
@@ -127,3 +129,24 @@ Exponents on count and size inside GDSF are also published
 
 GDSP, GreedyDual* and LNC-R-W3 are tuned and replayed next to the evolved programs, see
 `docs/RELATIVES.md`.
+
+## 7. Counts that fade or are limited by the reuse gap
+
+**Main study: a rediscovery.** Many guided runs end with a count that fades when an object stays idle for much longer
+than its mean gap, for example `min(hits, 10 * (res - age) / age)`. This is `hits * min(1, 10 * mean gap / idle time)`, because
+the mean gap is `(res - age) / hits`. Chen, Shen, Wee and Zhang published this factor in 2003 for streaming proxies, with 1 in
+place of 10 (section 2.3, equation 2). Claim 3 of the patent by Sadok et al. multiplies it with references / idle time. Our
+evolved rules are that formula times the size, as in LRU-SP, with other constants. The session that wrote this page compared both formulas
+with the documents. `results/development/mechanisms.md` counts how many runs arrived there.
+
+**Extension: a close relative.** The best guided run found `priority: max(prev, clock + (min(hits, c * gap * clock / now * size) + 2) / size)`.
+The count is limited to a multiple of what the object needs to survive one more gap like its last one, so a burst earns
+little. An agent looked for it in about 80 papers, patents and code bases.
+
+| part | published | not found |
+|---|---|---|
+| the gap limits what a count earns | the two sources above, with the mean gap and at eviction time; [Ma et al. 2018](https://ieeexplore.ieee.org/ielx7/6287639/8274985/08344541.pdf) multiply the count by the last gap; the first paged computer already threw out a page that was idle for longer than its last period of inactivity ([Kilburn et al. 1962](https://www.dcs.gla.ac.uk/~wpc/grcs/kilburn.pdf)) | the minimum of the count and a multiple of last gap × clock speed × size, inside GreedyDual |
+| a hit never lowers the priority | [Landlord](https://arxiv.org/pdf/cs/0205033) (1998) resets the credit "to any value between its current value and cost(g)" | |
+
+The agent could not open four older papers (WRP 2008, IATAC 2005, Phalke and Gopinath 1995, MDPP 2016), so an earlier
+version may exist.

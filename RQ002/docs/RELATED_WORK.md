@@ -66,6 +66,10 @@ that the time since last access was always zero in the harness, so the recency t
 evolved programs did nothing, and that the unevolved template already did about as well as
 the evolved functions. It has no GP control either.
 
+The rule that the paper prints was rebuilt and replayed here (`docs/RELATIVES.md`, `results/extension/policysmith.md`). On the log for which it
+was evolved it comes within 0.2 points of the authors' run archive, and GDSF agrees to all four digits. On the CloudPhysics machines it is better than S3-FIFO and LRU
+and worse than GDSF, as in the paper. On Twitter clusters it has more misses than LRU.
+
 Others: [Vulcan](https://arxiv.org/abs/2512.25065) evolves a ranking function together with its
 metadata for each workload and found evolved code that under-reported its memory.
 [MetaMuse](https://arxiv.org/abs/2510.03851) compares several LLM search schemes, including

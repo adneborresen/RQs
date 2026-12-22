@@ -71,7 +71,8 @@ def home(settings: dict[str, engine.Policy]) -> list[str]:
     rows += [[n, report.pct(omr[n])] for n in sorted(known, key=omr.get)]
     return ["## On the trace it was evolved for", "",
             f"CloudPhysics machine 89, cache of {100 * SHARE:g}% of the bytes of all its objects, metadata free, no warm-up, as in the paper; but",
-            f"only the first {c.warmup * 10:,} requests. In the paper the rule matches or beats all 14 baselines there.", "",
+            f"only the first {c.warmup * 10:,} requests. In the paper the rule matches or beats all 14 baselines there. The run archive that the",
+            "authors published has 22.05% for the rule and 21.78% for GDSF, says the agent that read it for docs/RELATED_WORK.md.", "",
             report.table(["policy", "object miss ratio, %"], rows, "lr"), ""]
 
 

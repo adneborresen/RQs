@@ -6,7 +6,7 @@ CXXFLAGS ?= -O3 -march=native -Wall -Wextra -Wshadow
 override CXXFLAGS += -std=c++20 -ffp-contract=off -pthread
 
 .PHONY: all engine native test pilot finalists clean
-all: engine $(BUILD)/prep
+all: engine $(BUILD)/prep $(BUILD)/disks
 engine: $(BUILD)/rqsim
 native: $(BUILD)/native
 
@@ -19,6 +19,10 @@ $(BUILD)/rqsim: src/rqsim.cpp src/policysmith.hpp src/pool.hpp src/relatives.hpp
 $(BUILD)/prep: src/prep.cpp src/common.hpp
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -o $@ src/prep.cpp -lzstd
+
+$(BUILD)/disks: src/disks.cpp src/common.hpp
+	@mkdir -p $(BUILD)
+	$(CXX) $(CXXFLAGS) -o $@ src/disks.cpp -lzstd
 
 # native_rules.hpp holds the rules to compile and is written by rq2/native.py, which then calls this target.
 $(BUILD)/native: src/native.cpp src/rule.hpp src/common.hpp $(BUILD)/native_rules.hpp

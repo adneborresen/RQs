@@ -1,0 +1,65 @@
+# Fourth test: only the reads of disk logs
+
+Written and committed on 2026-12-22, before any new volume was drawn or downloaded and before any replay. `python -m rq2.fourth choose` draws the volumes, `python -m rq2.fourth prepare`
+fetches them, `python -m rq2.fourth` runs the test and writes `results/fourth/`. Nothing is tuned, chosen or changed on this traffic.
+
+**Why.** In the logs of Twitter and Meta key-value we replay reads only. In the disk logs we replayed every request, because the published binary files do not say which are writes. After three
+tests we noticed that the same collection holds these logs a second time, as LCS files, with the operation of every request. Their headers count the blocks that were read and written, and the
+counts are uncomfortable: of the 30 Alibaba volumes of the third test 28 wrote more than they read, of the 30 Tencent volumes 27, and in the middle volume 5 and 7% of the blocks were reads.
+Of the 106 CloudPhysics machines 38 wrote more than they read. So the third test mostly measured how often a *write* finds its object in the cache. That may be useful, but it is not what
+most readers take a miss to be. Whether the program also saves reads is open.
+
+The LCS files also say how long each request was. The published files of CloudPhysics and MSR give every request the length of the first one to its address.
+
+## A. The test: reads on new volumes
+
+| source | systems | choice |
+|---|---|---|
+| Alibaba block storage 2020 | 40 volumes | drawn from those with more than 100,000 objects and at least 5 million blocks of 4 KB read |
+| Tencent block storage 2020 | 40 volumes | the same |
+
+Both limits come from the names of the folders and the headers of the files. The 60 volumes of the third test stay out, and so do twelve volumes for which an agent had seen a published average
+(Alibaba 0, 1, 11, 12, 100, 103, Tencent 10000, 10001, 10100, 10348, 10512, 10533). Seed of the draw: 20261224, sorted names, Alibaba first. No CloudPhysics machine is left for a test.
+
+Replayed are the first 5 million reads among the first 60 million requests, which is the rule for the Twitter logs. A log with fewer than 500,000 reads, or with 95% first-time reads after the
+warm-up, drops out, as always. An object is an address, as in all tests, with the length of its first read. Budgets, charges, warm-up, averages, bootstrap and the sampling seed 201 are those of the
+third test.
+
+**Verdict.** On the average of the two sources, each with the same weight: fewer misses than GDSF over the whole 95% interval; the byte miss ratio at most 1 point above that of GDSF; the
+miss ratio of neither source more than 2 points above.
+
+**Policies.** Those of the third test: the frozen program, the control, GDSP with the paper's first request, the simpler version 1, the rule of the main study with 8, 32 and 64 objects,
+17 established policies, the rule from the PolicySmith paper, and the finalists of the 20 LLM-guided and 20 genetic programming runs of the extension.
+
+**Predictions.**
+
+1. The program has 1 to 5% fewer misses than GDSF, with an interval above zero, fewer on both sources, and wins on at least 75% of the volumes.
+2. Its lead is smaller than on the same two sources in the third test (5.3%).
+3. Both other conditions of the verdict hold.
+4. It has 0 to 3% fewer misses than GDSP, with an interval above zero.
+5. It is less than 1.5% away from the control, and ahead of it.
+6. The finalists of the LLM-guided runs have 0.5 to 3% fewer misses than those of genetic programming, in at least 18 of 20 pairs.
+7. The main study's rule has more misses than GDSF with 8 objects and is within 2% of it with 64.
+
+## B. The disk logs of the earlier tests in three other readings
+
+The same machines and volumes, so this decides nothing. But it shows how far the earlier answers hang on writes and lengths. Program, control, GDSP, GDSF, S3-FIFO, ARC, SIEVE, LRU and the main
+study's rule with 8 objects, one sampling seed.
+
+* **Reads:** as in part A. Because logs with few reads drop out, the lead in the test is also given for the logs that remain.
+* **Lengths:** CloudPhysics and MSR, the same requests as in the tests, but address and number of blocks together name the object. (For the other sources `scripts/block_sizes.py` has done that.)
+* **Blocks:** every request is cut into blocks of 4 KB, as a page cache would do. The first 5 million blocks, reads and writes.
+
+**Predictions.**
+
+8. With reads only the program still has fewer misses than GDSF in each of the three tests, with an interval above zero.
+9. The answer of the main study stays the same: its rule has no fewer misses than GDSF.
+10. With true lengths the program's lead on CloudPhysics changes by at most half a point.
+11. With blocks, where all sizes are equal, the program has fewer misses than GDSF and LRU, but not than the better one of S3-FIFO and ARC. That was the result with equal sizes for whole
+    addresses, too.
+
+## What was known when this was written
+
+The headers of the 180 disk logs of the earlier tests. Eight of these logs had been converted to try the converter (CloudPhysics 9, 35, 55, 75, Alibaba 5 and 672, Tencent 10947, MSR
+hm_0): in their first 5 million requests 30, 3, 93, 23, 0.1, 0, 2 and 36% were reads, and on CloudPhysics 1 to 16% of the requests had another number of blocks than the first one to their address. No policy had been
+replayed in any of the new readings. Of the new volumes we knew the names and the sizes of the files.

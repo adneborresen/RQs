@@ -15,6 +15,7 @@ import argparse
 import concurrent.futures as cf
 import json
 import subprocess
+import tempfile
 import threading
 import time
 import urllib.request
@@ -47,20 +48,23 @@ def head(key: str) -> dict:
 
 
 def record(name: str, entry: dict) -> None:
+    """Add a new trace to the manifest. A trace that is already there has to come out the same."""
     with _lock:
         m = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
-        m[name] = entry
-        MANIFEST.write_text(json.dumps(dict(sorted(m.items())), indent=1) + "\n")
+        if name not in m:
+            m[name] = entry
+            MANIFEST.write_text(json.dumps(dict(sorted(m.items())), indent=1) + "\n")
+        elif changed := [k for k in ("sha256", "warmup", "budgets", "excluded", "stats") if m[name].get(k) != entry.get(k)]:
+            raise RuntimeError(f"{name}: DIFFERENT from data/manifest.json in {', '.join(changed)}")
 
 
 def describe(path: Path) -> dict:
-    """Facts about the finished trace, the memory budgets among them."""
+    """Facts about a finished trace, the memory budgets among them."""
     with open(path, "rb") as f:
         n = int.from_bytes(f.read(16)[8:16], "little")
     prefix = int(n * WARMUP)
     s = engine.stats(str(path), 0, prefix)
-    return {"file": str(path.relative_to(ROOT)), "sha256": traces.sha256(path), "warmup": prefix,
-            "budgets": [int(s["prefix_bytes"] * f) for f in FRACTIONS], "stats": s}
+    return {"sha256": traces.sha256(path), "warmup": prefix, "budgets": [int(s["prefix_bytes"] * f) for f in FRACTIONS], "stats": s}
 
 
 # source -> (log format, object key in the bucket); {} is the entry of data/splits.json
@@ -109,12 +113,32 @@ def prepare(source: str, which) -> str:
     if src != pinned:
         raise RuntimeError(f"{name}: the published file changed: {src} instead of {pinned}")
     t0 = time.time()
-    curl = subprocess.Popen(["curl", "-sS", "--fail", "--retry", "5", src["url"]], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    everything = source == "twitterall"  # the first READS operations of any kind; the file of reads is thrown away
-    files = ["--out", f"{out}.reads", "--all-ops", str(out)] if everything else ["--out", str(out)]
+    with tempfile.TemporaryDirectory(dir=out.parent) as d:  # the trace moves to its place once it has passed every check
+        new = Path(d) / out.name
+        everything = source == "twitterall"
+        kept = convert(fmt, src["url"], new, everything)
+        entry = {"source": src, "conversion": {"kept": KEPT.get(source, BINARY), **kept},
+                 "downloaded": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "seconds": round(time.time() - t0, 1)}
+        if kept["lines" if everything else "reads"] < MIN_READS:
+            entry["excluded"] = f"only {kept['reads']} reads in {kept['lines']} lines"
+        else:
+            entry |= {"file": str(out.relative_to(ROOT)), **describe(new)}
+            if reason := excluded(entry):  # nothing but first-time reads
+                entry["excluded"] = reason
+        record(name, entry)
+        if "file" in entry:
+            new.replace(out)
+    return f"{name}: {entry.get('excluded') or entry['stats']['requests']} ({entry['seconds']}s)"
+
+
+def convert(fmt: str, url: str, new: Path, everything: bool) -> dict:
+    """Download and convert at the same time. With `everything`, keep the first READS operations of any kind."""
+    name = new.stem
+    curl = subprocess.Popen(["curl", "-sS", "--fail", "--retry", "5", url], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    files = ["--out", f"{new}.reads", "--all-ops", str(new)] if everything else ["--out", str(new)]
     max_lines = READS if everything else MAX_LINES
-    conv = subprocess.run([str(engine.BUILD / "prep"), "--format", fmt, "--reads", str(READS), "--max-lines", str(max_lines), *files],
-                          stdin=curl.stdout, capture_output=True, text=True)
+    conv = subprocess.run([str(engine.BUILD / "prep"), "--format", fmt, "--reads", str(READS),
+                           "--max-lines", str(max_lines), *files], stdin=curl.stdout, capture_output=True, text=True)
     curl.stdout.close()
     trouble = curl.stderr.read().strip()
     curl.wait()
@@ -123,21 +147,8 @@ def prepare(source: str, which) -> str:
     kept = json.loads(conv.stdout)
     # curl fails with a write error once prep has seen enough. Any other failure means that the file broke off.
     if curl.returncode and kept["reads"] < READS and kept["lines"] < max_lines:
-        out.unlink()
         raise RuntimeError(f"{name}: the download broke off after {kept['lines']} lines: {trouble}")
-    if everything:
-        Path(f"{out}.reads").unlink()
-    entry = {"source": src, "conversion": {"kept": KEPT.get(source, BINARY), **kept},
-             "downloaded": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)), "seconds": round(time.time() - t0, 1)}
-    if kept["lines" if everything else "reads"] < MIN_READS:
-        entry["excluded"] = f"only {kept['reads']} reads in {kept['lines']} lines"
-        out.unlink()
-    else:
-        entry.update(describe(out))
-        if reason := excluded(entry):  # nothing but first-time reads
-            entry["excluded"] = reason
-    record(name, entry)
-    return f"{name}: {entry.get('excluded') or entry['stats']['requests']} ({entry['seconds']}s)"
+    return kept
 
 
 def main() -> None:

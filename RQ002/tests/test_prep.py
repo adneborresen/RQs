@@ -56,6 +56,18 @@ def test_binary_records_lose_the_future(tmp_path):
     assert len(raw) == 32 + 8 * 14000  # dense id and size only; no room for a next access
 
 
+def test_the_last_lines_are_kept_and_a_cut_is_noticed(tmp_path):
+    """One long frame without a checksum: the decoder may still hold lines when the input has ended."""
+    data = b"".join(b"%d,key%d,6,%d,1,get,60\n" % (t, t % 7, 50 + t % 7) for t in range(150_000)).rstrip(b"\n")
+    body = zstandard.ZstdCompressor(level=19, write_checksum=False).compress(data)
+    subprocess.run(["make", "-s", "-C", str(engine.ROOT), "all", f"BUILD={engine.BUILD}"], check=True)
+    call = [str(engine.BUILD / "prep"), "--format", "twitter", "--out", str(tmp_path / "t.rqt")]
+    whole = subprocess.run(call, input=body, capture_output=True)
+    assert json.loads(whole.stdout)["reads"] == 150_000
+    cut = subprocess.run(call, input=body[:-20], capture_output=True)
+    assert cut.returncode and b"breaks off inside a compressed frame" in cut.stderr
+
+
 @pytest.fixture
 def store(tmp_path, monkeypatch):
     """A local object store with one Twitter log of 6,000 reads. `store.sent` bytes are sent before the line drops."""
@@ -96,9 +108,19 @@ def test_a_complete_download_is_kept(store, monkeypatch, wanted, kept):
 
 def test_a_broken_download_is_refused(store):
     store.sent //= 2
-    with pytest.raises(RuntimeError, match=r"broke off after [1-9]\d* lines"):
+    with pytest.raises(RuntimeError, match=r"br(oke|eaks) off .*after [1-9]\d* lines"):
         prepare.prepare("twitter", 99)
     assert not prepare.MANIFEST.exists() and not list(prepare.TRACES.rglob("*.rqt"))
+
+
+def test_a_repeated_conversion_must_give_the_same_trace(store):
+    prepare.prepare("twitter", 99)
+    first = prepare.MANIFEST.read_text()
+    prepare.prepare("twitter", 99)
+    assert prepare.MANIFEST.read_text() == first
+    prepare.MANIFEST.write_text(first.replace('"sha256": "', '"sha256": "0'))
+    with pytest.raises(RuntimeError, match="twitter-99: DIFFERENT from data/manifest.json in sha256"):
+        prepare.prepare("twitter", 99)
 
 
 def test_a_file_that_changed_is_refused(store):

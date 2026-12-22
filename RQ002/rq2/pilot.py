@@ -7,7 +7,8 @@
 3. Replays the stored proposals of the language model. No model is called.
 4. Repeats validation, selection and the final test, and writes the report.
 
-Stored scores must come out identical. CPU times are not compared.
+Stored scores, tables and the text of the report must come out identical. CPU times and figures
+are not compared.
 """
 from __future__ import annotations
 
@@ -40,7 +41,10 @@ def main() -> None:
         saved, new = json.loads((FOLDER / "test" / f"{name}.json").read_text()), json.loads(json.dumps(final.measure(make(), "pilot")))
         if any(saved[k] != new[k] for k in new):
             bad.append(FOLDER / "test" / f"{name}.json")
+    texts = [FOLDER / n for n in ("report.md", "traces.csv", "runs.csv")]
+    before = [p.read_text() for p in texts]
     report.build("pilot")
+    bad += [p for p, old in zip(texts, before) if p.read_text() != old]
     print("wrote results/pilot/report.md")
     print("everything is identical to the stored results" if not bad else "\n".join(f"DIFFERENT: {Path(p).relative_to(ROOT)}" for p in bad))
     raise SystemExit(bool(bad))

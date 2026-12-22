@@ -6,7 +6,8 @@
 
 Reads frozen/*.json and nothing else about the search. The files have to be committed
 first, so that git shows the finalists were fixed before the test traffic was opened. The
-commit is stored with the results. Tables are made later, by rq2.report.
+commit is stored with the results. Tables are made later, by rq2.report. If results are already
+stored, every count is compared with them and nothing is overwritten.
 """
 from __future__ import annotations
 
@@ -97,10 +98,17 @@ def main() -> None:
         t = time.time()
         d = {"study": a.study, "test": name, "frozen_commits": commits, **measure(make(), a.study)}
         out = ROOT / "results" / a.study / "test" / f"{name}.json"
+        print(f"{name}: {len(d['suite']['cells'])} replays per policy, {len(d['policies'])} policies, "
+              f"{sum(map(len, d['runs'].values()))} finalists of single runs, {time.time() - t:.0f}s")
+        if out.exists():
+            old, new = json.loads(out.read_text()), json.loads(json.dumps(d))
+            if changed := [k for k in new if k != "frozen_commits" and old.get(k) != new[k]]:
+                raise SystemExit(f"DIFFERENT from {out.relative_to(ROOT)} in {', '.join(changed)}")
+            print(f"every count is identical to {out.relative_to(ROOT)}")
+            continue
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(select.dump(d))
-        print(f"{name}: {len(d['suite']['cells'])} replays per policy, {len(d['policies'])} policies, "
-              f"{sum(map(len, d['runs'].values()))} finalists of single runs, {time.time() - t:.0f}s -> {out.relative_to(ROOT)}")
+        print(f"wrote {out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

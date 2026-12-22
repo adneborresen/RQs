@@ -38,7 +38,7 @@ request, and a priority `H`.
 * **Eviction**: the resident with the lowest `H` leaves; among equal `H` the one whose `H` was set
   first. `L` becomes its `H`. If `ghosts > 0`, its `w` and `last` are kept as a ghost. After that,
   while there are more ghosts than `ghosts` times the number of residents (the victim and the
-  incoming object do not count), a ghost is dropped.
+  incoming object do not count), a ghost is dropped. Only then is it judged whether the incoming object fits.
 * **Which ghost is dropped**: with `drop = oldest` the one evicted first, with `drop = least` the one
   with the smallest stored `w`, among equals the one evicted first.
 * **Memory**: `R = 40` as for GDSF, 44 if `half_life > 0` (time of the last request); `G = 8`.
@@ -67,7 +67,7 @@ requests, the insertion included, or of all `k < K` if there were fewer.
   the lowest profit; ties go to the earlier candidate. Slots are refilled as in section 5. If
   `ghosts > 0`, its times are kept as a ghost, and while there are more ghosts than `ghosts` times the
   number of residents (the victim and the incoming object do not count), the one evicted first
-  is dropped.
+  is dropped. "Now fits" in section 5 is judged after that.
 * **Memory**: `R = 20 + 4 * K`, `G = 4 + 4 * K`.
 
 `b = 0` is LNC-R, `b = 1.3` the value in the paper on LNC-R-W3. The papers rank all residents.

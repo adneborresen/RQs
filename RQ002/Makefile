@@ -1,7 +1,9 @@
 BUILD ?= build
 CXX ?= g++
-# -ffp-contract=off keeps scores identical across CPUs: no fused multiply-add.
-CXXFLAGS ?= -std=c++20 -O3 -march=native -ffp-contract=off -Wall -Wextra -Wshadow -pthread
+CXXFLAGS ?= -O3 -march=native -Wall -Wextra -Wshadow
+# Kept apart because some environments bring their own CXXFLAGS. -ffp-contract=off keeps scores
+# identical across CPUs: no fused multiply-add.
+override CXXFLAGS += -std=c++20 -ffp-contract=off -pthread
 
 .PHONY: all engine native test pilot finalists clean
 all: engine $(BUILD)/prep
@@ -18,7 +20,7 @@ $(BUILD)/prep: src/prep.cpp src/common.hpp
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -o $@ src/prep.cpp -lzstd
 
-# native_rules.hpp is written by rq2/native.py: the rules to compile.
+# native_rules.hpp holds the rules to compile and is written by rq2/native.py, which then calls this target.
 $(BUILD)/native: src/native.cpp src/rule.hpp src/common.hpp $(BUILD)/native_rules.hpp
 	$(CXX) $(CXXFLAGS) -I$(BUILD) -Isrc -o $@ src/native.cpp
 

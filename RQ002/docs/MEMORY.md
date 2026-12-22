@@ -64,9 +64,10 @@ the entry's number.
 
 Native tables are allocated for the peak number of residents, which is known here from the
 simulator. A real cache has to guess it or grow. Whenever fewer objects are resident, the unused rows
-push the cache above its budget: on development traffic by about 1% on average and 10% at most, for GDSF, evolved
-rules and programs alike. The timing report lists the peak, and runs candidate and comparator once more with
-tables that are paid in full from the start and therefore never exceed the budget.
+push the cache above its budget. On development traffic this is 1.0% on average for GDSF, 0.8% for the best evolved
+rule and 2.3% for the leading program, whose table of evicted keys also has the size of the peak; at most it is 8, 10 and 13%. The
+timing report lists the peak, and runs candidate and comparator once more with tables that are paid in full
+from the start and therefore never exceed the budget.
 
 Left out for everyone alike: allocator fragmentation, locks, and expiry times. Also left out is the
 reference to the payload. Where payloads are found by the entry's position it costs nothing, but the dense

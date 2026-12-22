@@ -66,7 +66,9 @@ By source:
 
 **The loop is not held-out traffic.** Objects are numbered by first appearance, so a loop over 65 objects is the same trace for
 every seed, in the search as well as in the test, and the prompts of the model named its length. Without the loop the candidate has
-+0.16% [+0.06%, +0.26%] fewer misses. `loops.md` shows what happens with loops of other lengths.
++0.16% [+0.06%, +0.26%] fewer misses than LRU-SP, but 4.6% [4.4%, 4.8%] more misses than GDSF. The loop also
+decided who the comparator is: without it GDSF would have been ahead of LRU-SP in the validation too. So the pilot shows that the
+machinery works, not that the rule is good. `loops.md` shows what happens with loops of other lengths.
 
 ![Candidate against comparator by source](figures/candidate-by-source.png)
 

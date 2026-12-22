@@ -49,11 +49,13 @@ METHOD |= {m: f"GP, {n:,} attempts" + (" (runs of 1,600)" if m.startswith("gp-lo
 BLIND = ("gp-textbook", "gp-mixed", "gp", "random")
 EXPLORATORY = [
     ("llm-guided@8", BLIND, "How good is the model before it sees any result of its own? Its first eight proposals against the full 32 attempts of blind search."),
-    ("llm-guided", ("llm-guided@8",), "What do rounds two to four add when the model sees results?"),
+    ("llm-guided", ("llm-guided@8",), "What do rounds two to four add when the model sees results? RELAYED"),
     ("llm-no-feedback", ("llm-no-feedback@8",), "What do 24 more proposals add when it sees none?"),
     ("llm-guided", ("gp-after-llm",), "The same first eight proposals. Who makes more of them, the model with knowledge and feedback or GP's blind operators?"),
     ("llm-guided", ("llm-hidden",), "The same loop with a prompt that calls the task a selection of items and the features u, v, w, x and y. The disguise failed: DISGUISED."),
 ]
+RELAYED = ("These rounds bring 24 more attempts, and their calls also carried the request that started this project (see the changes in\n"
+           "docs/EXTENSION.md). So the difference is not the effect of feedback alone.")
 FORMULAS = ("LRU-SP", "tuned LRU-SP")  # published scores that the finalists of all runs are held against
 PAIRED_RUNS = 20
 MARGIN = 0.01  # a smaller relative difference between methods is called negligible
@@ -246,10 +248,12 @@ def pilot_note(s: Scores) -> str:
 def loop_note(s: Scores, base: str) -> str:
     """What is left of the pilot's result without the one pattern whose traces do not differ between splits."""
     rest = tuple(n for n in s.names() if n != "loop")
-    r = stats.improvement(s.by_source("candidate", rest), s.by_source(base, rest))
+    r, g = (stats.improvement(s.by_source("candidate", rest), s.by_source(b, rest)) for b in (base, "GDSF"))
     return ("**The loop is not held-out traffic.** Objects are numbered by first appearance, so a loop over 65 objects is the same trace for\n"
             "every seed, in the search as well as in the test, and the prompts of the model named its length. Without the loop the candidate has\n"
-            f"{r} fewer misses. `loops.md` shows what happens with loops of other lengths.")
+            f"{r} fewer misses than {base}, but {-g.value:.1%} [{-g.high:.1%}, {-g.low:.1%}] more misses than GDSF. The loop also\n"
+            f"decided who the comparator is: without it GDSF would have been ahead of {base} in the validation too. So the pilot shows that the\n"
+            "machinery works, not that the rule is good. `loops.md` shows what happens with loops of other lengths.")
 
 
 def by_source_rows(s: Scores, base: str, sources: tuple[str, ...]) -> list[tuple]:
@@ -568,7 +572,8 @@ def build(study: str) -> str:
         text += ["### Exploratory contrasts", "", "Not planned from the start, outside the correction, used for no decision.", ""]
         for first, against, why in EXPLORATORY:
             if (some := tuple(m for m in against if m in s.runs)) and first in s.runs:
-                text += [why.replace("DISGUISED", recognised(archives["llm-hidden"]) if "llm-hidden" in archives else ""), "", question2(s, some, outcome, first), ""]
+                why = why.replace("DISGUISED", recognised(archives["llm-hidden"]) if "llm-hidden" in archives else "")
+                text += [why.replace("RELAYED", RELAYED if study == "extension" else "").strip(), "", question2(s, some, outcome, first), ""]
     for some in [(n,) for n in others if (s.source == n).sum() >= FEW] + ([others] if len(others) > 1 else []):
         text += [f"Secondary outcome, the planned contrasts on {plain(some)}:", "", question2(s, layout.contrasts, some), ""]
     text += ["<details><summary>All paired differences</summary>", "", f"OMR on {traffic} in percent and differences in points; negative differences favour LLM-guided search.", "",

@@ -309,7 +309,14 @@ class S3FifoCache {
     const bool ghost_hit = forget(key);
     while (!b_.fits(size + u64(b_.ghost) * ghosts_)) {
       full_ = true;
-      if (bytes_[1] > capM_ || q_[0].tail == NIL) evict_main(); else evict_small();
+      if (q_[0].tail == NIL && q_[1].tail == NIL) {  // nothing left but ghosts
+        std::memset(static_cast<void*>(&ghost_[0]), 0xFF, std::size_t(buckets_) * 8 * sizeof(Ghost));
+        ghosts_ = 0;
+      } else if (bytes_[1] > capM_ || q_[0].tail == NIL) {
+        evict_main();
+      } else {
+        evict_small();
+      }
     }
     const bool to_main = ghost_hit || (!full_ && bytes_[0] >= capS_);
     const u32 s = ix_.take(key, size | (to_main ? IN_MAIN : 0));

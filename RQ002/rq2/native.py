@@ -19,6 +19,7 @@ import platform
 import statistics
 import subprocess
 import tempfile
+import time
 from pathlib import Path
 
 from . import dsl, engine, programs, report, select, suite as suites
@@ -137,8 +138,10 @@ def run(binary: Path, jobs: list[tuple], core: int, repeats: int) -> list[Timing
         p = subprocess.run([str(binary), f.name, str(core), str(repeats)], capture_output=True, text=True)
     finally:
         os.unlink(f.name)
+    raw = binary.parent / f"native-timings-{int(time.time())}.tsv"  # nothing is lost if this or a later pass fails
+    raw.write_text(p.stdout)
     if p.returncode:
-        raise RuntimeError(p.stderr.strip())
+        raise RuntimeError(f"{p.stderr.strip()}\nthe {len(p.stdout.splitlines())} timings before that are in {raw}")
     out = []
     for line in p.stdout.splitlines():
         t = line.split("\t")
@@ -244,7 +247,8 @@ def main() -> None:
         json.dumps(cpu), json.dumps(frozen["candidate"]["rule"]), ",\n".join(map(json.dumps, rows))))
     text = [f"# CPU time, latency and memory: {a.study}, {a.split}", "", f"Written by `python -m rq2.native {a.study} --split {a.split}`. {cpu}, one pinned core,",
             f"{a.repeats} repeats in changing order, {len(cells)} traces at their middle memory budget. Payload is neither stored nor copied.",
-            "Latency includes the time stamp itself, about 20 ns.", "", summary(d := json.loads(out.read_text()), frozen["comparator"]["name"]), "",
+            "Latency includes the time stamp itself, about 20 ns. The relative CPU time is taken per trace and averaged geometrically, so it",
+            "is not the quotient of the two averages in the first column.", "", summary(d := json.loads(out.read_text()), frozen["comparator"]["name"]), "",
             "The tables have room for the largest number of objects that is ever resident, while the budget only pays for the objects",
             "resident now. So a cache can hold more than its budget. In the next table it cannot: its tables have room for the mean number",
             "of objects, are paid in full from the start, and the payload gets the rest.", "", fixed_table(d, frozen["comparator"]["name"]), ""]

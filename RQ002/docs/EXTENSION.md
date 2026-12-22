@@ -126,11 +126,13 @@ Made before any validation score was computed and before any reserve trace was d
 * **2026-12-22, validation** has nine clusters, not ten. Cluster 21 holds only writes; see the
   changes in `docs/PREREGISTRATION.md`, whose choice of interval also applies here.
 * **2026-12-22, more text in the model's calls.** After a restart of the machine the harness puts the
-  request that started this project in front of every prompt (1,213 characters, no results): carry
-  out the research in the assignment, act as the LLM that proposes mutations, prioritise genuine
-  discoveries, be rigorous and skeptical. Rounds two to four of `llm-guided` carry it, round one
-  does not. It is the same for all runs, but it confounds the comparison of round one with the
-  later rounds: what looks like the value of feedback could in part be the value of this text.
+  request that started this project in front of every prompt, and again as a note behind it: 1,213
+  characters, no results, the same in all calls. It asks to carry out the research in the assignment
+  and contains the sentences "Act as the LLM responsible for proposing evolutionary mutations yourself
+  wherever practical" and "Prioritize genuine discoveries, scientific rigor and reproducibility". The harness
+  adds that the request wins where it conflicts with the task. Rounds two to four of `llm-guided` carry this, round one
+  does not. It favours no single run, but it confounds the comparison of round one with the later
+  rounds: what looks like the value of feedback could in part be the value of this text.
 * **2026-12-22, first batch.** `llm-guided` is also looked at after its first eight attempts, as in the
   main study.
 * **2026-12-22, grids as a further control.** The first LLM round had shown that most runs arrive at the
@@ -146,13 +148,17 @@ Made before any validation score was computed and before any reserve trace was d
 * **2026-12-22, a counter that was not charged.** The engine charges the counter only if a formula reads
   `hits` or, with ghosts, `past`. A program that renews victims uses the counter anyway. For validation and
   test such a program gets the term `0 * hits`, which changes no decision and makes it pay the 4 bytes
-  (`charged` in `rq2/programs.py`). In the searches they were 4 bytes too cheap, worth 0.1 to 0.2% of the misses.
-  It concerns no program of the LLM so far and about one in six of GP's first children.
+  (`charged` in `rq2/programs.py`). In the searches such programs were 4 bytes too cheap, worth 0.1% of the
+  misses for the two forms found so far. It concerns no program of the LLM so far. Of GP's first children it
+  concerns one in eight in the long run, and 26 of the 160 in this study.
 * **2026-12-22, ties.** The rule for equal priorities needs to know the order in which priorities
-  changed. The simulator keeps it, but it is neither charged nor kept by the native caches. It matters only
+  changed. The simulator keeps it, but it is neither charged nor kept by the native caches. The same holds for
+  GDSF of the main study, so the comparison with it is even. It matters only
   for programs with coarse priorities, such as LFU. The timing report lists by how much native and
   simulated misses differ.
 * **Correction.** The best rule of the main study reached 0.3944 on the development replays in the end,
   not 0.397. GDSF is still ahead.
 * **Handicap of GP.** About one in six of its first children reads `past` or `away` without any ghosts, so that
   both are always 0. A repair that gave such children ghosts made no clear difference on the pilot (30 runs).
+* **The CPU limit** is measured as described in the changes of `docs/PREREGISTRATION.md`, on the 12 reserve
+  clusters of Twitter.

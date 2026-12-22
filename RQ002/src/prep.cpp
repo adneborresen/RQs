@@ -218,13 +218,15 @@ int main(int argc, char** argv) {
   ZSTD_DCtx_setParameter(ds, ZSTD_d_windowLogMax, 31);
   std::vector<char> in(ZSTD_DStreamInSize()), buf(ZSTD_DStreamOutSize());
   std::string carry;
-  bool done = false;
+  bool done = false, more = false;  // more: the decoder may hold output that did not fit
+  std::size_t open = 0;             // 0 when everything up to the end of a frame has been decoded
   for (std::size_t got; !done && (got = std::fread(in.data(), 1, in.size(), stdin)) > 0;) {
     ZSTD_inBuffer ib{in.data(), got, 0};
-    while (!done && ib.pos < ib.size) {
+    while (!done && (ib.pos < ib.size || (more && open))) {
       ZSTD_outBuffer ob{buf.data(), buf.size(), 0};
-      const std::size_t rc = ZSTD_decompressStream(ds, &ob, &ib);
-      RQ_CHECK(!ZSTD_isError(rc), "zstd: %s", ZSTD_getErrorName(rc));
+      open = ZSTD_decompressStream(ds, &ob, &ib);
+      RQ_CHECK(!ZSTD_isError(open), "zstd: %s", ZSTD_getErrorName(open));
+      more = ob.pos == ob.size;
       const char *p = buf.data(), *e = p + ob.pos;
       const auto enough = [&] { return reads.size() >= max_reads || lines >= max_lines; };
       while (p < e && !done) {
@@ -259,6 +261,8 @@ int main(int argc, char** argv) {
     }
   }
   ZSTD_freeDStream(ds);
+  RQ_CHECK(done || open == 0, "the input breaks off inside a compressed frame after %llu lines", (unsigned long long)lines);
+  if (!done && !carry.empty() && format != "oracle") text_line(carry.data(), carry.data() + carry.size());  // no newline at the end
 
   std::vector<u32> size_read(n_read_ids, 0), size_any(n_any_ids, 0);
   u64 unresolved = 0;

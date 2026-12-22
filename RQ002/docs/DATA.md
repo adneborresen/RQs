@@ -8,10 +8,11 @@ replayed. The manifest holds the SHA-256 of every converted trace.
 | file | content |
 |---|---|
 | `data/splits.json` | which trace belongs to which split |
-| `data/sources.json` | URL, size, date and ETag of every published file, recorded before any search |
+| `data/sources.json` | URL, size, date and ETag of every published file, recorded before any search (44 entries later, see below) |
 | `data/manifest.json` | per converted trace: counts, checksum, warm-up, budgets, reason for exclusion |
 
-`prepare` refuses a file whose ETag differs from the recorded one, and a download that breaks off. It
+`prepare` refuses a file whose ETag differs from the recorded one, a download that breaks off, and a
+converted trace that differs from its entry in the manifest. It
 also refuses to fetch test and transfer traffic before the finalists of the main study are committed,
 and reserve traffic before those of the extension are. The 44 entries `twitterbin` and `twitterall` in
 `data/sources.json` (other versions of the test clusters, for the sensitivity check) were

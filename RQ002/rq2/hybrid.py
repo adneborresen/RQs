@@ -3,9 +3,9 @@
     python -m rq2.hybrid gp-mixed 1 20
 
 Run i begins with the same eight proposals as run i of the LLM-guided arm and spends its other
-24 attempts with the operators of a GP variant. The two runs share the model's prior knowledge
-and differ only in who proposes rounds two to four. Exploratory, see the changes at the end of
-docs/PREREGISTRATION.md. Archives: results/development/gp-after-llm/.
+24 attempts with the operators of a GP variant. The two runs share the model's first batch.
+Afterwards only the guided run goes on using what the model knows. Exploratory, see the changes at
+the end of docs/PREREGISTRATION.md. Archives: results/development/gp-after-llm/.
 """
 from __future__ import annotations
 

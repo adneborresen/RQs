@@ -60,6 +60,15 @@ def test_same_misses_as_the_simulator(measured):
             assert abs(t.misses - want) <= 0.01 * want, t
 
 
+def test_an_object_that_needs_the_room_of_all_ghosts(tmp_path):
+    """The table of evicted keys alone keeps the last object out, although no resident is left."""
+    f = traces.write(tmp_path / "ghosts.rqt", [*range(100), 100, *range(100, 110)], [100] * 100 + [8000] + [8000] + [100] * 9)
+    cell = suites.Cell("ghosts", "ghosts", str(f), traces.sha256(f), 8192, 0)
+    policies = {"S3-FIFO": engine.BASELINES["S3-FIFO"], "ghosts": programs.policy(PROGRAMS["program: ghosts"])}
+    timings, expected = native.measure([cell], policies, limit=0, repeats=1, core=0, directory=tmp_path / "native")
+    assert {t.policy: t.misses for t in timings} == {n: expected[str(f), 8192, n] for n in policies}
+
+
 def test_fixed_tables_never_exceed_the_budget(measured):
     timings, expected = measured
     for t in timings:

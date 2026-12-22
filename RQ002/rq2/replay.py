@@ -1,6 +1,7 @@
 """Replay saved search archives without any model call and compare every number.
 
     python -m rq2.replay results/pilot/*/run-*.json
+    python -m rq2.replay results/extension/*/run-*.json
 
 Scores all rules of an archive again and checks misses, missed bytes, decision hashes and
 which attempts were wasted. After a change to the engine that alters no decision,
@@ -12,7 +13,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import engine, search
+from . import engine, programs, search
 
 FIELDS = ("rpn", "nodes", "status", "same_as", "omr", "bmr", "signature", "misses", "missed_bytes")
 
@@ -20,11 +21,12 @@ FIELDS = ("rpn", "nodes", "status", "same_as", "omr", "bmr", "signature", "misse
 def replay(path: Path, update: bool = False) -> list[str]:
     """Differences between the archive and a fresh evaluation; empty if none."""
     saved = json.loads(path.read_text())
+    extension = saved["attempts"][0]["rule"].startswith("priority:")
     name = "pilot" if saved["suite"]["name"].startswith("pilot") else "development"
-    s = search.SUITES[name](saved["seed"])
+    s = search.SUITES[name](1 if extension else saved["seed"])  # programs draw no random samples
     if not update and (saved["suite"]["id"], saved["suite"]["seed"]) != (s.id, s.seed):
         return [f"other suite, engine or seed: {saved['suite']['id']} is now {s.id}"]
-    run = search.Run(saved["method"], saved["seed"], s)
+    run = (programs.Run if extension else search.Run)(saved["method"], saved["seed"], s)
     rounds = max(a["round"] for a in saved["attempts"])
     for r in range(1, rounds + 1):
         run.spend([{"rule": a["rule"], "how": a["how"]} for a in saved["attempts"] if a["round"] == r],
@@ -32,7 +34,7 @@ def replay(path: Path, update: bool = False) -> list[str]:
     out = []
     for old, new in zip(saved["attempts"], run.attempts, strict=True):
         out += [f"#{old['id']} {k}: {old.get(k)} is now {new.get(k)}" for k in FIELDS if old.get(k) != new.get(k)]
-        if "cpu_seconds" in old:
+        if "cpu_seconds" in old and "cpu_seconds" in new:
             old["cpu_seconds"] = new["cpu_seconds"]
     if update and not out:
         saved["suite"] = s.describe()

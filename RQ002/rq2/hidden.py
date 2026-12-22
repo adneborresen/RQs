@@ -6,8 +6,8 @@
 The model gets the same feedback as in the guided arm, with neutral names for the five
 values and neutral words for everything else. The table that describes the traffic is left
 out, because its headings would give the subject away. A prompt that still contains a
-telling word is refused. A clever reader may guess the subject from the structure, so this
-arm gives a lower bound on the role of prior knowledge.
+telling word is refused. The disguise failed all the same: four of ten runs named caching in
+their first answer and six at some point. So this arm cannot say how much is prior knowledge.
 """
 from __future__ import annotations
 

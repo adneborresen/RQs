@@ -182,12 +182,13 @@ trace was downloaded.
   budget. Per trace the median over five repeats of CPU time per request, then the geometric mean of
   the ratios to the comparator over the traces. The condition is met if the ratio is at most 1.25 in every single
   repeat, missed if it is above in every one, and otherwise "undecided".
-* **2026-12-22, faster native caches.** The heap that GDSF and the programs share and the table of evicted
-  keys were rewritten, before any validation score was known, because the first versions were slow in
-  ways a real cache would not be. This moves the ratio that the limit is applied to, so here are both. On four development
-  clusters, on a busy machine: the leading program of the extension took 1.29 times the CPU time of GDSF with the
-  new heap alone and 1.19 times with both changes. Rules on eight samples became slower relative to GDSF, from 0.76 to about 1,
-  because GDSF gained most from the new heap.
+* **2026-12-22, faster native caches.** The heap that GDSF and the programs share and the table of
+  evicted keys were rewritten, before any validation score was known, because the first versions were slow
+  in ways a real cache would not be. This moves the ratio that the limit is applied to, so here are all values,
+  on the nine development clusters and a busy machine. The leading program of the extension took 1.22 times the
+  CPU time of GDSF before the change, 1.29 with the new heap alone and 1.19 with both changes. The best rule on
+  eight samples went from 0.75 to 1.04, because GDSF gained most from the new heap. From here on the native
+  code stays as it is.
 
 Corrections to the description of the methods. The code had these properties from the start.
 
@@ -196,11 +197,13 @@ Corrections to the description of the methods. The code had these properties fro
   best, half of them in round one.
 * **Crossover.** GP draws the operator again whenever a child repeats a known rule. Crossover
   between rules of one node cannot make anything new, so there is hardly any in round one and
-  about a quarter overall, not half. The report lists the shares.
+  only a fifth to a quarter overall in the pilot, not half. The report lists the shares. On the pilot this
+  costs textbook GP 1.0% more misses (`results/pilot/crossover.md`), against a gap of 10.6% to the LLM.
 * **Hidden domain.** The disguise failed. Four of ten runs named caching in their first answer, six at
   some point. The arm cannot say how much is prior knowledge.
-* **The model** is not named in this repository, because the environment in which the work was done
-  forbids model names in pushed files. All calls went to the same model with the same effort.
+* **The model** is not named in the files of this repository, because the environment in which the work was
+  done forbids model names in them. All calls went to the same model with effort "high". So the
+  LLM arms can be replayed from the stored proposals, but not repeated.
 
 Most of these points, and several gaps in the report, were found by AI reviewers who read the plan
 and the code before validation.

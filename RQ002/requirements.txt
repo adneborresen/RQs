@@ -1,7 +1,6 @@
 # Python 3.13.18 was used. g++ 13.3 (C++20) and libzstd 1.5.5 build the native parts.
 matplotlib==3.11.2
 numpy==2.5.3
-pandas==3.0.5
 pytest==9.1.1
 scipy==1.18.1
 zstandard==0.26.0

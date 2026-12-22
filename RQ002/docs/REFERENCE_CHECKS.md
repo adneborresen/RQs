@@ -1,4 +1,4 @@
-# Independent checks of the simulator
+# Independent checks
 
 ## A second simulator, written from the text alone
 
@@ -78,3 +78,14 @@ that fits, as the brief requires.
 
 **The published binary Twitter traces carry wrong object sizes** in some clusters. See
 docs/DATA.md.
+
+## A second analysis, written from the plan alone
+
+An AI statistician got the plan, the file formats and raw counts of invented traffic, but neither the analysis code
+nor its reports, and wrote `scripts/recheck.py`. It shares no code with `rq2/` and works with exact fractions.
+Of 1,061 numbers in two reports 1,059 agreed. The other two were a p-value and its corrected version: the project's rank test
+let the last digit of a floating-point number break a tie. The project was wrong and is repaired. The comparison also
+showed wording in the plan that could be read in two ways; it is now stated among the changes of the plan.
+
+`python scripts/recheck.py .` recomputes the main results of both studies from the raw counts, and
+`tests/test_recheck.py` compares them with the report.

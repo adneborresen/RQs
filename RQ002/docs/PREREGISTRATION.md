@@ -192,6 +192,13 @@ trace was downloaded.
   eight samples went from 0.75 to 1.04, because GDSF gained most from the new heap. From here on the native
   code stays as it is.
 
+* **2026-12-22, gaps in the wording**, found by an AI statistician who recomputed everything from raw counts of
+  invented traffic. "Significant" means 5% after Holm's correction. Rules that go to validation only for
+  a look (after the first batch, or at a smaller budget) cannot become the candidate. If two rules have the same
+  validation OMR, the earlier attempt counts, then the lower run number. The code already did all of this.
+  One bug came to light: two runs that differ by equally many misses did not share a rank, because the last digit
+  of a floating-point number broke the tie. It moved one p-value from 0.00014 to 0.00017 and is repaired.
+
 Corrections to the description of the methods. The code had these properties from the start.
 
 * **Parents.** GP picks parents from the four best rules only. The guided prompt says to build on them

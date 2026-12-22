@@ -123,8 +123,8 @@ class Scores:
         return np.array([by[r] for r in (runs or sorted(by))])
 
     def run_means(self, method: str, sources=None, runs=None) -> np.ndarray:
-        m = self.matrix(method, runs)  # rounded, so that equally many misses are equal numbers
-        return np.round(np.mean([m[:, self.source == s].mean(axis=1) for s in sources or self.names()], axis=0), 12)
+        m = self.matrix(method, runs)
+        return np.mean([m[:, self.source == s].mean(axis=1) for s in sources or self.names()], axis=0)
 
 
 def pct(x: float, digits: int = 2) -> str:
@@ -344,8 +344,7 @@ def verdict(value: float, adjusted: float, both: stats.Interval | None, pairs: i
 @dataclasses.dataclass(frozen=True)
 class Contrast:
     """One method against another, paired by run number."""
-    a: np.ndarray  # outcome of every paired run, first method
-    b: np.ndarray
+    d: np.ndarray  # difference of every pair of runs; negative if the first method misses less
     difference: dict[str, stats.Interval]
     p: float
     adjusted: float
@@ -357,13 +356,13 @@ def compare(s: Scores, against: tuple[str, ...], sources: tuple[str, ...], first
     n = min(PAIRED_RUNS, *(len(s.runs[m]) for m in (first, *against)))
     runs = list(range(1, n + 1))
     keep = np.isin(s.source, sources)
-    a, b = s.run_means(first, sources, runs), {m: s.run_means(m, sources, runs) for m in against}
-    p = {m: stats.signed_rank(a - b[m]) for m in against}
+    pairs = {m: stats.differences(s.run_means(first, sources, runs), s.run_means(m, sources, runs)) for m in against}
+    p = {m: stats.signed_rank(pairs[m]) for m in against}
     adjusted, out = stats.holm(p), {}
     for m in against:
         d = stats.method_difference(s.matrix(first, runs)[:, keep], s.matrix(m, runs)[:, keep], s.source[keep].tolist())
-        words = verdict(d["runs"].value, adjusted[m], d["both"] if many else None, n, stats.leaning(a - b[m]))
-        out[m] = Contrast(a, b[m], d, p[m], adjusted[m], words)
+        words = verdict(d["runs"].value, adjusted[m], d["both"] if many else None, n, stats.leaning(pairs[m]))
+        out[m] = Contrast(pairs[m], d, p[m], adjusted[m], words)
     return out
 
 
@@ -375,11 +374,11 @@ def enough(s: Scores, sources: tuple[str, ...]) -> bool:
 def question2(s: Scores, against: tuple[str, ...], sources: tuple[str, ...], first: str = "llm-guided") -> str:
     many, rows, n = enough(s, sources), [], 0
     for m, c in compare(s, against, sources, first).items():
-        all_a, all_b, n = s.run_means(first, sources), s.run_means(m, sources), len(c.a)
+        all_a, all_b, n = s.run_means(first, sources), s.run_means(m, sources), len(c.d)
         span = lambda i: f"[{100 * i.low:+.2f}, {100 * i.high:+.2f}]"  # noqa: E731
         rows.append([METHOD[m], f"{100 * c.difference['runs'].value:+.2f}", c.words,
                      span(c.difference["runs"]), *([span(c.difference["traffic"]), span(c.difference["both"])] if many else []),
-                     f"{int((c.a < c.b).sum())}-{int((c.a > c.b).sum())}" + (f"-{int((c.a == c.b).sum())}" if (c.a == c.b).any() else ""),
+                     f"{int((c.d < 0).sum())}-{int((c.d > 0).sum())}" + (f"-{int((c.d == 0).sum())}" if (c.d == 0).any() else ""),
                      f"{c.p:.2g}", f"{c.adjusted:.2g}", f"{stats.superiority(all_a, all_b):.2f}", f"{stats.mann_whitney(all_a, all_b):.2g}"])
     return table([f"{METHOD[first]} against (runs 1-{n})", "misses, %", "in words", "interval over runs", *(["over traffic", "over both"] if many else []),
                   "wins-losses", "p", "p, Holm", "P(better)", "p, unpaired, all runs"], rows, "lrl" + "r" * (8 if many else 6))

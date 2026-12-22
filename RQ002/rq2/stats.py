@@ -89,19 +89,20 @@ def sign_flip(candidate: Mapping[str, np.ndarray], baseline: Mapping[str, np.nda
 
 
 # ------------------------------------------------------------------ comparing search methods
-def _nonzero(differences: Sequence[float]) -> np.ndarray:
-    """Without zeros, and rounded: two runs can differ by equally many misses, and the last digit of a float
-    must not break that tie. One miss in five million requests changes a mean by more than 1e-9."""
-    d = np.round(np.asarray(differences, float), 12)
-    return d[d != 0]
+def differences(a: Sequence[float], b: Sequence[float]) -> np.ndarray:
+    """a - b, rounded: two pairs of runs can differ by equally many misses, and the last digit of a float must not
+    break that tie. One miss in five million requests changes a mean by more than 1e-9. Round only here, and once:
+    differences of rounded numbers would break ties again."""
+    return np.round(np.asarray(a, float) - np.asarray(b, float), 12)
 
 
-def signed_rank(differences: Sequence[float]) -> float:
+def signed_rank(d: np.ndarray) -> float:
     """Two-sided p-value of the exact Wilcoxon signed-rank test. Zeros are dropped, ties share ranks.
 
     Exact for any ties: the null distribution is built by dynamic programming over doubled ranks.
     """
-    d = _nonzero(differences)
+    d = np.asarray(d, float)
+    d = d[d != 0]
     if not len(d):
         return 1.0
     ranks = np.rint(2 * sp.rankdata(np.abs(d))).astype(int)
@@ -115,9 +116,10 @@ def signed_rank(differences: Sequence[float]) -> float:
     return float(min(1.0, 2 * min(counts[: w + 1].sum(), counts[w:].sum())))
 
 
-def leaning(differences: Sequence[float]) -> int:
+def leaning(d: np.ndarray) -> int:
     """The direction in which the signed-rank test sees the differences: -1, 0 or 1."""
-    d = _nonzero(differences)
+    d = np.asarray(d, float)
+    d = d[d != 0]
     return int(np.sign(np.rint(2 * np.sum(sp.rankdata(np.abs(d)) * np.sign(d))))) if len(d) else 0
 
 

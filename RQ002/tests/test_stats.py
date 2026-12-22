@@ -100,6 +100,16 @@ def test_sign_flip_counts_all_flips():
     assert stats.sign_flip({"a": base - d}, {"a": base}) == pytest.approx(np.mean([s >= 0.07 - 1e-9 for s in sums]), abs=0.01)
 
 
+def test_equal_differences_share_a_rank():
+    """0.7 - 0.5 and 0.5 - 0.3 are equal on paper and not in floating point."""
+    a, b = np.array([0.7, 0.3, 0.4]), np.array([0.5, 0.5, 0.9])
+    assert abs(a[0] - b[0]) != abs(a[1] - b[1])
+    d = stats.differences(a, b)
+    assert abs(d[0]) == abs(d[1])
+    assert stats.signed_rank(d) == 0.75  # ranks 1.5, -1.5, -3: 3 of 8 sign patterns have a positive sum of 1.5 or less
+    assert stats.signed_rank(a - b) == 0.5  # with the tie broken: ranks 1, -2, -3
+
+
 def test_verdict_uses_the_words_of_the_plan():
     from rq2 import report
     i = lambda low, high: stats.Interval(0.0, low, high)

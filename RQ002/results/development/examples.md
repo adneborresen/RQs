@@ -1,4 +1,4 @@
-# Two short sequences: development
+# Short sequences: development
 
 Written by `python -m rq2.examples development`. The finalist is `age * (size + 30) / (min(hits, 3 * (res - age) / age) + 0.1)`, the comparator GDSF.
 

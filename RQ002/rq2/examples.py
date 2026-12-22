@@ -1,4 +1,5 @@
-"""One short sequence where the finalist saves a miss, and one where it costs a miss.
+"""One short sequence where the finalist saves a miss, and one where it costs a miss. If the finalist
+remembers evicted objects, a third one shows what that is good for.
 
     python -m rq2.examples development|extension
 
@@ -261,10 +262,15 @@ def main() -> None:
     rule = a.rule or frozen["candidate"]["rule"]
     name = a.against or frozen["comparator"]["name"]
     pair = select.STUDIES[a.study].policy(rule), {p.name: p for p in select.ESTABLISHED}[name]
-    text = [f"# Two short sequences: {a.study}", "", f"Written by `python -m rq2.examples {a.study}`. The finalist is `{rule}`, the comparator {name}.", ""]
-    for title, sign in (("The finalist saves a miss", -1), ("The finalist costs a miss", 1)):
+    text = [f"# Short sequences: {a.study}", "", f"Written by `python -m rq2.examples {a.study}`. The finalist is `{rule}`, the comparator {name}.", ""]
+    cases = [("The finalist saves a miss", ("finalist", name), pair, -1), ("The finalist costs a miss", ("finalist", name), pair, 1)]
+    if pair[0].kind == "program" and (p := programs.from_args(pair[0].args)).ghosts:
+        bare = programs.policy(programs.Program((*p.parts[:2], (0.0,)), 0.0))
+        cases.append(("What the memory of evicted objects is good for: the finalist against itself without memory",
+                      ("finalist", "no memory"), (pair[0], bare), -1))
+    for title, names, policies, sign in cases:
         with tempfile.TemporaryDirectory() as d:
-            text.append(describe(title, ("finalist", name), pair, find(*pair, sign, Path(d))))
+            text.append(describe(title, names, policies, find(*policies, sign, Path(d))))
     print("\n".join(text))
     if not a.rule:
         (ROOT / "results" / a.study / "examples.md").write_text("\n".join(text))

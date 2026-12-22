@@ -50,7 +50,8 @@ def policies(study: str) -> dict[str, engine.Policy]:
     frozen, policy = load(study), select.STUDIES[study].policy
     out = {"candidate": policy(frozen["candidate"]["rule"])}
     for m, c in frozen["best_of_method"].items():
-        out[f"best of {m}"] = policy(c["rule"])
+        if "@" not in m:  # partial looks at longer runs are compared as search runs only
+            out[f"best of {m}"] = policy(c["rule"])
     if study == "extension":
         out["candidate of the main study"] = engine.rule(load("development")["candidate"]["rule"])
     for name in (n for n in NEEDS[study] if n.startswith("tuned")):

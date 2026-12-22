@@ -13,6 +13,7 @@ import argparse
 import csv
 import dataclasses
 import json
+import re
 import statistics
 from pathlib import Path
 
@@ -40,11 +41,20 @@ SOURCE = {"twitter": "Twitter", "cloudphysics": "CloudPhysics", "wikimedia": "Wi
           "metacdn": "Meta CDN", "tencentphoto": "Tencent photo"}
 METHOD = {"llm-guided": "LLM-guided", "llm-no-feedback": "LLM without feedback", "gp-textbook": "GP, textbook",
           "gp-mixed": "GP, mixed mutations", "gp": "GP", "random": "Random search", "session": "This session's own run",
-          "llm-hidden": "LLM, subject hidden", "gp-after-llm": "GP after the LLM's first batch"}
+          "llm-guided@8": "LLM-guided, first batch only", "llm-no-feedback@8": "LLM without feedback, first batch only",
+          "llm-hidden": "LLM, subject disguised", "gp-after-llm": "GP after the LLM's first batch"}
 LONG = {f"{d}@{n}": n for d, budgets in (("gp-long", (32, 80, 160, 320)), ("gp-longest", (320, 640, 1600))) for n in budgets}
 METHOD |= {m: f"GP, {n:,} attempts" + (" (runs of 1,600)" if m.startswith("gp-longest") else "") for m, n in LONG.items()}
-EXPLORATORY = {"gp-after-llm": "the same first eight proposals, then three rounds by the model or by GP.",
-               "llm-hidden": "the same loop with a prompt that hides what the numbers mean."}
+# Contrasts outside the correction: method, the methods it is compared with, the question. DISGUISED is filled in later.
+BLIND = ("gp-textbook", "gp-mixed", "gp", "random")
+EXPLORATORY = [
+    ("llm-guided@8", BLIND, "How good is the model before it sees any result of its own? Its first eight proposals against the full 32 attempts of blind search."),
+    ("llm-guided", ("llm-guided@8",), "What do rounds two to four add when the model sees results?"),
+    ("llm-no-feedback", ("llm-no-feedback@8",), "What do 24 more proposals add when it sees none?"),
+    ("llm-guided", ("gp-after-llm",), "The same first eight proposals. Who makes more of them, the model with knowledge and feedback or GP's blind operators?"),
+    ("llm-guided", ("llm-hidden",), "The same loop with a prompt that calls the task a selection of items and the features u, v, w, x and y. The disguise failed: DISGUISED."),
+]
+FORMULAS = ("LRU-SP", "tuned LRU-SP")  # published scores that the finalists of all runs are held against
 PILOT_NOTE = ("Run 1 of LLM-guided was proposed by the session that conducts this project, runs 2-4 by fresh contexts that saw nothing\n"
               "but the prompt. In the main study such a run is kept apart as `session`.")
 PAIRED_RUNS = 20
@@ -63,6 +73,7 @@ class Scores:
         self.budgets: list[int] = []  # number of budgets per trace
         self.cell: dict[str, list[np.ndarray]] = {}    # label -> per trace: OMR of each budget
         self.byte: dict[str, list[np.ndarray]] = {}
+        self.single: dict[str, list[float]] = {}  # label -> per trace OMR with the one sampling seed that the runs' finalists use
         self.runs: dict[str, dict[int, list[float]]] = {}  # method -> run -> per trace OMR
         self.policy: dict[str, tuple[str, str]] = {}
         for t in LAYOUT[study].tests:
@@ -84,6 +95,8 @@ class Scores:
             self.policy[label] = (row["kind"], row["args"])
             self.cell.setdefault(label, []).extend(ratios(row, "misses", requests))
             self.byte.setdefault(label, []).extend(ratios(row, "missed_bytes", size))
+            first = {"misses": dict([next(iter(row["misses"].items()))])}
+            self.single.setdefault(label, []).extend(float(x.mean()) for x in ratios(first, "misses", requests))
         for m, by in d["runs"].items():
             for r, row in by.items():
                 self.runs.setdefault(m, {}).setdefault(int(r), []).extend(float(x.mean()) for x in ratios(row, "misses", requests))
@@ -208,6 +221,15 @@ def question1(study: str, s: Scores, frozen: dict, sources: tuple[str, ...]) -> 
     return "\n".join(out)
 
 
+def loop_note(s: Scores, base: str) -> str:
+    """What is left of the pilot's result without the one pattern whose traces do not differ between splits."""
+    rest = tuple(n for n in s.names() if n != "loop")
+    r = stats.improvement(s.by_source("candidate", rest), s.by_source(base, rest))
+    return ("**The loop is not held-out traffic.** Objects are numbered by first appearance, so a loop over 65 objects is the same trace for\n"
+            "every seed, in the search as well as in the test, and the prompts of the model named its length. Without the loop the candidate has\n"
+            f"{r} fewer misses. `loops.md` shows what happens with loops of other lengths.")
+
+
 def by_source_rows(s: Scores, base: str, sources: tuple[str, ...]) -> list[tuple]:
     """Input of the figure: every source with its traces, then the confirmatory average."""
     rows = []
@@ -288,28 +310,68 @@ def verdict(value: float, adjusted: float, both: stats.Interval | None, pairs: i
     return out
 
 
-def question2(s: Scores, contrasts: tuple[str, ...], sources: tuple[str, ...]) -> str:
-    """The planned contrasts of LLM-guided evolution, on one set of sources. Intervals over traffic only
+def question2(s: Scores, contrasts: tuple[str, ...], sources: tuple[str, ...], first: str = "llm-guided") -> str:
+    """One method against others, paired by run number, on one set of sources. Intervals over traffic only
     where every source has enough traces."""
     many = all((s.source == n).sum() >= FEW for n in sources)
-    n = min(PAIRED_RUNS, *(len(s.runs[m]) for m in ("llm-guided", *contrasts)))
+    n = min(PAIRED_RUNS, *(len(s.runs[m]) for m in (first, *contrasts)))
     runs = list(range(1, n + 1))
     keep = np.isin(s.source, sources)
-    a = s.run_means("llm-guided", sources, runs)
+    a = s.run_means(first, sources, runs)
     p = {m: stats.signed_rank(a - s.run_means(m, sources, runs)) for m in contrasts}
     adjusted = stats.holm(p)
     rows = []
     for m in contrasts:
         b = s.run_means(m, sources, runs)
-        d = stats.method_difference(s.matrix("llm-guided", runs)[:, keep], s.matrix(m, runs)[:, keep], s.source[keep].tolist())
-        all_a, all_b = s.run_means("llm-guided", sources), s.run_means(m, sources)
+        d = stats.method_difference(s.matrix(first, runs)[:, keep], s.matrix(m, runs)[:, keep], s.source[keep].tolist())
+        all_a, all_b = s.run_means(first, sources), s.run_means(m, sources)
         span = lambda i: f"[{100 * i.low:+.2f}, {100 * i.high:+.2f}]"  # noqa: E731
         rows.append([METHOD[m], f"{100 * d['runs'].value:+.2f}", verdict(d["runs"].value, adjusted[m], d["both"] if many else None, n),
                      span(d["runs"]), *([span(d["traffic"]), span(d["both"])] if many else []),
                      f"{int((a < b).sum())}-{int((a > b).sum())}" + (f"-{int((a == b).sum())}" if (a == b).any() else ""),
                      f"{p[m]:.2g}", f"{adjusted[m]:.2g}", f"{stats.superiority(all_a, all_b):.2f}", f"{stats.mann_whitney(all_a, all_b):.2g}"])
-    return table([f"LLM-guided against (runs 1-{n})", "misses, %", "in words", "interval over runs", *(["over traffic", "over both"] if many else []),
+    return table([f"{METHOD[first]} against (runs 1-{n})", "misses, %", "in words", "interval over runs", *(["over traffic", "over both"] if many else []),
                   "wins-losses", "p", "p, Holm", "P(better)", "p, unpaired, all runs"], rows, "lrl" + "r" * (8 if many else 6))
+
+
+def formula_table(s: Scores, methods: list[str], comparator: str, sources: tuple[str, ...]) -> str:
+    """The finalists of all runs against fixed policies: mean difference with an interval over traffic, and how many runs win."""
+    keep, rows = np.isin(s.source, sources), []
+    fixed = [f for f in dict.fromkeys((*FORMULAS, comparator)) if f in s.single]
+    for m in methods:
+        a, row = s.matrix(m)[:, keep], [METHOD[m]]
+        for f in fixed:
+            b = np.array(s.single[f])[None, keep]
+            d = stats.method_difference(a, b, s.source[keep].tolist(), paired=False)["traffic"]
+            weight = lambda x: np.mean([x[:, s.source[keep] == n].mean(axis=1) for n in sources], axis=0)  # noqa: E731
+            row.append(f"{100 * d.value:+.1f} [{100 * d.low:+.1f}, {100 * d.high:+.1f}], {int((weight(a) < weight(b)).sum())} of {len(a)}")
+        rows.append(row)
+    return table(["method", *(label_of(f) for f in fixed)], rows)
+
+
+def children_table(archives: dict[str, list[dict]], methods: list[str]) -> str:
+    """How the children were made. GP draws the operator again when a child is no use, so its mix is not half and half."""
+    rows = []
+    for m in methods:
+        made: dict[int, list[bool]] = {}
+        outside = []
+        for d in archives[m]:
+            by_round = {r: [a for a in d["attempts"] if a["round"] == r] for r in range(1, search.ROUNDS + 1)}
+            for r, children in by_round.items():
+                made.setdefault(r, []).extend(a["how"] == "crossover" for a in children)
+                best = {a["id"] for a in select.best([a for a in d["attempts"] if a["round"] < r], search.PARENTS)}
+                outside += [bool(set(a["parents"]) - best) for a in children if a.get("parents")]
+        rows.append([METHOD[m], *(f"{100 * np.mean(made[r]):.0f}%" for r in sorted(made)),
+                     f"{100 * np.mean(outside):.0f}%" if m in ("llm-guided", "gp", "gp-textbook", "gp-mixed") else "-"])
+    return table(["method", *(f"crossover in round {r}" for r in range(1, search.ROUNDS + 1)), "children with a parent outside the four best"], rows)
+
+
+def recognised(archives: list[dict]) -> str:
+    """How many disguised runs named the subject in their own words."""
+    word = re.compile(r"cach|evict|\bLRU|\bLFU", re.I)
+    said = lambda d, rounds: any(word.search(a.get("analysis", "") + " " + a.get("reason", "")) for a in d["attempts"] if a["round"] in rounds)  # noqa: E731
+    return (f"{sum(said(d, (1,)) for d in archives)} of {len(archives)} runs named caching in their first answer and "
+            f"{sum(said(d, range(1, 5)) for d in archives)} of {len(archives)} at some point")
 
 
 def curve(archive: dict) -> list[float]:
@@ -444,7 +506,8 @@ def build(study: str) -> str:
     write_traces(s, out_dir / "traces.csv")
     write_runs(s, archives, frozen, outcome, out_dir / "runs.csv")
     plots.progress({METHOD[m]: [curve(a) for a in archives[m]] for m in equal}, figures / "search-progress.png")
-    plots.finalists({METHOD[m]: s.run_means(m, outcome) for m in archives if m in (*equal, *EXPLORATORY)},
+    arms = [m for m in archives if m in (*equal, "llm-hidden", "gp-after-llm")]
+    plots.finalists({METHOD[m]: s.run_means(m, outcome) for m in archives if m in (*arms, "llm-guided@8")},
                     s.mean(base, outcome), base, traffic, figures / "finalists-by-run.png")
     plots.by_source(by_source_rows(s, base, sources), f"LLM candidate against {base}",
                     "Test traffic. Mean over three memory budgets per trace. Number of traces in brackets." if study != "pilot"
@@ -462,17 +525,23 @@ def build(study: str) -> str:
             leaderboard(s, frozen, sources), "",
             *(["![Miss ratio by memory budget](figures/miss-ratio-curves.png)", ""] if curves else []),
             "## Question 1: candidate against comparator", "", question1(study, s, frozen, sources), "",
+            *([loop_note(s, base), ""] if study == "pilot" else []),
             "![Candidate against comparator by source](figures/candidate-by-source.png)", "",
             f"The traces on which the candidate loses most (at most {WORST}):", "", regressions(s, base), "",
             "## Question 2: search methods", "", f"Finalist of every run. Test traffic: {traffic}.", "", run_table(s, archives, frozen, [m for m in archives if m not in LONG], outcome), "",
             *([PILOT_NOTE, ""] if study == "pilot" else []),
-            "Best development OMR after so many attempts, median over runs:", "", progress_table(archives, [m for m in archives if m in (*equal, *EXPLORATORY)]), "",
+            "Best development OMR after so many attempts, median over runs:", "", progress_table(archives, arms), "",
             f"Planned contrasts. Test traffic: {traffic}. Negative differences favour LLM-guided search. p is the exact signed-rank test over",
             "runs with the traffic fixed. \"Equivalent\": the interval over runs and traffic together lies within 1%.", "",
             question2(s, layout.contrasts, outcome), ""]
-    for m, why in EXPLORATORY.items():
-        if m in s.runs:
-            text += [f"Exploratory, outside the correction: {why}", "", question2(s, (m,), outcome), ""]
+    text += ["Finalists of all runs against published formulas, more misses in % [interval over traffic], and how many runs beat them:", "",
+             formula_table(s, [m for m in archives if m not in LONG and m != "session"], base, outcome), "",
+             "How the children were made:", "", children_table(archives, [m for m in arms if m != "random"]), ""]
+    if study != "pilot":
+        text += ["### Exploratory contrasts", "", "Not planned from the start, outside the correction, used for no decision.", ""]
+        for first, against, why in EXPLORATORY:
+            if (some := tuple(m for m in against if m in s.runs)) and first in s.runs:
+                text += [why.replace("DISGUISED", recognised(archives["llm-hidden"]) if "llm-hidden" in archives else ""), "", question2(s, some, outcome, first), ""]
     for some in [(n,) for n in others if (s.source == n).sum() >= FEW] + ([others] if len(others) > 1 else []):
         text += [f"Secondary outcome, the planned contrasts on {plain(some)}:", "", question2(s, layout.contrasts, some), ""]
     text += ["<details><summary>All paired differences</summary>", "", f"OMR on {traffic} in percent and differences in points; negative differences favour LLM-guided search.", "",
@@ -487,7 +556,7 @@ def build(study: str) -> str:
                  f"The better GP variant with larger budgets, looked at after several numbers of attempts. Test on {plain(outcome)}.", "",
                  run_table(s, archives, frozen, [*long, "llm-guided"], outcome), "", "![GP by number of attempts](figures/gp-attempts.png)", ""]
     text += ["![Search progress](figures/search-progress.png)", "", "![Finalists by run](figures/finalists-by-run.png)", "",
-             "## Cost of the searches", "", cost_table(study, [m for m in archives if m not in LONG]), ""]
+             "## Cost of the searches", "", cost_table(study, [m for m in archives if "@" not in m]), ""]
     if foreseen := predictions(archives["llm-guided"]):
         text += ["## Predictions of the model (LLM-guided runs)", "", foreseen, ""]
     (out_dir / "report.md").write_text("\n".join(text))

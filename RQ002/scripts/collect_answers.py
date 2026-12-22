@@ -12,14 +12,17 @@ from datetime import datetime
 from pathlib import Path
 
 ALLOWED = {"StructuredOutput"}
+TASK = "computed task]"  # marks the message that holds our prompt
 
 
 def usage(transcript: Path) -> dict:
-    messages, tools, stamps = {}, set(), []
+    messages, tools, stamps, other = {}, set(), [], 0
     for line in transcript.read_text().splitlines():
         d = json.loads(line)
         if d.get("timestamp"):
             stamps.append(datetime.fromisoformat(d["timestamp"].replace("Z", "+00:00")))
+        if d.get("type") == "user" and isinstance(text := d["message"]["content"], str) and TASK not in text:
+            other += len(text)  # anything the harness said besides our prompt
         if d.get("type") == "assistant":
             m = d["message"]
             messages[m["id"]] = m["usage"]  # streamed parts of one message repeat its usage
@@ -27,7 +30,8 @@ def usage(transcript: Path) -> dict:
     total = lambda k: sum(u.get(k) or 0 for u in messages.values())  # noqa: E731
     return {"output_tokens": total("output_tokens"),
             "input_tokens": total("input_tokens") + total("cache_read_input_tokens") + total("cache_creation_input_tokens"),
-            "messages": len(messages), "seconds": round((stamps[-1] - stamps[0]).total_seconds(), 1), "tools": sorted(tools)}
+            "messages": len(messages), "seconds": round((stamps[-1] - stamps[0]).total_seconds(), 1), "tools": sorted(tools),
+            "other_user_characters": other}
 
 
 def main() -> None:

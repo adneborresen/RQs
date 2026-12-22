@@ -165,5 +165,27 @@ trace was downloaded.
   the bootstrap interval and decides nothing. A simulation based on development clusters showed that the
   interval lies above zero in 4-6% of the cases without a true advantage, not in 2.5%.
 
-These points and several gaps in the report were found by AI reviewers who read the plan and the code
-before validation.
+* **2026-12-22, first batches.** `llm-guided` and `llm-no-feedback` are also looked at after their first
+  eight attempts, with the usual selection. On development traffic these attempts already hold about
+  nine tenths of the lead over random search, although no result had been shown. Without this look
+  the sentence "LLM-guided evolution finds better policies" would credit evolution with what the
+  model knew. Exploratory, like `gp-after-llm`. When both were added, the development scores of all
+  LLM runs were known.
+* **2026-12-22, wording.** Pairs of `llm-guided` and `gp-after-llm` share the first batch, not all knowledge:
+  the model goes on using what it knows. The contrast asks who proposes better in rounds two to four.
+
+Corrections to the description of the methods. The code had these properties from the start.
+
+* **Parents.** GP picks parents from the four best rules only. The guided prompt says to build on them
+  but shows all other rules too, and 24% of the model's children name a parent outside the four
+  best, half of them in round one.
+* **Crossover.** GP draws the operator again whenever a child repeats a known rule. Crossover
+  between rules of one node cannot make anything new, so there is hardly any in round one and
+  about a quarter overall, not half. The report lists the shares.
+* **Hidden domain.** The disguise failed. Four of ten runs named caching in their first answer, six at
+  some point. The arm cannot say how much is prior knowledge.
+* **The model** is not named in this repository, because the environment in which the work was done
+  forbids model names in pushed files. All calls went to the same model with the same effort.
+
+Most of these points, and several gaps in the report, were found by AI reviewers who read the plan
+and the code before validation.

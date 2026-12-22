@@ -64,6 +64,10 @@ By source:
 | mixed | 10 | 66.98 | 66.40 | -0.9 [-1.1, -0.7] | 0 of 10 |
 | average of all sources | 60 | 29.56 | 30.51 | +3.1 | 25 of 60 |
 
+**The loop is not held-out traffic.** Objects are numbered by first appearance, so a loop over 65 objects is the same trace for
+every seed, in the search as well as in the test, and the prompts of the model named its length. Without the loop the candidate has
++0.16% [+0.06%, +0.26%] fewer misses. `loops.md` shows what happens with loops of other lengths.
+
 ![Candidate against comparator by source](figures/candidate-by-source.png)
 
 The traces on which the candidate loses most (at most 8):
@@ -113,6 +117,25 @@ runs with the traffic fixed. "Equivalent": the interval over runs and traffic to
 | GP, mixed mutations | -10.49 | too few pairs for the test | [-12.46, -8.85] | [-10.84, -10.18] | [-12.59, -8.78] | 4-0 | 0.12 | 0.5 | 1.00 | 0.00083 |
 | LLM without feedback | -0.19 | too few pairs for the test | [-1.56, +1.09] | [-0.27, -0.10] | [-1.55, +1.07] | 3-1 | 0.62 | 0.62 | 0.62 | 0.69 |
 | Random search | -11.70 | too few pairs for the test | [-13.01, -10.35] | [-11.80, -11.59] | [-13.06, -10.34] | 4-0 | 0.12 | 0.5 | 1.00 | 0.00077 |
+
+Finalists of all runs against published formulas, more misses in % [interval over traffic], and how many runs beat them:
+
+| method | LRU-SP |
+|---|---:|
+| LLM-guided | -2.0 [-2.2, -1.8], 4 of 4 |
+| LLM without feedback | -1.8 [-2.0, -1.7], 4 of 4 |
+| GP, textbook | +9.7 [+9.4, +10.0], 0 of 40 |
+| GP, mixed mutations | +10.2 [+9.8, +10.5], 0 of 40 |
+| Random search | +11.1 [+10.8, +11.5], 0 of 40 |
+
+How the children were made:
+
+| method | crossover in round 1 | crossover in round 2 | crossover in round 3 | crossover in round 4 | children with a parent outside the four best |
+|---|---:|---:|---:|---:|---:|
+| LLM-guided | 94% | 56% | 56% | 66% | 12% |
+| LLM without feedback | 100% | 69% | 72% | 69% | - |
+| GP, textbook | 4% | 27% | 31% | 32% | 0% |
+| GP, mixed mutations | 6% | 19% | 26% | 32% | 0% |
 
 <details><summary>All paired differences</summary>
 

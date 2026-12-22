@@ -41,10 +41,11 @@ _equal = dict.fromkeys(("random", "gp-textbook", "gp-mixed", "llm-no-feedback", 
                        search.ROUNDS * search.CHILDREN)
 STUDIES = {
     "pilot": Study(lambda: suites.pilot("validation"), _equal),
-    # Outside the four planned contrasts: the hidden-domain arm and GP with a larger budget.
-    "development": Study(_real, _equal | {"llm-hidden": 32, "gp-after-llm": 32, **{f"gp-long@{n}": n for n in (32, 80, 160, 320)},
+    # Outside the four planned contrasts: the model's first batch alone, the hidden-domain arm, GP that
+    # continues from the model's first batch, and GP with a larger budget.
+    "development": Study(_real, _equal | {"llm-guided@8": 8, "llm-no-feedback@8": 8, "llm-hidden": 32, "gp-after-llm": 32, **{f"gp-long@{n}": n for n in (32, 80, 160, 320)},
                                           **{f"gp-longest@{n}": n for n in (320, 640, 1600)}}),
-    "extension": Study(_real, {"gp": 32, "llm-guided": 32, "session": 80}, programs.policy),
+    "extension": Study(_real, {"gp": 32, "llm-guided": 32, "llm-guided@8": 8, "session": 80}, programs.policy),
 }
 # Everything a comparator may be: the baselines of the brief, a GDSF whose sizes include
 # metadata, and published scores that the rule language can express.

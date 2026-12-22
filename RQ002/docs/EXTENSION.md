@@ -122,6 +122,12 @@ Made before any validation score was computed and before any reserve trace was d
 
 * **2026-12-22, validation** has nine clusters, not ten. Cluster 21 holds only writes; see the
   changes in `docs/PREREGISTRATION.md`, whose choice of interval also applies here.
+* **2026-12-22, more text in the model's calls.** After a restart of the machine the harness puts the
+  request of this project's owner in front of every prompt: do the research in the assignment, be
+  rigorous, be skeptical (1,213 characters, no results). Rounds two to four of `llm-guided` carry
+  it, round one does not. It is the same for all runs.
+* **2026-12-22, first batch.** `llm-guided` is also looked at after its first eight attempts, as in the
+  main study.
 * **2026-12-22, two grids as a further control.** The first LLM round had shown that most runs
   arrive at the same two ideas at once: cap the count in GDSF, and remember evicted objects.
   `rq2/tuned.py extension` therefore tries 40 settings of each idea, as many attempts as a

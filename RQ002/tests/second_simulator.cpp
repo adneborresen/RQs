@@ -1,6 +1,7 @@
 // A second replay of LRU, GDSF, GDSP and the frozen program of the extension, fast enough for the real logs.
 // An AI reviewer wrote it from docs/SIMULATOR_SPEC.md, docs/EXTENSION.md, docs/MEMORY.md and the formula in the README to
-// refute the third test. It shares no code with src/. Only names and layout were changed afterwards.
+// refute the third test. It shares no code with src/. Afterwards names and layout were changed, and one error was repaired: sums of
+// size and bookkeeping were taken in 32 bits, which wrapped around for the objects of 4,294,967,295 bytes in the Meta CDN logs.
 //
 //   second_simulator <trace.rqt> <lengths.rqt or -> <warm-up> <bytes per remembered object> <policies, any of GPSL> <budget>...
 //
@@ -19,7 +20,7 @@ using namespace std;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
-struct Request { u32 id, size; };
+struct Request { u32 id, size; };  // bytes are added up in 64 bits
 
 static vector<Request> load(const char* path, u32& ids) {
   FILE* f = fopen(path, "rb");
@@ -82,7 +83,7 @@ struct Out { u64 misses = 0, missed_bytes = 0, requests = 0, bytes = 0; };
 
 static Out run(int policy, const vector<Request>& t, u32 ids, const vector<Request>* length, u64 warmup, u64 budget, u32 per_ghost) {
   const u32 per_object[] = {40, 40, 44, 28};
-  const u32 r = per_object[policy], g = policy == PROGRAM || policy == GDSP ? per_ghost : 0;
+  const u64 r = per_object[policy], g = policy == PROGRAM || policy == GDSP ? per_ghost : 0;
   const double ratio = policy == PROGRAM ? 1.5 : policy == GDSP ? 1.0 : 0.0;
   const u64 room = budget - 64;
   Heap H(ids);
@@ -118,7 +119,7 @@ static Out run(int policy, const vector<Request>& t, u32 ids, const vector<Reque
     }
   };
   auto make_room = [&](u64 bytes, u32 now) {
-    while (used + (u64)g * remembered + bytes > room) { if (H.h.empty()) forget(); else evict(now); }
+    while (used + g * remembered + bytes > room) { if (H.h.empty()) forget(); else evict(now); }
   };
 
   for (u64 i = 0; i < t.size(); ++i) {
@@ -127,9 +128,9 @@ static Out run(int policy, const vector<Request>& t, u32 ids, const vector<Reque
     if (H.has(x)) {
       if (length && want > size[x]) {  // the cached copy is too short; if the longer one does not fit at all, the old copy stays
         miss = true;
-        if ((u64)want + r <= room) {
+        if (want + r <= room) {
           H.del(x); used -= size[x] + r; --residents;
-          make_room((u64)want + r, now);
+          make_room(want + r, now);
           size[x] = want; used += want + r; ++residents;
         }
       }
@@ -141,10 +142,10 @@ static Out run(int policy, const vector<Request>& t, u32 ids, const vector<Reque
       last[x] = now;
     } else {
       miss = true;
-      if ((u64)want + r <= room) {
+      if (want + r <= room) {
         double past = 0, away = 0;
         if (left[x]) { past = old_count[x]; away = now - left[x]; left[x] = 0; --remembered; }
-        make_room((u64)want + r, now);
+        make_room(want + r, now);
         size[x] = want; used += want + r; ++residents;
         if (policy == GDSF) count[x] = 1;
         if (policy == LRU) count[x] = 0;
@@ -159,7 +160,7 @@ static Out run(int policy, const vector<Request>& t, u32 ids, const vector<Reque
         last[x] = now;
       }
     }
-    if (used + (u64)g * remembered > room) { fprintf(stderr, "over budget\n"); exit(1); }
+    if (used + g * remembered > room) { fprintf(stderr, "over budget\n"); exit(1); }
     if (i >= warmup) { ++o.requests; o.bytes += want; if (miss) { ++o.misses; o.missed_bytes += want; } }
   }
   return o;

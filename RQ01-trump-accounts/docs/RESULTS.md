@@ -161,26 +161,26 @@ In all three, family money per child is the same however many children have an a
 The central case under 17 other readings of the starting data or settings:
 
 <!-- table:starting -->
-| Starting data or setting | Gap without the program | Lowest fifth without it | Highest ÷ lowest, no program | …current program | …automatic payment | Change in the gap, deposit only | As a share | Plus $100 a year like education saving, new | …moved |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Main case | $49,104 | $461 | 107× | 30× | 14× | +⁠$708 | +1.4% | +⁠$13,490 | +⁠$3,226 |
-| 2025 survey only | $50,507 | $38 | 1314× | 40× | 16× | +⁠$708 | +1.4% | +⁠$13,682 | +⁠$3,211 |
-| Four surveys, 2016–2025 | $37,887 | $365 | 105× | 25× | 12× | +⁠$708 | +1.9% | +⁠$13,510 | +⁠$3,312 |
-| SIPP, which names the child of each 529 | $25,735 | $919 | 29× | 13× | 7× | +⁠$708 | +2.8% | +⁠$10,908 | +⁠$2,479 |
-| All merged accounts, may include health accounts | $53,842 | $632 | 86× | 30× | 15× | +⁠$708 | +1.3% | +⁠$13,054 | +⁠$3,066 |
-| Bank accounts in the child's name only | $48,308 | $419 | 116× | 30× | 14× | +⁠$708 | +1.5% | +⁠$13,495 | +⁠$3,107 |
-| Older siblings share the balance | $45,599 | $425 | 108× | 28× | 13× | +⁠$708 | +1.6% | +⁠$13,520 | +⁠$3,239 |
-| Ranked by usual income | $50,493 | $79 | 641× | 39× | 16× | +⁠$708 | +1.4% | +⁠$13,804 | +⁠$3,307 |
-| Children aged 13–17 only | $41,779 | $711 | 60× | 22× | 12× | +⁠$708 | +1.7% | +⁠$13,162 | +⁠$3,066 |
-| 30% of children change income rank | $34,376 | $3,782 | 10× | 8× | 6× | +⁠$708 | +2.1% | +⁠$13,476 | +⁠$3,188 |
-| Planned saving 25% higher | $61,380 | $576 | 107× | 35× | 17× | +⁠$708 | +1.2% | +⁠$13,490 | +⁠$3,226 |
-| 529s invested like actual accounts | $47,435 | $456 | 105× | 29× | 14× | +⁠$708 | +1.5% | +⁠$13,480 | +⁠$3,724 |
-| 529s in age-based target portfolios | $47,270 | $456 | 105× | 29× | 14× | +⁠$708 | +1.5% | +⁠$13,478 | +⁠$4,251 |
-| 529 fee equals the Trump Account fee | $49,774 | $464 | 108× | 30× | 14× | +⁠$708 | +1.4% | +⁠$13,492 | +⁠$2,831 |
-| Trump Account fee at the 0.1% cap | $49,104 | $461 | 107× | 30× | 14× | +⁠$699 | +1.4% | +⁠$13,378 | +⁠$3,113 |
-| Stock return 3 points lower | $39,902 | $386 | 104× | 36× | 18× | +⁠$433 | +1.1% | +⁠$9,961 | +⁠$1,473 |
-| 529 saving stops at $269,000, the lowest state limit | $36,658 | $409 | 91× | 23× | 11× | +⁠$708 | +1.9% | +⁠$13,010 | +⁠$3,128 |
-| 529 saving stops at $675,000, the highest state limit | $42,860 | $461 | 94× | 26× | 13× | +⁠$708 | +1.7% | +⁠$13,262 | +⁠$3,178 |
+| Starting data or setting | Gap without the program | Lowest fifth without it | Highest ÷ lowest: no program / current / automatic | Change in the gap, deposit only | As a share | Plus $100 a year like education saving, new | …moved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Main case | $49,104 | $461 | 107× / 30× / 14× | +⁠$708 | +1.4% | +⁠$13,490 | +⁠$3,226 |
+| 2025 survey only | $50,507 | $38 | 1314× / 40× / 16× | +⁠$708 | +1.4% | +⁠$13,682 | +⁠$3,211 |
+| Four surveys, 2016–2025 | $37,887 | $365 | 105× / 25× / 12× | +⁠$708 | +1.9% | +⁠$13,510 | +⁠$3,312 |
+| SIPP, which names the child of each 529 | $25,735 | $919 | 29× / 13× / 7× | +⁠$708 | +2.8% | +⁠$10,908 | +⁠$2,479 |
+| All merged accounts, may include health accounts | $53,842 | $632 | 86× / 30× / 15× | +⁠$708 | +1.3% | +⁠$13,054 | +⁠$3,066 |
+| Bank accounts in the child's name only | $48,308 | $419 | 116× / 30× / 14× | +⁠$708 | +1.5% | +⁠$13,495 | +⁠$3,107 |
+| Older siblings share the balance | $45,599 | $425 | 108× / 28× / 13× | +⁠$708 | +1.6% | +⁠$13,520 | +⁠$3,239 |
+| Ranked by usual income | $50,493 | $79 | 641× / 39× / 16× | +⁠$708 | +1.4% | +⁠$13,804 | +⁠$3,307 |
+| Children aged 13–17 only | $41,779 | $711 | 60× / 22× / 12× | +⁠$708 | +1.7% | +⁠$13,162 | +⁠$3,066 |
+| 30% of children change income rank | $34,376 | $3,782 | 10× / 8× / 6× | +⁠$708 | +2.1% | +⁠$13,476 | +⁠$3,188 |
+| Planned saving 25% higher | $61,380 | $576 | 107× / 35× / 17× | +⁠$708 | +1.2% | +⁠$13,490 | +⁠$3,226 |
+| 529s invested like actual accounts | $47,435 | $456 | 105× / 29× / 14× | +⁠$708 | +1.5% | +⁠$13,480 | +⁠$3,724 |
+| 529s in age-based target portfolios | $47,270 | $456 | 105× / 29× / 14× | +⁠$708 | +1.5% | +⁠$13,478 | +⁠$4,251 |
+| 529 fee equals the Trump Account fee | $49,774 | $464 | 108× / 30× / 14× | +⁠$708 | +1.4% | +⁠$13,492 | +⁠$2,831 |
+| Trump Account fee at the 0.1% cap | $49,104 | $461 | 107× / 30× / 14× | +⁠$699 | +1.4% | +⁠$13,378 | +⁠$3,113 |
+| Stock return 3 points lower | $39,902 | $386 | 104× / 36× / 18× | +⁠$433 | +1.1% | +⁠$9,961 | +⁠$1,473 |
+| 529 saving stops at $269,000, the lowest state limit | $36,658 | $409 | 91× / 23× / 11× | +⁠$708 | +1.9% | +⁠$13,010 | +⁠$3,128 |
+| 529 saving stops at $675,000, the highest state limit | $42,860 | $461 | 94× / 26× / 13× | +⁠$708 | +1.7% | +⁠$13,262 | +⁠$3,178 |
 <!-- /table -->
 
 - **The change in the gap from the deposit** is $708 in all but two rows. It does not depend on what families have saved elsewhere.

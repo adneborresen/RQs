@@ -236,10 +236,11 @@ def starting(t) -> str:
     names |= {k: f"{k.replace(' per child', '')}, the {which} state limit" for k, which in zip((x for x in t["robustness"].baseline.unique() if x.startswith("529 saving stops")), ("lowest", "highest"))}
     d = t["robustness"].pivot(index="baseline", columns="scenario")
     cell = lambda col, case, k: d[(col, case)][k]
-    rows = [[label, money(cell("gap_no_program", "automatic", k)), money(cell("gap_no_program", "automatic", k) / (cell("ratio_no_program", "automatic", k) - 1)), *(times(x) for x in (cell("ratio_no_program", "automatic", k), cell("ratio_after", "federal deposit only", k), cell("ratio_after", "automatic", k))),
+    ratios = lambda k: " / ".join(times(cell(col, case, k)) for col, case in (("ratio_no_program", "automatic"), ("ratio_after", "federal deposit only"), ("ratio_after", "automatic")))
+    rows = [[label, money(cell("gap_no_program", "automatic", k)), money(cell("gap_no_program", "automatic", k) / (cell("ratio_no_program", "automatic", k) - 1)), ratios(k),
              signed(cell("gap_change", "federal deposit only", k)), points(cell("gap_change_pct", "federal deposit only", k)),
              signed(cell("gap_change", "contributions education, new", k)), signed(cell("gap_change", "contributions education, all moved", k))] for k, label in names.items()]
-    return markdown(["Starting data or setting", "Gap without the program", "Lowest fifth without it", "Highest ÷ lowest, no program", "…current program", "…automatic payment", "Change in the gap, deposit only", "As a share",
+    return markdown(["Starting data or setting", "Gap without the program", "Lowest fifth without it", "Highest ÷ lowest: no program / current / automatic", "Change in the gap, deposit only", "As a share",
                      "Plus $100 a year like education saving, new", "…moved"], rows)
 
 

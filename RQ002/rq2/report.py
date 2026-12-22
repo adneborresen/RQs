@@ -39,7 +39,7 @@ SOURCE = {"twitter": "Twitter", "cloudphysics": "CloudPhysics", "wikimedia": "Wi
           "metacdn": "Meta CDN", "tencentphoto": "Tencent photo"}
 METHOD = {"llm-guided": "LLM-guided", "llm-no-feedback": "LLM without feedback", "gp-textbook": "GP, textbook",
           "gp-mixed": "GP, mixed mutations", "gp": "GP", "random": "Random search", "session": "This session's own run",
-          "llm-hidden": "LLM, subject hidden"}
+          "llm-hidden": "LLM, subject hidden", "gp-after-llm": "GP after the LLM's first batch"}
 LONG = {f"{d}@{n}": n for d, budgets in (("gp-long", (32, 80, 160, 320)), ("gp-longest", (320, 640, 1600))) for n in budgets}
 METHOD |= {m: f"GP, {n:,} attempts" for m, n in LONG.items()}
 PAIRED_RUNS = 20
@@ -332,7 +332,7 @@ def build(study: str) -> str:
     base, candidate = frozen["comparator"]["name"], frozen["candidate"]
     write_traces(s, out_dir / "traces.csv")
     plots.progress({METHOD[m]: [curve(a) for a in archives[m]] for m in equal}, figures / "search-progress.png")
-    plots.finalists({METHOD[m]: s.run_means(m, None) for m in archives if m in equal or m == "llm-hidden"},
+    plots.finalists({METHOD[m]: s.run_means(m, None) for m in archives if m in equal or m in ("llm-hidden", "gp-after-llm")},
                     s.mean(base), base, figures / "finalists-by-run.png")
     curves = plots.miss_curves(s, base, figures / "miss-ratio-curves.png", {n: SOURCE.get(n, n) for n in s.names()})
     plain = lambda xs: " and ".join(SOURCE.get(n, n) for n in xs)  # noqa: E731
@@ -353,6 +353,9 @@ def build(study: str) -> str:
             (f"Planned contrasts on {plain(outcome)} test traffic" if layout.outcome else "Planned contrasts on all test traffic")
             + ". Negative differences favour LLM-guided search.", "",
             question2(s, layout.contrasts, outcome), ""]
+    if "gp-after-llm" in s.runs:
+        text += ["Exploratory, outside the correction: the same first eight proposals, then three rounds by the model or by GP.", "",
+                 question2(s, ("gp-after-llm",), outcome), ""]
     if others:
         text += [f"The same on {plain(others)} (secondary outcome):", "", question2(s, layout.contrasts, others), ""]
     if long := [m for m in archives if m in LONG]:

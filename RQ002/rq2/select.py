@@ -41,7 +41,7 @@ _equal = dict.fromkeys(("random", "gp-textbook", "gp-mixed", "llm-no-feedback", 
 STUDIES = {
     "pilot": Study(lambda: suites.pilot("validation"), _equal),
     # Outside the four planned contrasts: the hidden-domain arm and GP with a larger budget.
-    "development": Study(_real, _equal | {"llm-hidden": 32, **{f"gp-long@{n}": n for n in (32, 80, 160, 320)},
+    "development": Study(_real, _equal | {"llm-hidden": 32, "gp-after-llm": 32, **{f"gp-long@{n}": n for n in (32, 80, 160, 320)},
                                           **{f"gp-longest@{n}": n for n in (320, 640, 1600)}}),
     "extension": Study(_real, {"gp": 32, "llm-guided": 32, "session": 80}, programs.policy),
 }

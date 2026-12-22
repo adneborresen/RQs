@@ -142,4 +142,16 @@ Fixed in advance, but not used for the decisions above:
 
 ## Changes
 
-None yet.
+All made before any validation score was computed and before any test, transfer or reserve
+trace was downloaded.
+
+* **2026-12-22, validation.** Cluster 21 turned out to hold nothing but writes in its first 60
+  million lines. The rule in `docs/DATA.md` excludes it, so validation has nine clusters.
+* **2026-12-22, new exploratory arm `gp-after-llm`, runs 1-20.** Run *i* starts with the same
+  first eight proposals as run *i* of `llm-guided`; the better GP variant (by median validation
+  score) then spends the other 24 attempts. Reason: `llm-guided` against GP mixes two things,
+  what the model knows and how it searches. These pairs share the knowledge. Reported next to the
+  four planned contrasts, outside their correction, and not used for any decision.
+* **2026-12-22, longer GP runs.** They are also looked at after 32, 80 and 160 of their 320
+  attempts, and after 320 and 640 of 1,600, always with the same procedure: three best rules to
+  validation, one finalist to the test.

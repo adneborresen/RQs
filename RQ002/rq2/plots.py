@@ -111,9 +111,11 @@ def by_source(rows: list[tuple[str, np.ndarray, float, float | None, float | Non
         y = len(rows) - 1 - i
         inside = np.abs(v) <= edge
         ax.scatter(v[inside], y + rng.uniform(-0.17, 0.17, inside.sum()), s=22, color=CANDIDATE, alpha=0.35, linewidth=0, zorder=2)
-        for x in v[~inside]:  # too far out: an arrow at the edge with the value
-            ax.annotate(f"{100 * x:+.0f}%", (np.sign(x) * edge, y), xytext=(-np.sign(x) * 14, 0), textcoords="offset points", fontsize=8, color=SOFT,
-                        ha="right" if x > 0 else "left", va="center", arrowprops={"arrowstyle": "<-", "color": SOFT, "lw": 1})
+        for side, out in ((-1, np.sort(v[v < -edge])), (1, np.sort(v[v > edge]))):  # too far out: the values, above the dots
+            if len(out):
+                values = ", ".join(f"{100 * x:+.0f}%" for x in out)
+                ax.text(side * edge * 0.99, y + 0.33, f"{values} →" if side > 0 else f"← {values}", fontsize=8, color=SOFT,
+                        ha="right" if side > 0 else "left", va="center")
         if low is not None:
             ax.plot([low, high], [y, y], color=INK, linewidth=2, zorder=3)
         ax.plot(mean, y, "o", ms=9, color=INK, mec="white", mew=2, zorder=4)
@@ -150,7 +152,7 @@ def budgets(values: dict[int, np.ndarray], references: dict[str, float], title: 
     ax.minorticks_off()
     ax.set_xlim(x[0] / 1.15, x[-1] * 1.15)
     ax.grid(axis="x", visible=False)
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{100 * v:.1f}%"))
+    ax.yaxis.set_major_formatter(percent)
     ax.set_xlabel("attempts per run")
     fig.tight_layout(rect=(0, 0.06, 1, 0.93))
     fig.legend(handles=handles, loc="lower left", ncols=3, bbox_to_anchor=(0.0, -0.02), labelcolor=INK)

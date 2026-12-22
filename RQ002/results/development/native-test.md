@@ -20,9 +20,10 @@ is not the quotient of the two averages in the first column.
 
 The tables have room for the largest number of objects that is ever resident, while the budget only pays for the objects
 resident now. So a cache can hold more than its budget. In the next table it cannot: its tables have room for the mean number
-of objects, are paid in full from the start, and the payload gets the rest.
+of objects, are paid in full from the start, and the payload gets the rest. Misses against the comparator: quotient of the mean
+miss ratios.
 
-| policy | largest use of the budget, % | misses against the simulator, % [range over traces] | misses against the comparator, % | the same in the simulator, % |
-|---|---:|---:|---:|---:|
-| candidate | 100.0 | +0.7 [-0.0, +7.0] | -3.9 | -3.2 |
-| GDSF | 100.0 | +1.4 [-0.0, +12.9] | +0.0 | +0.0 |
+| policy | largest use of the budget, % | misses against the simulator, % [range over traces] | misses against the comparator, % | the same in the simulator, % | CPU time relative to the comparator, one repeat |
+|---|---:|---:|---:|---:|---:|
+| candidate | 100.0 | +0.7 [-0.0, +7.0] | -1.6 | -0.7 | 1.06 |
+| GDSF | 100.0 | +1.4 [-0.0, +12.9] | +0.0 | +0.0 | 1.00 |

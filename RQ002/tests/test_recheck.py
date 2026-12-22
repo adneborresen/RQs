@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from rq2 import engine, report, select, stats
+from rq2 import engine, followup, report, select, stats
 
 spec = importlib.util.spec_from_file_location("recheck", engine.ROOT / "scripts" / "recheck.py")
 independent = importlib.util.module_from_spec(spec)
@@ -42,3 +42,31 @@ def test_report_agrees_with_an_independent_analysis(study):
     for m, row in other["finalists of all runs on the Twitter clusters"].items():
         runs = 100 * s.run_means(m, layout.outcome)
         assert (len(runs), min(runs), max(runs)) == pytest.approx((row["runs"], row["best"], row["worst"]), abs=1e-9)
+
+
+@pytest.mark.skipif(not (followup.OUT / "report.md").exists(), reason="the follow-up tests have not run yet")
+def test_followup_agrees_with_an_independent_analysis():
+    read = lambda name: json.loads((followup.OUT / "raw" / f"{name}.json").read_text())  # noqa: E731
+    first = json.loads((engine.ROOT / "results" / "extension" / "test" / "reserve.json").read_text())
+    first["policies"] |= read("reserve-gdsp")["policies"]
+    second = [read("twitter"), read("transfer")]
+    program = [followup.CONTROL, followup.PAPER, followup.GDSP, followup.BASE]
+    for blocks, ours, rivals in ((second, followup.PROGRAM, [*program, *followup.simpler()]), ([first, *second], followup.PROGRAM, program),
+                                 ([read("reserve")], followup.RATIO, [followup.COUNT, followup.BASE]),
+                                 ([read("reserve-metadata-free")], followup.RATIO, [followup.COUNT, followup.BASE])):
+        s = report.Scores(blocks)
+        omr = {n: {m: independent.ratios_by_trace([b["policies"][n] for b in blocks], blocks, m) for m in ("OMR", "BMR")} for n in (ours, *rivals)}
+        for rival in rivals:
+            mine, theirs = followup.fewer(s, ours, rival), independent.question_1(omr[ours], omr[rival])["question 1"]["confirmatory"]
+            assert 100 * mine.value == pytest.approx(theirs["improvement"], abs=1e-9)
+            assert [100 * mine.low, 100 * mine.high] == pytest.approx(theirs["95% interval"], abs=NOISE)
+
+    for blocks in (second, [first, *second]):
+        finalists = {m: {int(n): [omr for trace, omr in independent.ratios_by_trace([b["runs"][m][n] for b in blocks], blocks, "OMR").items() if trace.startswith("twitter-")]
+                         for n in blocks[0]["runs"][m]} for m in ("llm-guided", "gp")}
+        c, other = report.compare(report.Scores(blocks), ("gp",), ("twitter",))["gp"], independent.question_2(finalists, ("gp",), {})
+        theirs = other["question 2"]["gp"]
+        assert -100 * c.difference["runs"].value == pytest.approx(theirs["difference"], abs=1e-9)
+        assert ((int((c.d < 0).sum()), int((c.d > 0).sum())), c.p) == ((theirs["wins"], theirs["losses"]), pytest.approx(theirs["p value"]))
+        low, high = other["question 2, 95% intervals of the difference"]["gp"]["over both"]
+        assert [-100 * c.difference["both"].high, -100 * c.difference["both"].low] == pytest.approx([low, high], abs=NOISE)

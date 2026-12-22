@@ -1,9 +1,10 @@
 """Every online policy must decide from the past alone: same prefix, same seed, same decisions."""
+import json
 import random
 
 import pytest
 
-from rq2 import dsl, engine
+from rq2 import dsl, engine, followup, select
 
 RULES = [
     "age", "res", "0 - hits", "size", "gap", "0 - age", "0",
@@ -20,6 +21,11 @@ POLICIES = list(engine.BASELINES.values()) + [
     engine.Policy("ARC unscaled", "arc", "unscaled"),
     engine.Policy("ARC as in libCacheSim", "arc", "libcachesim"),
 ] + [engine.rule(r) for r in RULES]
+# The frozen policies of both studies, every tuned relative of the extension and the rule of the PolicySmith paper
+FROZEN = {n: json.loads(select.frozen_path(n).read_text()) for n in ("development", "extension", "tuned-extension")}
+POLICIES += [select.STUDIES[n].policy(FROZEN[n]["candidate"]["rule"]) for n in ("development", "extension")]
+POLICIES += [engine.Policy(*(f["winner"][k] for k in ("name", "kind", "args"))) for f in FROZEN["tuned-extension"]["families"].values()]
+POLICIES += [*followup.published().values(), engine.Policy("PolicySmith, Heuristic A", "policysmith", "1|0|1|2")]
 
 
 def workload(rng, n, keys):

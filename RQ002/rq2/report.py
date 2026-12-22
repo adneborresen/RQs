@@ -286,6 +286,24 @@ def regressions(s: Scores, base: str) -> str:
                  [[s.traces[i], pct(c[i]), pct(b[i]), f"{100 * (c[i] - b[i]):+.2f}", f"{100 * (c[i] / b[i] - 1):+.1f}"] for i in order if c[i] > b[i]])
 
 
+def worst_cell(s: Scores, base: str) -> str:
+    """The largest loss at a single memory budget, which the means over budgets hide."""
+    loss, i, k = max((x / y - 1, i, k) for i, (c, b) in enumerate(zip(s.cell["candidate"], s.cell[base])) for k, (x, y) in enumerate(zip(c, b)))
+    return (f"At a single memory budget the largest loss is {100 * loss:.1f}% more misses, on {s.traces[i]} at budget {k + 1} of {len(s.cell[base][i])} "
+            f"({pct(s.cell['candidate'][i][k])} against {pct(s.cell[base][i][k])}).")
+
+
+def missed_bytes(s: Scores, sources: tuple[str, ...], rivals=("GDSF", "S3-FIFO", "ARC", "SIEVE", "LRU", "LRU-SP", "tuned GDSP")) -> str:
+    """The candidate's missed bytes against better known policies. The plan looks at the comparator only."""
+    ours, rows = s.by_source("candidate", sources, "bmr"), []
+    for p in (x for x in rivals if x in s.cell):
+        theirs = s.by_source(p, sources, "bmr")
+        r = stats.improvement(ours, theirs)
+        rows.append([label_of(p), pct(s.mean(p, sources, "bmr")), f"{-100 * r.value:+.1f} [{-100 * r.high:+.1f}, {-100 * r.low:+.1f}]",
+                     f"{sum(int((ours[n] > theirs[n]).sum()) for n in sources)} of {sum(map(len, ours.values()))}", pct(s.mean(p, None, "bmr"))])
+    return table(["against", "its BMR", "the candidate misses more bytes, % [95% interval]", "on traces", "its BMR, all sources"], rows)
+
+
 def write_traces(s: Scores, path: Path) -> None:
     """OMR and BMR of every policy on every trace, averaged over budgets and seeds."""
     with open(path, "w", newline="") as f:
@@ -615,6 +633,10 @@ def build(study: str) -> str:
             *([loop_note(s, base), ""] if study == "pilot" else []),
             "![Candidate against comparator by source](figures/candidate-by-source.png)", "",
             f"The traces on which the candidate loses most (at most {WORST}):", "", regressions(s, base), "",
+            *([worst_cell(s, base), "", "### Missed bytes", "",
+               f"Apart from condition 2a this decides nothing. BMR and interval: {plain(sources)}, equal weight. The candidate has "
+               f"{pct(s.mean('candidate', sources, 'bmr'))} there and {pct(s.mean('candidate', None, 'bmr'))} over all sources.", "", missed_bytes(s, sources), ""]
+              if study != "pilot" else []),
             "## Question 2: search methods", "", f"Finalist of every run. Test traffic: {traffic}.", "", run_table(s, archives, frozen, [m for m in archives if m not in LONG], outcome), "",
             *([pilot_note(s), ""] if study == "pilot" else []),
             "Best development OMR after so many attempts, median over runs:", "", progress_table(archives, arms), "",

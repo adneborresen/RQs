@@ -83,6 +83,22 @@ The traces on which the candidate loses most (at most 8):
 | twitter-09 | 30.38 | 29.70 | +0.68 | +2.3 |
 | cloudphysics-32 | 66.07 | 65.97 | +0.10 | +0.1 |
 
+At a single memory budget the largest loss is 5.9% more misses, on twitter-09 at budget 3 of 3 (14.52 against 13.71).
+
+### Missed bytes
+
+Apart from condition 2a this decides nothing. BMR and interval: Twitter and CloudPhysics, equal weight. The candidate has 56.26 there and 57.72 over all sources.
+
+| against | its BMR | the candidate misses more bytes, % [95% interval] | on traces | its BMR, all sources |
+|---|---:|---:|---:|---:|
+| GDSF | 57.80 | -2.7 [-3.7, -1.7] | 1 of 40 | 59.15 |
+| S3-FIFO | 53.30 | +5.6 [+3.3, +8.5] | 37 of 40 | 53.86 |
+| ARC | 54.48 | +3.3 [+1.1, +5.8] | 31 of 40 | 54.41 |
+| SIEVE | 54.80 | +2.7 [+0.7, +5.0] | 21 of 40 | 54.72 |
+| LRU | 57.32 | -1.8 [-4.1, +0.6] | 12 of 40 | 57.06 |
+| LRU-SP | 56.81 | -1.0 [-2.5, +0.5] | 13 of 40 | 56.90 |
+| GDSP, best of 40 settings | 55.06 | +2.2 [+0.8, +3.9] | 20 of 40 | 56.75 |
+
 ## Question 2: search methods
 
 Finalist of every run. Test traffic: Twitter.

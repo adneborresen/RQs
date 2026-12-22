@@ -176,15 +176,19 @@ def fixed_table(d: dict, comparator: str) -> str:
     rows = [r for r in d["timings"] if r["fixed"]]
     at = {(r["policy"], r["trace"]): r for r in rows}
     traces_ = list(dict.fromkeys(r["trace"] for r in rows))
+    known = json.loads(suites.MANIFEST.read_text())
+    asked = {t: known[t]["stats"]["requests"] - known[t]["stats"]["prefix_requests"] if t in known else 1 for t in traces_}  # the pilot's patterns are equally long
+    omr = lambda p, what: statistics.fmean(at[p, t][what] / asked[t] for t in traces_)  # noqa: E731
     out = []
     for p in dict.fromkeys(r["policy"] for r in rows):
         more = [at[p, t]["misses"] / at[p, t]["simulated_misses"] - 1 for t in traces_]
-        against = lambda what: 100 * (statistics.geometric_mean(at[p, t][what] / at[comparator, t][what] for t in traces_) - 1)  # noqa: E731
+        against = lambda what: 100 * (omr(p, what) / omr(comparator, what) - 1)  # noqa: E731
         out.append([p, f"{100 * max(at[p, t]['peak_bytes'] / at[p, t]['budget'] for t in traces_):.1f}",
                     f"{100 * statistics.fmean(more):+.1f} [{100 * min(more):+.1f}, {100 * max(more):+.1f}]",
-                    f"{against('misses'):+.1f}", f"{against('simulated_misses'):+.1f}"])
+                    f"{against('misses'):+.1f}", f"{against('simulated_misses'):+.1f}",
+                    f"{statistics.geometric_mean(at[p, t]['ns'] / at[comparator, t]['ns'] for t in traces_):.2f}"])
     return report.table(["policy", "largest use of the budget, %", "misses against the simulator, % [range over traces]",
-                         "misses against the comparator, %", "the same in the simulator, %"], out)
+                         "misses against the comparator, %", "the same in the simulator, %", "CPU time relative to the comparator, one repeat"], out)
 
 
 def summary(d: dict, comparator: str) -> str:
@@ -214,16 +218,38 @@ def summary(d: dict, comparator: str) -> str:
                          "bytes of metadata per object", "largest use of the budget, %", "largest difference from the simulator's misses, %"], out)
 
 
+def write_up(study: str, where: str, stored: Path, comparator: str) -> None:
+    d, (split, _, source) = json.loads(stored.read_text()), where.partition("-")
+    repeats, traces_ = (len({r[k] for r in d["timings"]}) for k in ("repeat", "trace"))
+    text = [f"# CPU time, latency and memory: {study}, {where.replace('-', ', ')}", "",
+            f"Written by `python -m rq2.native {study} --split {split}{f' --source {source}' if source else ''}`. {d['cpu']}, one pinned core,",
+            f"{repeats} repeats in changing order, {traces_} traces at their middle memory budget. Payload is neither stored nor copied.",
+            "Latency includes the time stamp itself, about 20 ns. The relative CPU time is taken per trace and averaged geometrically, so it",
+            "is not the quotient of the two averages in the first column.", "", summary(d, comparator), "",
+            "The tables have room for the largest number of objects that is ever resident, while the budget only pays for the objects",
+            "resident now. So a cache can hold more than its budget. In the next table it cannot: its tables have room for the mean number",
+            "of objects, are paid in full from the start, and the payload gets the rest. Misses against the comparator: quotient of the mean",
+            "miss ratios.", "", fixed_table(d, comparator), ""]
+    stored.with_suffix(".md").write_text("\n".join(text))
+    print("\n".join(text))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("study", choices=sorted(select.STUDIES))
     ap.add_argument("--split", default="test")
+    ap.add_argument("--source", default="twitter", help="another source of the split, which the plan does not ask for: cloudphysics")
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--core", type=int, default=(os.cpu_count() or 1) - 1)
+    ap.add_argument("--tables-only", action="store_true", help="write the tables again from the stored timings")
     a = ap.parse_args()
-    engine.build()
     frozen = json.loads(select.frozen_path(a.study).read_text())
-    s = suites.pilot(a.split) if a.study == "pilot" else suites.twitter(a.split)
+    where = a.split if a.source == "twitter" else f"{a.split}-{a.source}"
+    out = ROOT / "results" / a.study / f"native-{where}.json"
+    if a.tables_only:
+        return write_up(a.study, where, out, frozen["comparator"]["name"])
+    engine.build()
+    s = suites.pilot(a.split) if a.study == "pilot" else suites.twitter(a.split) if a.source == "twitter" else suites.split(a.split, (a.source,))
     by_trace: dict[str, list] = {}
     for c in s.cells:
         by_trace.setdefault(c.trace, []).append(c)
@@ -239,21 +265,12 @@ def main() -> None:
     policies.setdefault(frozen["comparator"]["name"], named[frozen["comparator"]["name"]])
     timings, expected = measure(cells, policies, limit=s.limit, repeats=a.repeats, core=a.core, fixed=("candidate", frozen["comparator"]["name"]))
     names = {str(ROOT / c.path): c.trace for c in cells}
-    out = ROOT / "results" / a.study / f"native-{a.split}.json"
     rows = [{**dataclasses.asdict(t), "trace": names[t.trace], "simulated_misses": expected[t.trace, t.budget, t.policy]}
             for t in timings]
     cpu = next((x.split(":")[1].strip() for x in open("/proc/cpuinfo") if x.startswith("model name")), platform.processor())
     out.write_text('{"cpu": %s, "candidate": %s, "timings": [\n%s\n]}\n' % (
         json.dumps(cpu), json.dumps(frozen["candidate"]["rule"]), ",\n".join(map(json.dumps, rows))))
-    text = [f"# CPU time, latency and memory: {a.study}, {a.split}", "", f"Written by `python -m rq2.native {a.study} --split {a.split}`. {cpu}, one pinned core,",
-            f"{a.repeats} repeats in changing order, {len(cells)} traces at their middle memory budget. Payload is neither stored nor copied.",
-            "Latency includes the time stamp itself, about 20 ns. The relative CPU time is taken per trace and averaged geometrically, so it",
-            "is not the quotient of the two averages in the first column.", "", summary(d := json.loads(out.read_text()), frozen["comparator"]["name"]), "",
-            "The tables have room for the largest number of objects that is ever resident, while the budget only pays for the objects",
-            "resident now. So a cache can hold more than its budget. In the next table it cannot: its tables have room for the mean number",
-            "of objects, are paid in full from the start, and the payload gets the rest.", "", fixed_table(d, frozen["comparator"]["name"]), ""]
-    out.with_suffix(".md").write_text("\n".join(text))
-    print("\n".join(text))
+    write_up(a.study, where, out, frozen["comparator"]["name"])
 
 
 if __name__ == "__main__":

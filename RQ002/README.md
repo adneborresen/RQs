@@ -40,8 +40,8 @@ Three names to know:
 | | |
 |---|---|
 | Strongest result | The program of the extension: 3.1% fewer misses than GDSF on 40 unseen systems, with every condition of the plan met. <!-- STRONG --> The stretch goal of 10% was not reached. |
-| Worst regression | Main study: 16% more misses than GDSF on CloudPhysics machine 75, and a miss ratio 3.1 points higher on Wikimedia, which breaks a condition of the plan. Extension: 2.3% more misses on Twitter cluster 09. |
-| Largest uncertainty | Whether the 3% survive in a real cache. The tested ones are small (Twitter: typically 0.2 to 3 MB), every request counts as a read, and nothing is deleted or expires. And everything said about LLMs rests on a single model. |
+| Worst regression | Main study: 16% more misses than GDSF on CloudPhysics machine 75, and a miss ratio 3.1 points higher on Wikimedia, which breaks a condition of the plan. Extension: 2.3% more misses on Twitter cluster 09. These are means of three cache sizes. At a single size the worst cases are 45% (machine 66) and 5.9% (cluster 09), both in the largest cache. |
+| Largest uncertainty | Whether the 3% survive in a real cache. The tested ones are small (Twitter: typically 0.3 to 3 MB), every request counts as a read, and nothing is deleted or expires. And everything said about LLMs rests on a single model. |
 
 ## What was done
 
@@ -156,8 +156,8 @@ one part at random; the mixed form knows four more kinds of change. Random searc
 | *those 8, then 24 by genetic programming* | 20 | 39.83 | 55.77 | **38.52** | 0.1% more [-0.4, 0.7], negligible |
 
 Median miss ratios in percent. The clusters differ, so compare within a column only. The first column shows the best rule of a run, the next two its
-finalist. The last column compares means over runs 1 to 20, and its intervals redraw runs and clusters. The rows in italics were added after the
-searches and before the test.
+finalist. The last column compares means over runs 1 to 20, and its intervals redraw runs and clusters. The rows in italics were added to the plan after
+the runs of the LLM and before the test.
 
 ![Best rule by number of attempts](results/development/figures/search-progress.png)
 
@@ -176,14 +176,14 @@ searches and before the test.
 * **More attempts for genetic programming** close three quarters of the gap. Its median miss ratio falls from 41.6% after 32 attempts to
   39.3% after 320 (10 runs) and 39.4% after 1,600 (3 runs). The guided runs have 38.6% after 32.
 * **Equal attempts are not equal cost.** A guided run costs $0.46 for our prompts and the answers, and $1.43 with the text that the software
-  around the model adds. At 4 cents per CPU hour, $0.46 pays for about 9,000 more rules of genetic programming.
+  around the model adds. At 4 cents per CPU hour, $0.46 pays for 9,000 to 10,000 more rules of genetic programming.
 
 ![The same finalists on three sets of clusters](results/development/figures/generalisation.png)
 
 *One dot per run, compared with LRU-SP; left is better. Feedback helps on the search clusters ("Development") only.*
 
 **Extension.** On the 10 test clusters the finalists of the guided runs have 1.1% fewer misses than those of genetic programming. That holds for
-these ten clusters; if the clusters are redrawn too, the interval runs from 2.7% fewer to 0.1% more. On the 30 CloudPhysics machines the lead is 1.5%
+these ten clusters; if the clusters are redrawn too, the interval runs from 2.7% fewer to 0.1% more. On the 30 CloudPhysics machines the lead is 1.4%
 [0.9, 2.2]. Again the first eight proposals hold all of it. None of the finalists of genetic programming remembers evicted objects; all 20
 guided ones do. <!-- FOLLOWUP_C -->
 
@@ -221,7 +221,7 @@ constants. 13 of the 20 guided runs arrived at fading hits, and one of the 20 ru
 | **no hit count: `credit = 3 * active time / idle time`** | **-0.15 [-0.22, -0.08]** |
 
 The last row is the best simplification: **the rule does not need to know how many hits there were, only when the last one was.** This was noticed after
-the test, among 16 changes. <!-- FOLLOWUP_D --> The idea has precedents: in the patent's formula the count cancels too once the limit applies, and
+the test, in a table of 16 variants. <!-- FOLLOWUP_D --> The idea has precedents: in the patent's formula the count cancels too once the limit applies, and
 [Accordion](https://pdos.csail.mit.edu/papers/accordion%3Ansdi05/paper.pdf) (2005) drops entries of a routing table by the same ratio. We found no cache that ranks objects
 this way.
 
@@ -345,9 +345,9 @@ number: the 10 of the extension.
 | frozen program of the extension | - / **1.20** | - / 465 | - / 1,123 | 52, of which 12 for evicted objects |
 
 The five repeats of the program lie between 1.16 and 1.23, the ten clusters between 1.12 and 1.30. The timed caches reserve room for the largest number of objects
-they ever hold. That takes them over the budget: in the main study by up to 18%, GDSF as much as the rule, in the extension by up to 6% (GDSF 8%). If all
-tables are paid for from the start, no cache exceeds its budget. The program then has 4.0% fewer misses than GDSF, against 4.3% in the simulator on the same
-clusters. All numbers: [main study](results/development/native-test.md), [extension](results/extension/native-reserve.md).
+they ever hold. That takes them over the budget: in the main study the rule and GDSF by up to 18% and S3-FIFO by up to 23%, in the extension the program by
+up to 6%, GDSF by 8% and SIEVE by 14%. We also ran GDSF and our two policies with tables that are paid for from the start. Then none of them exceeds its budget,
+and the program has 3.5% fewer misses than GDSF, against 3.6% in the simulator on the same clusters. All numbers: [main study](results/development/native-test.md), [extension](results/extension/native-reserve.md).
 
 What one search run costs:
 
@@ -356,7 +356,7 @@ What one search run costs:
 | LLM-guided, main study | 4 | 24,965 / 18,043 | 172 s | $0.46 | $1.43 | 149 s |
 | LLM without feedback | 4 | 12,203 / 13,412 | 122 s | $0.32 | $1.28 | 146 s |
 | LLM-guided, extension | 4 | 27,902 / 31,392 | 298 s | $0.74 | $1.72 | 485 s |
-| genetic programming, main study / extension | 0 | | | 0 | 0 | 143 s / 413 s |
+| genetic programming, main study / extension | 0 | | | 0 | 0 | 135 s / 413 s |
 
 The software around the model added about 60,000 tokens of general instructions and tool descriptions to every call.
 
@@ -379,8 +379,8 @@ misses than GDSF. The pilot shows that the machinery works. Details: [report](re
 * **One model.** The 20 runs show how repeatable this model with this prompt is. They are not 20 independent discoveries, and another model or
   prompt may do better or worse.
 * **Question 2 is about Twitter.** On CloudPhysics the lead over genetic programming is 3 to 4%, against 7 to 8% on Twitter.
-* **Not quite equal conditions.** Genetic programming takes parents from the four best rules only. The model also saw the other rules and built 24% of its
-  proposals on them. There was no common limit on tokens: a guided run used 43,000, a run without feedback 26,000.
+* **Not quite equal conditions.** Genetic programming takes parents from the four best rules only. The model also saw the other rules, and in the main study it
+  built 24% of its proposals on them. There was no common limit on tokens: a guided run used 43,000, a run without feedback 26,000.
 * **Intervals** are a little too narrow. In a simulation without any true advantage they claimed one in 4 to 6% of the cases; 2.5% would be right.
 
 ## AI-generated work and human checks

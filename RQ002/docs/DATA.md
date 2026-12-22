@@ -35,8 +35,9 @@ Reserve traces are kept closed for the extension.
 ## Window, warm-up and budgets
 
 * The first 5,000,000 requests of a trace are used. Searches replay only the first
-  2,000,000 of them to save time; warm-up and budgets stay the same. On 48 rules both
-  lengths gave the same order (Spearman 0.999) and the same best rule.
+  2,000,000 of them to save time; warm-up and budgets stay the same. Before the searches, both
+  lengths gave 48 rules the same order (Spearman 0.999) and the same best rule. That script was not kept;
+  `scripts/window_check.py` repeats the check with rules and programs of the searches (`results/window-check.md`).
 * The first 10% of the 5,000,000 requests warm the cache and are not scored.
 * The three memory budgets are 1%, 5% and 10% of the bytes of all distinct objects in
   that prefix. Payload and metadata share the budget (`docs/MEMORY.md`).

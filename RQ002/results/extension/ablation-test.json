@@ -1408,5 +1408,277 @@
    "cloudphysics-100": 0.684853111631909,
    "cloudphysics-105": 0.6687814576948524
   }
+ },
+ {
+  "what": "without the clock L",
+  "rule": "priority: if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5",
+  "later": true,
+  "omr": {
+   "twitter": 0.5834001111111111,
+   "cloudphysics": 0.602838028014556
+  },
+  "bmr": {
+   "twitter": 0.7552624964532713,
+   "cloudphysics": 0.8230620769395018
+  },
+  "candidate_saves": [
+   0.2267080139417692,
+   0.15623824967879651,
+   0.29462099328843205
+  ],
+  "candidate_saves_by_source": {
+   "twitter": 0.41154034239762904,
+   "cloudphysics": 0.047835421392796396
+  },
+  "traces_worse_better": [
+   31,
+   8
+  ],
+  "omr_by_trace": {
+   "twitter-04": 0.5065541481481481,
+   "twitter-05": 0.7653295555555556,
+   "twitter-09": 0.4331215555555556,
+   "twitter-14": 0.6800911851851851,
+   "twitter-16": 0.7784911851851852,
+   "twitter-17": 0.5787934814814815,
+   "twitter-46": 0.6530955555555557,
+   "twitter-52": 0.5102847407407407,
+   "twitter-53": 0.2875344444444445,
+   "twitter-54": 0.6407052592592593,
+   "cloudphysics-03": 0.6574880740740742,
+   "cloudphysics-07": 0.8844671851851852,
+   "cloudphysics-27": 0.8878849629629629,
+   "cloudphysics-31": 0.7888834074074075,
+   "cloudphysics-32": 0.7058527407407408,
+   "cloudphysics-33": 0.27775770370370373,
+   "cloudphysics-34": 0.8338191111111111,
+   "cloudphysics-36": 0.2414748888888889,
+   "cloudphysics-37": 0.9123643703703704,
+   "cloudphysics-43": 0.7155217777777777,
+   "cloudphysics-45": 0.17986296296296297,
+   "cloudphysics-47": 0.15514540740740743,
+   "cloudphysics-49": 0.6218853333333333,
+   "cloudphysics-51": 0.6395287407407407,
+   "cloudphysics-57": 0.31355674074074075,
+   "cloudphysics-60": 0.8223132592592592,
+   "cloudphysics-68": 0.6055961481481481,
+   "cloudphysics-69": 0.656251037037037,
+   "cloudphysics-71": 0.5249532592592593,
+   "cloudphysics-72": 0.44714288888888887,
+   "cloudphysics-82": 0.3937071295437393,
+   "cloudphysics-84": 0.5615979249191038,
+   "cloudphysics-86": 0.9584049091140621,
+   "cloudphysics-89": 0.4409043286192282,
+   "cloudphysics-92": 0.6898619095742009,
+   "cloudphysics-97": 0.7011862132137047,
+   "cloudphysics-98": 0.6961970929451601,
+   "cloudphysics-99": 0.4593569296178533,
+   "cloudphysics-100": 0.6979100699216874,
+   "cloudphysics-105": 0.6142643329679385
+  }
+ },
+ {
+  "what": "without the size",
+  "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now); ghosts: 1.5",
+  "later": true,
+  "omr": {
+   "twitter": 0.3705085185185185,
+   "cloudphysics": 0.615117251649583
+  },
+  "bmr": {
+   "twitter": 0.3431100625512836,
+   "cloudphysics": 0.7314844121545693
+  },
+  "candidate_saves": [
+   0.06931365401895162,
+   0.04717161562150532,
+   0.09792396175789098
+  ],
+  "candidate_saves_by_source": {
+   "twitter": 0.07341555599761285,
+   "cloudphysics": 0.06684292242892342
+  },
+  "traces_worse_better": [
+   39,
+   1
+  ],
+  "omr_by_trace": {
+   "twitter-04": 0.38273444444444443,
+   "twitter-05": 0.6040957037037037,
+   "twitter-09": 0.3120825925925926,
+   "twitter-14": 0.26230844444444446,
+   "twitter-16": 0.338927037037037,
+   "twitter-17": 0.21504925925925925,
+   "twitter-46": 0.3816972592592593,
+   "twitter-52": 0.305344,
+   "twitter-53": 0.2600951111111111,
+   "twitter-54": 0.6427513333333333,
+   "cloudphysics-03": 0.6785133333333334,
+   "cloudphysics-07": 0.8266489629629629,
+   "cloudphysics-27": 0.8854939259259259,
+   "cloudphysics-31": 0.8480282222222222,
+   "cloudphysics-32": 0.675722888888889,
+   "cloudphysics-33": 0.19866259259259259,
+   "cloudphysics-34": 0.908331037037037,
+   "cloudphysics-36": 0.1868242222222222,
+   "cloudphysics-37": 0.8035628148148147,
+   "cloudphysics-43": 0.735909037037037,
+   "cloudphysics-45": 0.16502066666666668,
+   "cloudphysics-47": 0.14969,
+   "cloudphysics-49": 0.6959441481481482,
+   "cloudphysics-51": 0.6138663703703703,
+   "cloudphysics-57": 0.30273770370370373,
+   "cloudphysics-60": 0.8725862222222224,
+   "cloudphysics-68": 0.5793213333333334,
+   "cloudphysics-69": 0.7031248888888889,
+   "cloudphysics-71": 0.5542159999999999,
+   "cloudphysics-72": 0.3765811111111111,
+   "cloudphysics-82": 0.427083998184613,
+   "cloudphysics-84": 0.47649443590623575,
+   "cloudphysics-86": 0.9650330428037011,
+   "cloudphysics-89": 0.4382266931876579,
+   "cloudphysics-92": 0.8475491242269254,
+   "cloudphysics-97": 0.719895742576155,
+   "cloudphysics-98": 0.7166331562247604,
+   "cloudphysics-99": 0.6177364879220192,
+   "cloudphysics-100": 0.7199939657878457,
+   "cloudphysics-105": 0.7640854211860958
+  }
+ },
+ {
+  "what": "without the count of hits and the memory of evicted objects, which feeds it",
+  "rule": "priority: clock + 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+  "later": true,
+  "omr": {
+   "twitter": 0.3859680814814815,
+   "cloudphysics": 0.6071266121696418
+  },
+  "bmr": {
+   "twitter": 0.43447188436186124,
+   "cloudphysics": 0.7730743867109447
+  },
+  "candidate_saves": [
+   0.07631321322439799,
+   0.05951042432018227,
+   0.09353772875064162
+  ],
+  "candidate_saves_by_source": {
+   "twitter": 0.11052896314147342,
+   "cloudphysics": 0.05456126381676152
+  },
+  "traces_worse_better": [
+   40,
+   0
+  ],
+  "omr_by_trace": {
+   "twitter-04": 0.35853585185185183,
+   "twitter-05": 0.5998762962962964,
+   "twitter-09": 0.35537814814814817,
+   "twitter-14": 0.2972462962962963,
+   "twitter-16": 0.36789029629629627,
+   "twitter-17": 0.2559794074074074,
+   "twitter-46": 0.3857942222222222,
+   "twitter-52": 0.31331266666666663,
+   "twitter-53": 0.18510651851851853,
+   "twitter-54": 0.7405611111111111,
+   "cloudphysics-03": 0.6603554814814815,
+   "cloudphysics-07": 0.8430334814814815,
+   "cloudphysics-27": 0.8924410370370369,
+   "cloudphysics-31": 0.8207222962962963,
+   "cloudphysics-32": 0.6623773333333333,
+   "cloudphysics-33": 0.2003357037037037,
+   "cloudphysics-34": 0.9055834074074074,
+   "cloudphysics-36": 0.18738725925925925,
+   "cloudphysics-37": 0.806600962962963,
+   "cloudphysics-43": 0.7309668888888888,
+   "cloudphysics-45": 0.16766051851851851,
+   "cloudphysics-47": 0.15242733333333333,
+   "cloudphysics-49": 0.6604014814814815,
+   "cloudphysics-51": 0.6078994814814815,
+   "cloudphysics-57": 0.29942266666666667,
+   "cloudphysics-60": 0.8653616296296297,
+   "cloudphysics-68": 0.633116,
+   "cloudphysics-69": 0.7123145925925926,
+   "cloudphysics-71": 0.5533245185185185,
+   "cloudphysics-72": 0.3449900740740741,
+   "cloudphysics-82": 0.3911689857806964,
+   "cloudphysics-84": 0.47036962070735755,
+   "cloudphysics-86": 0.9634513769335987,
+   "cloudphysics-89": 0.4113829230107801,
+   "cloudphysics-92": 0.8187769647421693,
+   "cloudphysics-97": 0.7162824090659141,
+   "cloudphysics-98": 0.7112909924275801,
+   "cloudphysics-99": 0.5799660632431253,
+   "cloudphysics-100": 0.7147394266685764,
+   "cloudphysics-105": 0.7296474543613107
+  }
+ },
+ {
+  "what": "the 40 bytes of metadata not added to the size",
+  "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / size; renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * size / 1000000); ghosts: 1.5",
+  "later": true,
+  "omr": {
+   "twitter": 0.34553259999999997,
+   "cloudphysics": 0.573829116849252
+  },
+  "bmr": {
+   "twitter": 0.3914256507581491,
+   "cloudphysics": 0.7463240175670652
+  },
+  "candidate_saves": [
+   0.0022333650282738704,
+   0.0004453535058822234,
+   0.004452045605381181
+  ],
+  "candidate_saves_by_source": {
+   "twitter": 0.006439827588975211,
+   "cloudphysics": -0.00029956664550101486
+  },
+  "traces_worse_better": [
+   8,
+   3
+  ],
+  "omr_by_trace": {
+   "twitter-04": 0.30773518518518517,
+   "twitter-05": 0.5820237777777778,
+   "twitter-09": 0.30530844444444444,
+   "twitter-14": 0.24793244444444448,
+   "twitter-16": 0.35011325925925924,
+   "twitter-17": 0.20589214814814816,
+   "twitter-46": 0.3740762222222222,
+   "twitter-52": 0.27901488888888887,
+   "twitter-53": 0.1570188888888889,
+   "twitter-54": 0.6462107407407408,
+   "cloudphysics-03": 0.6352838518518519,
+   "cloudphysics-07": 0.8041996296296295,
+   "cloudphysics-27": 0.8776973333333333,
+   "cloudphysics-31": 0.8096867407407408,
+   "cloudphysics-32": 0.6606626666666666,
+   "cloudphysics-33": 0.19559185185185188,
+   "cloudphysics-34": 0.8339220740740741,
+   "cloudphysics-36": 0.18311185185185186,
+   "cloudphysics-37": 0.7965078518518518,
+   "cloudphysics-43": 0.6938472592592593,
+   "cloudphysics-45": 0.1566402962962963,
+   "cloudphysics-47": 0.14017133333333334,
+   "cloudphysics-49": 0.6229657037037036,
+   "cloudphysics-51": 0.5691680740740741,
+   "cloudphysics-57": 0.26367992592592593,
+   "cloudphysics-60": 0.8422109629629629,
+   "cloudphysics-68": 0.5051700740740741,
+   "cloudphysics-69": 0.6494030370370371,
+   "cloudphysics-71": 0.5048124444444445,
+   "cloudphysics-72": 0.31683066666666665,
+   "cloudphysics-82": 0.32080417102978254,
+   "cloudphysics-84": 0.4211883847845352,
+   "cloudphysics-86": 0.9600714170916765,
+   "cloudphysics-89": 0.388352643381024,
+   "cloudphysics-92": 0.8053976205720685,
+   "cloudphysics-97": 0.6888414187383259,
+   "cloudphysics-98": 0.6833167726760981,
+   "cloudphysics-99": 0.5237424764281988,
+   "cloudphysics-100": 0.6864568508117235,
+   "cloudphysics-105": 0.6751381203344954
+  }
  }
 ]

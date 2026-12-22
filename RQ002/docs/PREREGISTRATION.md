@@ -250,3 +250,22 @@ and the code before validation.
   (`sparing.md`). No rule, no finalist and no decision changed. Which variants were written down before the test is marked in the table.
 * **2026-12-22, follow-up tests** on the other study's test traffic, with a plan and predictions of their own: `docs/FOLLOWUP.md`.
 * **2026-12-22, more sensitivity checks**: memory budgets of 0.3% and 30%, and the GDSF variant that may refuse objects.
+* **2026-12-22, the simulation of the interval** described above was not kept as a script. `scripts/interval_check.py` repeats it with the
+  clusters and machines of the two tests (`results/interval-check.md`): the planned interval claims a false advantage in 3.0 and 3.5% of
+  the cases, the bootstrap-t interval in 2.5 and 2.3%. An honest interval would do so in 2.5%.
+
+## Where the study departs from the assignment, and why
+
+* **Parents.** The assignment wants the same parent selection in both evolutionary methods. Genetic programming takes the four best distinct rules. The
+  model is told to build on the same four but sees all rules, because it is also asked to explain failures and combine ideas. This cannot explain its
+  lead: the runs without feedback cannot select by score at all and do as well.
+* **Tokens.** Both LLM methods used the same model and settings with four calls per run, but without a common limit on tokens. The prompts with
+  feedback are longer: 43,000 tokens per run against 26,000. That favours the runs with feedback, which still did no better.
+* **Attempts.** The assignment counts duplicate and invalid proposals against the budget. A rule that decides like an earlier one does count, for all
+  methods. A child of genetic programming or random search that is illegal or repeats a known text is drawn again for free, because a program can see that
+  without a simulation. A side effect is a lower share of crossover, which cost textbook genetic programming 1.0% [0.3, 1.6] on the pilot
+  (`results/pilot/crossover.md`).
+* **Proposals.** Runs have 32 attempts plus the eight starting rules, as in the assignment. The extension's `session` run had 80.
+* **CPU time** is the condition of the assignment, measured on Twitter clusters at the middle budget only.
+* **The model identifier** is missing from the archives, see "The model" above. The last lines of the commit messages name the model.
+* **Pilot.** Its decision rule was committed with this plan, three minutes after its finalists had been frozen.

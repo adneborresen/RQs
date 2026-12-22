@@ -157,6 +157,26 @@
    "what": "simplified further: the old count forgotten as well",
    "rule": "priority: clock + if(hits, hits + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: (away > 0) * 6 * (away * clock / now * (size + 40) < 1000000); ghosts: 1.5",
    "later": true
+  },
+  {
+   "what": "without the clock L",
+   "rule": "priority: if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5",
+   "later": true
+  },
+  {
+   "what": "without the size",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now); ghosts: 1.5",
+   "later": true
+  },
+  {
+   "what": "without the count of hits and the memory of evicted objects, which feeds it",
+   "rule": "priority: clock + 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+   "later": true
+  },
+  {
+   "what": "the 40 bytes of metadata not added to the size",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / size; renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * size / 1000000); ghosts: 1.5",
+   "later": true
   }
  ]
 }

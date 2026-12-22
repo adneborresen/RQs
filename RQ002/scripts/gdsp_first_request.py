@@ -20,6 +20,7 @@ from rq2 import engine, followup, report, search, select, suite as suites, tuned
 HALF_LIVES = (100000, 300000, 1000000, 3000000, 0)
 MEMORY = ((0.5, "least"), (1, "least"), (1, "oldest"), (2, "oldest"))
 NEW = "GDSP with the first request of the paper"
+RAW = engine.ROOT / "results/extension"  # raw counts go to raw/ in this folder
 
 
 def policy(first: float, half_life: int, ghosts: float, drop: str) -> engine.Policy:
@@ -32,7 +33,7 @@ def credit_table() -> str:
     """Three policies with the first request counted as 1, 1/2 and 1/3 on the test traffic of the extension."""
     kinds = {"GDSF, 40 bytes added to the size": (0, 0), "GDSP, endless memory of the count": (0, 1), "GDSP, half-life of 300,000 requests": (300000, 1)}
     ps = {(k, f): policy(f, h, g, "oldest") for k, (h, g) in kinds.items() for f in (1, 0.5, 1 / 3)}
-    raw = followup.plain(suites.split("reserve"), {f"{k}|{f}": p for (k, f), p in ps.items()})
+    raw = followup.save("gdsp-first-request", followup.plain(suites.split("reserve"), {f"{k}|{f}": p for (k, f), p in ps.items()}), RAW)
     s, rows = report.Scores([raw]), []
     for k in kinds:
         less = [followup.fewer(s, f"{k}|{f}", f"{k}|1") for f in (0.5, 1 / 3)]
@@ -53,7 +54,7 @@ def main() -> None:
     worse = {other: sum(a > b for a, b in zip(omr[1 / 3], omr[other])) for other in (0.5, 1)}
     assert best.args == followup.published()[followup.PAPER].args  # the follow-up test replays the same setting
     stored = json.loads((engine.ROOT / "results/extension/test/reserve.json").read_text())
-    stored["policies"][NEW] = followup.plain(suites.split("reserve"), {NEW: best})["policies"][NEW]
+    stored["policies"][NEW] = followup.save("gdsp-as-in-the-paper", followup.plain(suites.split("reserve"), {NEW: best}), RAW)["policies"][NEW]
     s = report.Scores([stored])
     names = {followup.PROGRAM: "**the program of the extension**", followup.CONTROL: "control, best of 40 settings", NEW: "GDSP, first request 1/3 as in the paper",
              followup.GDSP: "GDSP as frozen, first request 1", followup.BASE: "GDSF"}

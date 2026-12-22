@@ -26,7 +26,14 @@ sequences that separate two readings agree.
 
 Two builds were compared with this engine: the cacheMon repository named in the brief
 (commit `f7c85f8a`, August 2024, "snapshot") and the maintained upstream repository
-(v0.3.5, commit `7f5efb59`, December 2026, "upstream").
+`1a1a11a/libCacheSim` (v0.3.5, commit `7f5efb59`, December 2026, "upstream"). Both were built with their default options, in
+one empty directory each:
+
+```bash
+cmake -G Ninja -DCMAKE_BUILD_TYPE=Release <path of the repository> && ninja
+```
+
+The script gets the two programs `bin/cachesim` as `--snapshot` and `--upstream`.
 
 `scripts/check_libcachesim.py` replays the first million reads of four development
 clusters at two capacities, once with every object counted as one unit and once with

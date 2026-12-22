@@ -27,3 +27,7 @@ Unmarked variants were committed before the first replay of this traffic.
 | the frozen grid setting, chosen by validation: the same with memory 1 (added after the test) | 34.36 | 57.86 | +0.53 [+0.20, +0.97] | +0.09 | +0.79 | 26 / 8 | 55.95 |
 | simplified: credit without limit, bonus of 6 only if one more hit would have kept the object (added after the test) | 34.76 | 57.24 | +0.30 [-0.33, +0.98] | +1.25 | -0.27 | 18 / 17 | 56.22 |
 | simplified further: the old count forgotten as well (added after the test) | 34.91 | 57.36 | +0.59 [-0.04, +1.29] | +1.67 | -0.07 | 21 / 13 | 56.52 |
+| without the clock L (added after the test) | 58.34 | 60.28 | +22.67 [+15.62, +29.46] | +41.15 | +4.78 | 31 / 8 | 78.92 |
+| without the size (added after the test) | 37.05 | 61.51 | +6.93 [+4.72, +9.79] | +7.34 | +6.68 | 39 / 1 | 53.73 |
+| without the count of hits and the memory of evicted objects, which feeds it (added after the test) | 38.60 | 60.71 | +7.63 [+5.95, +9.35] | +11.05 | +5.46 | 40 / 0 | 60.38 |
+| the 40 bytes of metadata not added to the size (added after the test) | 34.55 | 57.38 | +0.22 [+0.04, +0.45] | +0.64 | -0.03 | 8 / 3 | 56.89 |

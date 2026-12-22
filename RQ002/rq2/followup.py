@@ -43,8 +43,8 @@ def committed() -> None:
         raise SystemExit("docs/FOLLOWUP.md has to be committed before the replays")
 
 
-def save(name: str, d: dict) -> dict:
-    d, path = json.loads(json.dumps(d)), OUT / "raw" / f"{name}.json"
+def save(name: str, d: dict, folder: Path = OUT) -> dict:
+    d, path = json.loads(json.dumps(d)), folder / "raw" / f"{name}.json"
     if path.exists():
         if json.loads(path.read_text()) != d:
             raise SystemExit(f"DIFFERENT from {path.relative_to(ROOT)}")

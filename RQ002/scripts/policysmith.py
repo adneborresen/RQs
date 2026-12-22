@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from rq2 import engine, final, report, search, select, stats, suite as suites  # noqa: E402
+from rq2 import engine, final, followup, report, search, select, stats, suite as suites  # noqa: E402
 
 GRID = [(first, born, keep, length) for first, born, keep, length in itertools.product((1, 0), (0, 1), (1, 0), (0.25, 0.5, 1, 2, 4))]
 HOME, SHARE = "cloudphysics-89", 0.1  # the trace and the cache size for which the paper evolved the rule
@@ -42,9 +42,13 @@ def more(rule: dict, other: dict, sources) -> str:
     return "{:+.1f} [{:+.1f}, {:+.1f}]".format(*(100 * (1 / (1 - x) - 1) for x in (r.value, r.low, r.high)))
 
 
-def section(title: str, s: suites.Suite, settings: dict[str, engine.Policy], others: dict[str, engine.Policy], sources) -> list[str]:
+def section(title: str, raw: str, s: suites.Suite, settings: dict[str, engine.Policy], others: dict[str, engine.Policy], sources) -> list[str]:
     every = settings | others
-    scores = {n: by_source(x) for n, x in zip(every, s.measure(list(every.values()), final.SEEDS[0]))}
+    measured = dict(zip(every, s.measure(list(every.values()), final.SEEDS[0])))
+    first = next(iter(measured.values()))
+    followup.save(raw, {"suite": s.describe(), "seeds": [final.SEEDS[0]], "requests": list(first.requests), "bytes": list(first.bytes), "runs": {},
+                        "policies": {n: final.row(every[n], {final.SEEDS[0]: x}) for n, x in measured.items()}}, engine.ROOT / "results" / "extension")
+    scores = {n: by_source(x) for n, x in measured.items()}
     mean = lambda n: float(np.mean([scores[n][q].mean() for q in sources]))  # noqa: E731
     chosen, rows = next(iter(settings)), []
     lucky = min(settings, key=mean)
@@ -98,8 +102,8 @@ def main() -> None:
             f"Of 40 settings the best three on development traffic went to validation. Chosen: {winner.name}",
             f"(development {report.pct(next(o for o, p in scored if p is winner))}, validation {report.pct(validated[0][0])}; "
             f"GDSF {report.pct(dev.measure([named['GDSF']])[0].omr)} and {report.pct(val.measure([named['GDSF']])[0].omr)}).", "",
-            *section("Test traffic of the extension", suites.split("reserve"), settings, {"the evolved program": mine["extension"]} | plain, confirmatory),
-            *section("Test traffic of the main study, confirmatory sources", both, {winner.name: winner}, {"the evolved rule": mine["development"]} | plain, confirmatory),
+            *section("Test traffic of the extension", "policysmith-extension", suites.split("reserve"), settings, {"the evolved program": mine["extension"]} | plain, confirmatory),
+            *section("Test traffic of the main study, confirmatory sources", "policysmith-main", both, {winner.name: winner}, {"the evolved rule": mine["development"]} | plain, confirmatory),
             *home({p.name: p for p in ps})]
     out = engine.ROOT / "results" / "extension" / "policysmith.md"
     out.write_text("\n".join(text))

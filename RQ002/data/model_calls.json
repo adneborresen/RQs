@@ -32,5 +32,6 @@
  },
  "effort": "high",
  "repeated": 0,
- "discarded": 0
+ "discarded": 0,
+ "sampling": "No temperature or other sampling setting was passed, so the defaults of the service applied. The version of the model is not stored either; the last lines of the commit messages name the model."
 }

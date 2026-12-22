@@ -36,9 +36,20 @@ def load_config() -> dict:
 def replaced(cfg: dict) -> pd.DataFrame:
     """Share of each deposited dollar that would have gone into US stocks anyway, by source and case."""
     t, us = cfg["transfers"], cfg["us_share_of_equities"]
-    rows = {case: {"federal": t["federal"][case] * us, "family": t["family"][case]["from_portfolios"] * t["family"][case]["equity_share"] * us,
-                   "gifts": t["gifts"][case]} for case in ("fewest", "middle", "most")}
+    rows = {case: {"federal": t["federal"][case] * us, "family": family_replaced(cfg, case), "gifts": t["gifts"][case]} for case in ("fewest", "middle", "most")}
     return pd.DataFrame(rows).loc[list(SOURCES)]
+
+
+def family_replaced(cfg: dict, case: str) -> float:
+    f = cfg["transfers"]["family"][case]
+    return f["from_portfolios"] * f["equity_share"] * cfg["us_share_of_equities"]
+
+
+def family_pace(cfg: dict) -> pd.DataFrame:
+    """Dollars of family money per child under 18, as a yearly rate, between the dates of the official totals."""
+    totals = sorted(cfg["so_far"]["family_total_by_date"].items())
+    spans = [*zip(totals, totals[1:]), (totals[0], totals[-1])]
+    return pd.DataFrame([{"from": a, "to": b, "dollars_per_child_a_year": 1000 * (y - x) / cfg["children"]["under_18_million"] * 365 / (b - a).days} for (a, x), (b, y) in spans])
 
 
 def so_far(cfg: dict) -> pd.DataFrame:
@@ -160,17 +171,32 @@ def balance_sheet(cfg: dict, main: dict, d: pd.DataFrame) -> pd.DataFrame:
 def yardsticks(cfg: dict, d: pd.DataFrame) -> pd.DataFrame:
     """The flows against the size of the market."""
     m, first = cfg["market"], so_far(cfg).set_index("source").loc["total"]
-    ahead = d[(d.year >= 2027) & (d.year <= 2030)].groupby("case")[["bought", "after_transfers"]].mean()
+    ahead = d[(d.year >= 2027) & (d.year <= 2030)].groupby("case")[["federal", "family", "bought", "after_transfers"]].mean()
+    projected = cfg["ahead"]["treasury_projection"]["billion"] / cfg["ahead"]["treasury_projection"]["years"]
+    family_middle = ahead.family["middle"] * (family_replaced(cfg, "middle") - family_replaced(cfg, "survey"))
     rows = [("first 24 weeks, bought", first.bought), ("first 24 weeks, after transfers: most", first.net_most), ("first 24 weeks, after transfers: middle", first.net_middle),
-            *[(f"a year, 2027-30, bought: {c}", ahead.bought[c]) for c in CASES], *[(f"a year, 2027-30, after transfers: {c}", ahead.after_transfers[c]) for c in CASES]]
+            *[(f"a year, 2027-30, bought: {c}", ahead.bought[c]) for c in CASES], *[(f"a year, 2027-30, after transfers: {c}", ahead.after_transfers[c]) for c in CASES],
+            ("a year, 2027-30, bought: high, with Treasury's projected payments", ahead.bought["high"] - ahead.federal["high"] + projected),
+            ("a year, 2027-30, after transfers: middle, with the survey's share", ahead.after_transfers["middle"] + family_middle)]
     return pd.DataFrame([{"flow": k, "billion": v, "pct_of_us_equities": 100 * v / m["us_equities"], "pct_of_one_trading_day": 100 * v / m["trading_per_day"],
                           "pct_of_household_net_purchases_2025": 100 * v / m["household_net_purchases"], "pct_of_buybacks": 100 * v / m["buybacks"]} for k, v in rows])
+
+
+def periods(d: pd.DataFrame, h: pd.DataFrame) -> pd.DataFrame:
+    """Yearly averages by case and period: what the accounts buy, what is left after transfers, and after sales at 18."""
+    x = d.merge(h[["case", "year", "sold_at_18"]], on=["case", "year"])
+    x["after_transfers_and_sales"] = x.after_transfers - x.sold_at_18
+    x["period"] = np.select([x.year < 2027, x.year <= 2030], ["2026", "2027–30"], "2031–44")
+    cols = ["federal", "family", "bought", "after_transfers", "sold_at_18", "after_transfers_and_sales"]
+    return x[x.year >= 2027].groupby(["case", "period"], sort=False)[cols].mean().reset_index()
 
 
 def run() -> dict[str, pd.DataFrame]:
     cfg, main = load_config(), load_main()
     d = flows(cfg, main)
-    return {"so_far": so_far(cfg), "transfers": replaced(cfg).reset_index(names="source"), "flows": d, "holdings": balance_sheet(cfg, main, d), "yardsticks": yardsticks(cfg, d)}
+    h = balance_sheet(cfg, main, d)
+    return {"so_far": so_far(cfg), "transfers": replaced(cfg).reset_index(names="source"), "flows": d, "holdings": h, "periods": periods(d, h), "yardsticks": yardsticks(cfg, d),
+            "family_pace": family_pace(cfg)}
 
 
 # ---------------------------------------------------------------- tables and figure
@@ -186,7 +212,7 @@ def table_so_far(t) -> str:
                     [[NAMES[r.source], bn(r.deposited), bn(r.bought), bn(r.net_most), bn(r.net_middle), bn(r.net_fewest)] for r in t["so_far"].itertuples()])
 
 
-BASIS = {"federal": "Someone has to buy the Treasury debt that pays for the deposits. They give up no stocks, half of the average household's share of equities, or that full share (48.6%)",
+BASIS = {"federal": "Someone has to buy the Treasury debt that pays for the deposits. They give up no stocks, half as many as households and nonprofits hold on average (48.6% of their financial assets), or that full share",
          "family": "None, half or all of the money would have gone into another investment account; new money there goes 0%, 60% or 71% into equities",
          "gifts": "Donors sold no US stocks to raise the cash, only the Dell shares that the foundation disposed of in 2026, or enough for the whole gift"}
 
@@ -198,16 +224,9 @@ def table_transfers(t) -> str:
 
 
 def table_ahead(t) -> str:
-    d = t["flows"]
-    span = {"2027–30": d[d.year.between(2027, 2030)], "2031–44": d[d.year >= 2031]}
-    y = t["yardsticks"].set_index("flow")
-    rows = []
-    for case in CASES:
-        for label, x in span.items():
-            m = x[x.case == case][["federal", "family", "bought", "after_transfers"]].mean()
-            share = f"{y.pct_of_us_equities[f'a year, 2027-30, after transfers: {case}']:.3f}%" if label == "2027–30" else ""
-            rows.append([case.capitalize() if label == "2027–30" else "", label, bn(m.federal), bn(m.family), bn(m.bought), bn(m.after_transfers), share])
-    return markdown(["Case", "Average per year, $ billion", "Federal", "Families", "Bought", "Left after transfers", "Same, % of the value of US stocks"], rows, left=2)
+    rows = [[r.case.capitalize() if i % 2 == 0 else "", r.period, bn(r.federal), bn(r.family), bn(r.bought), bn(r.after_transfers), bn(r.sold_at_18), bn(r.after_transfers_and_sales)]
+            for i, r in enumerate(t["periods"].itertuples())]
+    return markdown(["Case", "Average per year, $ billion", "Federal", "Families", "Bought", "Left after transfers", "Sold at 18", "Left after transfers and sales"], rows, left=2)
 
 
 def table_holdings(t) -> str:
@@ -231,7 +250,7 @@ def draw(t: dict[str, pd.DataFrame]) -> None:
         net, some = {c: d[d.case == c].set_index("year").after_transfers for c in CASES}, [2026, 2027, 2030, 2035, 2040, 2044]
         a.vlines(some, net["low"][some], net["high"][some], color=INK, lw=0.9, zorder=3)
         a.plot(some, net["middle"][some], "o", color=INK, ms=4.5, mec="white", mew=0.9, zorder=4)
-        a.set_title("a  Yearly flows into US stocks")
+        a.set_title("a  Yearly purchases of US stocks")
         a.set_ylabel("$ billion a year")
         a.set_ylim(0)
         a.grid(axis="y")
@@ -249,7 +268,8 @@ def draw(t: dict[str, pd.DataFrame]) -> None:
             ax.set_xticks([2026, 2030, 2035, 2040, 2044])
         legend = [Patch(color=BLUE, label="Federal deposits"), Patch(color=ORANGE, label="Families"), Patch(color=AQUA, label="Cash gifts"),
                   Line2D([], [], color=INK, lw=0.9, marker="o", ms=4.5, mfc=INK, mec="white", label="Left after transfers: middle case and range")]
-        save(fig, "figure", "The flows are small, and most later growth is a change in value, not demand",
+        save(fig, "figure", "The purchases are small next to the market, and part of the growth is change in value",
              "Calculated, July 2026 dollars. US stocks were worth $78,288 billion on 30 September 2026. Panel a: bars are purchases in the middle case (2026: 4 July to 21 December); the range "
-             "runs from low purchases with most transfers to high purchases with none, by assumption. Panel b: children under 18; lines show the 10th to 90th percentile of markets.",
+             "runs from low purchases with most transfers to high purchases with none, by assumption. Sales by 18-year-olds are not deducted. Panel b: children under 18; lines show the 10th "
+             "to 90th percentile of markets.",
              legend, "Panel a:", out=HERE)

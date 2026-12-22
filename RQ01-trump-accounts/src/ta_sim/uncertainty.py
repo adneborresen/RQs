@@ -13,7 +13,7 @@ import pandas as pd
 from scipy.stats import qmc
 
 from .engine import QUINTILES, TRUMP_ACCOUNT, Scenario, apply, baseline_terms, factor_tables, group_loadings, group_means, total
-from .experiments import FIFTHS, combined, run, saving_grid, summary_row
+from .experiments import FIFTHS, PATTERNS, combined, run, saving_grid, summary_row
 from .markets import bootstrap, load_history
 from .setup import (World, current_design, equal_budget_designs, make_assets, make_world, with_contributions, with_employer, with_share_gift)
 
@@ -203,6 +203,7 @@ def baseline_variants(cfg: dict) -> dict[str, dict]:
         "529 fee equals the Trump Account fee": dict(assets=make_assets(cfg, fee_edu=cfg["assets"]["fee_trump_account"])),
         "Trump Account fee at the 0.1% cap": dict(assets=make_assets(cfg, fee_ta=0.001)),
         "equity return 3 points lower": dict(equity_shift=-0.03),
+        **{f"529 saving stops at ${limit:,} per child": dict(balance_limit=limit) for limit in cfg["assets"]["education_balance_limits"]},
     }
 
 
@@ -216,6 +217,22 @@ def grid_check(cfg: dict, name: str) -> pd.DataFrame:
     return pd.DataFrame([{"baseline": name, "combinations": len(g), "ratio_no_program": g.ratio_no_program.iloc[0], "gap_narrows": (g.gap_change < 0).sum(),
                           "gap_narrows_over_50": (g.gap_change < -50).sum(), "gap_widens_over_50": (g.gap_change > 50).sum(), "ratio_rises": up.sum(),
                           "ratio_rises_only_with": ", ".join(sorted(g.pattern[up].unique()))}])
+
+
+def redraw_results(cfg: dict, seed: int) -> dict[str, float]:
+    """Change in the gap in the main cases for another random draw of the simulated children."""
+    w, c = make_world(cfg, seed=seed), cfg["contributions"]
+    now = current_design(cfg)
+    cases = {"federal deposit only": now, "equal receipt": current_design(cfg, "equal"), "combined central": combined(cfg, w, now)}
+    cases |= {f"contributions {pattern}, {source}": with_contributions(now, cfg, w, c["pace_per_child"], pattern, shifted=share)
+              for pattern in PATTERNS for source, share in (("new", 0.0), ("all moved", 1.0))}
+    return {name: run(w, sc).gap_change[0] for name, sc in cases.items()}
+
+
+def redraws(cfg: dict) -> pd.DataFrame:
+    """How far the results depend on which children happened to be drawn."""
+    d = pd.DataFrame([redraw_results(cfg, cfg["seed"] + 1000 + i) for i in range(cfg["simulation"]["redraws"])])
+    return pd.DataFrame({"scenario": d.columns, "redraws": len(d), "gap_change_mean": d.mean().values, "gap_change_sd": d.std().values})
 
 
 def robustness(cfg: dict) -> pd.DataFrame:

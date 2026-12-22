@@ -14,7 +14,7 @@ Starting from the central case:
 | Receipt gap between the fifths 10 points wider | +$283 |
 | $10 more new family money a year per highest-fifth child | +$290 |
 | $10 more new family money a year per lowest-fifth child | −$290 |
-| $10 a year moved from 529s per highest-fifth child | +$57 |
+| $10 a year moved from other child accounts per highest-fifth child | +$57 |
 | $100 less other child saving, once, per highest-fifth recipient | −$137 |
 <!-- /table -->
 
@@ -48,7 +48,7 @@ Change in the gap when families add $100 a year per child on average, including 
 | A quarter of existing child balances moved in at the claim | +$924 | +$216 |
 <!-- /table -->
 
-- **Employers.** No source measures how many families receive a match. The 5% is an assumption. "More often at higher pay" follows access to a comparable workplace benefit.
+- **Employers.** The 5% is an assumption: no source measures how many children receive a match. In an April 2026 poll about 4% of responding employers expected to contribute in 2026 or 2027 ([Mercer](https://www.mercer.com/en-us/insights/us-health-news/trump-accounts-early-employer-interest-remains-limited/)). "More often at higher pay" follows access to a comparable workplace benefit.
 - **Donated shares** are the two SpaceX shares promised for each claimed account of children born up to 2026, valued on 21 December 2026 and then given index-fund returns.
 - **Large gifts that are not here.** The Dell gift of $250 and most other announced gifts go to children born before 2025, whom this study does not follow. They are aimed at areas with lower incomes, so for those children they would narrow the gap ([list](RULES.md#other-money-and-who-is-eligible-for-it)).
 
@@ -59,13 +59,17 @@ Change in the gap when families add $100 a year per child on average, including 
 <!-- table:limits -->
 | Highest-fifth families that save cut | Their chance of claiming | Savers among recipients | Receipt gap this can offset | Change in the gap, central receipt |
 | --- | --- | ---: | ---: | ---: |
-| $1 per $1 of deposit | as likely as others | 41% | 18 points | +$207 |
-| $1 per $1 of deposit | 5 times the odds | 52% | 22 points | +$84 |
+| $1 per $1, right after the deposit | as likely as others | 41% | 18 points | +$207 |
+| $1 per $1, right after the deposit | 5 times the odds | 52% | 22 points | +$84 |
+| $1 per $1, in equal steps up to age 18 | as likely as others | 41% | 13 points | +$343 |
+| $1 per $1, in equal steps up to age 18 | 5 times the odds | 52% | 16 points | +$253 |
 | Until the child has no more at 18 than without the deposit | as likely as others | 41% | 27 points | −$51 |
 | Until the child has no more at 18 than without the deposit | 5 times the odds | 52% | 33 points | −$239 |
 <!-- /table -->
 
-One dollar cut per dollar of deposit still leaves the child better off, because the Trump Account earns more than the savings it replaces. Families that save may also be likelier to claim, so the table includes that case.
+- One dollar cut per dollar of deposit still leaves the child better off, because the Trump Account is expected to earn more than the savings it replaces.
+- Spreading the same cut over the years to 18 makes it less costly for the child than cutting right away, because later dollars have less time to grow. It then offsets a smaller receipt gap.
+- Families that save may also be likelier to claim, so the table includes that case.
 
 **Savings the survey does not show.** Custodial brokerage accounts and money in the parents' own name are not in the data. This is what would happen if every recipient family in one fifth cut such savings by 50 cents per dollar of deposit. No source measures these cuts.
 
@@ -107,6 +111,7 @@ The order of the designs is the same in every row. What changes with family mone
 
 - The three dots are official totals. The model has two free values, the number and the speed of parents who ask early, so a close fit is expected and proves little.
 - **The total says nothing about income.** Thirty-nine and 82% ever asking fit the same payments, and so do many splits between income groups.
+- **A check the model narrowly misses.** It gives 2.31 to 2.37 million payments by 21 December 2026, depending on the scenario. The White House reported more than $2.4 billion.
 
 ## What waiting costs
 
@@ -119,7 +124,9 @@ One $1,000 deposit, by the child's age when it arrives:
 | 10th–90th percentile of markets | $1,359 to $8,274 | $1,235 to $7,343 | $1,149 to $6,378 | $902 to $4,498 | $642 to $2,396 | $468 to $1,251 |
 <!-- /table -->
 
-If every fifth received the deposit equally often but the lowest fifths received it later, the gap would still widen by $215.
+**If lower incomes also claim later.** In the main case every fifth waits equally long. Suppose instead that late-asking parents wait 10 years in the lowest fifth, falling to 2.5 years in the highest. The central change then grows from +$708 to +$905. Even if every fifth received the deposit equally often, the gap would widen by $215.
+
+**If all late-asking parents are quicker or slower,** with 2 or 8 years instead of 5 on average, the central change is +$749 or +$682.
 
 ## Market uncertainty
 
@@ -149,7 +156,7 @@ The answer depends on the ranges, so three sets of ranges are shown. They are ch
 
 ## Other starting data and settings
 
-The central case under 15 other readings of the starting data or settings:
+The central case under 17 other readings of the starting data or settings:
 
 <!-- table:starting -->
 | Starting data or setting | Gap without the program | Lowest fifth without it | Highest ÷ lowest, no program | …current program | …automatic payment | Change in the gap, deposit only | As a share | Plus $100 a year like education saving, new | …moved |
@@ -170,10 +177,14 @@ The central case under 15 other readings of the starting data or settings:
 | 529 fee equals the Trump Account fee | $49,774 | $464 | 108× | 30× | 14× | +$708 | +1.4% | +$13,487 | +$2,830 |
 | Trump Account fee at the 0.1% cap | $49,104 | $461 | 107× | 30× | 14× | +$699 | +1.4% | +$13,373 | +$3,112 |
 | Stock return 3 points lower | $39,902 | $386 | 104× | 36× | 18× | +$433 | +1.1% | +$9,957 | +$1,472 |
+| 529 saving stops at $269,000, the lowest state limit | $36,658 | $409 | 91× | 23× | 11× | +$708 | +1.9% | +$13,004 | +$3,127 |
+| 529 saving stops at $675,000, the highest state limit | $42,860 | $461 | 94× | 26× | 13× | +$708 | +1.7% | +$13,256 | +$3,176 |
 <!-- /table -->
 
 - **The change in the gap from the deposit** is $708 in all but two rows. It does not depend on what families have saved elsewhere.
 - **The gap without the program** and above all **the ratio** do depend on it. The lowest fifth averages $461 per child in the main case but $38 with the 2025 survey alone. That its average is above the second fifth's ($414) is within this noise.
+- **Few families hold the largest balances.** Two surveyed families supply 21% of the highest fifth's average. States stop accepting money for a 529 at $269,000 to $675,000 per child; with those limits the starting gap is $36,658 or $42,860.
+- **The random draw of the 24,000 simulated children matters little.** Over 40 new draws the $708 varies by about ±$1, results with new family money by up to about ±$45, and results with moved money by up to about ±$60 (95% ranges). The draw used here gives +$3,225 for moved money that follows education saving and +$47 for sign-up giving. The average draw gives +$3,150 and +$26. The last two are about zero either way.
 - **When children change income rank** the starting gap and the ratio are smaller. In that setting the ratio *rises* in 70 of the 504 combinations, all of them with giving that follows education saving. On the main data it falls in all 504.
 
 ## Claims from the public debate
@@ -184,5 +195,5 @@ Paraphrased. The [evidence notes](EVIDENCE.md#5-earlier-analyses-and-both-sides-
 |---|---|
 | An equal deposit reduces inequality | In relative terms, yes. In dollars, not by itself: an equal deposit leaves the gap unchanged. It narrows if high-income families save less in response, or if low-income families save more |
 | The benefits go mainly to better-off families | From the deposit alone, the highest fifth gains more than any other, but 24% of the total. If families add $100 a year the way they now save for education, it gains 65% |
-| Better-off families will not bother, or will only move money | If the highest fifth adds nothing, the gap narrows by $928 at today's pace of giving. If families only move money, it has about a fifth of the effect of new money, when giving follows education saving |
+| Better-off families will not bother, or will only move money | If the highest fifth adds nothing, the gap narrows by $928 at the pace of giving seen so far ($45 a year per child). If families only move money, it has about a fifth of the effect of new money, when giving follows education saving |
 | It is too small to matter | For the gap, the deposit alone changes it by 1% to 3%. For a child with no other savings who receives it, it is the difference between nothing and about $2,800 |

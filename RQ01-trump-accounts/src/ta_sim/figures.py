@@ -174,7 +174,7 @@ def designs(t: dict[str, pd.DataFrame]) -> None:
         ax.set_ylim(0.2, 5.9)
         ax.grid(axis="x")
         ax.tick_params(length=0)
-        ax.xaxis.set_major_locator(plt.MaxNLocator(5))
+        ax.xaxis.set_major_locator(plt.MultipleLocator(4000))
         ax.xaxis.set_major_formatter(money)
         ax.set_xlabel("Change in the highest-minus-lowest gap at 18")
     save(fig, "fig3_equal_budget_designs", "The same federal deposits, spread in different ways", (
@@ -229,14 +229,14 @@ def payments(t: dict[str, pd.DataFrame]) -> None:
     fit = o.used_in_fit.astype(bool)
     ax.plot(year(o.months_since_jan_2025[fit]), o.official[fit] / 1e6, "o", color=INK, ms=6, mec="white", mew=1.2, zorder=4)
     ax.plot(year(o.months_since_jan_2025[~fit]), o.official[~fit] / 1e6, "D", color="white", mec=INK, mew=1.2, ms=5, zorder=4)
-    ax.set(xlim=(2026.5, 2029.35), ylim=(0, 7.4), ylabel="Children paid, millions")
+    ax.set(xlim=(2026.5, 2029.35), ylim=(0, 7.4), ylabel="Payments of $1,000, millions")
     ax.set_xticks([2027, 2028, 2029], ["Jan 2027", "Jan 2028", "Jan 2029"])
     ax.grid(axis="y")
     ax.tick_params(length=0)
     legend = [Line2D([], [], marker="o", color=INK, ls="", ms=5, label="Treasury outlays ÷ $1,000 (used in the fit)"),
               Line2D([], [], marker="D", color="white", mec=INK, mew=1.2, ls="", ms=5, label="White House, 21 December 2026, via press (not used)")]
     save(fig, "fig5_payments", "Payments so far fit very different futures", (
-        "Lines: modeled children paid under three assumed shares of parents who ever ask for the deposit. Each line has two fitted values, so matching three official totals is not a test. "
+        "Lines: modeled payments under three assumed shares of parents who ever ask for the deposit. Each line has two fitted values, so matching three official totals is not a test. "
         "The December figure was not used; it lies slightly above all three lines."), legend)
 
 

@@ -10,7 +10,7 @@ import yaml
 
 from .baseline import scf_children, sipp_children, synthetic_children
 from .calibrate import fit_prompt, prompt_by_fifth
-from .engine import QUINTILES, Assets, Children, Scenario, apply, by_quintile, factor_tables, family_flows
+from .engine import AGES, QUINTILES, Assets, Children, Scenario, apply, by_quintile, factor_tables, family_flows
 from .evaluate import fifth_means
 from .fetch import ROOT
 from .markets import deterministic, load_history
@@ -42,13 +42,29 @@ def central_path(cfg: dict, equity_shift: float = 0.0) -> dict[str, np.ndarray]:
     return deterministic(load_history(), equity_shift=equity_shift)
 
 
+def stop_at_balance(ch: Children, tables: dict, limit: float) -> Children:
+    """Education saving stops once the balance reaches `limit` real dollars; the balance keeps growing.
+
+    Returned as a lower constant saving with the same value at 18, so that everything else works as before.
+    """
+    paid_in, growth = tables["C_edu"][0][ch.birth], tables["V_edu"][0][ch.birth]
+    reached = ch.plan_edu[:, None] / 12 * paid_in / growth >= limit
+    stop = np.where(reached.any(axis=1), reached.argmax(axis=1), AGES)
+    return replace(ch, plan_edu=ch.plan_edu * paid_in[np.arange(len(ch)), stop] / paid_in[:, AGES])
+
+
 def make_world(cfg: dict, per_fifth: int | None = None, source: str = "scf", baseline: dict | None = None, population: dict | None = None,
-               equity_shift: float = 0.0, assets: Assets | None = None) -> World:
+               equity_shift: float = 0.0, assets: Assets | None = None, balance_limit: float | None = None, seed: int | None = None) -> World:
     assets = assets or make_assets(cfg)
     donors = scf_children(assets, **(baseline or {})) if source == "scf" else sipp_children(assets, **(baseline or {}))
-    ch = synthetic_children(donors, per_fifth or cfg["simulation"]["children_per_fifth"], cfg["seed"], **(population or {}))
+    ch = synthetic_children(donors, per_fifth or cfg["simulation"]["children_per_fifth"], cfg["seed"] if seed is None else seed, **(population or {}))
     path = central_path(cfg, equity_shift)
-    return World(ch, donors, education_pattern(donors), factor_tables(path, assets), path["price"][0], assets)
+    tables, pattern = factor_tables(path, assets), education_pattern(donors)
+    if balance_limit:
+        ch = stop_at_balance(ch, tables, balance_limit)
+        pattern = np.bincount(ch.quintile, weights=ch.plan_edu)
+        pattern = pattern / pattern.mean()
+    return World(ch, donors, pattern, tables, path["price"][0], assets)
 
 
 # ---------------------------------------------------------------- receipt of the federal deposit

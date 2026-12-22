@@ -12,6 +12,7 @@ simulation:
   children_per_fifth_sensitivity: 960
   market_paths: 2000
   block_months: 60                    # ASSUMPTION; 12 and 120 also run
+  redraws: 40                         # other random draws of the children, to see how far results depend on the draw
   budget_discount_rate: 0.016         # OBSERVED real return on 10-year Treasuries, 1926-2026 [market file]
 
 program:                              # rules: docs/RULES.md
@@ -21,14 +22,14 @@ program:                              # rules: docs/RULES.md
   employer_limit: 2500                # OBSERVED, same [S1]
   eligible_children: 14425600         # four years at the 2025 number of births [S6]
 
-official_payments:                    # children paid = Treasury outlays / $1,000 [S5]
+official_payments:                    # payments on Treasury's books / $1,000; part was booked before accounts could receive money [S5]
   births_per_year: 3606400            # OBSERVED for 2025, assumed for 2026-28 [S6]
   fit: {19: 1680838, 20: 1836250, 21: 1985037}   # months since 1 Jan 2025: end of July, August, September 2026
   check: {23.67: 2400000}             # "more than $2.4 billion" by 21 Dec 2026; press report, not used in the fit
 
 receipt:
   # Share of eligible children whose parents ever claim the account and elect the deposit. ASSUMPTION.
-  # Not one official figure splits pilot recipients by income. Anchors in docs/EVIDENCE.md.
+  # No official figure splits recipients of the $1,000 by income. Anchors in docs/EVIDENCE.md.
   scenarios:
     central:  [0.45, 0.54, 0.60, 0.66, 0.70]
     low:      [0.20, 0.42, 0.42, 0.42, 0.50]   # stalls near today's level
@@ -38,14 +39,14 @@ receipt:
     wide:     [0.15, 0.60, 0.60, 0.60, 0.85]   # stress test
   # Prompt electors: number and speed CALIBRATED to official_payments. Late electors: ASSUMPTION, 2-8 years.
   late_delay_years: 5.0
-  delay_gradient: [2.0, 1.5, 1.0, 0.75, 0.5]   # used only in "equal, lowest fifths later"
+  delay_gradient: [2.0, 1.5, 1.0, 0.75, 0.5]   # ASSUMPTION; used only in the two checks in which the lowest fifths claim later
   saver_odds: 1                       # ASSUMPTION: families already saving for the child are as likely to claim as others; 5 also run
 
 displacement:
   unseen_per_dollar: 0.5              # ASSUMPTION, illustration only: cut from savings the survey does not show. Added after review
   # Cut in the child's other planned saving per $1 of federal deposit, among families that have any. ASSUMPTION.
   # Two trials disagree: SEED OK about 0 on average (0.02, 95% CI -0.19 to 0.24 per recipient, about 1 at the top of
-  # the saving distribution); MI SEED 0.55-0.75 [S11, S12].
+  # the saving distribution); MI SEED 0.55-0.75 per $1 in the new 529 account, 95% CI from 0.10 to 1 or more [S11, S12].
   per_saver: {low: 0.0, central: 0.5, high: 1.0}
 
 contributions:
@@ -54,7 +55,7 @@ contributions:
   # 59% claiming = $207. Central value is close to their geometric mean.
   pace_per_child: 100
   pace_all_children: 45
-  amount_per_contributing_child: 600  # ASSUMPTION; published mean is $333 per giver over five months [S7]
+  amount_per_contributing_child: 600  # ASSUMPTION; about $333 per giver over five months, from two rounded lower bounds [S7]
   max_share_of_recipients: 0.6        # ASSUMPTION
   saver_odds: 5                       # ASSUMPTION: families already saving are likelier to contribute
   patterns:
@@ -65,7 +66,7 @@ contributions:
     uk_trust_fund: [23.3, 35.9, 90.7, 90.7, 90.7]     # UK Child Trust Fund tax records, 2011-12, pounds a year [S15]
     pennsylvania:  [5.0, 66.8, 102.8, 102.8, 102.8]   # automatic $100 accounts, ages 0-6, 2024-25, dollars a year [S16]
     # Both sources split families into two groups only, so the three highest fifths get the same amount here.
-    top_stays_out: [1, 1, 1, 1, 0]    # ASSUMPTION, added after review: the highest fifth adds nothing, because 529 plans are better taxed
+    top_stays_out: [1, 1, 1, 1, 0]    # ASSUMPTION, added after review: the highest fifth adds nothing, because 529 plans are usually better taxed
   # Parents' own money drawn in by each $1 of deposit, OBSERVED for low-income families in Canada by age 17 [S18]. Added after review.
   drawn_in_per_dollar: 1.12
   # Where the contributed money comes from. ASSUMPTION; direction supported by several studies, values are judgment.
@@ -75,7 +76,7 @@ contributions:
 
 employer:
   match: 1000                         # OBSERVED typical offer [S9]
-  coverage: 0.05                      # ASSUMPTION: share of children, range 0-0.15
+  coverage: 0.05                      # ASSUMPTION: share of children, range 0-0.15; about 4% of employers polled in April 2026 planned to contribute [S9]
   weights_by_fifth: [0.45, 0.77, 1.01, 1.24, 1.53]   # proxy: access to dependent-care accounts by wage quarter [S10]
 
 share_gift:                           # two SpaceX shares per claimed account, births to end of 2026 [S8]
@@ -97,6 +98,7 @@ assets:
   education_equity_alternatives:      # OBSERVED, by year of age 0-17, read from charts; run as robustness checks
     actual_accounts: [.91, .91, .90, .88, .87, .83, .79, .76, .73, .69, .66, .62, .59, .55, .51, .48, .46, .42]   # 1.9 million accounts, end of 2022 [S17]
     target_portfolios: [.92, .90, .89, .88, .82, .80, .75, .70, .66, .63, .56, .53, .48, .42, .37, .32, .25, .23]   # industry average, 2025 [S14]
+  education_balance_limits: [269000, 675000]   # OBSERVED: lowest and highest state limit on 529 saving per child, December 2026 [S19]; run as checks
 
 break_even:
   top_receipt: 0.70

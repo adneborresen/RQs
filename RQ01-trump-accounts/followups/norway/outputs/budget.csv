@@ -1,14 +1,16 @@
 item,value
 "cost of one year of births, NOK billion",2.821
 "same cost as payments at 25, NOK billion, 25 years later",5.90655
-as % of planned use of the oil fund in 2027,0.463675
+as % of planned use of the oil fund in 2027,0.458103
 as % of the oil fund,0.0125938
-"planned use, % of the fund",2.71607
-"planned use with the deposit, % of the fund",2.72867
+"planned use, % of the fund",2.74911
+"planned use with the deposit, % of the fund",2.7617
 "fund income given up every year per year of births, NOK million",84.63
 "cut in child benefit that pays for it, NOK a month per child",217
 "same, % of child benefit",10.7853
+"child benefit a newborn's family gives up over 18 years, present value, NOK",36393.5
+"child benefit given up for a child aged ten, present value, NOK",18575
 "rise in personal taxes that pays for it, %",0.480907
 "in children's accounts after 25 years of births, NOK billion",102.852
-deposit at 25 if gains are taxed,76606.9
-tax on gains at 25,28082
+deposit at 25 if gains are taxed,92994.3
+tax on gains at 25,11694.6

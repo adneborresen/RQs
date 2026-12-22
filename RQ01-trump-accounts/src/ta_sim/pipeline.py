@@ -58,7 +58,11 @@ def _robustness(cfg):
     return {"robustness": un.robustness(cfg)}
 
 
-STEPS = (_grid, _break_even, _robustness, _designs, _reach, _saving)
+def _redraws(cfg):
+    return {"redraws": un.redraws(cfg)}
+
+
+STEPS = (_grid, _break_even, _redraws, _robustness, _designs, _reach, _saving)
 
 
 def run_all(log=print) -> dict[str, pd.DataFrame]:

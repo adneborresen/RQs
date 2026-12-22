@@ -11,7 +11,7 @@ from scipy.optimize import brentq
 
 from .calibrate import paid_by
 from .engine import AGES, NO_PROGRAM, QUINTILES, Children, Scenario, Terms, apply, by_quintile, factor_tables, mean_by_fifth
-from .evaluate import Result, break_even, child_level, evaluate, fifth_means, gain_after_full_offset, with_top
+from .evaluate import Result, break_even, child_level, evaluate, fifth_means, gain_after_cuts, with_top
 from .setup import (World, contribution_pattern, current_design, equal_budget_designs, redirect_share, with_contributions, with_drawn_in,
                     with_employer, with_share_gift)
 
@@ -90,9 +90,8 @@ def experiment_reach(cfg: dict, world: World) -> tuple[pd.DataFrame, pd.DataFram
     lo, hi = cfg["sensitivity"]["ranges"]["late_delay_years"]
     arms = {"no program": NO_PROGRAM, "automatic": current_design(cfg).but(automatic=True)}
     arms |= {f"current: {name}": current_design(cfg, name) for name in cfg["receipt"]["scenarios"]}
-    arms |= {"current: equal, lowest fifths later": current_design(cfg, "equal", late_delay=slow),
-             f"current: central, late electors wait {lo} years": current_design(cfg, late_delay=lo),
-             f"current: central, late electors wait {hi} years": current_design(cfg, late_delay=hi)}
+    arms |= {f"current: {name}, lowest fifths later": current_design(cfg, name, late_delay=slow) for name in ("equal", "central")}
+    arms |= {f"current: central, late electors wait {years} years": current_design(cfg, late_delay=years) for years in (lo, hi)}
     for name, sc in arms.items():
         r = run(world, sc)
         tables.append(by_fifth_table(name, r))
@@ -210,7 +209,7 @@ def rule_of_thumb(levers: pd.DataFrame, receipt_gap, new_money, moved_money, cut
     """
     per_unit = (levers.change_in_gap / levers.step_size).set_axis(levers.lever)
     return (100 * receipt_gap * per_unit["receipt gap"] + new_money * per_unit["new family money, highest fifth"]
-            + moved_money * per_unit["family money moved from 529s, highest fifth"] + cut * per_unit["other child saving, highest fifth"] / receipt_highest)
+            + moved_money * per_unit["family money moved from other child accounts, highest fifth"] + cut * per_unit["other child saving, highest fifth"] / receipt_highest)
 
 
 def saving_grid(cfg: dict, world: World) -> pd.DataFrame:
@@ -246,7 +245,7 @@ def levers(cfg: dict, world: World) -> pd.DataFrame:
              change(now.but(contrib_share=with_top(0.0, claims[-1]), contrib_amount=10 / claims[-1]))),
             ("new family money, lowest fifth", "$10 more a year per child", 10,
              change(now.but(contrib_share=[claims[0], 0, 0, 0, 0], contrib_amount=10 / claims[0]))),
-            ("family money moved from 529s, highest fifth", "$10 more a year per child", 10, change(now.but(redirect=redirect))),
+            ("family money moved from other child accounts, highest fifth", "$10 more a year per child", 10, change(now.but(redirect=redirect))),
             ("other child saving, highest fifth", "$100 less per recipient, once", 100,
              100 * (cut.gap_change[0] - r.gap_change[0]) / (cut.ledger["displaced"][-1] / cut.receives[-1]))]
     out = pd.DataFrame(rows, columns=["lever", "step", "step_size", "change_in_gap"])
@@ -331,16 +330,17 @@ def break_even_curves(cfg: dict, world: World) -> pd.DataFrame:
 
 
 def break_even_limits(cfg: dict, world: World) -> pd.DataFrame:
-    """The widest receipt gap that cuts by highest-fifth savers can offset, by how far they cut and how likely savers are to claim."""
+    """The widest receipt gap that cuts by highest-fifth savers can offset, by how and when they cut and how likely savers are to claim."""
     b, rows = cfg["break_even"], []
 
     def dollar_for_dollar(sc):
         return run(world, sc.but(displacement=with_top(0.0, b["max_cut_per_dollar"]))).gap_change[0]
 
-    def no_better_off(sc):
-        return gain_after_full_offset(world.children, sc, world.tables, world.price)[-1] - run(world, sc).gain[0, 0]
+    def otherwise(sc, no_better_off):
+        return gain_after_cuts(world.children, sc, world.tables, world.price, no_better_off)[-1] - run(world, sc).gain[0, 0]
 
-    for rule, change in (("$1 per $1 of deposit", dollar_for_dollar), ("until the child has no more at 18", no_better_off)):
+    for rule, change in (("$1 per $1, right after the deposit", dollar_for_dollar), ("$1 per $1, in equal steps to age 18", lambda sc: otherwise(sc, False)),
+                         ("until the child has no more at 18", lambda sc: otherwise(sc, True))):
         for odds in b["limit_saver_odds"]:
             at = lambda gap: current_design(cfg, tuple(receipt_from_gap(gap, b["top_receipt"]))).but(saver_odds=odds)
             now = current_design(cfg).but(saver_odds=odds)

@@ -8,6 +8,7 @@ import pandas as pd
 
 from .fetch import ROOT
 from .figures import money, signed
+from .hypotheses import WITHIN
 
 README, RESULTS = ROOT / "README.md", ROOT / "docs" / "RESULTS.md"
 FIFTHS = ["Lowest", "Second", "Middle", "Fourth", "Highest"]
@@ -153,15 +154,15 @@ def contrary(t) -> dict[str, str]:
     narrow = group("sensitivity_low_pace_and_spread_indices")
     family, deposit = (narrow[[k for k in narrow.index if k.startswith(w)][0]] for w in ("family", "federal"))
     gain = lambda case, name="529s in age-based target portfolios": robust[name, case] - robust[name, "federal deposit only"]
-    limits, steep = t["break_even_limits"].iloc[2], t["designs_summary"].query("scenario == 'steep' and receipt == 'central' and behavior == 'deposit only'").gap_change_pct.iloc[0]
+    offset, steep = 100 * t["break_even_limits"].receipt_gap_offset, t["designs_summary"].query("scenario == 'steep' and receipt == 'central' and behavior == 'deposit only'").gap_change_pct.iloc[0]
     rises, main = grid.loc["income rank persists for 70%"], [k for k in market.index.levels[0] if k.startswith("main")][0]
     moved = "contributions education, all moved"
     return {
         "H1": f"With equal receipt, but later claims in the lower fifths, the gap still widens by {money(reach.gap_change['current: equal, lowest fifths later'])}",
         "H2": f"If all of the highest and none of the lowest fifth received it, the change would be {100 * reach.gain_highest['automatic'] / reach.gap_no_program['automatic']:.1f}%",
         "H3": f"With high receipt, waiting explains {pct(delay['current: high'])} of the shortfall, against {pct(delay['current: central'])} in the central case",
-        "H4": f"Within reach at only {parts[(parts.hypothesis == 'H4') & parts.part.str.contains('within reach')].observed.iloc[0]} where the rule expected it. If savers cut until the child is no "
-              f"better off, they offset {100 * limits.receipt_gap_offset:.0f} points instead of {100 * t['break_even_limits'].receipt_gap_offset[0]:.0f}",
+        "H4": f"Within reach at only {parts[(parts.hypothesis == 'H4') & parts.part.str.contains('within reach')].observed.iloc[0]} where the rule expected it. The receipt gap that cuts can offset "
+              f"runs from {offset.min():.0f} to {offset.max():.0f} points, depending on how and when savers cut and how likely they are to claim",
         "H5": f"With at most $50 a year, spread no more unevenly than in Pennsylvania, the deposit matters more: {pct(deposit)} against {pct(family)}",
         "H6": f"Failed as registered: moved money had {parts[parts.hypothesis == 'H6 as first coded'].observed.iloc[0]} of the effect, not under 25%. With one observed 529 mix it still has {pct(gain(moved) / gain('contributions education, new'))}",
         "H7": f"If 30% of children change income rank, the ratio rises in {rises.ratio_rises} of {rises.combinations} combinations",
@@ -170,16 +171,20 @@ def contrary(t) -> dict[str, str]:
 
 
 def scorecard(t) -> str:
-    v, against = t["hypotheses_summary"].set_index("hypothesis").verdict, contrary(t)
-    label = lambda h: "fails as registered, holds after a later change" if h == "H6" and v["H6 as first coded"] == "not supported" else VERDICTS[v[h]] + (" (built in)" if h in BUILT_IN else "")
-    return markdown(["", "Hypothesis", "In the model", "Strongest result against it"], [[h, claim, label(h), against[h]] for h, claim in CLAIMS.items()], left=4)
+    v, against, later = t["hypotheses_summary"].set_index("hypothesis").verdict, contrary(t), t["reach_summary"].set_index("scenario").gap_change["current: equal, lowest fifths later"]
+    label = {h: VERDICTS[v[h]] + (" (built in)" if h in BUILT_IN else "") for h in CLAIMS}
+    if later > WITHIN:  # the registered counter-test, which was not part of the rule
+        label["H1"] = f"{VERDICTS[v['H1']]} if every fifth claims equally fast (built in)"
+    if v["H6 as first coded"] == "not supported":
+        label["H6"] = "fails as registered, holds after a later change"
+    return markdown(["", "Hypothesis", "In the model", "Strongest result against it"], [[h, claim, label[h], against[h]] for h, claim in CLAIMS.items()], left=4)
 
 
 # ---------------------------------------------------------------- docs/RESULTS.md
 
 def levers(t) -> str:
     names = {"receipt gap": "Receipt gap between the fifths 10 points wider", "new family money, highest fifth": "$10 more new family money a year per highest-fifth child",
-             "new family money, lowest fifth": "$10 more new family money a year per lowest-fifth child", "family money moved from 529s, highest fifth": "$10 a year moved from 529s per highest-fifth child",
+             "new family money, lowest fifth": "$10 more new family money a year per lowest-fifth child", "family money moved from other child accounts, highest fifth": "$10 a year moved from other child accounts per highest-fifth child",
              "other child saving, highest fifth": "$100 less other child saving, once, per highest-fifth recipient"}
     d = t["levers"].set_index("lever")
     return markdown(["One change from the central case", "Effect on the gap at 18"], [[label, signed(d.change_in_gap[k])] for k, label in names.items()])
@@ -200,7 +205,8 @@ def other_money(t) -> str:
 
 
 def limits(t) -> str:
-    names = {"$1 per $1 of deposit": "$1 per $1 of deposit", "until the child has no more at 18": "Until the child has no more at 18 than without the deposit"}
+    names = {"$1 per $1, right after the deposit": "$1 per $1, right after the deposit", "$1 per $1, in equal steps to age 18": "$1 per $1, in equal steps up to age 18",
+             "until the child has no more at 18": "Until the child has no more at 18 than without the deposit"}
     rows = [[names[r.highest_fifth_savers_cut], "as likely as others" if r.saver_odds == 1 else f"{r.saver_odds:.0f} times the odds", pct(r.savers_among_highest_fifth_recipients),
              f"{100 * r.receipt_gap_offset:.0f} points", signed(r.gap_change_central)] for r in t["break_even_limits"].itertuples()]
     return markdown(["Highest-fifth families that save cut", "Their chance of claiming", "Savers among recipients", "Receipt gap this can offset", "Change in the gap, central receipt"], rows, left=2)
@@ -226,6 +232,7 @@ def starting(t) -> str:
              "income rank persists for 70%": "30% of children change income rank", "planned saving 25% higher": "Planned saving 25% higher", "529s invested as in actual accounts": "529s invested like actual accounts",
              "529s in age-based target portfolios": "529s in age-based target portfolios", "529 fee equals the Trump Account fee": "529 fee equals the Trump Account fee",
              "Trump Account fee at the 0.1% cap": "Trump Account fee at the 0.1% cap", "equity return 3 points lower": "Stock return 3 points lower"}
+    names |= {k: f"{k.replace(' per child', '')}, the {which} state limit" for k, which in zip((x for x in t["robustness"].baseline.unique() if x.startswith("529 saving stops")), ("lowest", "highest"))}
     d = t["robustness"].pivot(index="baseline", columns="scenario")
     cell = lambda col, case, k: d[(col, case)][k]
     rows = [[label, money(cell("gap_no_program", "automatic", k)), money(cell("gap_no_program", "automatic", k) / (cell("ratio_no_program", "automatic", k) - 1)), *(times(x) for x in (cell("ratio_no_program", "automatic", k), cell("ratio_after", "federal deposit only", k), cell("ratio_after", "automatic", k))),

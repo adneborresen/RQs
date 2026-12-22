@@ -34,6 +34,11 @@ current: wide,highest,0.85,3232.61,2439.65,484.891,308.066,0.388503,2.08113
 "current: equal, lowest fifths later",middle,0.6,3232.61,1694.06,1293.04,245.503,0.159568,2.2978
 "current: equal, lowest fifths later",fourth,0.6,3232.61,1738.39,1293.04,201.173,0.134634,1.86608
 "current: equal, lowest fifths later",highest,0.6,3232.61,1792.88,1293.04,146.683,0.101883,1.3963
+"current: central, lowest fifths later",lowest,0.45,3232.61,1191.7,1777.93,262.971,0.12885,3.49747
+"current: central, lowest fifths later",second,0.54,3232.61,1472.16,1487,273.444,0.155327,2.95108
+"current: central, lowest fifths later",middle,0.6,3232.61,1701.39,1293.04,238.177,0.155547,2.23983
+"current: central, lowest fifths later",fourth,0.66,3232.61,1918.75,1099.09,214.773,0.163467,1.82182
+"current: central, lowest fifths later",highest,0.7,3232.61,2096.76,969.782,166.06,0.1462,1.36774
 "current: central, late electors wait 2 years",lowest,0.45,3232.61,1347.11,1777.93,107.559,0.0570455,1.34566
 "current: central, late electors wait 2 years",second,0.54,3232.61,1616.91,1487,128.698,0.0796548,1.34424
 "current: central, late electors wait 2 years",middle,0.6,3232.61,1796.79,1293.04,142.776,0.0994388,1.34358

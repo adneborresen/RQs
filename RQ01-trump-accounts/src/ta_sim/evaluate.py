@@ -64,16 +64,19 @@ def child_level(ch: Children, sc: Scenario, tables, price=None, seed: int = 0, p
     return (total(child_values(ch, baseline_terms(ch), tables, path)), total(child_values(ch, apply(ch, sc, price, draw).terms, tables, path)))
 
 
-def gain_after_full_offset(ch: Children, sc: Scenario, tables, price=None, path: int = 0) -> np.ndarray:
-    """Mean gain by fifth, deposit only, if savers cut until the child has no more at 18 than without the deposit.
+def gain_after_cuts(ch: Children, sc: Scenario, tables, price=None, no_better_off: bool = False, path: int = 0) -> np.ndarray:
+    """Mean gain by fifth, deposit only, under two ways of cutting other saving that `Scenario` does not cover.
 
-    A family can give up at most what it still planned to save after the deposit arrives.
+    By default savers cut $1 per $1 of deposit in equal steps up to age 18, not right away. With `no_better_off` they cut
+    until the child has no more at 18 than without the deposit. Neither can exceed what they still planned to save.
     """
     o = apply(ch, sc, price)
-    deposit = child_values(ch, o.terms, tables, path)["federal"]
-    still = lambda table: tables[table][path, ch.birth, AGES] - tables[table][path, ch.birth, o.deposit_age]
-    planned = ch.plan_edu / 12 * still("C_edu") + ch.plan_dep / 12 * still("C_dep")
-    return fifth_means(ch, deposit - np.minimum(deposit, o.receives * planned))
+    deposit, years = child_values(ch, o.terms, tables, path)["federal"], (AGES - o.deposit_age) / 12
+    still = lambda table: (tables[table][path, ch.birth, AGES] - tables[table][path, ch.birth, o.deposit_age]) / 12
+    planned = o.receives * (ch.plan_edu * still("C_edu") + ch.plan_dep * still("C_dep"))  # value at 18 of saving still to come
+    dollars = o.receives * (ch.plan_edu + ch.plan_dep) * years
+    share = np.minimum(1, np.divide(o.ledger["federal_real"], dollars, out=np.zeros(len(ch)), where=dollars > 0))
+    return fifth_means(ch, deposit - (np.minimum(deposit, planned) if no_better_off else share * planned))
 
 
 def with_top(x, value: float) -> np.ndarray:

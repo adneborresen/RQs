@@ -50,9 +50,9 @@ def baseline(cfg: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def gaps(cfg: dict) -> pd.Series:
-    b = baseline(cfg).pivot(index="case", columns="income_fifth", values="liquid_savings_at_25")
-    return b.highest - b.lowest
+def spent_by_fifth(cfg: dict, rank_correlation: float) -> np.ndarray:
+    """Share of the payout spent within a year, by fifth of parents' income. Spending is known by quarter of bank deposits."""
+    return mean_by_fifth(np.ones(4), np.array(cfg["spent_within_a_year"]), rank_correlation)
 
 
 # ---------------------------------------------------------------- designs
@@ -66,10 +66,11 @@ def designs(cfg: dict) -> pd.DataFrame:
     years, g = cfg["unlock_age"], cfg["account"]["real_return"]
     r = cfg["discount_rates"][cfg["main_rate"]]
     spread = np.exp(norm.ppf([0.1, 0.9]) * cfg["account"]["volatility"] * np.sqrt(years))
-    keep = 1 - np.linspace(*cfg["spent_within_a_year"], 5)
+    keep = {case: 1 - spent_by_fifth(cfg, corr) for case, corr in cfg["baseline_gap"]["rank_correlation"].items()}
     savers, cut = np.array(cfg["parents"]["savers"]), cfg["parents"]["cut_per_krone"]
     base = baseline(cfg).pivot(index="case", columns="income_fifth", values="liquid_savings_at_25")[FIFTHS]
     gap = base.highest - base.lowest
+    later = gap["central"] * growth(cfg["baseline_gap"]["growth_check"]["rate"], cfg["baseline_gap"]["growth_check"]["years"])
     everyone = cfg["births"] / cfg["residents_at_unlock"]
     plans = [("Birth deposit", "flat", "birth", 1.0), ("Birth deposit", "progressive", "birth", 1.0), ("Birth deposit", "steeper", "birth", 1.0),
              ("Payment at 25", "flat", "25", 1.0), ("Payment at 25, all residents", "flat", "25", everyone), ("Payment at 25", "progressive", "25", 1.0)]
@@ -84,9 +85,11 @@ def designs(cfg: dict) -> pd.DataFrame:
             "design": name, "weights": weights, "paid_lowest": paid[0], "paid_highest": paid[-1], "value_at_25_lowest": at_25[0], "value_at_25_highest": at_25[-1],
             "gap_change": change, "gap_change_market_p10": market[0], "gap_change_market_p90": market[1],
             "gap_closed_pct": -100 * change / gap["central"], "gap_closed_pct_if_gap_small": -100 * change / gap["low"], "gap_closed_pct_if_gap_large": -100 * change / gap["high"],
+            "gap_closed_pct_if_savings_grow": -100 * change / later,
             "ratio_before": base.loc["central"].iloc[-1] / base.loc["central"].iloc[0], "ratio_after": total[-1] / total[0],
             "gap_change_if_parents_cut": change - cut * (savers[-1] * at_25[-1] - savers[0] * at_25[0]),
-            "gap_change_one_year_later": keep[-1] * at_25[-1] - keep[0] * at_25[0],
+            **{f"gap_change_one_year_later{suffix}": keep[case][-1] * at_25[-1] - keep[case][0] * at_25[0]
+               for case, suffix in (("central", ""), ("low", "_if_link_weak"), ("high", "_if_link_strong"))},
             "present_value_per_birth": paid.mean() / (growth(r, years) if when == "25" else 1) / share,
             "market_risk_carried_by": "the young adult" if when == "birth" else "the state"})
     return pd.DataFrame(rows)
@@ -106,11 +109,14 @@ def discounting(cfg: dict) -> pd.DataFrame:
 
 
 def after_gains_tax(cfg: dict) -> tuple[float, float]:
-    """The deposit at 25 if gains are taxed like a share savings account, and the tax paid, both in constant prices."""
+    """The deposit at 25 if gains are taxed like a share savings account, and the tax paid, both in constant prices.
+
+    A yearly return on the money paid in is tax-free; what is not used is carried forward and earns the same rate.
+    """
     a, years = cfg["account"], cfg["unlock_age"]
     prices = growth(a["inflation"], years)
     nominal = growth(a["real_return"], years) * prices
-    tax = a["gains_tax"] * (nominal - 1) / prices
+    tax = a["gains_tax"] * max(nominal - growth(a["tax_free_return"], years), 0) / prices
     return cfg["deposit"] * (nominal / prices - tax), cfg["deposit"] * tax
 
 
@@ -136,9 +142,15 @@ def financing(cfg: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def monthly_payments(amount: float, years: float, rate: float) -> float:
+    """Present value of a payment at the start of every month."""
+    return amount * sum(growth(rate, -m / 12) for m in range(round(12 * years)))
+
+
 def budget(cfg: dict) -> pd.DataFrame:
     b, r, years = cfg["budget"], cfg["discount_rates"][cfg["main_rate"]], cfg["unlock_age"]
     cost = cfg["deposit"] * cfg["births"] / 1e9
+    benefit_cut = 100 * cost / b["cost_of_100_kroner_child_benefit_billion"]
     facts = {
         "cost of one year of births, NOK billion": cost,
         "same cost as payments at 25, NOK billion, 25 years later": cost * growth(r, years),
@@ -147,8 +159,10 @@ def budget(cfg: dict) -> pd.DataFrame:
         "planned use, % of the fund": 100 * b["planned_fund_use_billion"] / b["fund_value_billion"],
         "planned use with the deposit, % of the fund": 100 * (b["planned_fund_use_billion"] + cost) / b["fund_value_billion"],
         "fund income given up every year per year of births, NOK million": 1000 * cost * r,
-        "cut in child benefit that pays for it, NOK a month per child": 100 * cost / b["cost_of_100_kroner_child_benefit_billion"],
-        "same, % of child benefit": 1e4 * cost / b["cost_of_100_kroner_child_benefit_billion"] / b["child_benefit_month"],
+        "cut in child benefit that pays for it, NOK a month per child": benefit_cut,
+        "same, % of child benefit": 100 * benefit_cut / b["child_benefit_month"],
+        "child benefit a newborn's family gives up over 18 years, present value, NOK": monthly_payments(benefit_cut, 18, r),
+        "child benefit given up for a child aged ten, present value, NOK": monthly_payments(benefit_cut, 8, r),
         "rise in personal taxes that pays for it, %": 100 * cost / b["personal_taxes_billion"],
         "in children's accounts after 25 years of births, NOK billion": cost * sum(growth(cfg["account"]["real_return"], a) for a in range(years)),
         "deposit at 25 if gains are taxed": after_gains_tax(cfg)[0],
@@ -248,10 +262,10 @@ def draw(t: dict[str, pd.DataFrame]) -> None:
         ax.xaxis.set_major_formatter(number)
         o = t["ownership"][t["ownership"].paid_by == "oil fund"]
         dots = (0, (1.5, 1.8))
-        for col, color in (("young_people", BLUE), ("oil_fund", ORANGE)):
+        for col, color, start in (("young_people", BLUE, 0), ("oil_fund", ORANGE, 3.3)):  # dots of the two colors alternate where the lines coincide
             now = o[o.design == "birth deposit"]
             own.plot(now.age, now[col], color=color, lw=2)
-            own.plot([0, 25, 25], [0, 0, now[col].iloc[-1]], color=color, lw=2, ls=dots)
+            own.plot([0, 25, 25], [0, 0, now[col].iloc[-1]], color=color, lw=2, ls=(start, (1.5, 5.1)))
         own.set_title("b  Who holds the money")
         own.set_xlabel("Age of the young people born in one year")
         own.set_ylabel("NOK billion, against no program")
@@ -260,7 +274,7 @@ def draw(t: dict[str, pd.DataFrame]) -> None:
         own.grid(axis="y")
         legend = [Line2D([], [], color=BLUE, lw=2, label="Young people (private)"), Line2D([], [], color=ORANGE, lw=2, label="Oil fund (public)"),
                   Line2D([], [], color=INK, lw=2, label="Birth deposit"), Line2D([], [], color=INK, lw=2, ls=dots, label="Payment at 25")]
-        save(fig, "figure", "More for lower-income children narrows the gap; the date of payment does not",
+        save(fig, "figure", "Only larger amounts for lower-income children narrow the gap in kroner",
              "Calculated, prices of November 2026, 3% real return and discount rate. Panel a: dots are the expected return, lines the 10th to 90th percentile of market "
              "outcomes. A payment at 25 is a promised amount, so the state carries that risk. Panel b: paid for by the oil fund.",
              legend, "Panel b:", out=HERE)

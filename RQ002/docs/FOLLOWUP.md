@@ -61,7 +61,7 @@ disk traffic; twenty runs are too few to tell.
 
 # One more test: the main study's rule with a larger sample
 
-Written on 2026-12-22 at 16:17 UTC, before any of its replays.
+Written and committed on 2026-12-22 at 16:15 UTC, before any of its replays.
 
 **Why.** The rules of the main study compare eight random objects, because the assignment says so. The planned sensitivity check, finished at 16:10, gave the frozen
 rule more objects on its own test traffic: with 16 it is level with GDSF, with 32 it has 0.9% fewer misses [0.2, 1.6], with 64 it has 1.3% fewer

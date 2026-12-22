@@ -92,7 +92,7 @@ def _engine_id() -> str:
 
 
 # Policies with a simulator file of their own, which must not invalidate the main study.
-SEPARATE = {"program": "program.hpp", "greedydual": "relatives.hpp", "lncr": "relatives.hpp"}
+SEPARATE = {"program": "program.hpp", "greedydual": "relatives.hpp", "lncr": "relatives.hpp", "policysmith": "policysmith.hpp"}
 
 
 def _kind(policy: engine.Policy) -> str:

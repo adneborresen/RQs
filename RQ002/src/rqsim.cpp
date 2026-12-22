@@ -12,6 +12,7 @@
 #include <mutex>
 #include <thread>
 
+#include "policysmith.hpp"
 #include "program.hpp"
 #include "relatives.hpp"
 #include "simulate.hpp"
@@ -23,6 +24,7 @@ namespace {
 Result run_any(const Trace& tr, const std::string& policy, const std::string& args, bool metadata, u64 budget, u64 seed,
                const RunConfig& cfg) {
   if (policy == "program") return run_program(tr, args, metadata, budget, cfg);
+  if (policy == "policysmith") return run_policysmith(tr, args, metadata, budget, cfg);
   if (is_relative(policy)) return run_relative(tr, policy, args, metadata, budget, seed, cfg);
   return run_policy(tr, policy, args, metadata, budget, seed, cfg);
 }

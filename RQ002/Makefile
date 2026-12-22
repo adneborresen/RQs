@@ -11,7 +11,7 @@ engine: $(BUILD)/rqsim
 native: $(BUILD)/native
 
 # Built aside and moved into place, so that replays running at the same time never miss the file.
-$(BUILD)/rqsim: src/rqsim.cpp src/relatives.hpp src/program.hpp src/simulate.hpp src/policies.hpp src/rule.hpp src/common.hpp
+$(BUILD)/rqsim: src/rqsim.cpp src/policysmith.hpp src/relatives.hpp src/program.hpp src/simulate.hpp src/policies.hpp src/rule.hpp src/common.hpp
 	@mkdir -p $(BUILD)
 	$(CXX) $(CXXFLAGS) -o $@.new src/rqsim.cpp
 	@mv $@.new $@

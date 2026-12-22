@@ -100,7 +100,8 @@ study. The earlier one, in the README, gave 1.08 for eight objects.)
 * **The two refinements of LRU-SP are worth something.** The published formula does not beat GDSF with any of these samples. With 64 objects each, the evolved rule has
   2.0% fewer misses than LRU-SP [1.5, 2.6]. The rule comes from an ordinary guided run with 32 attempts, without the head start of the extension's program.
 * **It needs no hit count here either** (see below). Without it the rule with 64 objects has 2.0% fewer misses than GDSF [1.2, 2.7].
-* **What we did not test:** Redis keeps good candidates from earlier draws in a pool. That might bring most of this gain with eight new objects per decision.
+* **A pool is no cheap way out.** Redis keeps good candidates from earlier draws and compares them again. With eight new and eight remembered objects the rule is
+  only about as good as with 12 to 16 new ones ([table](../results/development/pool.md), search and validation clusters).
 
 ## Question 2: LLM-guided search against ordinary evolution
 

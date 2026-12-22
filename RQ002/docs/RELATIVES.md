@@ -129,3 +129,11 @@ As in the paper, `last < P(ages, 0.75)` compares a point in time with a duration
 [audit of the released code](https://arxiv.org/abs/2612.15939) reports that the time since the last access was always 0 there, which is
 `first = 1`. The time unit is open as well; here it is one request. `scripts/policysmith.py` tries all 8 readings with 5 lengths, 40 settings
 as for the other grids, on development traffic, and validation picks one of the best three.
+
+## `pooled`: a sampled rule that remembers good candidates
+
+Not a published formula but the pool that Redis uses, for the rules of the main study (`src/pool.hpp`, arguments `new|remembered|rule`). As in section 6 of
+`docs/SIMULATOR_SPEC.md`, with these differences. If there are at most `new + remembered` residents, all are candidates, in the order of their slots.
+Otherwise the candidates are the remembered objects, best first, and then `new` different slots drawn at random that are not among them. All are scored anew. The best is
+evicted, and the next best `remembered` candidates are kept for the next eviction. The cache pays 4 bytes per remembered place, once. `tests/test_pool.py` compares it with
+a second implementation.

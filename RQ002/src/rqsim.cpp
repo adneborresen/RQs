@@ -13,6 +13,7 @@
 #include <thread>
 
 #include "policysmith.hpp"
+#include "pool.hpp"
 #include "program.hpp"
 #include "relatives.hpp"
 #include "simulate.hpp"
@@ -25,6 +26,7 @@ Result run_any(const Trace& tr, const std::string& policy, const std::string& ar
                const RunConfig& cfg) {
   if (policy == "program") return run_program(tr, args, metadata, budget, cfg);
   if (policy == "policysmith") return run_policysmith(tr, args, metadata, budget, cfg);
+  if (policy == "pooled") return run_pooled(tr, args, metadata, budget, seed, cfg);
   if (is_relative(policy)) return run_relative(tr, policy, args, metadata, budget, seed, cfg);
   return run_policy(tr, policy, args, metadata, budget, seed, cfg);
 }

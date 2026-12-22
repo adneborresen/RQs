@@ -49,6 +49,24 @@ def measure(s: suites.Suite, ps: dict, runs: dict) -> dict:
     return out
 
 
+def all_tests(third: dict) -> report.Scores:
+    """The program and GDSF on the traffic of all three tests."""
+    read = lambda f: json.loads((ROOT / "results" / f).read_text())  # noqa: E731
+    blocks = [read("extension/test/reserve.json"), read("followup/raw/twitter.json"), read("followup/raw/transfer.json"), third]
+    return report.Scores([b | {"runs": {}, "policies": {n: b["policies"][n] for n in (PROGRAM, BASE)}} for b in blocks])
+
+
+def draw(d: dict) -> None:
+    rows = report.by_source_rows(report.Scores([d]), BASE, DECIDE)
+    plots.by_source(rows[:-1] + [("Average of the first three", *rows[-1][1:])], "Fewer misses than GDSF on untouched disk logs", "Frozen program of the extension; one dot per system",
+                    OUT / "by-source.png")
+    every = all_tests(d)
+    rows = {n: r for n, r in zip(every.names(), report.by_source_rows(every, BASE, every.names()))}
+    order = ("twitter", "cloudphysics", "alibaba", "tencentblock", "msr", "metastorage", "metakv", "wikimedia", "metacdn", "tencentphoto")
+    plots.by_source([rows[n] for n in order], "Fewer misses than GDSF in all three tests", f"Frozen program of the extension; one dot for each of the {len(every.traces)} systems and logs",
+                    OUT / "all-tests.png")
+
+
 def best_established(s: report.Scores, sources: tuple[str, ...]) -> str:
     return min((p.name for p in select.ESTABLISHED), key=lambda n: s.mean(n, sources))
 
@@ -108,9 +126,6 @@ def write_up(d: dict) -> str:
             *(x for n in DECIDE for x in (f"{SOURCE[n]}:", "", report.question2(s, ("gp",), (n,)), "")),
             "## Predictions", "", table(["prediction", "result", "held"], [[p, r, yes(ok)] for p, r, ok in held], "lrl"), "",
             "## Logs left out", "", table(["log", "reason"], out, "ll") if out else "None.", ""]
-    rows = report.by_source_rows(s, BASE, DECIDE)
-    plots.by_source(rows[:-1] + [("Average of the first three", *rows[-1][1:])], "Fewer misses than GDSF on untouched disk logs", "Frozen program of the extension; one dot per system",
-                    OUT / "by-source.png")
     return "\n".join(text)
 
 
@@ -119,7 +134,9 @@ def main() -> None:
     followup.committed(PLAN)
     final.frozen_commits("extension")
     OUT.mkdir(parents=True, exist_ok=True)
-    text = write_up(followup.save("counts", measure(suites.split("third"), policies(), finalists()), OUT))
+    d = followup.save("counts", measure(suites.split("third"), policies(), finalists()), OUT)
+    text = write_up(d)
+    draw(d)
     (OUT / "report.md").write_text(text)
     print(text)
 

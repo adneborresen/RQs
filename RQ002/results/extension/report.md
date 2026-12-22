@@ -57,9 +57,9 @@ OMR and interval: Twitter and CloudPhysics, equal weight. BMR: all sources.
 | 1. fewer misses, interval above zero | +3.05% [+2.13%, +4.05%] | yes |
 | 2a. BMR rises by at most 1 point | -1.43 points | yes |
 | 2b. no source's OMR rises by more than 2 points | worst: Meta CDN -0.11 points | yes |
-| 3a. memory budget never exceeded | charged bytes: never, checked by the simulator after every request | yes, as charged |
-| 3b. at most 25% more CPU time per request | not measured | unverified |
-| **practical win** | all of them | **unverified** |
+| 3a. memory budget never exceeded | charged bytes: never, checked by the simulator after every request. Native tables, sized for the largest number of objects: up to 106% of the budget (comparator 108%) | yes, as charged |
+| 3b. at most 25% more CPU time per request | +20% (single repeats +16% to +23%, single traces +12% to +30%, 2 of 10 above the limit) | yes |
+| **practical win** | all of them | **yes** |
 
 Two further checks of condition 1, which decide nothing: a bootstrap-t interval gives +3.05% [+2.04%, +4.13%], a sign-flip test over traces p = 1e-05.
 

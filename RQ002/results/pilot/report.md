@@ -46,9 +46,9 @@ Synthetic traffic: six patterns with ten test seeds each. Intervals cover only t
 | 1. fewer misses, interval above zero | +3.11% [+3.02%, +3.20%] | yes |
 | 2a. BMR rises by at most 1 point | -1.84 points | yes |
 | 2b. no source's OMR rises by more than 2 points | worst: bursts +0.58 points | yes |
-| 3a. memory budget never exceeded | charged bytes: never, checked by the simulator after every request | yes, as charged |
-| 3b. at most 25% more CPU time per request | not measured | unverified |
-| **practical win** | all of them | **unverified** |
+| 3a. memory budget never exceeded | charged bytes: never, checked by the simulator after every request. Native tables, sized for the largest number of objects: up to 100% of the budget (comparator 101%) | yes, as charged |
+| 3b. at most 25% more CPU time per request | -4% (single repeats -8% to -0%, single traces -24% to +9%, 0 of 6 above the limit) | yes |
+| **practical win** | all of them | **yes** |
 
 Two further checks of condition 1, which decide nothing: a bootstrap-t interval gives +3.11% [+3.01%, +3.21%], a sign-flip test over traces p = 0.00068.
 

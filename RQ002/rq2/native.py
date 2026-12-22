@@ -5,7 +5,7 @@
     python -m rq2.native extension [--split reserve]
 
 Not asked for by the plan: --source cloudphysics, and --variants, which times candidate and comparator next to the
-control (extension) or to the candidate on 32 instead of eight residents (main study).
+control (extension) or to the candidate on 32 and 64 instead of eight residents (main study).
 
 Rules and programs are compiled to C++. The caches hold packed entries of exactly the size
 charged in docs/MEMORY.md and docs/EXTENSION.md, and their misses are compared with the
@@ -32,7 +32,7 @@ COMPILED = ("FIFO", "CLOCK", "LRU", "SIEVE", "S3-FIFO", "GDSF", "GDSF-footprint"
 INEXACT = ("S3-FIFO", "GDSF", "GDSF-footprint")  # misses may differ slightly, so tables get 2% spare room; so do programs
 SEED = 1
 CONTROL = "GDSF with a capped count and ghosts"  # the best of three grids without a language model
-MORE = 32  # residents per eviction in the variant of the main study's candidate
+MORE = (32, 64)  # residents per eviction in the variants of the main study's candidate
 
 
 @dataclasses.dataclass(frozen=True)
@@ -244,7 +244,7 @@ def main() -> None:
     ap.add_argument("study", choices=sorted(select.STUDIES))
     ap.add_argument("--split", default="test")
     ap.add_argument("--source", default="twitter", help="another source of the split, which the plan does not ask for: cloudphysics")
-    ap.add_argument("--variants", action="store_true", help="only candidate, comparator, and the control (extension) or the candidate on 32 residents (main study)")
+    ap.add_argument("--variants", action="store_true", help="only candidate, comparator, and the control (extension) or the candidate on more residents (main study)")
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--core", type=int, default=(os.cpu_count() or 1) - 1)
     ap.add_argument("--tables-only", action="store_true", help="write the tables again from the stored timings")
@@ -269,7 +269,7 @@ def main() -> None:
             grid = json.loads(tuned.path("extension").read_text())["families"][CONTROL]["winner"]
             policies["control"] = engine.Policy("control", grid["kind"], grid["args"])
         else:
-            policies[f"candidate on {MORE} residents"] = engine.rule(frozen["candidate"]["rule"], k=MORE)
+            policies |= {f"candidate on {k} residents": engine.rule(frozen["candidate"]["rule"], k=k) for k in MORE}
     else:
         if a.study == "extension":
             main_study = json.loads(select.frozen_path("development").read_text())

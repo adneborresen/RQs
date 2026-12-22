@@ -250,6 +250,8 @@ and the code before validation.
   (`sparing.md`). No rule, no finalist and no decision changed. Which variants were written down before the test is marked in the table.
 * **2026-12-22, follow-up tests** on the other study's test traffic, with a plan and predictions of their own: `docs/FOLLOWUP.md`.
 * **2026-12-22, more sensitivity checks**: memory budgets of 0.3% and 30%, and the GDSF variant that may refuse objects.
+* **2026-12-22, a larger sample.** The planned check with 16, 32 and 64 objects showed that the frozen rule then beats GDSF. That was tested on the traffic of
+  the extension, again with a plan and predictions of its own (last section of `docs/FOLLOWUP.md`), and timed on the test clusters (`results/development/native-test-variants.md`).
 * **2026-12-22, the simulation of the interval** described above was not kept as a script. `scripts/interval_check.py` repeats it with the
   clusters and machines of the two tests (`results/interval-check.md`): the planned interval claims a false advantage in 3.0 and 3.5% of
   the cases, the bootstrap-t interval in 2.5 and 2.3%. An honest interval would do so in 2.5%.

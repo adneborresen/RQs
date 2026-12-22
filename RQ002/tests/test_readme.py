@@ -1,4 +1,4 @@
-"""The tables of the README against the stored raw results, and its links against the files."""
+"""The tables of README.md and docs/RESULTS.md against the stored raw results, and their links against the files."""
 import csv
 import json
 import re
@@ -7,21 +7,21 @@ import statistics
 import numpy as np
 import pytest
 
-from rq2 import engine, report, stats
+from rq2 import engine, followup, report, stats
 
 ROOT = engine.ROOT
-README = ROOT / "README.md"
+TEXTS = (ROOT / "README.md", ROOT / "docs/RESULTS.md")
 BOTH = ("twitter", "cloudphysics")
-ROUNDING = 1.0001  # the README may round the last digit up or down when the next one is a 5
+ROUNDING = 1.0001  # the texts may round the last digit up or down when the next one is a 5
 
 LEADERBOARDS = {
     "development": ("**Main study** ([all policies]", ("twitter", "cloudphysics", "wikimedia", "metakv"), {
-        "GDSF (1998)": "GDSF", "frozen rule of the LLM": "candidate", "control: LRU-SP, best of 40 settings": "tuned LRU-SP", "LRU-SP (2000)": "LRU-SP",
-        "S3-FIFO (2023)": "S3-FIFO", "ARC (2003)": "ARC", "SIEVE (2024)": "SIEVE", "LRU": "LRU"}),
+        "GDSF (1998)": "GDSF", "frozen rule of the LLM": "candidate", "control: LRU-SP with two added constants, best of 40 settings": "tuned LRU-SP", "LRU-SP (2000)": "LRU-SP",
+        "S3-FIFO (2023)": "S3-FIFO", "ARC (2003)": "ARC", "SIEVE (2024)": "SIEVE", "LRU": "LRU", "LRU among eight random objects": "Sampled LRU"}),
     "extension": ("**Extension** ([all policies]", ("twitter", "cloudphysics", "metacdn", "tencentphoto"), {
         "frozen program of the LLM": "candidate", "control: the model's ideas in simpler form, best of 40 settings": "tuned GDSF with a capped count and ghosts",
-        "GDSP (2000), tuned": "GDSP, first request as in the paper", "best program of genetic programming": "best of gp", "GDSF (1998)": "GDSF",
-        "frozen rule of the main study": "candidate of the main study", "S3-FIFO (2023)": "S3-FIFO", "ARC (2003)": "ARC", "LRU": "LRU"})}
+        "GDSP (2000), first request as in the paper": "GDSP, first request as in the paper", "best program of genetic programming": "best of gp", "GDSF (1998)": "GDSF",
+        "frozen rule of the main study": "candidate of the main study", "S3-FIFO (2023)": "S3-FIFO", "ARC (2003)": "ARC", "SIEVE (2024)": "SIEVE", "LRU": "LRU"})}
 
 METHODS = {"LLM-guided": ("llm-guided", None), "LLM without feedback": ("llm-no-feedback", "llm-no-feedback"),
            "genetic programming, textbook": ("gp-textbook", "gp-textbook"), "genetic programming, mixed": ("gp-mixed", "gp-mixed"), "random search": ("random", "random"),
@@ -29,13 +29,24 @@ METHODS = {"LLM-guided": ("llm-guided", None), "LLM without feedback": ("llm-no-
 
 ABLATIONS = {
     "development": ("| change to the rule |", {
-        "no hits": "without hits: idle time x size", "no size": "without size", "an object never hit counts 1": "never hit counts 1", "hits never fade": "hits never fade",
+        "no hits": "without hits: idle time x size", "no size": "without size", "the first request counts 1": "never hit counts 1", "hits never fade": "hits never fade",
         "the 30 bytes not added": "30 bytes of metadata not added", "no idle time in front": "without the factor idle time", "no hit count": "no count, only the ratio of active to idle time"}),
     "extension": ("| change to the program |", {
+        "without the clock": "without the clock L", "without the size": "without the size", "the 40 bytes not added": "the 40 bytes of metadata not added to the size",
+        "without the hit count": "without the count of hits and the memory of evicted objects, which feeds it",
         "no memory of evicted objects": "no memory of evicted objects", "memory, but no bonus": "on return only half the old count, no bonus", "the same bonus of 2": "constant bonus of 2",
         "bonus by requests": "bonus graded by requests, not by the clock", "a fixed bonus of 6": "bonus of 6 only if one more hit would have kept the object",
         "old count forgotten": "on return only the bonus, old count forgotten", "an object never hit gets 1": "an object never hit gets 1 credit instead of 0.5",
         "credit without a limit": "credit without limit", "a hard limit of 17": "credit with a hard limit of 17"})}
+
+
+PARTS = {"the clock": "without the clock L", "the size": "without the size", "hits and the memory": "without the count of hits and the memory of evicted objects, which feeds it",
+         "memory of evicted objects alone": "no memory of evicted objects", "first request counts half": "an object never hit gets 1 credit instead of 0.5",
+         "limited credit": "credit without limit", "bonus only if": "constant bonus of 2", "the same graded by": "bonus of 6 only if one more hit would have kept the object"}
+
+
+def both_texts() -> str:
+    return "\n\n".join(p.read_text() for p in TEXTS)
 
 
 def plain(cell: str) -> str:
@@ -44,7 +55,7 @@ def plain(cell: str) -> str:
 
 def rows(after: str) -> list[list[str]]:
     """The first table that starts at or behind a piece of text, without its two header lines."""
-    text = README.read_text()
+    text = both_texts()
     assert text.count(after) == 1, after
     lines = text[text.index(after):].splitlines()
     first = next(i for i, line in enumerate(lines) if line.startswith("|"))
@@ -76,8 +87,9 @@ def test_leaderboard(study):
     after, sources, labels = LEADERBOARDS[study]
     s, table = scores(study), rows(after)
     assert {r[0] for r in table} == set(labels)
-    for name, average, against, *by in table:
+    for name, average, against, *by, missed_bytes in table:
         label = labels[name]
+        agree(missed_bytes, 100 * s.mean(label, BOTH, "bmr"))
         agree(average, 100 * s.mean(label, BOTH))
         if label == "GDSF":
             assert against == ""
@@ -130,6 +142,14 @@ def test_ablations(study):
         agree(saved, *expected)
 
 
+def test_parts_of_the_program():
+    listed = {v["what"]: v["candidate_saves"] for v in json.loads((ROOT / "results/extension/ablation-test.json").read_text())}
+    table = rows("| part of the program |")
+    assert len(table) == len(PARTS)
+    for part, saved, _ in table:
+        agree(saved, *(100 * x for x in listed[next(long for short, long in PARTS.items() if part.startswith(short))]))
+
+
 def test_times():
     labels = {"LRU": ("LRU", "LRU"), "S3-FIFO": ("S3-FIFO", "S3-FIFO"), "GDSF": ("GDSF", "GDSF"),
               "frozen rule of the main study": ("candidate", "candidate of the main study"), "frozen program of the extension": (None, "candidate")}
@@ -152,7 +172,159 @@ def test_times():
             agree(shown.replace("- /", ""), *(typical(t, x, what) for t, x in used))
 
 
+def raw(*names: str) -> list[dict]:
+    return [json.loads((followup.OUT / "raw" / f"{n}.json").read_text()) for n in names]
+
+
+def test_second_test():
+    """The table on the follow-up test. Differences are quoted without a sign, so the words "fewer" and "below" are checked, too."""
+    second, first = report.Scores(raw("twitter", "transfer")), json.loads((ROOT / "results/extension/test/reserve.json").read_text())
+    first["policies"] |= raw("reserve-gdsp")[0]["policies"]
+    both = report.Scores([first, *raw("twitter", "transfer")])
+    program, base = followup.PROGRAM, followup.BASE
+    percent = lambda r: [100 * r.value, 100 * r.low, 100 * r.high]  # noqa: E731
+    against = lambda other, s=second: percent(followup.fewer(s, program, other))  # noqa: E731
+    won = lambda s: int((s.per_trace(program) < s.per_trace(base))[np.isin(s.source, BOTH)].sum())  # noqa: E731
+    points = [100 * (second.by_source(base)[n].mean() - second.by_source(program)[n].mean()) for n in ("wikimedia", "metakv")]
+    gp, joint = (report.compare(s, ("gp",), ("twitter",))["gp"] for s in (second, both))
+    batch = report.compare(second, ("llm-guided@8",), ("twitter",))["llm-guided@8"].difference["runs"].value
+    charged, free = (report.Scores(raw(n)) for n in ("reserve", "reserve-metadata-free"))
+    count = lambda s: percent(followup.fewer(s, followup.RATIO, followup.COUNT))  # noqa: E731
+    expected = [
+        ("program against GDSF, 19", [*against(base), won(second)]), ("... its miss ratio on Wikimedia", points),
+        ("program against GDSP, first request as in the paper", against(followup.PAPER)), ("program against GDSP as our grid had tuned it", against(followup.GDSP)),
+        ("program against the control", against(followup.CONTROL)), ("program against its simpler version", against(next(iter(followup.simpler())))),
+        ("finalists of the guided runs", [-100 * gp.difference["runs"].value, (gp.d < 0).sum(), len(gp.d), gp.p]),
+        ("... with the ten clusters", [-100 * joint.difference["both"].value, -100 * joint.difference["both"].high, -100 * joint.difference["both"].low]),
+        ("... against their own first eight", [abs(100 * batch)]),
+        ("rule of the main study without its hit count", count(charged)), ("... with free bookkeeping", count(free))]
+    table = rows("### A second test on other systems")
+    assert len(table) == len(expected)
+    for (question, _, result), (start, values) in zip(table, expected):
+        assert question.startswith(start)
+        agree(result.replace("**", ""), *values)
+        assert values[0] > 0 or not any(word in result for word in ("fewer", "below"))
+
+    vote, median = "best of llm-guided", lambda s: 100 * float(np.median([1 - x for x in s.run_means("llm-guided", BOTH) / s.mean(base, BOTH)]))  # noqa: E731
+    fewer_bytes = lambda other: 100 * stats.improvement(both.by_source(program, BOTH, "bmr"), both.by_source(other, BOTH, "bmr")).value  # noqa: E731
+    disks = report.compare(both, ("gp",), ("cloudphysics",))["gp"].difference
+    assert gp.difference["both"].high > 0 and report.compare(report.Scores([first]), ("gp",), ("twitter",))["gp"].difference["both"].high > 0  # "in each test alone it is not"
+    prose = " ".join(both_texts().split())
+    for pattern, values in {
+        r"Over both tests the program has (.*?) of 89 systems\. Its worst result is (.*?)% more":
+            [*against(base, both), won(both), 100 * (both.per_trace(program) / both.per_trace(base) - 1).max()],
+        r"The best of the 20 separate LLM-guided runs comes out the same: (.*?\])": percent(followup.fewer(both, vote, base)),
+        r"on validation traffic does as well as the program: (.*?)% over both": [100 * followup.fewer(both, vote, base).value],
+        r"separate LLM runs the median saves (.*?) in the second": [median(report.Scores([first])), median(second)],
+        r"to save requests, not bytes\.\*\* Over both tests it misses (.*?) than ARC": [fewer_bytes(base), -fewer_bytes("S3-FIFO"), -fewer_bytes("ARC")],
+        r"That is the extension: (.*?)\. On Twitter it is only just certain, (.*?)%, and": [-100 * joint.difference["runs"].value, 29, (joint.d < 0).sum(), len(joint.d), -100 * disks["runs"].value, 60,
+                                                                                         -100 * disks["both"].high, -100 * disks["both"].low, -100 * joint.difference["both"].high, -100 * joint.difference["both"].low],
+        r"1\.0% fewer in the second test \[(.*?)\]": against(followup.CONTROL)[1:],
+        r"It saves (2\..*?) of 89 systems": [*percent(followup.fewer(both, followup.CONTROL, base)),
+                                           int((both.per_trace(followup.CONTROL) < both.per_trace(base))[np.isin(both.source, BOTH)].sum())],
+        r"A second test on 49 more systems gave the same: (.*?) wins": [*against(base), won(second)],
+        r"remembers evicted objects, saves (.*?)% over both tests": [100 * followup.fewer(both, followup.PAPER, base).value],
+        r"The program's lead over it is (.*?)\)": against(followup.PAPER, both),
+        r"without them the program's lead is (.*?)%": [100 * followup.fewer(report.Scores(followup.without(raw("twitter", "transfer"), followup.SEEN)), program, base).value],
+    }.items():
+        found = re.findall(pattern, prose)
+        assert len(found) == 1, pattern
+        agree((" ".join(found[0]) if isinstance(found[0], tuple) else found[0]).replace("S3-FIFO", ""), *values)
+
+
+def test_worst_regression():
+    row = next(r for r in rows("## Answers") if r[0] == "Worst regression")[1]
+    main, ext = scores("development"), scores("extension")
+    more = lambda s, label, trace: 100 * (s.per_trace(label) / s.per_trace("GDSF") - 1)[s.traces.index(trace)]  # noqa: E731
+    points = lambda s, label, n: 100 * (s.by_source(label)[n].mean() - s.by_source("GDSF")[n].mean())  # noqa: E731
+    second = report.Scores(raw("twitter", "transfer"))
+    at_one_size = lambda s, label: max((100 * (x / y - 1), t) for t, c, b in zip(s.traces, s.cell[label], s.cell["GDSF"]) for x, y in zip(c, b))  # noqa: E731
+    worst = lambda s, label: max(zip(s.per_trace(label) / s.per_trace("GDSF"), s.traces))[1]  # noqa: E731
+    rule = "candidate of the main study"
+    assert (worst(main, "candidate"), worst(ext, rule), worst(ext, "candidate")) == ("cloudphysics-75", "twitter-53", "twitter-09")
+    single = [max(at_one_size(main, "candidate"), at_one_size(ext, rule)), max(at_one_size(ext, "candidate"), at_one_size(second, "candidate"))]
+    agree(row, more(main, "candidate", "cloudphysics-75"), 75, points(main, "candidate", "wikimedia"), more(ext, rule, "twitter-53"), 53, points(ext, rule, "metacdn"),
+          more(ext, "candidate", "twitter-09"), 9, single[0][0], int(single[0][1].rsplit("-", 1)[1]), single[1][0], int(single[1][1].rsplit("-", 1)[1]))
+
+
+def test_other_assumptions():
+    names = {"as in the test": "as registered", "GDSF may refuse": "GDSF inserts before it evicts", "caches of 0.3%": "memory budget 0.3%", "caches of 30%": "memory budget 30%",
+             "bookkeeping is free": "metadata free of charge", "the published Twitter files": "published binary Twitter files", "all operations": "all operations, Twitter"}
+    stored = {study: {r["variant"]: r for r in json.loads((ROOT / "results" / study / "sensitivity.json").read_text())["rows"]} for study in LEADERBOARDS}
+    table = rows("### Other assumptions")
+    assert {next(long for short, long in names.items() if r[0].startswith(short)) for r in table} == {v for rows_ in stored.values() for v in rows_ if "samples" not in v}
+    for assumption, *cells in table:
+        variant = next(long for short, long in names.items() if assumption.startswith(short))
+        for shown, study in zip(cells, ("extension", "development"), strict=True):
+            r = stored[study].get(variant)
+            if r is None:
+                assert shown == ""
+                continue
+            value, low, high = (100 * x for x in r["improvement"])
+            fewer = "fewer" in shown
+            assert fewer == (value > 0) and ("more" in shown) != fewer
+            agree(shown, *((value, low, high) if fewer else (-value, -high, -low)))
+
+
+def signed(text: str, r: stats.Interval) -> None:
+    """A cell like "1.7% more [0.7, 2.7]" against the interval of the relative reduction."""
+    value, low, high = (100 * x for x in (r.value, r.low, r.high))
+    fewer = "fewer" in text
+    assert ("more" in text) != fewer and (fewer == (value > 0) or round(value, 1) == 0)
+    agree(text.replace("**", ""), *((value, low, high) if fewer else (-value, -high, -low)))
+
+
+def test_larger_sample():
+    eight = json.loads((ROOT / "results/extension/test/reserve.json").read_text())["policies"]
+    counts = raw("reserve-larger-sample")[0]
+    counts["policies"] |= {"the rule, 8 objects": eight["candidate of the main study"], "LRU-SP, 8 objects": eight["LRU-SP"]}
+    new = report.Scores([counts])
+    seen = {r["variant"]: r["improvement"] for r in json.loads((ROOT / "results/development/sensitivity.json").read_text())["rows"]}
+    timings = json.loads((ROOT / "results/development/native-test-variants.json").read_text())["timings"]
+    cpu = {k: report.cpu_ratio(timings, "candidate" + (f" on {k} residents" if k > 8 else ""), "GDSF") for k in (8, 32, 64)}
+    table = rows("| objects per decision |")
+    assert [int(r[0]) for r in table] == [8, 16, 32, 64]
+    for k, here, there, old, time in table:
+        signed(here, stats.Interval(*seen["as registered" if k == "8" else f"{k} samples"]))
+        if k == "16":
+            assert (there, old, time) == ("", "", "")
+            continue
+        signed(there, followup.fewer(new, f"the rule, {k} objects", "GDSF"))
+        signed(old, followup.fewer(new, f"LRU-SP, {k} objects", "GDSF"))
+        agree(time, cpu[int(k)])
+    percent = lambda a, b: [100 * x for x in (lambda r: (r.value, r.low, r.high))(followup.fewer(new, a, b))]  # noqa: E731
+    big, prose = "the rule, 64 objects", " ".join(both_texts().split())
+    for pattern, values in {
+        r"far too slow\.\*\* With 32 objects it has (.*?)%\), with 64": percent("the rule, 32 objects", "GDSF"), r", with 64 objects (.*?)%\), as predicted": percent(big, "GDSF"),
+        r"it then needs (.*?) times the CPU time of GDSF": [cpu[32], cpu[64]],
+        r"its miss ratio stays (.*?) points above that of GDSF": [100 * (new.by_source(big)["metacdn"].mean() - new.by_source("GDSF")["metacdn"].mean())],
+        r"With 64 objects each, the evolved rule has (.*?)\]": percent(big, "LRU-SP, 64 objects"),
+        r"Without it the rule with 64 objects has (.*?)\]": percent("the rule without its hit count, 64 objects", "GDSF")}.items():
+        found = re.findall(pattern, prose)
+        assert len(found) == 1, pattern
+        agree(re.sub(r"LRU-SP|on 40 further systems", "", found[0]), *values)
+
+
+def test_times_not_asked_for():
+    """The control, and all of it on CloudPhysics."""
+    twitter, disks = (json.loads((ROOT / f"results/extension/native-reserve{w}-variants.json").read_text())["timings"] for w in ("", "-cloudphysics"))
+    prose = " ".join(both_texts().split())
+    found = re.findall(r"It takes (\S+) times the CPU time of GDSF\.", prose)
+    assert len(found) == 1
+    for timings in (twitter, disks):
+        agree(found[0], report.cpu_ratio(timings, "control", "GDSF"))
+    single = [report.cpu_ratio([r for r in disks if r["trace"] == t], "candidate", "GDSF") for t in dict.fromkeys(r["trace"] for r in disks)]
+    found = re.findall(r"it takes \[(\S+) times as much\]\(\S+\), on (\d+) of them more than 1\.25", prose)
+    assert len(found) == 1
+    agree(" ".join(found[0]), report.cpu_ratio(disks, "candidate", "GDSF"), sum(x > 1.25 for x in single))
+
+
 def test_links():
-    for target in re.findall(r"\]\(([^)#]+)\)", README.read_text()):
-        if "://" not in target:
-            assert (ROOT / target).exists(), target
+    anchors = {p: {re.sub(r"[^a-z0-9 -]", "", h.lower()).replace(" ", "-") for h in re.findall(r"^#+ (.*)$", p.read_text(), re.M)} for p in TEXTS}
+    for p in TEXTS:
+        for target in re.findall(r"\]\(([^)]+)\)", p.read_text()):
+            if "://" not in target:
+                file, _, anchor = target.partition("#")
+                page = (p.parent / file).resolve() if file else p
+                assert page.exists(), target
+                assert not anchor or anchor in anchors[page], target

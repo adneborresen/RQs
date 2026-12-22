@@ -30,6 +30,7 @@ Byte miss ratio against GDSF, all four sources, in points: the rule, 32 objects 
 | on Meta CDN the rule with 64 stays more than 2 points above GDSF | +4.07 points | yes |
 | without its hit count the rule with 64 is within 1% of the full rule | +0.21 [+0.13, +0.31] | yes |
 | the program has fewer misses than the rule with 64, interval above zero | +1.3 [+0.3, +2.4] | yes |
+| with 32 objects the rule needs more than 1.25 times the CPU time of GDSF | 3.55 | yes |
 
 ## The traffic on which this was noticed: the 49 systems of the main study's test
 

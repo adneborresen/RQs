@@ -198,3 +198,5 @@ Nothing here changed a rule, a finalist or a decision.
 * **2026-12-22, follow-up tests** on the other study's test traffic, with a plan and predictions of their own: `docs/FOLLOWUP.md`.
 * **2026-12-22, sensitivity checks** (`results/extension/sensitivity.md`): other memory budgets, free metadata, GDSF that may refuse objects, the published
   binary Twitter files, all operations instead of reads.
+* **2026-12-22, two more timings** of the native caches: the control on the Twitter clusters (`results/extension/native-reserve-variants.md`), and candidate,
+  control and GDSF on the 30 CloudPhysics machines (`results/extension/native-reserve-cloudphysics-variants.md`). The verdict rests on the planned one.

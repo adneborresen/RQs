@@ -101,4 +101,4 @@ showed wording in the plan that could be read in two ways; it is now stated amon
 `python scripts/recheck.py .` recomputes the main results of both studies from the raw counts, and
 `tests/test_recheck.py` compares them with the report.
 
-`tests/test_readme.py` holds the tables of the README against the same raw counts.
+`tests/test_readme.py` holds the tables and the most important sentences of the README and of [RESULTS.md](RESULTS.md) against the same raw counts.

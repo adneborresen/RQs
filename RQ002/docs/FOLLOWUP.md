@@ -80,3 +80,7 @@ five seeds of the tests differ by 0.002 points on this traffic. On the 19 Twitte
 4. Without its hit count the rule with 64 objects is within 1% of the full rule with 64.
 5. The program of the extension still has fewer misses than the rule with 64 objects, with an interval above zero.
 6. With 32 objects the rule needs more than 1.25 times the CPU time of GDSF, so it fails the plan's condition on CPU time.
+
+**What came of it.** Added after the replays, which ended at 16:28 UTC, and the timing, which ended at 16:52. All six predictions held, in all eight parts. With 64
+objects the rule has 1.7% fewer misses than GDSF [1.1, 2.4], with 32 it has 1.4% fewer [0.5, 2.2]. The CPU time is 3.6 times that of GDSF with 32 objects and 10
+times with 64, which was timed along although the plan names only 32.

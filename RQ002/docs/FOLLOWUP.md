@@ -58,3 +58,25 @@ Two of them held by a hair: the program has 0.98% fewer misses than the control 
 One more look, not planned: in the first test the six guided runs that measure an object's absence on the clock `L` had 0.9% fewer misses on CloudPhysics
 than the other fourteen (p = 0.13) and none fewer on Twitter. Here it is the same: 0.8% on CloudPhysics (p = 0.09), 0.0% on Twitter. The clock may help on
 disk traffic; twenty runs are too few to tell.
+
+# One more test: the main study's rule with a larger sample
+
+Written on 2026-12-22 at 16:17 UTC, before any of its replays.
+
+**Why.** The rules of the main study compare eight random objects, because the assignment says so. The planned sensitivity check, finished at 16:10, gave the frozen
+rule more objects on its own test traffic: with 16 it is level with GDSF, with 32 it has 0.9% fewer misses [0.2, 1.6], with 64 it has 1.3% fewer
+[0.7, 1.9]. LRU-SP with 64 still has 0.6% more than GDSF. That was seen after the test. The traffic of the extension is new to all policies with more than eight objects.
+
+**What is compared.** On the extension's test traffic (10 Twitter clusters, 30 CloudPhysics machines; for description 3 Meta CDN and 2 Tencent photo logs), with
+metadata charged: the frozen rule with 32 and 64 objects, LRU-SP with 32 and 64, the rule without its hit count with 64, and GDSF. One sampling seed, 201: with eight objects the
+five seeds of the tests differ by 0.002 points on this traffic. On the 19 Twitter test clusters of the main study: CPU time of the rule with 32 objects in the native cache.
+`python scripts/larger_sample.py` writes `results/followup/larger-sample.md`.
+
+**Predictions.**
+
+1. With 64 objects the rule has 0.3 to 3% fewer misses than GDSF, with an interval above zero. With 32 objects the point estimate is above zero, too.
+2. LRU-SP with 64 objects does not beat GDSF in the point estimate, and the rule with 64 has at least 1% fewer misses than LRU-SP with 64, with an interval above zero.
+3. On Meta CDN the rule with 64 objects stays more than 2 points above GDSF, so it fails the plan's condition on single sources there.
+4. Without its hit count the rule with 64 objects is within 1% of the full rule with 64.
+5. The program of the extension still has fewer misses than the rule with 64 objects, with an interval above zero.
+6. With 32 objects the rule needs more than 1.25 times the CPU time of GDSF, so it fails the plan's condition on CPU time.

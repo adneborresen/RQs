@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from rq2 import dsl, engine, examples, explain, programs, report, suite as suites
+from rq2 import dsl, engine, examples, explain, mechanisms, programs, report, suite as suites
 
 PROGRAM = "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); start: past / 2 + (away > 0); ghosts: 1.5"
 
@@ -63,3 +63,17 @@ def test_prediction_table():
     last = report.predictions(runs).splitlines()[-1].split("|")
     assert [c.strip() for c in last[1:4]] == ["all rounds", "8", "0.00"]
     assert last[7].strip() == "100%" and last[9].strip() == "25%"
+
+
+def test_mechanisms_are_recognised_by_behaviour():
+    def of(study, text):
+        parse, points, tests = mechanisms.LANGUAGE[study]
+        return [mechanisms.has(parse(text), test, points) for _, test in tests]
+    lru_sp = of("development", "age * size / (hits + 1)")
+    assert lru_sp == [True, False, True, False, False, False, False]
+    assert lru_sp == of("development", "size / (hits + 1) * age * 2 + 0 * gap"), "the same rule in other words"
+    assert of("development", "age / (age + 20000) * (size + 250) / (min(hits, 2 * res / age) + 0.5)") == [True, True, True, False, True, True, False]
+    assert of("development", "age * size / (min(hits, 8) + if(age < 1300, 8, 0.2))") == [True, False, True, True, False, False, True]
+    gdsf = of("extension", "priority: clock + (hits + 1) * 1000000 / size")
+    assert gdsf == [True] + [False] * 10
+    assert of("extension", PROGRAM) == [True, True, True, False, True, True, True, False, False, False, False]

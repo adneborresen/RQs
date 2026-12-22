@@ -1,11 +1,11 @@
-"""Which mechanisms do the finalists of the extension share? Counted by behaviour, not by text.
+"""Which mechanisms do the finalists of the search runs share? Counted by behaviour, not by text.
 
-    python -m rq2.mechanisms                  # the frozen finalists of all runs
-    python -m rq2.mechanisms --development    # the best program of every run on development traffic, prints only
+    python -m rq2.mechanisms development|extension
+    python -m rq2.mechanisms development --best      # best rule of every run on development traffic, prints only
 
 Every property is tested by evaluating the formulas at a grid of plausible values. It counts if
-it holds at more than half of the points where it can be judged. GDSF itself has only the first.
-Writes results/extension/mechanisms.md.
+it holds at more than half of the points where it can be judged. Reads the frozen finalists and
+writes results/<study>/mechanisms.md.
 """
 from __future__ import annotations
 
@@ -16,6 +16,56 @@ import json
 from . import dsl, engine, programs, report, select
 
 ROOT = engine.ROOT
+
+# ------------------------------------------------------------------ rules of the main study: the highest score leaves
+RULE_POINTS = [dict(age=0.05 * res, res=res, size=size, gap=0.05 * res, hits=0)
+               for res, size in itertools.product((2e3, 2e4, 2e5, 1e6), (60, 200, 1000, 5000))]
+
+
+def score(r: dsl.Node, at: dict, **change) -> float | None:
+    s = dsl.evaluate(r, at | change)
+    return s if s > 0 else None  # ratios mean something for positive scores only
+
+
+def times(r: dsl.Node, at: dict, a: dict, b: dict) -> float | None:
+    """How many times higher is the score with `a` than with `b`?"""
+    x, y = score(r, at, **a), score(r, at, **b)
+    return x / y if x and y else None
+
+
+def shield(r, at, hits: int, idle: float) -> float | None:
+    """How many times lower do hits make the score of an object that was idle for this share of its residence?"""
+    return times(r, at, {"hits": 0, "age": idle * at["res"]}, {"hits": hits, "age": idle * at["res"], "gap": at["res"] / hits})
+
+
+def above(x: float | None, limit: float):
+    return None if x is None else x > limit
+
+
+def fading(r, at):
+    early, late = shield(r, at, 20, 0.02), shield(r, at, 20, 0.5)
+    return early > 1.5 * late if early and late and early > 1.05 else None
+
+
+def flattens(r, at):
+    x = [shield(r, at, h, 0.02) for h in (1, 2, 20, 40)]
+    return (x[3] - x[2]) / 20 < 0.5 * (x[1] - x[0]) if all(x) and x[1] > 1.02 * x[0] else None
+
+
+RULES = (
+    ("larger objects leave earlier", lambda r, at: above(times(r, at, {"size": 1000}, {"size": 100}), 1.5)),
+    ("among small ones size matters little: 100 bytes score less than 1.7 times as high as 50", lambda r, at: (
+        lambda x: None if x is None else 1 < x < 1.7)(times(r, at, {"size": 100}, {"size": 50}))),
+    ("hits protect", lambda r, at: above(shield(r, at, 5, 0.02), 1.5)),
+    ("the protection flattens: hits 20 to 40 add less than half as much per hit as the second", flattens),
+    ("the protection fades when an object has been idle for long, compared with its time in the cache", fading),
+    ("idle time saturates: from 100,000 to 1,000,000 requests the score rises less than threefold", lambda r, at: (
+        lambda x: None if x is None else x < 3)(times(r, at, {"age": 1e6, "res": 2e6}, {"age": 1e5, "res": 2e6}))),
+    ("an object without hits is spared at first: from 1,000 to 4,000 idle requests the score rises more than fivefold", lambda r, at: above(
+        times(r, at, {"age": 4e3, "res": 4e3, "gap": 4e3}, {"age": 1e3, "res": 1e3, "gap": 1e3}), 5)),
+)
+
+# ------------------------------------------------------------------ programs of the extension: the lowest priority leaves
 POINTS = [dict(now=now, clock=clock, prev=clock, size=size, gap=gap, res=3 * gap, past=0, away=0, hit=0, hits=0)
           for now, clock, size, gap in itertools.product((2e5, 1e6, 5e6), (3e3, 3e4, 3e5), (60, 200, 1000, 5000), (100, 3000, 100000))]
 
@@ -25,8 +75,8 @@ def credit(p: programs.Program, at: dict, hits: int, **more) -> float:
     return dsl.evaluate(p.parts[0], at | {"hits": hits, "hit": int(hits > 0)} | more) - at["clock"]
 
 
-def start(p: programs.Program, at: dict, away: float, past: float = 0, **more) -> float:
-    return min(max(dsl.evaluate(p.parts[2], at | {"away": away, "gap": away, "past": past} | more), 0), 255)
+def start(p: programs.Program, at: dict, away: float, past: float = 0) -> float:
+    return min(max(dsl.evaluate(p.parts[2], at | {"away": away, "gap": away, "past": past}), 0), 255)
 
 
 def saturates(p, at):
@@ -37,6 +87,11 @@ def saturates(p, at):
 def small_first(p, at):
     small, large = credit(p, at | {"size": 100}, 1), credit(p, at | {"size": 1000}, 1)
     return small > 1.5 * large if large > 0 else None
+
+
+def burst(p, at):
+    short, long = credit(p, at | {"gap": 100}, 20), credit(p, at | {"gap": 100_000}, 20)
+    return short < 0.8 * long if long > 0 else None
 
 
 def fades(p, at, past=5):
@@ -53,55 +108,63 @@ def renews(p, at):
     return any(dsl.evaluate(p.parts[1], at | {"hits": h, "gap": g, "res": r}) >= 0 for h in (1, 3, 20) for g in (100, 100_000) for r in (100_000, 1_000_000))
 
 
-MECHANISMS = (
-    ("small objects get more credit per hit", small_first),
+PROGRAMS = (
+    ("smaller objects get more credit per hit", small_first),
     ("the credit saturates: hits 20 to 40 add less than half as much per hit as the second", saturates),
     ("the first request earns less than 45% of the credit after one hit (GDSF: 50%)", lambda p, at: credit(p, at, 0) < 0.45 * credit(p, at, 1) if credit(p, at, 1) > 0 else None),
+    ("a hit after a short gap earns less than one after a long gap", burst),
     ("evicted objects are remembered", lambda p, at: p.ghosts > 0 and bool(p.features & {"past", "away"})),
     ("a returning object takes over some of its old count", lambda p, at: p.ghosts > 0 and start(p, at, 3000, 20) > start(p, at, 3000, 0)),
     ("a returning object gets at least one extra hit", lambda p, at: p.ghosts > 0 and start(p, at, 100) >= 1),
     ("the head start shrinks with the time away", lambda p, at: p.ghosts > 0 and fades(p, at)),
-    ("... and that time is measured on the clock L", on_clock),
-    ("the priority itself sets time against the clock L", lambda p, at: any(
+    ("... and that time is measured on the clock", on_clock),
+    ("the priority itself sets time against the clock", lambda p, at: any(
         abs(credit(p, at | {"now": 0.3 * at["now"]}, h) - credit(p, at, h)) > 1e-6 * abs(credit(p, at, h)) for h in (0, 1, 5))),
     ("victims can be renewed", renews),
 )
 
+LANGUAGE = {"development": (dsl.parse, RULE_POINTS, RULES), "extension": (programs.parse, POINTS, PROGRAMS)}
+ARMS = {"development": ("llm-guided", "llm-no-feedback", "llm-hidden", "gp-textbook", "gp-mixed", "gp-long@320", "random"),
+        "extension": ("llm-guided", "session", "gp")}
+KNOWN = {"development": engine.PUBLISHED_SCORES["LRU-SP"], "extension": programs.START[5][1]}
 
-def has(p: programs.Program, test) -> bool:
-    seen = [r for at in POINTS if (r := test(p, at)) is not None]
+
+def has(x, test, points) -> bool:
+    seen = [r for at in points if (r := test(x, at)) is not None]
     return bool(seen) and sum(seen) > len(seen) / 2
 
 
-def finalists(development: bool) -> dict[str, dict[int, str]]:
-    if not development:
-        return {m: {int(n): e["rule"] for n, e in by.items()} for m, by in json.loads(select.frozen_path("extension").read_text())["runs"].items()
-                if m in ("llm-guided", "gp", "session")}
+def finalists(study: str, best: bool) -> dict[str, dict[int, str]]:
+    if not best:
+        return {m: {int(n): e["rule"] for n, e in by.items()} for m, by in json.loads(select.frozen_path(study).read_text())["runs"].items()}
     out: dict[str, dict[int, str]] = {}
-    for f in sorted((ROOT / "results" / "extension").glob("*/run-*.json")):
+    for f in sorted((ROOT / "results" / study).glob("*/run-*.json")):
         d = json.loads(f.read_text())
         ok = [a for a in d["attempts"] if a["status"] == "ok"]
         if max(a["round"] for a in ok) >= 4:
-            out.setdefault(d["method"], {})[d["seed"]] = min(ok, key=lambda a: a["omr"])["rule"]
+            out.setdefault(f.parent.name, {})[d["seed"]] = min(ok, key=lambda a: a["omr"])["rule"]
     return out
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--development", action="store_true")
+    ap.add_argument("study", choices=sorted(LANGUAGE))
+    ap.add_argument("--best", action="store_true", help="take the best rules on development traffic instead of the finalists")
     a = ap.parse_args()
-    found = {m: {n: programs.parse(r) for n, r in by.items()} for m, by in finalists(a.development).items()}
-    order = [m for m in ("llm-guided", "session", "gp") if m in found]
-    rows = []
-    for text, test in MECHANISMS:
-        having = {m: [n for n, p in found[m].items() if has(p, test)] for m in order}
-        rows.append([text, *(f"{len(having[m])} of {len(found[m])}" for m in order)])
-    text = ["# What the finalists of the extension have in common", "", "Written by `python -m rq2.mechanisms`. Every formula was evaluated at a grid of plausible values; a property counts",
-            "if it holds at more than half of them. The runs did not see each other's results. But all proposals of the LLM arms come from",
-            "one model, so twenty runs with the same idea are not twenty independent discoveries.", "", report.table(["property", *(report.METHOD[m] for m in order)], rows), ""]
+    parse, points, tests = LANGUAGE[a.study]
+    found = {m: [parse(r) for r in by.values()] for m, by in finalists(a.study, a.best).items()}
+    order = [m for m in ARMS[a.study] if m in found]
+    known = KNOWN[a.study]
+    known = parse(known) if isinstance(known, str) else dsl.from_rpn(known.args.split("|")[1])
+    rows = [[text, "yes" if has(known, test, points) else "no", *(f"{sum(has(x, test, points) for x in found[m])} of {len(found[m])}" for m in order)]
+            for text, test in tests]
+    text = [f"# What the finalists have in common: {a.study}", "", f"Written by `python -m rq2.mechanisms {a.study}`. Every formula was evaluated at a grid of plausible values. A property",
+            "counts if it holds at more than half of the points where it can be judged. The runs did not see each other's results. But all",
+            "proposals of the LLM arms come from one model, so twenty runs with the same idea are not twenty independent discoveries.", "",
+            report.table(["property", "LRU-SP" if a.study == "development" else "GDSF", *(report.METHOD.get(m, m) for m in order)], rows), ""]
     print("\n".join(text))
-    if not a.development:
-        (ROOT / "results" / "extension" / "mechanisms.md").write_text("\n".join(text))
+    if not a.best:
+        (ROOT / "results" / a.study / "mechanisms.md").write_text("\n".join(text))
 
 
 if __name__ == "__main__":

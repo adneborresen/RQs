@@ -44,6 +44,9 @@ def test_examples_agree_with_the_engine(candidate, tmp_path):
         keys, sizes, budget, path = found = examples.find(p, base, sign, tmp_path)
         a, b = (examples.replay(x, keys, sizes, budget, path) for x in (p, base))
         assert sum(not x["hit"] for x in a) - sum(not x["hit"] for x in b) == sign
+        for r in (a, b):  # the decisive victim is the only one with its score
+            step = r[examples.split(a, b)]
+            assert not step["tied"] and [v[-1] for v in step["before"][1].values()].count(step["before"][1][step["evicted"][0]][-1]) == 1
         text = examples.describe("title", ("finalist", "GDSF-footprint"), (p, base), found)
         assert "throws out" in text and "Misses in total" in text
 

@@ -4,7 +4,8 @@
 
 Draws random request sequences, shortest first, over a handful of objects and a cache that
 holds only a few of them, until candidate and comparator differ by one miss because one step
-earlier they threw out different objects. Then it shows the cache at that decisive eviction.
+earlier they threw out different objects, neither of them by a tie. Then it shows the cache at that
+decisive eviction.
 With at most eight residents a sampled rule sees all of them, so nothing here is random.
 Contents and scores are recomputed in Python and checked against the engine's own log.
 Writes results/<study>/examples.md.
@@ -130,11 +131,12 @@ def replay(p: engine.Policy, keys: list, sizes: list, budget: int, path: Path) -
     for i, (k, s) in enumerate(zip(keys, sizes)):
         v.now = i + 1
         gone = by_request.get(i + 1, [])
-        before = v.table() if gone else None
+        before, tied = v.table() if gone else None, False
         if gone:
             assert gone[0] in v.expected(), f"request {i + 1}: engine evicts {gone[0]}, expected {v.expected()}"
+            tied = len(v.expected()) > 1
         clock, ghosts = getattr(v, "clock", None), dict(getattr(v, "ghosts", {}))
-        out.append({"key": k, "size": s, "evicted": gone, "before": before, "clock": clock, "ghosts": ghosts, "hit": v.request(k, s, gone)})
+        out.append({"key": k, "size": s, "evicted": gone, "before": before, "tied": tied, "clock": clock, "ghosts": ghosts, "hit": v.request(k, s, gone)})
     assert sum(not x["hit"] for x in out) == counters["misses"], counters
     return out
 
@@ -150,6 +152,17 @@ def decisive(pair, drawn) -> int | None:
     a, b = logs
     first = min(t for t in {*a, *b} if a.get(t) != b.get(t))
     return len(a) if len(a.get(first, [])) == len(b.get(first, [])) == 1 else None
+
+
+def split(a: list[dict], b: list[dict]) -> int:
+    """The request at which two replays first throw out different objects."""
+    return next(i for i in range(len(a)) if a[i]["evicted"] != b[i]["evicted"])
+
+
+def by_a_tie(pair, drawn) -> bool:
+    a, b = (replay(p, *drawn) for p in pair)
+    at = split(a, b)
+    return a[at]["tied"] or b[at]["tied"]
 
 
 def find(candidate: engine.Policy, comparator: engine.Policy, sign: int, directory: Path, seed: int = 1):
@@ -168,8 +181,9 @@ def find(candidate: engine.Policy, comparator: engine.Policy, sign: int, directo
         r = engine.run(jobs)
         ok = [d for i, d in enumerate(drawn) if r[2 * i].misses - r[2 * i + 1].misses == sign]
         ok = [(e, len(set(d[0])), d) for d in ok if (e := decisive((candidate, comparator), d))]
-        if ok:  # the plainest one: few evictions, few objects
-            return min(ok, key=lambda x: (x[0], x[1], x[2][0]))[2]
+        for *_, d in sorted(ok, key=lambda x: (x[0], x[1], x[2][0])):  # the plainest one: few evictions, few objects
+            if not by_a_tie((candidate, comparator), d):
+                return d
         for *_, path in drawn:
             path.unlink()
     raise SystemExit("no example found")
@@ -182,7 +196,7 @@ def number(x: float) -> str:
 def describe(title: str, names: tuple[str, str], policies, found) -> str:
     keys, sizes, budget, path = found
     a, b = (replay(p, keys, sizes, budget, path) for p in policies)
-    at = next(i for i in range(len(keys)) if a[i]["evicted"] != b[i]["evicted"])
+    at = split(a, b)
     objects = dict(sorted(zip(keys, sizes)))
     mark = lambda r: " ".join("hit " if x["hit"] else "miss" for x in r)  # noqa: E731
     wide = max(map(len, (*names, "request")))

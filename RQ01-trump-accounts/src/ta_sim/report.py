@@ -28,7 +28,8 @@ def times(x: float) -> str:
 
 
 def markdown(head: list[str], rows: list[list[str]], left: int = 1) -> str:
-    line = lambda cells: "| " + " | ".join(cells) + " |"
+    # an invisible word joiner keeps a sign and its amount on one line in narrow columns: a minus left behind would read as a plus
+    line = lambda cells: "| " + re.sub(r"([+−])\$", "\\1\u2060$", " | ".join(cells)) + " |"
     return "\n".join([line(head), line(["---"] * left + ["---:"] * (len(head) - left)), *map(line, rows)])
 
 

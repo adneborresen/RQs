@@ -33,12 +33,12 @@ Change in the gap at 18 compared with no program, with one family response at a 
 <!-- table:combinations -->
 | Receives the deposit, lowest / highest fifth | Nothing else changes, or every fifth adds the same | Families that save cut $1 per $1 of deposit | Lowest fifth adds $1.12 of its own per $1 of deposit | Only the other four fifths add money | Families add money as in the UK program | …as they save for education, all moved | …as they save for education, all new |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 65% / 50% | **−$418** | **−$760** | **−$1,691** | **−$2,030** | +$893 | +$688 | +$5,249 |
-| 60% / 60% | +$1 | **−$416** | **−$1,181** | **−$1,627** | +$1,325 | +$1,120 | +$5,724 |
-| 75% / 85% | +$262 | **−$295** | **−$1,144** | **−$1,230** | +$1,476 | +$1,259 | +$5,509 |
-| 45% / 70% (central) | +$708 | +$216 | **−$181** | **−$928** | +$2,039 | +$1,834 | +$6,461 |
-| 20% / 50% | +$960 | +$569 | +$532 | **−$924** | +$2,493 | +$2,294 | +$7,587 |
-| 15% / 85% (stress test) | +$2,010 | +$1,398 | +$1,711 | +$348 | +$3,363 | +$3,149 | +$7,858 |
+| 65% / 50% | **−⁠$418** | **−⁠$760** | **−⁠$1,691** | **−⁠$2,030** | +⁠$893 | +⁠$688 | +⁠$5,249 |
+| 60% / 60% | +⁠$1 | **−⁠$416** | **−⁠$1,181** | **−⁠$1,627** | +⁠$1,325 | +⁠$1,120 | +⁠$5,724 |
+| 75% / 85% | +⁠$262 | **−⁠$295** | **−⁠$1,144** | **−⁠$1,230** | +⁠$1,476 | +⁠$1,259 | +⁠$5,509 |
+| 45% / 70% (central) | +⁠$708 | +⁠$216 | **−⁠$181** | **−⁠$928** | +⁠$2,039 | +⁠$1,834 | +⁠$6,461 |
+| 20% / 50% | +⁠$960 | +⁠$569 | +⁠$532 | **−⁠$924** | +⁠$2,493 | +⁠$2,294 | +⁠$7,587 |
+| 15% / 85% (stress test) | +⁠$2,010 | +⁠$1,398 | +⁠$1,711 | +⁠$348 | +⁠$3,363 | +⁠$3,149 | +⁠$7,858 |
 <!-- /table -->
 
 **A rule of thumb.** One percentage point of difference in receipt counts about as much as $1 a year of difference in new family money. In the central case the highest fifth receives the deposit 25 points more often. The gap would stay the same if children in the lowest fifth received about $24 a year more in new family money than children in the highest.
@@ -61,7 +61,7 @@ The core case: the current program, no change in other saving, and no money from
 | Middle | 60% | $1,310 | $1,698 | $1,698 | $777 to $3,834 | 4.5% → 62% | $3,233 |
 | Fourth | 66% | $6,280 | $1,867 | $1,867 | $856 to $4,221 | 15.8% → 71% | $3,233 |
 | Highest | 70% | $49,565 | $1,981 | $1,981 | $909 to $4,473 | 32.8% → 80% | $3,233 |
-| **Highest minus lowest** | **25 points** | **$49,104** | **+$708** | **+$708** | **+$325 to +$1,595** | **32 → 35 points** | **$0** |
+| **Highest minus lowest** | **25 points** | **$49,104** | **+⁠$708** | **+⁠$708** | **+⁠$325 to +⁠$1,595** | **32 → 35 points** | **$0** |
 
 Highest fifth ÷ lowest fifth: 107× without the program, 30× with it, 14× with automatic payment. Expected federal deposit per eligible child: $590, or $1,000 with automatic payment.
 <!-- /table -->
@@ -77,12 +77,12 @@ Highest fifth ÷ lowest fifth: 107× without the program, 30× with it, 14× wit
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | No program | – | $0 | 0% | – | 107× | $0 |
 | Automatic payment to every child | 100% / 100% | $0 | 0% | $0 | 14× | $1,000 |
-| Opt-in, central | 45% / 70% | +$708 | +1.4% | +$325 to +$1,595 | 30× | $590 |
-| Opt-in, low | 20% / 50% | +$960 | +2.0% | +$415 to +$2,251 | 46× | $392 |
-| Opt-in, high | 75% / 85% | +$262 | +0.5% | +$122 to +$584 | 21× | $824 |
-| Opt-in, equal receipt | 60% / 60% | +$1 | 0% | −$4 to +$7 | 24× | $600 |
-| Opt-in, highest fifth claims less | 65% / 50% | −$418 | −0.9% | −$944 to −$193 | 22× | $620 |
-| Opt-in, wide gap (stress test) | 15% / 85% | +$2,010 | +4.1% | +$916 to +$4,556 | 58× | $560 |
+| Opt-in, central | 45% / 70% | +⁠$708 | +1.4% | +⁠$325 to +⁠$1,595 | 30× | $590 |
+| Opt-in, low | 20% / 50% | +⁠$960 | +2.0% | +⁠$415 to +⁠$2,251 | 46× | $392 |
+| Opt-in, high | 75% / 85% | +⁠$262 | +0.5% | +⁠$122 to +⁠$584 | 21× | $824 |
+| Opt-in, equal receipt | 60% / 60% | +⁠$1 | 0% | −⁠$4 to +⁠$7 | 24× | $600 |
+| Opt-in, highest fifth claims less | 65% / 50% | −⁠$418 | −0.9% | −⁠$944 to −⁠$193 | 22× | $620 |
+| Opt-in, wide gap (stress test) | 15% / 85% | +⁠$2,010 | +4.1% | +⁠$916 to +⁠$4,556 | 58× | $560 |
 <!-- /table -->
 
 - **Never receiving the deposit costs the lowest fifth more than waiting for it.** In the central case its children average $1,960 less than with automatic payment: $1,778 from children who never receive the deposit and $182 from receiving it late.
@@ -96,9 +96,9 @@ Highest fifth ÷ lowest fifth: 107× without the program, 30× with it, 14× wit
 <!-- table:financing -->
 | Source of $500 a year | Trump Account at 18 | Change in child assets | Change in the family's total |
 | --- | ---: | ---: | ---: |
-| Moved from the child's 529 plan | $17,575 | +$3,247 | +$3,247 |
-| Moved from the parents' own saving | $17,575 | +$17,575 | $0 |
-| New saving: the family spends less | $17,575 | +$17,575 | +$17,575 |
+| Moved from the child's 529 plan | $17,575 | +⁠$3,247 | +⁠$3,247 |
+| Moved from the parents' own saving | $17,575 | +⁠$17,575 | $0 |
+| New saving: the family spends less | $17,575 | +⁠$17,575 | +⁠$17,575 |
 <!-- /table -->
 
 Money moved from a 529 still adds something, because the Trump Account is held entirely in stocks and costs less. That is payment for more market risk, and the comparison ignores the 529's better tax treatment.
@@ -110,12 +110,12 @@ Money moved from a 529 still adds something, because the Trump Account is held e
 <!-- table:sources -->
 | Who gives | Dollars a year at an average of $45, lowest / highest fifth | $45 a year, all new | $45, all moved | $100 a year, all new | $100, all moved | $100, all moved: gap in the family's total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| The highest fifth adds nothing, the others the same | $56 / $0 | −$928 | – | −$2,925 | – | – |
-| Every fifth adds the same | $45 / $45 | +$707 | −$256 | +$708 | −$1,542 | +$1,248 |
-| Like early sign-ups (US, 2026) | $22 / $51 | +$1,570 | +$460 | +$2,623 | +$47 | +$1,326 |
-| Like the UK Child Trust Fund (2011–12) | $16 / $62 | +$2,039 | +$687 | +$3,665 | +$552 | +$1,457 |
-| Like Pennsylvania's Keystone Scholars (2024–25) | $3 / $61 | +$2,391 | +$1,035 | +$4,448 | +$1,373 | +$1,447 |
-| Like planned education saving (SCF) | $2 / $199 | +$6,461 | +$1,834 | +$13,490 | +$3,226 | +$3,226 |
+| The highest fifth adds nothing, the others the same | $56 / $0 | −⁠$928 | – | −⁠$2,925 | – | – |
+| Every fifth adds the same | $45 / $45 | +⁠$707 | −⁠$256 | +⁠$708 | −⁠$1,542 | +⁠$1,248 |
+| Like early sign-ups (US, 2026) | $22 / $51 | +⁠$1,570 | +⁠$460 | +⁠$2,623 | +⁠$47 | +⁠$1,326 |
+| Like the UK Child Trust Fund (2011–12) | $16 / $62 | +⁠$2,039 | +⁠$687 | +⁠$3,665 | +⁠$552 | +⁠$1,457 |
+| Like Pennsylvania's Keystone Scholars (2024–25) | $3 / $61 | +⁠$2,391 | +⁠$1,035 | +⁠$4,448 | +⁠$1,373 | +⁠$1,447 |
+| Like planned education saving (SCF) | $2 / $199 | +⁠$6,461 | +⁠$1,834 | +⁠$13,490 | +⁠$3,226 | +⁠$3,226 |
 <!-- /table -->
 
 - **The difference in dollars counts, not the ratio.** The UK and Pennsylvania sources separate only two income groups, so the highest fifth may have given more than shown.
@@ -137,11 +137,11 @@ Four designs that spend the same expected amount on deposits, and one that spend
 <!-- table:designs -->
 | Design | Grant by fifth, lowest to highest | Federal deposit per eligible child | Change in the gap, deposit only | Same, 10th–90th percentile of markets | With cuts and $45 a year of family money, UK pattern (range over six patterns) | Same with $100 a year | Highest ÷ lowest, deposit only |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Current opt-in | $1,000 if a parent asks | $590 | +$708 | +$325 to +$1,595 | +$1,195 (−$1,092 to +$4,116) | +$2,060 (−$3,088 to +$8,568) | 30× |
-| Uniform, automatic | $590 each | $590 | $0 | $0 | +$505 (−$1,781 to +$3,425) | +$1,370 (−$3,778 to +$7,877) | 22× |
-| Progressive, automatic | $885 / $738 / $590 / $442 / $295 | $590 | −$1,907 | −$4,477 to −$820 | −$1,281 (−$3,567 to +$1,640) | −$416 (−$5,564 to +$6,092) | 15× |
-| Steeper, automatic | $1,180 / $885 / $590 / $295 / $0 | $590 | −$3,814 | −$8,954 to −$1,640 | −$3,065 (−$5,353 to −$144) | −$2,201 (−$7,349 to +$4,307) | 12× |
-| *Larger budget: $1,000 for every child* | $1,000 each | $1,000 | $0 | $0 | +$344 (−$1,943 to +$3,265) | +$1,209 (−$3,939 to +$7,717) | 14× |
+| Current opt-in | $1,000 if a parent asks | $590 | +⁠$708 | +⁠$325 to +⁠$1,595 | +⁠$1,195 (−⁠$1,092 to +⁠$4,116) | +⁠$2,060 (−⁠$3,088 to +⁠$8,568) | 30× |
+| Uniform, automatic | $590 each | $590 | $0 | $0 | +⁠$505 (−⁠$1,781 to +⁠$3,425) | +⁠$1,370 (−⁠$3,778 to +⁠$7,877) | 22× |
+| Progressive, automatic | $885 / $738 / $590 / $442 / $295 | $590 | −⁠$1,907 | −⁠$4,477 to −⁠$820 | −⁠$1,281 (−⁠$3,567 to +⁠$1,640) | −⁠$416 (−⁠$5,564 to +⁠$6,092) | 15× |
+| Steeper, automatic | $1,180 / $885 / $590 / $295 / $0 | $590 | −⁠$3,814 | −⁠$8,954 to −⁠$1,640 | −⁠$3,065 (−⁠$5,353 to −⁠$144) | −⁠$2,201 (−⁠$7,349 to +⁠$4,307) | 12× |
+| *Larger budget: $1,000 for every child* | $1,000 each | $1,000 | $0 | $0 | +⁠$344 (−⁠$1,943 to +⁠$3,265) | +⁠$1,209 (−⁠$3,939 to +⁠$7,717) | 14× |
 <!-- /table -->
 
 - **A uniform automatic grant cannot narrow the dollar gap,** because it gives every child the same amount. Grants weighted toward lower incomes narrow it, by 3.9% or 7.8% of the starting gap.
@@ -250,6 +250,8 @@ Kept apart from the results above, each with its own inputs, outputs, figure and
 
 ## Reproduce
 
+With Python 3.13:
+
 ```bash
 pip install -r requirements.txt
 ```
@@ -258,7 +260,7 @@ pip install -r requirements.txt
 python run_all.py
 ```
 
-This runs the tests, recomputes every table from the extracts in `data/processed/`, compares the tables with the committed ones, and redraws the figures and the tables above. It does the same for the two follow-ups. It takes about two minutes on four CPU cores, with no download. `python run_all.py --rebuild-data` starts from the original public files (about 300 MB) instead.
+This runs the tests, recomputes every table from the extracts in `data/processed/`, compares the tables with the committed ones, and redraws the figures and the tables above. It does the same for the two follow-ups, and fails if any number differs. It takes one to two minutes on four CPU cores, with no download. `python run_all.py --rebuild-data` starts from the original public files (about 300 MB) instead.
 
 **Commands run and checks passed:** see the [run log](outputs/run_log.md).
 

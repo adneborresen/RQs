@@ -584,8 +584,10 @@ def build(study: str) -> str:
             points[LONG[m]] = np.concatenate([points.get(LONG[m], np.empty(0)), s.run_means(m, outcome)])
         plots.budgets(points, {f"LLM-guided, {search.ROUNDS * search.CHILDREN} attempts (median)": float(np.median(s.run_means("llm-guided", outcome)))},
                       "What evolution gains from more attempts", figures / "gp-attempts.png")
+        variant, = {d["method"] for m in long for d in archives[m]}
         text += ["### More attempts for genetic programming", "",
-                 f"The better GP variant with larger budgets, looked at after several numbers of attempts. Test on {plain(outcome)}.", "",
+                 f"The variant with the better validation median ({METHOD[variant]}) with larger budgets, looked at after several numbers of attempts.",
+                 f"Test on {plain(outcome)}.", "",
                  run_table(s, archives, frozen, [*long, "llm-guided"], outcome), "", "![GP by number of attempts](figures/gp-attempts.png)", ""]
     text += ["![Search progress](figures/search-progress.png)", "", "![Finalists by run](figures/finalists-by-run.png)", "",
              "## Cost of the searches", "", cost_table(study, [m for m in archives if "@" not in m]), ""]

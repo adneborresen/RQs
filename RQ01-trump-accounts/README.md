@@ -177,7 +177,7 @@ Which assumption matters most depends on the range allowed for family money ([fi
 **Assumed** ([evidence and ranges](docs/EVIDENCE.md))
 - Who will ever receive the deposit: 15–75% of the lowest fifth, 50–85% of the highest.
 - Families that already save for the child cut that saving by $0 to $1 per $1 of deposit, and are as likely to claim as others.
-- Family money of $0 to $200 a year per child, its spread across incomes, and where it comes from.
+- Family money of $0 to $200 a year per child, however many children have an account; its spread across incomes; and where it comes from.
 - Saving patterns and income rank stay as they are; future returns resemble 1926–2026.
 
 **Simulated:** every balance, gain and gap at age 18.

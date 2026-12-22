@@ -58,7 +58,7 @@ def balances(t: dict[str, pd.DataFrame]) -> None:
     """Figure 1: the balance in the account against the gain in everything set aside for the child."""
     panels = {"federal deposit only": ("a  Federal deposit only", "current: central"),
               "contributions education, all moved": ("b  Plus money moved from\n    other child accounts", "contributions education, all moved"),
-              "contributions education, new": ("c  Plus the same amount\n    of new saving", "contributions education, new")}
+              "contributions education, new": ("c  Plus new saving of\n    the same amount", "contributions education, new")}
     center, spread = t["saving_by_fifth"], t["market_by_fifth"]
     fig, axes = plt.subplots(1, 3, figsize=(7.4, 4.3))
     x, w = np.arange(5), 0.36

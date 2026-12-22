@@ -197,7 +197,7 @@ def equity_statements(t) -> list[str]:
     pace, most = t["family_pace"].dollars_per_child_a_year.round().astype(int), ahead("bought", "high, with Treasury's projected payments")
     assert 0.38 < h.change_in_value[2040] / h.value[2040] < 0.42  # "two fifths"
     assert t["flows"].query("case == 'middle' and year > 2029").federal.max() < 0.35  # "fade out after 2029"
-    bought = first.bought["total"]
+    bought, cuts = first.bought["total"], pipeline.read()["saving_summary"].set_index("scenario").cut_per_dollar_of_deposit
     return [
         f"the accounts bought about ${bought:.1f} billion of US stocks, {y.pct_of_us_equities['first 24 weeks, bought']:.3f}% of what those stocks are worth. "
         f"Under the assumptions here, ${first.net_most['total']:.1f} to ${first.net_fewest['total']:.1f} billion of that was additional demand, ${first.net_middle['total']:.1f} billion in the middle case",
@@ -211,6 +211,7 @@ def equity_statements(t) -> list[str]:
         f"the high case would be about ${most.billion:.0f} billion a year, {most.pct_of_us_equities:.3f}% of the market",
         f"imply ${pace[0]} a year per child until 7 October, ${pace[1]} from then to 24 November, and ${pace[2]} in the last four weeks",
         f"family money stays at its average pace since launch, ${pace[3]} a year per child",
+        f"The main study tests cuts of up to ${cuts['displacement high']:.2f} per $1 on average",
         f"sales at 18 exceed additional demand from {starts(additional - h.sold_at_18)} and all purchases from {starts(h.bought_less_sold)}. "
         f"If every account were sold in full at 18, they would do so from {starts(additional - h.turned_18)} and {starts(h.bought_less_all_leaving)}",
     ]

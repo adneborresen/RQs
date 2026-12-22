@@ -98,7 +98,8 @@ The model follows 24,000 simulated children, 4,800 in each fifth of parental inc
 - **Against payments not used in the fit:** the model gives 2.31 to 2.37 million payments by 21 December 2026, against a reported "more than $2.4 billion".
 - **Alternative routes:** formulas against month-by-month loops, and two ways of computing group averages.
 - **Rebuilt from these documents:** another AI agent, without access to the code, wrote its own version of the model. Where the gap moves by more than $500, its 504 combinations differ from this model's by 0.3% in the median, and nine in ten by less than 2.5%. The points it had to guess have since been added to this page.
-- **Reproducibility:** fixed seeds; `run_all.py` recomputes every table and compares it with the committed version.
+- **Planted errors:** 205 errors were put into the code one at a time, most of them by another AI agent. The tests catch 200; the other five change no result.
+- **Reproducibility:** fixed seeds; `run_all.py` recomputes every table, compares it with the committed version and reports failure if any number differs by more than 0.1%.
 
 ## Known limits
 

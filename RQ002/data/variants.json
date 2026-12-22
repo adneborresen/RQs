@@ -64,5 +64,79 @@
    "what": "GDSF, the comparator",
    "rule": "GDSF"
   }
+ ],
+ "extension": [
+  {
+   "what": "the candidate",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "an object never hit gets 1 credit instead of 0.5",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 1) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "credit without limit",
+   "rule": "priority: clock + if(hits, hits + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "credit with a hard limit of 17",
+   "rule": "priority: clock + if(hits, min(hits, 16) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "no memory of evicted objects",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0"
+  },
+  {
+   "what": "on return only the bonus, old count forgotten",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "on return only half the old count, no bonus",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2; ghosts: 1.5"
+  },
+  {
+   "what": "on return the full old count, no bonus",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past; ghosts: 1.5"
+  },
+  {
+   "what": "constant bonus of 2",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 2; ghosts: 1.5"
+  },
+  {
+   "what": "constant bonus of 4",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 4; ghosts: 1.5"
+  },
+  {
+   "what": "bonus of 6 only if one more hit would have kept the object",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 * (away * clock / now * (size + 40) < 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "bonus graded by requests, not by the clock",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away / 300000); ghosts: 1.5"
+  },
+  {
+   "what": "memory of 0.5 evicted keys per resident",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 0.5"
+  },
+  {
+   "what": "memory of 3 evicted keys per resident",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 3"
+  },
+  {
+   "what": "only the memory: plain GDSF count",
+   "rule": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "GDSF with 40 bytes of metadata added to the size",
+   "rule": "GDSF-footprint"
+  },
+  {
+   "what": "GDSF",
+   "rule": "GDSF"
+  },
+  {
+   "what": "best setting of the grid: count capped at 16, old count halved plus 2, memory 2",
+   "rule": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 2"
+  }
  ]
 }

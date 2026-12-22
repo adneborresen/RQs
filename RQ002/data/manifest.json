@@ -1,4 +1,102 @@
 {
+ "cloudphysics-03": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w03.oracleGeneral.bin.zst",
+   "etag": "36b55a570de2c3e1571442a07a219875-48",
+   "bytes": 400720691,
+   "last_modified": "Sun, 13 Jul 2025 21:24:14 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 2685018,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:34Z",
+  "seconds": 3.5,
+  "file": "traces/cloudphysics/cloudphysics-03.rqt",
+  "sha256": "43023bcda824c04e247e003f6eda9cfa3830bcee93301c5c8e92c4f636e66bb1",
+  "warmup": 500000,
+  "budgets": [
+   298170644,
+   1490853222,
+   2981706444
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 2685018,
+   "object_bytes": 390475840512,
+   "request_bytes": 470106923008,
+   "prefix_requests": 500000,
+   "prefix_objects": 279478,
+   "prefix_bytes": 29817064448,
+   "first_requests_after_prefix": 2405540,
+   "objects_requested_once": 1764778,
+   "requests_to_top_1pct": 1181308,
+   "size_p10": 512,
+   "size_p50": 131072,
+   "size_p90": 262144,
+   "size_p99": 393216,
+   "size_max": 1052672
+  }
+ },
+ "cloudphysics-07": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w07.oracleGeneral.bin.zst",
+   "etag": "40288b9de0964a931c0f257ea2b71823-46",
+   "bytes": 383656750,
+   "last_modified": "Sun, 13 Jul 2025 21:24:24 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 1734600,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:34Z",
+  "seconds": 3.2,
+  "file": "traces/cloudphysics/cloudphysics-07.rqt",
+  "sha256": "e0e9e28a9e6a6fd67913e9a75bec7b9bbdc2723d2f41a97b9c0b1122e76f6d03",
+  "warmup": 500000,
+  "budgets": [
+   31725721,
+   158628608,
+   317257216
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 1734600,
+   "object_bytes": 16111503872,
+   "request_bytes": 34276507648,
+   "prefix_requests": 500000,
+   "prefix_objects": 268658,
+   "prefix_bytes": 3172572160,
+   "first_requests_after_prefix": 1465942,
+   "objects_requested_once": 818270,
+   "requests_to_top_1pct": 522192,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 18432,
+   "size_p99": 65536,
+   "size_max": 65536
+  }
+ },
  "cloudphysics-08": {
   "source": {
    "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w08.oracleGeneral.bin.zst",
@@ -94,6 +192,104 @@
    "size_p50": 98304,
    "size_p90": 262144,
    "size_p99": 393216,
+   "size_max": 1052672
+  }
+ },
+ "cloudphysics-100": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w100.oracleGeneral.bin.zst",
+   "etag": "baf8fc6562debf067fdfbfde6cb3ee59-3",
+   "bytes": 19017003,
+   "last_modified": "Sun, 13 Jul 2025 21:24:36 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 3645877,
+   "skipped_lines": 0,
+   "reads": 3645877,
+   "keys": 1771418,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 3645877
+   }
+  },
+  "downloaded": "2026-12-22T08:37:53Z",
+  "seconds": 2.1,
+  "file": "traces/cloudphysics/cloudphysics-100.rqt",
+  "sha256": "3649ecaf4c48a1c895cccd9f94350fb90ab2b08f49eadff0e5c5cc87ed20c68f",
+  "warmup": 364587,
+  "budgets": [
+   74858577,
+   374292889,
+   748585779
+  ],
+  "stats": {
+   "requests": 3645877,
+   "objects": 1771418,
+   "object_bytes": 53935427584,
+   "request_bytes": 81713053696,
+   "prefix_requests": 364587,
+   "prefix_objects": 239869,
+   "prefix_bytes": 7485857792,
+   "first_requests_after_prefix": 1531549,
+   "objects_requested_once": 1127960,
+   "requests_to_top_1pct": 826756,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 90112,
+   "size_p99": 262144,
+   "size_max": 524288
+  }
+ },
+ "cloudphysics-105": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w105.oracleGeneral.bin.zst",
+   "etag": "0705b381f0e32bece5f688c0793652b8-2",
+   "bytes": 11731963,
+   "last_modified": "Sun, 13 Jul 2025 21:24:40 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 3375344,
+   "skipped_lines": 0,
+   "reads": 3375344,
+   "keys": 654126,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 3375344
+   }
+  },
+  "downloaded": "2026-12-22T08:37:53Z",
+  "seconds": 1.4,
+  "file": "traces/cloudphysics/cloudphysics-105.rqt",
+  "sha256": "9b8817849881314f28382514a651131dee072804529b4fbb8fe9149d323ca69a",
+  "warmup": 337534,
+  "budgets": [
+   93844715,
+   469223577,
+   938447155
+  ],
+  "stats": {
+   "requests": 3375344,
+   "objects": 654126,
+   "object_bytes": 18557102080,
+   "request_bytes": 97976210432,
+   "prefix_requests": 337534,
+   "prefix_objects": 259563,
+   "prefix_bytes": 9384471552,
+   "first_requests_after_prefix": 394563,
+   "objects_requested_once": 246839,
+   "requests_to_top_1pct": 606761,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 65536,
+   "size_p99": 77824,
    "size_max": 1052672
   }
  },
@@ -391,6 +587,55 @@
    "size_max": 524288
   }
  },
+ "cloudphysics-27": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w27.oracleGeneral.bin.zst",
+   "etag": "15599246fea2ee0e1092893a39bcb4df-11",
+   "bytes": 87683503,
+   "last_modified": "Sun, 13 Jul 2025 21:25:02 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 1883194,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:34Z",
+  "seconds": 3.3,
+  "file": "traces/cloudphysics/cloudphysics-27.rqt",
+  "sha256": "2bdbf375b9a789d66b35a2846ba62272dd852fdbcef150a34c455ebffc4dd74a",
+  "warmup": 500000,
+  "budgets": [
+   33026851,
+   165134259,
+   330268518
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 1883194,
+   "object_bytes": 17992638976,
+   "request_bytes": 34104228352,
+   "prefix_requests": 500000,
+   "prefix_objects": 291275,
+   "prefix_bytes": 3302685184,
+   "first_requests_after_prefix": 1591919,
+   "objects_requested_once": 470579,
+   "requests_to_top_1pct": 685521,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 4096,
+   "size_p99": 122880,
+   "size_max": 1052672
+  }
+ },
  "cloudphysics-29": {
   "source": {
    "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w29.oracleGeneral.bin.zst",
@@ -438,6 +683,300 @@
    "size_p90": 4096,
    "size_p99": 65536,
    "size_max": 1052672
+  }
+ },
+ "cloudphysics-31": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w31.oracleGeneral.bin.zst",
+   "etag": "e77b7892a77cd968e64b4269bf243758-9",
+   "bytes": 67383012,
+   "last_modified": "Sun, 13 Jul 2025 21:25:08 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 2235581,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:34Z",
+  "seconds": 3.0,
+  "file": "traces/cloudphysics/cloudphysics-31.rqt",
+  "sha256": "64017d45bdf71393724aa2d8674c4fe71cb222b89fe2138d3b90618d75f40b53",
+  "warmup": 500000,
+  "budgets": [
+   3099906856,
+   15499534284,
+   30999068569
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 2235581,
+   "object_bytes": 1496254341120,
+   "request_bytes": 3280708495360,
+   "prefix_requests": 500000,
+   "prefix_objects": 426940,
+   "prefix_bytes": 309990685696,
+   "first_requests_after_prefix": 1808641,
+   "objects_requested_once": 1484424,
+   "requests_to_top_1pct": 617627,
+   "size_p10": 8192,
+   "size_p50": 1044480,
+   "size_p90": 1052672,
+   "size_p99": 1052672,
+   "size_max": 1052672
+  }
+ },
+ "cloudphysics-32": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w32.oracleGeneral.bin.zst",
+   "etag": "9bc76475816255b847f894efaaa4949f-10",
+   "bytes": 76840495,
+   "last_modified": "Sun, 13 Jul 2025 21:25:08 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 2261449,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:38Z",
+  "seconds": 2.8,
+  "file": "traces/cloudphysics/cloudphysics-32.rqt",
+  "sha256": "30e410a5f6e48e6bed9ece263d90ba179a7ce0be161eb35c1f38166ef44c1c07",
+  "warmup": 500000,
+  "budgets": [
+   27732372,
+   138661862,
+   277323724
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 2261449,
+   "object_bytes": 25707275264,
+   "request_bytes": 62890045440,
+   "prefix_requests": 500000,
+   "prefix_objects": 430295,
+   "prefix_bytes": 2773237248,
+   "first_requests_after_prefix": 1831154,
+   "objects_requested_once": 653751,
+   "requests_to_top_1pct": 425381,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 28672,
+   "size_p99": 65536,
+   "size_max": 69632
+  }
+ },
+ "cloudphysics-33": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w33.oracleGeneral.bin.zst",
+   "etag": "1f3eb971858b9d129f7e521c2a85b0e1-11",
+   "bytes": 90603592,
+   "last_modified": "Sun, 13 Jul 2025 21:25:11 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 593517,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:38Z",
+  "seconds": 1.9,
+  "file": "traces/cloudphysics/cloudphysics-33.rqt",
+  "sha256": "3c3539e9955114733b04a55d594da333df14088dd465fc8801f9d33486d2e2a5",
+  "warmup": 500000,
+  "budgets": [
+   10449756,
+   52248780,
+   104497561
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 593517,
+   "object_bytes": 4604403712,
+   "request_bytes": 40780886016,
+   "prefix_requests": 500000,
+   "prefix_objects": 84852,
+   "prefix_bytes": 1044975616,
+   "first_requests_after_prefix": 508665,
+   "objects_requested_once": 157487,
+   "requests_to_top_1pct": 3267628,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 8192,
+   "size_p99": 86016,
+   "size_max": 524288
+  }
+ },
+ "cloudphysics-34": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w34.oracleGeneral.bin.zst",
+   "etag": "f32b91a080692f6a448a9c30d349f0c6-11",
+   "bytes": 88441503,
+   "last_modified": "Sun, 13 Jul 2025 21:25:12 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 1369293,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:38Z",
+  "seconds": 2.5,
+  "file": "traces/cloudphysics/cloudphysics-34.rqt",
+  "sha256": "ca83b1f7e0d3e464544ea76b86e6f577e41c4702e39f1c075d2096070deb6bca",
+  "warmup": 500000,
+  "budgets": [
+   53384145,
+   266920729,
+   533841459
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 1369293,
+   "object_bytes": 106426926080,
+   "request_bytes": 292665000448,
+   "prefix_requests": 500000,
+   "prefix_objects": 234167,
+   "prefix_bytes": 5338414592,
+   "first_requests_after_prefix": 1135126,
+   "objects_requested_once": 723193,
+   "requests_to_top_1pct": 629532,
+   "size_p10": 8192,
+   "size_p50": 8192,
+   "size_p90": 131072,
+   "size_p99": 1048576,
+   "size_max": 1048576
+  }
+ },
+ "cloudphysics-36": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w36.oracleGeneral.bin.zst",
+   "etag": "ce0f1e90a11ae69b9e866df43dca0d85-11",
+   "bytes": 84940579,
+   "last_modified": "Sun, 13 Jul 2025 21:25:12 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 535839,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:38Z",
+  "seconds": 1.8,
+  "file": "traces/cloudphysics/cloudphysics-36.rqt",
+  "sha256": "aa41fc40f3673aa17c02cc983690be54a76f9e428b63f0be9c19ec8c5eed93d0",
+  "warmup": 500000,
+  "budgets": [
+   10265600,
+   51328000,
+   102656000
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 535839,
+   "object_bytes": 4482895872,
+   "request_bytes": 41571364864,
+   "prefix_requests": 500000,
+   "prefix_objects": 78557,
+   "prefix_bytes": 1026560000,
+   "first_requests_after_prefix": 457282,
+   "objects_requested_once": 129657,
+   "requests_to_top_1pct": 3428894,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 12288,
+   "size_p99": 86016,
+   "size_max": 524288
+  }
+ },
+ "cloudphysics-37": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w37.oracleGeneral.bin.zst",
+   "etag": "aa01c4591b5903dc8a154d787c4c1ad9-11",
+   "bytes": 91498849,
+   "last_modified": "Sun, 13 Jul 2025 21:25:13 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 1524343,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:40Z",
+  "seconds": 2.3,
+  "file": "traces/cloudphysics/cloudphysics-37.rqt",
+  "sha256": "bdcbfccb10fa76775bdfd5e41adfaaad9635e8409f21cf0a8c3db7a19bf4a68a",
+  "warmup": 500000,
+  "budgets": [
+   15500375,
+   77501875,
+   155003750
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 1524343,
+   "object_bytes": 9163475968,
+   "request_bytes": 24901079040,
+   "prefix_requests": 500000,
+   "prefix_objects": 290073,
+   "prefix_bytes": 1550037504,
+   "first_requests_after_prefix": 1234270,
+   "objects_requested_once": 749284,
+   "requests_to_top_1pct": 545576,
+   "size_p10": 3072,
+   "size_p50": 4096,
+   "size_p90": 8704,
+   "size_p99": 65536,
+   "size_max": 65536
   }
  },
  "cloudphysics-38": {
@@ -636,6 +1175,104 @@
    "size_max": 1052672
   }
  },
+ "cloudphysics-43": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w43.oracleGeneral.bin.zst",
+   "etag": "418426dcdec7c633e96e0c53354e75e4-10",
+   "bytes": 75822429,
+   "last_modified": "Sun, 13 Jul 2025 21:25:19 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 1531422,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:41Z",
+  "seconds": 2.3,
+  "file": "traces/cloudphysics/cloudphysics-43.rqt",
+  "sha256": "9bdb5e40eb4825376315d11d7820cb179117eeced6c065d83ac2c617653d610d",
+  "warmup": 500000,
+  "budgets": [
+   107706654,
+   538533273,
+   1077066547
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 1531422,
+   "object_bytes": 58902192128,
+   "request_bytes": 158369337344,
+   "prefix_requests": 500000,
+   "prefix_objects": 276402,
+   "prefix_bytes": 10770665472,
+   "first_requests_after_prefix": 1255020,
+   "objects_requested_once": 744976,
+   "requests_to_top_1pct": 1238736,
+   "size_p10": 4096,
+   "size_p50": 40960,
+   "size_p90": 65536,
+   "size_p99": 65536,
+   "size_max": 65536
+  }
+ },
+ "cloudphysics-45": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w45.oracleGeneral.bin.zst",
+   "etag": "f1e2d6db06b97eaa619347cab5a4c94f-8",
+   "bytes": 62705912,
+   "last_modified": "Sun, 13 Jul 2025 21:25:20 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 203485,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:41Z",
+  "seconds": 1.4,
+  "file": "traces/cloudphysics/cloudphysics-45.rqt",
+  "sha256": "18ad709260c6dea3bc20ff7c571442185a0f24c3d3a90e5a99414e429a518258",
+  "warmup": 500000,
+  "budgets": [
+   7229235,
+   36146176,
+   72292352
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 203485,
+   "object_bytes": 2123116544,
+   "request_bytes": 56973078528,
+   "prefix_requests": 500000,
+   "prefix_objects": 56203,
+   "prefix_bytes": 722923520,
+   "first_requests_after_prefix": 147282,
+   "objects_requested_once": 34221,
+   "requests_to_top_1pct": 3848101,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 20480,
+   "size_p99": 61440,
+   "size_max": 524288
+  }
+ },
  "cloudphysics-46": {
   "source": {
    "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w46.oracleGeneral.bin.zst",
@@ -685,6 +1322,55 @@
    "size_max": 1052672
   }
  },
+ "cloudphysics-47": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w47.oracleGeneral.bin.zst",
+   "etag": "4ddf1cd990ea11dfc0665be70403cd19-8",
+   "bytes": 58929193,
+   "last_modified": "Sun, 13 Jul 2025 21:25:23 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 178956,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:41Z",
+  "seconds": 1.6,
+  "file": "traces/cloudphysics/cloudphysics-47.rqt",
+  "sha256": "765f4c2743a0252449f975eeab06292968a329a61890c3dca65e179263bcfb9f",
+  "warmup": 500000,
+  "budgets": [
+   8522997,
+   42614988,
+   85229977
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 178956,
+   "object_bytes": 2379177984,
+   "request_bytes": 52803444736,
+   "prefix_requests": 500000,
+   "prefix_objects": 51747,
+   "prefix_bytes": 852299776,
+   "first_requests_after_prefix": 127209,
+   "objects_requested_once": 27320,
+   "requests_to_top_1pct": 3948174,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 32768,
+   "size_p99": 81920,
+   "size_max": 524288
+  }
+ },
  "cloudphysics-48": {
   "source": {
    "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w48.oracleGeneral.bin.zst",
@@ -732,6 +1418,104 @@
    "size_p90": 65536,
    "size_p99": 1052672,
    "size_max": 1052672
+  }
+ },
+ "cloudphysics-49": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w49.oracleGeneral.bin.zst",
+   "etag": "1f9078c826634cc660b6fcadaa7abc4c-6",
+   "bytes": 49829979,
+   "last_modified": "Sun, 13 Jul 2025 21:25:23 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 1324839,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:43Z",
+  "seconds": 2.5,
+  "file": "traces/cloudphysics/cloudphysics-49.rqt",
+  "sha256": "f42a25a4dab71a9fd730c8de1a2a7fe62655de48cdb348603a739a3ddd3b1e36",
+  "warmup": 500000,
+  "budgets": [
+   158137975,
+   790689878,
+   1581379756
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 1324839,
+   "object_bytes": 62571116736,
+   "request_bytes": 180757751104,
+   "prefix_requests": 500000,
+   "prefix_objects": 322760,
+   "prefix_bytes": 15813797568,
+   "first_requests_after_prefix": 1002079,
+   "objects_requested_once": 500135,
+   "requests_to_top_1pct": 1124482,
+   "size_p10": 4096,
+   "size_p50": 61440,
+   "size_p90": 65536,
+   "size_p99": 262144,
+   "size_max": 1052672
+  }
+ },
+ "cloudphysics-51": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w51.oracleGeneral.bin.zst",
+   "etag": "dc2573797b79165a9b52ff643301446d-5",
+   "bytes": 37673502,
+   "last_modified": "Sun, 13 Jul 2025 21:25:23 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 1668862,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:43Z",
+  "seconds": 2.4,
+  "file": "traces/cloudphysics/cloudphysics-51.rqt",
+  "sha256": "84e523cd100dd4eb131a667c6948919586c4fc44429df13456aadb0eaeed617f",
+  "warmup": 500000,
+  "budgets": [
+   41111869,
+   205559347,
+   411118695
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 1668862,
+   "object_bytes": 20911716364,
+   "request_bytes": 109632121512,
+   "prefix_requests": 500000,
+   "prefix_objects": 166122,
+   "prefix_bytes": 4111186956,
+   "first_requests_after_prefix": 1502740,
+   "objects_requested_once": 1436043,
+   "requests_to_top_1pct": 2190935,
+   "size_p10": 4096,
+   "size_p50": 8192,
+   "size_p90": 16384,
+   "size_p99": 65536,
+   "size_max": 520192
   }
  },
  "cloudphysics-52": {
@@ -881,6 +1665,55 @@
    "size_max": 524288
   }
  },
+ "cloudphysics-57": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w57.oracleGeneral.bin.zst",
+   "etag": "efa358fe13a8d46b822474e3527c045d-7",
+   "bytes": 52153312,
+   "last_modified": "Sun, 13 Jul 2025 21:25:27 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 326677,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:43Z",
+  "seconds": 2.0,
+  "file": "traces/cloudphysics/cloudphysics-57.rqt",
+  "sha256": "e228da36b991895ec60aaf6bd0c46942ff58ae462a1ea311f268ad9704d73017",
+  "warmup": 500000,
+  "budgets": [
+   21667471,
+   108337356,
+   216674713
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 326677,
+   "object_bytes": 10119172096,
+   "request_bytes": 56572768256,
+   "prefix_requests": 500000,
+   "prefix_objects": 92791,
+   "prefix_bytes": 2166747136,
+   "first_requests_after_prefix": 233886,
+   "objects_requested_once": 94493,
+   "requests_to_top_1pct": 2372483,
+   "size_p10": 4096,
+   "size_p50": 8192,
+   "size_p90": 61440,
+   "size_p99": 524288,
+   "size_max": 524288
+  }
+ },
  "cloudphysics-58": {
   "source": {
    "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w58.oracleGeneral.bin.zst",
@@ -979,6 +1812,55 @@
    "size_max": 1048576
   }
  },
+ "cloudphysics-60": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w60.oracleGeneral.bin.zst",
+   "etag": "3bc077f5c098feee9049fc664f9f3b19-5",
+   "bytes": 40857833,
+   "last_modified": "Sun, 13 Jul 2025 21:25:28 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 1218076,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:43Z",
+  "seconds": 2.5,
+  "file": "traces/cloudphysics/cloudphysics-60.rqt",
+  "sha256": "4d0ba60bb495e1c1dcf73b9621cec4f8f64705490bebf4e207f3f447c5a32963",
+  "warmup": 500000,
+  "budgets": [
+   62227138,
+   311135692,
+   622271385
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 1218076,
+   "object_bytes": 23923013632,
+   "request_bytes": 81307063808,
+   "prefix_requests": 500000,
+   "prefix_objects": 261214,
+   "prefix_bytes": 6222713856,
+   "first_requests_after_prefix": 956862,
+   "objects_requested_once": 158160,
+   "requests_to_top_1pct": 670387,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 32768,
+   "size_p99": 188416,
+   "size_max": 1052672
+  }
+ },
  "cloudphysics-63": {
   "source": {
    "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w63.oracleGeneral.bin.zst",
@@ -1075,6 +1957,202 @@
    "size_p90": 65536,
    "size_p99": 1048576,
    "size_max": 1048576
+  }
+ },
+ "cloudphysics-68": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w68.oracleGeneral.bin.zst",
+   "etag": "fa7b3ef40e8a9440a2df3197e40eb7f8-6",
+   "bytes": 44870404,
+   "last_modified": "Sun, 13 Jul 2025 21:25:31 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 543433,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:46Z",
+  "seconds": 1.9,
+  "file": "traces/cloudphysics/cloudphysics-68.rqt",
+  "sha256": "87f9fe4a74b13330eed359bdb953f15e0529087505df5c93e6d86dbfb30c0ea2",
+  "warmup": 500000,
+  "budgets": [
+   25553387,
+   127766937,
+   255533875
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 543433,
+   "object_bytes": 14110938112,
+   "request_bytes": 89977351680,
+   "prefix_requests": 500000,
+   "prefix_objects": 125631,
+   "prefix_bytes": 2555338752,
+   "first_requests_after_prefix": 417802,
+   "objects_requested_once": 303833,
+   "requests_to_top_1pct": 1755381,
+   "size_p10": 3584,
+   "size_p50": 8192,
+   "size_p90": 61440,
+   "size_p99": 163840,
+   "size_max": 974848
+  }
+ },
+ "cloudphysics-69": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w69.oracleGeneral.bin.zst",
+   "etag": "31f0e3dc435768831ae77450a434fcce-5",
+   "bytes": 37424284,
+   "last_modified": "Sun, 13 Jul 2025 21:25:32 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 1163547,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:46Z",
+  "seconds": 2.4,
+  "file": "traces/cloudphysics/cloudphysics-69.rqt",
+  "sha256": "21f1346393b24e69d257a6e232faa5d4f724cd0fad2d862436444399681ca028",
+  "warmup": 500000,
+  "budgets": [
+   44544972,
+   222724864,
+   445449728
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 1163547,
+   "object_bytes": 29931440128,
+   "request_bytes": 110417971200,
+   "prefix_requests": 500000,
+   "prefix_objects": 242283,
+   "prefix_bytes": 4454497280,
+   "first_requests_after_prefix": 921264,
+   "objects_requested_once": 635905,
+   "requests_to_top_1pct": 1815072,
+   "size_p10": 4096,
+   "size_p50": 16384,
+   "size_p90": 57344,
+   "size_p99": 98304,
+   "size_max": 1052672
+  }
+ },
+ "cloudphysics-71": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w71.oracleGeneral.bin.zst",
+   "etag": "4503f0d25292c3c26cdad8677f9293f6-3",
+   "bytes": 24421183,
+   "last_modified": "Sun, 13 Jul 2025 21:25:33 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 619850,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:46Z",
+  "seconds": 1.7,
+  "file": "traces/cloudphysics/cloudphysics-71.rqt",
+  "sha256": "5a66e68e9c73275634651b35944e44cf30cc8aa8cf69819166133e4c073a4df9",
+  "warmup": 500000,
+  "budgets": [
+   12750054,
+   63750272,
+   127500544
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 619850,
+   "object_bytes": 6833540096,
+   "request_bytes": 40428345344,
+   "prefix_requests": 500000,
+   "prefix_objects": 112586,
+   "prefix_bytes": 1275005440,
+   "first_requests_after_prefix": 507264,
+   "objects_requested_once": 369009,
+   "requests_to_top_1pct": 2260402,
+   "size_p10": 1536,
+   "size_p50": 4096,
+   "size_p90": 33792,
+   "size_p99": 65536,
+   "size_max": 69632
+  }
+ },
+ "cloudphysics-72": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w72.oracleGeneral.bin.zst",
+   "etag": "2a2c2eca96984f17399d871b9440ac78-4",
+   "bytes": 30579215,
+   "last_modified": "Sun, 13 Jul 2025 21:25:33 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 380830,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:46Z",
+  "seconds": 1.7,
+  "file": "traces/cloudphysics/cloudphysics-72.rqt",
+  "sha256": "2633b73bc0c2e9be913afac56f31afbfdfaa2a189dbf2f290e6c821b0bd8191a",
+  "warmup": 500000,
+  "budgets": [
+   22445675,
+   112228377,
+   224456755
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 380830,
+   "object_bytes": 6733974528,
+   "request_bytes": 60122433024,
+   "prefix_requests": 500000,
+   "prefix_objects": 104260,
+   "prefix_bytes": 2244567552,
+   "first_requests_after_prefix": 276570,
+   "objects_requested_once": 105907,
+   "requests_to_top_1pct": 2200163,
+   "size_p10": 512,
+   "size_p50": 4096,
+   "size_p90": 65536,
+   "size_p99": 69632,
+   "size_max": 69632
   }
  },
  "cloudphysics-73": {
@@ -1322,6 +2400,202 @@
    "size_max": 69632
   }
  },
+ "cloudphysics-82": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w82.oracleGeneral.bin.zst",
+   "etag": "bf3efb9915478e1e948493a911f7a153-3",
+   "bytes": 20988352,
+   "last_modified": "Sun, 13 Jul 2025 21:25:36 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 4926610,
+   "skipped_lines": 0,
+   "reads": 4926610,
+   "keys": 75902,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 4926610
+   }
+  },
+  "downloaded": "2026-12-22T08:37:48Z",
+  "seconds": 1.3,
+  "file": "traces/cloudphysics/cloudphysics-82.rqt",
+  "sha256": "5d8c12e9e9a64e3d8821e13e3ef027a65c14109fc9af5fb20388a02db502106f",
+  "warmup": 492661,
+  "budgets": [
+   13744819,
+   68724096,
+   137448192
+  ],
+  "stats": {
+   "requests": 4926610,
+   "objects": 75902,
+   "object_bytes": 2652601344,
+   "request_bytes": 94119824384,
+   "prefix_requests": 492661,
+   "prefix_objects": 44861,
+   "prefix_bytes": 1374481920,
+   "first_requests_after_prefix": 31041,
+   "objects_requested_once": 10111,
+   "requests_to_top_1pct": 1985751,
+   "size_p10": 4096,
+   "size_p50": 16384,
+   "size_p90": 65536,
+   "size_p99": 987136,
+   "size_max": 1048576
+  }
+ },
+ "cloudphysics-84": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w84.oracleGeneral.bin.zst",
+   "etag": "f2a38eebe62272bd8b849b8d79deba52-3",
+   "bytes": 22885514,
+   "last_modified": "Sun, 13 Jul 2025 21:25:36 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 4814234,
+   "skipped_lines": 0,
+   "reads": 4814234,
+   "keys": 720165,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 4814234
+   }
+  },
+  "downloaded": "2026-12-22T08:37:48Z",
+  "seconds": 1.6,
+  "file": "traces/cloudphysics/cloudphysics-84.rqt",
+  "sha256": "cb1e1c817db94a77abd8ba22ba06cb09ed64d9b2c023e2002be862cc0a158456",
+  "warmup": 481423,
+  "budgets": [
+   33543219,
+   167716096,
+   335432192
+  ],
+  "stats": {
+   "requests": 4814234,
+   "objects": 720165,
+   "object_bytes": 21674224640,
+   "request_bytes": 134307237888,
+   "prefix_requests": 481423,
+   "prefix_objects": 95881,
+   "prefix_bytes": 3354321920,
+   "first_requests_after_prefix": 624284,
+   "objects_requested_once": 356666,
+   "requests_to_top_1pct": 2279800,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 73728,
+   "size_p99": 524288,
+   "size_max": 524288
+  }
+ },
+ "cloudphysics-86": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w86.oracleGeneral.bin.zst",
+   "etag": "dc8353b4f7947bd8b7cd06167a7b1a7c-2",
+   "bytes": 12324638,
+   "last_modified": "Sun, 13 Jul 2025 21:25:37 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 4749563,
+   "skipped_lines": 0,
+   "reads": 4749563,
+   "keys": 4305575,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 4749563
+   }
+  },
+  "downloaded": "2026-12-22T08:37:48Z",
+  "seconds": 6.0,
+  "file": "traces/cloudphysics/cloudphysics-86.rqt",
+  "sha256": "660e51f33be8a3e883204fba8ff79193d2d2ba609b26e3cc1c33b63b21485d64",
+  "warmup": 474956,
+  "budgets": [
+   217076300,
+   1085381504,
+   2170763008
+  ],
+  "stats": {
+   "requests": 4749563,
+   "objects": 4305575,
+   "object_bytes": 88187959808,
+   "request_bytes": 98965466112,
+   "prefix_requests": 474956,
+   "prefix_objects": 349537,
+   "prefix_bytes": 21707630080,
+   "first_requests_after_prefix": 3956038,
+   "objects_requested_once": 4170124,
+   "requests_to_top_1pct": 365411,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 65536,
+   "size_p99": 65536,
+   "size_max": 69632
+  }
+ },
+ "cloudphysics-89": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w89.oracleGeneral.bin.zst",
+   "etag": "6b9b5aff789b8167709d7d6fc43dce33-2",
+   "bytes": 13676473,
+   "last_modified": "Sun, 13 Jul 2025 21:25:38 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 3625918,
+   "skipped_lines": 0,
+   "reads": 3625918,
+   "keys": 770712,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 3625918
+   }
+  },
+  "downloaded": "2026-12-22T08:37:49Z",
+  "seconds": 1.1,
+  "file": "traces/cloudphysics/cloudphysics-89.rqt",
+  "sha256": "6f2e6192c7e4594c361cfa927e337645057dc61f221277168bfac6f6e871d5b3",
+  "warmup": 362591,
+  "budgets": [
+   28759188,
+   143795942,
+   287591884
+  ],
+  "stats": {
+   "requests": 3625918,
+   "objects": 770712,
+   "object_bytes": 23420813312,
+   "request_bytes": 66596775424,
+   "prefix_requests": 362591,
+   "prefix_objects": 163622,
+   "prefix_bytes": 2875918848,
+   "first_requests_after_prefix": 607090,
+   "objects_requested_once": 420771,
+   "requests_to_top_1pct": 1453840,
+   "size_p10": 1024,
+   "size_p50": 4096,
+   "size_p90": 32768,
+   "size_p99": 1052672,
+   "size_max": 1052672
+  }
+ },
  "cloudphysics-91": {
   "source": {
    "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w91.oracleGeneral.bin.zst",
@@ -1366,6 +2640,55 @@
    "requests_to_top_1pct": 1522191,
    "size_p10": 4096,
    "size_p50": 4096,
+   "size_p90": 65536,
+   "size_p99": 65536,
+   "size_max": 69632
+  }
+ },
+ "cloudphysics-92": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w92.oracleGeneral.bin.zst",
+   "etag": "d25e39ee3aac1b44a63ab830fed3febd-3",
+   "bytes": 16790054,
+   "last_modified": "Sun, 13 Jul 2025 21:25:38 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 4284658,
+   "skipped_lines": 0,
+   "reads": 4284658,
+   "keys": 606386,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 4284658
+   }
+  },
+  "downloaded": "2026-12-22T08:37:50Z",
+  "seconds": 1.5,
+  "file": "traces/cloudphysics/cloudphysics-92.rqt",
+  "sha256": "3c8ee07d9b66f16379dde212eb15fd64309b74566664b05f6c139be50b850ae3",
+  "warmup": 428465,
+  "budgets": [
+   93053296,
+   465266483,
+   930532966
+  ],
+  "stats": {
+   "requests": 4284658,
+   "objects": 606386,
+   "object_bytes": 23323726336,
+   "request_bytes": 143362238464,
+   "prefix_requests": 428465,
+   "prefix_objects": 287548,
+   "prefix_bytes": 9305329664,
+   "first_requests_after_prefix": 318838,
+   "objects_requested_once": 5720,
+   "requests_to_top_1pct": 721126,
+   "size_p10": 1536,
+   "size_p50": 61440,
    "size_p90": 65536,
    "size_p99": 65536,
    "size_max": 69632
@@ -1467,6 +2790,300 @@
    "size_p90": 65536,
    "size_p99": 262144,
    "size_max": 524288
+  }
+ },
+ "cloudphysics-97": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w97.oracleGeneral.bin.zst",
+   "etag": "8f86272ac563faa8842dbab82ae9936d-3",
+   "bytes": 19697850,
+   "last_modified": "Sun, 13 Jul 2025 21:25:39 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 3768450,
+   "skipped_lines": 0,
+   "reads": 3768450,
+   "keys": 1810588,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 3768450
+   }
+  },
+  "downloaded": "2026-12-22T08:37:50Z",
+  "seconds": 2.5,
+  "file": "traces/cloudphysics/cloudphysics-97.rqt",
+  "sha256": "ffa6c64b99a7dcbc8d6fbe9d6b985eaa2c7c2f844056b004911da251d7d7531b",
+  "warmup": 376845,
+  "budgets": [
+   78234173,
+   391170867,
+   782341734
+  ],
+  "stats": {
+   "requests": 3768450,
+   "objects": 1810588,
+   "object_bytes": 54563868672,
+   "request_bytes": 83595935744,
+   "prefix_requests": 376845,
+   "prefix_objects": 247625,
+   "prefix_bytes": 7823417344,
+   "first_requests_after_prefix": 1562963,
+   "objects_requested_once": 1136270,
+   "requests_to_top_1pct": 849341,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 90112,
+   "size_p99": 262144,
+   "size_max": 524288
+  }
+ },
+ "cloudphysics-98": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w98.oracleGeneral.bin.zst",
+   "etag": "60ce9deff0bbba0a920218faffae986e-3",
+   "bytes": 19390586,
+   "last_modified": "Sun, 13 Jul 2025 21:25:39 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 3664418,
+   "skipped_lines": 0,
+   "reads": 3664418,
+   "keys": 1745265,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 3664418
+   }
+  },
+  "downloaded": "2026-12-22T08:37:50Z",
+  "seconds": 2.3,
+  "file": "traces/cloudphysics/cloudphysics-98.rqt",
+  "sha256": "10730ba1ee149918ce4228ccaed7d5c77baf2a53642114d9fc4dc34429fba63d",
+  "warmup": 366441,
+  "budgets": [
+   79000494,
+   395002470,
+   790004940
+  ],
+  "stats": {
+   "requests": 3664418,
+   "objects": 1745265,
+   "object_bytes": 53599571968,
+   "request_bytes": 83117764608,
+   "prefix_requests": 366441,
+   "prefix_objects": 243804,
+   "prefix_bytes": 7900049408,
+   "first_requests_after_prefix": 1501461,
+   "objects_requested_once": 1096122,
+   "requests_to_top_1pct": 825125,
+   "size_p10": 4096,
+   "size_p50": 4096,
+   "size_p90": 90112,
+   "size_p99": 262144,
+   "size_max": 524288
+  }
+ },
+ "cloudphysics-99": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2015_cloudphysics/w99.oracleGeneral.bin.zst",
+   "etag": "7a82a674b1ba0bc731354e1c02de40ab-2",
+   "bytes": 14919127,
+   "last_modified": "Sun, 13 Jul 2025 21:25:39 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 3660840,
+   "skipped_lines": 0,
+   "reads": 3660840,
+   "keys": 437194,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 3660840
+   }
+  },
+  "downloaded": "2026-12-22T08:37:51Z",
+  "seconds": 1.3,
+  "file": "traces/cloudphysics/cloudphysics-99.rqt",
+  "sha256": "1d057b0b9954f8292f23c81cd7bd6833a9cc373cd965826df31ffef274d15481",
+  "warmup": 366084,
+  "budgets": [
+   150391429,
+   751957145,
+   1503914291
+  ],
+  "stats": {
+   "requests": 3660840,
+   "objects": 437194,
+   "object_bytes": 20231474688,
+   "request_bytes": 115201945088,
+   "prefix_requests": 366084,
+   "prefix_objects": 337768,
+   "prefix_bytes": 15039142912,
+   "first_requests_after_prefix": 99426,
+   "objects_requested_once": 27967,
+   "requests_to_top_1pct": 1227520,
+   "size_p10": 4096,
+   "size_p50": 65536,
+   "size_p90": 65536,
+   "size_p99": 176128,
+   "size_max": 524288
+  }
+ },
+ "metacdn-reag": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2022_metaCDN/meta_reag.oracleGeneral.zst",
+   "etag": "96b1a728828a3475742b87299c62ac16-42",
+   "bytes": 350319552,
+   "last_modified": "Sun, 13 Jul 2025 23:51:38 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 1746941,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 118206,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:53Z",
+  "seconds": 2.2,
+  "file": "traces/metacdn/metacdn-reag.rqt",
+  "sha256": "98a1f0ab490f723a01b9e3e74bdc9427fad3e826531fac88358878135b047de8",
+  "warmup": 500000,
+  "budgets": [
+   27265979219,
+   136329896097,
+   272659792194
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 1746941,
+   "object_bytes": 25262811302136,
+   "request_bytes": 198712064382903,
+   "prefix_requests": 500000,
+   "prefix_objects": 200154,
+   "prefix_bytes": 2726597921949,
+   "first_requests_after_prefix": 1546787,
+   "objects_requested_once": 1245008,
+   "requests_to_top_1pct": 2310426,
+   "size_p10": 2642,
+   "size_p50": 37254,
+   "size_p90": 1000000,
+   "size_p99": 21623975,
+   "size_max": 4294967295
+  }
+ },
+ "metacdn-rnha": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2022_metaCDN/meta_rnha.oracleGeneral.zst",
+   "etag": "5855ab0903bc2f83d801955610bc9c57-122",
+   "bytes": 1020767686,
+   "last_modified": "Sun, 13 Jul 2025 23:51:40 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 2821074,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 196203,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:55Z",
+  "seconds": 3.7,
+  "file": "traces/metacdn/metacdn-rnha.rqt",
+  "sha256": "676418250058525d4fcb0a40a856e6d001f37b8d1a4d158b07bd2a55884cb93b",
+  "warmup": 500000,
+  "budgets": [
+   47714495721,
+   238572478609,
+   477144957219
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 2821074,
+   "object_bytes": 44603088802487,
+   "request_bytes": 242897667358845,
+   "prefix_requests": 500000,
+   "prefix_objects": 302102,
+   "prefix_bytes": 4771449572195,
+   "first_requests_after_prefix": 2518972,
+   "objects_requested_once": 2150075,
+   "requests_to_top_1pct": 1112498,
+   "size_p10": 3186,
+   "size_p50": 33599,
+   "size_p90": 382948,
+   "size_p99": 15075636,
+   "size_max": 4294967295
+  }
+ },
+ "metacdn-rprn": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2022_metaCDN/meta_rprn.oracleGeneral.zst",
+   "etag": "ee0effabb15f9deed8b7b6589d4abddc-103",
+   "bytes": 863872763,
+   "last_modified": "Sun, 13 Jul 2025 23:51:57 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 2461926,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 47592,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:55Z",
+  "seconds": 3.2,
+  "file": "traces/metacdn/metacdn-rprn.rqt",
+  "sha256": "b613769ebc1929beec8fa1b8244c9d642b17051e5847e1c2fba51722769bc63f",
+  "warmup": 500000,
+  "budgets": [
+   49917084341,
+   249585421707,
+   499170843414
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 2461926,
+   "object_bytes": 42208373666101,
+   "request_bytes": 193472754191429,
+   "prefix_requests": 500000,
+   "prefix_objects": 273889,
+   "prefix_bytes": 4991708434144,
+   "first_requests_after_prefix": 2188037,
+   "objects_requested_once": 1953514,
+   "requests_to_top_1pct": 1530492,
+   "size_p10": 2661,
+   "size_p50": 32695,
+   "size_p90": 961781,
+   "size_p99": 13928808,
+   "size_max": 4294967295
   }
  },
  "metakv-202206": {
@@ -1624,6 +3241,104 @@
    "size_max": 523363
   }
  },
+ "tencentphoto-01": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2018_tencentPhoto/tencent_photo1.oracleGeneral.zst",
+   "etag": "dc90126871d33f8b7030e8c5859cf4aa-4443",
+   "bytes": 37266649360,
+   "last_modified": "Sun, 13 Jul 2025 21:28:30 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 2943152,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:55Z",
+  "seconds": 4.0,
+  "file": "traces/tencentphoto/tencentphoto-01.rqt",
+  "sha256": "adc0e8ba04f8147738f5fede68b647299e3610e1e64148a393012a43e099b7d8",
+  "warmup": 500000,
+  "budgets": [
+   105138931,
+   525694659,
+   1051389318
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 2943152,
+   "object_bytes": 71229538964,
+   "request_bytes": 128320554257,
+   "prefix_requests": 500000,
+   "prefix_objects": 387252,
+   "prefix_bytes": 10513893183,
+   "first_requests_after_prefix": 2555900,
+   "objects_requested_once": 2273754,
+   "requests_to_top_1pct": 934329,
+   "size_p10": 4860,
+   "size_p50": 13642,
+   "size_p90": 51184,
+   "size_p99": 140038,
+   "size_max": 8141905
+  }
+ },
+ "tencentphoto-02": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_dataset_oracleGeneral/2018_tencentPhoto/tencent_photo2.oracleGeneral.zst",
+   "etag": "33f0b080776adadda6f005b87fe9ee5c-4157",
+   "bytes": 34865523550,
+   "last_modified": "Sun, 13 Jul 2025 21:28:32 GMT"
+  },
+  "conversion": {
+   "kept": "every record; next_access_vtime skipped; size of the first request to a key",
+   "lines": 5000000,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 2954241,
+   "production_miss_reads": 0,
+   "keys_without_value": 0,
+   "reads_of_keys_without_value": 0,
+   "size_drift_reads": 0,
+   "ops": {
+    "record": 5000000
+   }
+  },
+  "downloaded": "2026-12-22T08:37:56Z",
+  "seconds": 4.4,
+  "file": "traces/tencentphoto/tencentphoto-02.rqt",
+  "sha256": "4ebeec7e689c56c40926996e2496f07762fdb70dbf614e97f2a4dbee272a8a35",
+  "warmup": 500000,
+  "budgets": [
+   110989258,
+   554946294,
+   1109892589
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 2954241,
+   "object_bytes": 72405403558,
+   "request_bytes": 130633200724,
+   "prefix_requests": 500000,
+   "prefix_objects": 399050,
+   "prefix_bytes": 11098925891,
+   "first_requests_after_prefix": 2555191,
+   "objects_requested_once": 2290418,
+   "requests_to_top_1pct": 934334,
+   "size_p10": 4828,
+   "size_p50": 13637,
+   "size_p90": 51748,
+   "size_p99": 143070,
+   "size_max": 8340157
+  }
+ },
  "twitter-01": {
   "source": {
    "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster1.sort.sample10.zst",
@@ -1778,6 +3493,107 @@
    "size_max": 5400
   }
  },
+ "twitter-04": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster4.sort.sample10.zst",
+   "etag": "f0a7c9cc192dda04fc657c06dbaf546a-371",
+   "bytes": 3107019725,
+   "last_modified": "Mon, 21 Jul 2025 00:07:18 GMT"
+  },
+  "conversion": {
+   "kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+   "lines": 5416238,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 422918,
+   "production_miss_reads": 2306443,
+   "keys_without_value": 250291,
+   "reads_of_keys_without_value": 935384,
+   "size_drift_reads": 707991,
+   "ops": {
+    "get": 5000000,
+    "set": 416238
+   }
+  },
+  "downloaded": "2026-12-22T08:37:59Z",
+  "seconds": 3.4,
+  "file": "traces/twitter/twitter-04.rqt",
+  "sha256": "e35481dd3950d092b06246fad195a3d3151aaf7d10c068be6a5802b174252dea",
+  "warmup": 500000,
+  "budgets": [
+   318487,
+   1592436,
+   3184872
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 422918,
+   "object_bytes": 150502128,
+   "request_bytes": 4632275456,
+   "prefix_requests": 500000,
+   "prefix_objects": 74597,
+   "prefix_bytes": 31848720,
+   "first_requests_after_prefix": 348321,
+   "objects_requested_once": 248381,
+   "requests_to_top_1pct": 3395051,
+   "size_p10": 60,
+   "size_p50": 60,
+   "size_p90": 990,
+   "size_p99": 2766,
+   "size_max": 46995
+  }
+ },
+ "twitter-05": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster5.sort.sample10.zst",
+   "etag": "5339e7b4ca3e97e2a9dfabd88ec99bbc-1413",
+   "bytes": 11850544036,
+   "last_modified": "Mon, 21 Jul 2025 00:08:14 GMT"
+  },
+  "conversion": {
+   "kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+   "lines": 8749968,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 1948661,
+   "production_miss_reads": 3604817,
+   "keys_without_value": 17,
+   "reads_of_keys_without_value": 33,
+   "size_drift_reads": 40505,
+   "ops": {
+    "delete": 833,
+    "get": 5000000,
+    "set": 3749135
+   }
+  },
+  "downloaded": "2026-12-22T08:37:59Z",
+  "seconds": 6.1,
+  "file": "traces/twitter/twitter-05.rqt",
+  "sha256": "0728b78f1faedd8101d141499933f0b6ec25b291c2257c3f458cea23df8187e3",
+  "warmup": 500000,
+  "budgets": [
+   292207,
+   1461035,
+   2922070
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 1948661,
+   "object_bytes": 220481898,
+   "request_bytes": 725803762,
+   "prefix_requests": 500000,
+   "prefix_objects": 230221,
+   "prefix_bytes": 29220702,
+   "first_requests_after_prefix": 1718440,
+   "objects_requested_once": 1324063,
+   "requests_to_top_1pct": 1422820,
+   "size_p10": 60,
+   "size_p50": 109,
+   "size_p90": 109,
+   "size_p99": 667,
+   "size_max": 98058
+  }
+ },
  "twitter-06": {
   "source": {
    "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster6.sort.sample10.zst",
@@ -1925,6 +3741,60 @@
    "size_p90": 12680,
    "size_p99": 59686,
    "size_max": 767375
+  }
+ },
+ "twitter-09": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster9.sort.sample10.zst",
+   "etag": "7e2f4903bd5c6879ca7db5da0c0f72d3-676",
+   "bytes": 5663099803,
+   "last_modified": "Mon, 21 Jul 2025 00:08:39 GMT"
+  },
+  "conversion": {
+   "kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+   "lines": 5055095,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 70050,
+   "production_miss_reads": 52775,
+   "keys_without_value": 1045,
+   "reads_of_keys_without_value": 1166,
+   "size_drift_reads": 190987,
+   "ops": {
+    "add": 45427,
+    "cas": 2571,
+    "delete": 139,
+    "get": 4995887,
+    "gets": 4113,
+    "set": 6958
+   }
+  },
+  "downloaded": "2026-12-22T08:38:00Z",
+  "seconds": 2.0,
+  "file": "traces/twitter/twitter-09.rqt",
+  "sha256": "d52bce4d590497a886c853df1b5ff0a349ac5e2ac3851dc038dbf4fb414037a7",
+  "warmup": 500000,
+  "budgets": [
+   14678,
+   73393,
+   146787
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 70050,
+   "object_bytes": 5471964,
+   "request_bytes": 493070240,
+   "prefix_requests": 500000,
+   "prefix_objects": 18341,
+   "prefix_bytes": 1467879,
+   "first_requests_after_prefix": 51709,
+   "objects_requested_once": 26488,
+   "requests_to_top_1pct": 3901805,
+   "size_p10": 55,
+   "size_p50": 63,
+   "size_p90": 115,
+   "size_p99": 200,
+   "size_max": 681
   }
  },
  "twitter-10": {
@@ -2129,6 +3999,57 @@
    "size_max": 270405
   }
  },
+ "twitter-14": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster14.sort.sample10.zst",
+   "etag": "ca4496035c47642b272374b909c28483-376",
+   "bytes": 3153879493,
+   "last_modified": "Mon, 21 Jul 2025 00:04:23 GMT"
+  },
+  "conversion": {
+   "kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+   "lines": 8206591,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 348712,
+   "production_miss_reads": 474862,
+   "keys_without_value": 42844,
+   "reads_of_keys_without_value": 167617,
+   "size_drift_reads": 727542,
+   "ops": {
+    "delete": 2034254,
+    "get": 5000000,
+    "set": 1172337
+   }
+  },
+  "downloaded": "2026-12-22T08:38:02Z",
+  "seconds": 6.3,
+  "file": "traces/twitter/twitter-14.rqt",
+  "sha256": "1de6e8b4e5c0a150ad14262075318ad9648fd8abf95a8ee6d3520738fe132f2d",
+  "warmup": 500000,
+  "budgets": [
+   502037,
+   2510188,
+   5020377
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 348712,
+   "object_bytes": 286621577,
+   "request_bytes": 5250868094,
+   "prefix_requests": 500000,
+   "prefix_objects": 58676,
+   "prefix_bytes": 50203777,
+   "first_requests_after_prefix": 290036,
+   "objects_requested_once": 183019,
+   "requests_to_top_1pct": 3667194,
+   "size_p10": 94,
+   "size_p50": 1067,
+   "size_p90": 1505,
+   "size_p99": 1848,
+   "size_max": 8378
+  }
+ },
  "twitter-15": {
   "source": {
    "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster15.sort.sample10.zst",
@@ -2154,6 +4075,112 @@
   "downloaded": "2026-12-22T07:22:16Z",
   "seconds": 70.9,
   "excluded": "only 59107 reads in 60000000 lines"
+ },
+ "twitter-16": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster16.sort.sample10.zst",
+   "etag": "b538ff1a7be30d413915b6cc73ca0ff6-745",
+   "bytes": 6241698322,
+   "last_modified": "Mon, 21 Jul 2025 00:04:36 GMT"
+  },
+  "conversion": {
+   "kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+   "lines": 5589526,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 291227,
+   "production_miss_reads": 710075,
+   "keys_without_value": 131381,
+   "reads_of_keys_without_value": 520062,
+   "size_drift_reads": 484239,
+   "ops": {
+    "add": 116212,
+    "cas": 58753,
+    "get": 4940075,
+    "gets": 59925,
+    "set": 414561
+   }
+  },
+  "downloaded": "2026-12-22T08:38:03Z",
+  "seconds": 3.1,
+  "file": "traces/twitter/twitter-16.rqt",
+  "sha256": "7eaf031840fd2e0c3c5f4bfb2ee0a4d42274c351e7d4a1daec414fb14cfdbe38",
+  "warmup": 500000,
+  "budgets": [
+   51569,
+   257849,
+   515699
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 291227,
+   "object_bytes": 22240058,
+   "request_bytes": 556314407,
+   "prefix_requests": 500000,
+   "prefix_objects": 57913,
+   "prefix_bytes": 5156996,
+   "first_requests_after_prefix": 233314,
+   "objects_requested_once": 63137,
+   "requests_to_top_1pct": 2163385,
+   "size_p10": 13,
+   "size_p50": 63,
+   "size_p90": 127,
+   "size_p99": 454,
+   "size_max": 1137
+  }
+ },
+ "twitter-17": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster17.sort.sample10.zst",
+   "etag": "999d9183ab4c80ecdd0ddade3c73f669-601",
+   "bytes": 5035733489,
+   "last_modified": "Mon, 21 Jul 2025 00:04:52 GMT"
+  },
+  "conversion": {
+   "kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+   "lines": 5017827,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 77677,
+   "production_miss_reads": 546,
+   "keys_without_value": 506,
+   "reads_of_keys_without_value": 542,
+   "size_drift_reads": 682219,
+   "ops": {
+    "add": 5905,
+    "cas": 5755,
+    "get": 4994113,
+    "gets": 5887,
+    "set": 6167
+   }
+  },
+  "downloaded": "2026-12-22T08:38:03Z",
+  "seconds": 2.2,
+  "file": "traces/twitter/twitter-17.rqt",
+  "sha256": "73a1f27259f4811e90f026203a9e1918dbeb4dd3fe703a3de62bb4631d9c4933",
+  "warmup": 500000,
+  "budgets": [
+   120334,
+   601672,
+   1203345
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 77677,
+   "object_bytes": 35556720,
+   "request_bytes": 3077914404,
+   "prefix_requests": 500000,
+   "prefix_objects": 25031,
+   "prefix_bytes": 12033456,
+   "first_requests_after_prefix": 52646,
+   "objects_requested_once": 27178,
+   "requests_to_top_1pct": 3737456,
+   "size_p10": 41,
+   "size_p50": 512,
+   "size_p90": 673,
+   "size_p99": 851,
+   "size_max": 1431
+  }
  },
  "twitter-18": {
   "source": {
@@ -2798,6 +4825,57 @@
    "size_max": 13282
   }
  },
+ "twitter-31": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster31.sort.sample10.zst",
+   "etag": "ad742e7c6da270a5fe1cc8aa00a2e7f6-272",
+   "bytes": 2279135810,
+   "last_modified": "Mon, 21 Jul 2025 00:06:33 GMT"
+  },
+  "conversion": {
+   "kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+   "lines": 60000000,
+   "skipped_lines": 0,
+   "reads": 3291100,
+   "keys": 3291100,
+   "production_miss_reads": 9645,
+   "keys_without_value": 5424,
+   "reads_of_keys_without_value": 5424,
+   "size_drift_reads": 0,
+   "ops": {
+    "get": 3291100,
+    "set": 56708900
+   }
+  },
+  "downloaded": "2026-12-22T08:38:05Z",
+  "seconds": 76.2,
+  "file": "traces/twitter/twitter-31.rqt",
+  "sha256": "1cf627747b53582e33e8b0ffd488da0ebfa24c871f0377cfa5928f12d2d22085",
+  "warmup": 329110,
+  "budgets": [
+   180958,
+   904794,
+   1809589
+  ],
+  "stats": {
+   "requests": 3291100,
+   "objects": 3291100,
+   "object_bytes": 183657351,
+   "request_bytes": 183657351,
+   "prefix_requests": 329110,
+   "prefix_objects": 329110,
+   "prefix_bytes": 18095893,
+   "first_requests_after_prefix": 2961990,
+   "objects_requested_once": 3291100,
+   "requests_to_top_1pct": 32911,
+   "size_p10": 55,
+   "size_p50": 56,
+   "size_p90": 56,
+   "size_p99": 56,
+   "size_max": 62
+  },
+  "excluded": "100.0% of the measured reads are first-time reads"
+ },
  "twitter-32": {
   "source": {
    "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster32.sort.sample10.zst",
@@ -3096,6 +5174,57 @@
    "size_p99": 79141,
    "size_max": 333106
   }
+ },
+ "twitter-38": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster38.sort.sample10.zst",
+   "etag": "3158cd01f02f73db61c5e3711de8286a-303",
+   "bytes": 2537852779,
+   "last_modified": "Mon, 21 Jul 2025 00:07:04 GMT"
+  },
+  "conversion": {
+   "kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+   "lines": 60000000,
+   "skipped_lines": 0,
+   "reads": 3285593,
+   "keys": 3285593,
+   "production_miss_reads": 9623,
+   "keys_without_value": 5330,
+   "reads_of_keys_without_value": 5330,
+   "size_drift_reads": 0,
+   "ops": {
+    "get": 3285593,
+    "set": 56714407
+   }
+  },
+  "downloaded": "2026-12-22T08:38:06Z",
+  "seconds": 75.9,
+  "file": "traces/twitter/twitter-38.rqt",
+  "sha256": "2d4e3123997ff8bf8b938f6310d9c096d25d6b6f66b97ffae3f37ef27c5af5dd",
+  "warmup": 328559,
+  "budgets": [
+   732345,
+   3661729,
+   7323459
+  ],
+  "stats": {
+   "requests": 3285593,
+   "objects": 3285593,
+   "object_bytes": 754079315,
+   "request_bytes": 754079315,
+   "prefix_requests": 328559,
+   "prefix_objects": 328559,
+   "prefix_bytes": 73234590,
+   "first_requests_after_prefix": 2957034,
+   "objects_requested_once": 3285593,
+   "requests_to_top_1pct": 32855,
+   "size_p10": 109,
+   "size_p50": 164,
+   "size_p90": 414,
+   "size_p99": 1110,
+   "size_max": 4882
+  },
+  "excluded": "100.0% of the measured reads are first-time reads"
  },
  "twitter-39": {
   "source": {
@@ -3450,6 +5579,56 @@
    "size_max": 2514
   }
  },
+ "twitter-46": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster46.sort.sample10.zst",
+   "etag": "4fc5cad9bc389a3c5538f4fbcc647fda-1088",
+   "bytes": 9119370990,
+   "last_modified": "Mon, 21 Jul 2025 00:07:54 GMT"
+  },
+  "conversion": {
+   "kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+   "lines": 7236937,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 1527460,
+   "production_miss_reads": 3661520,
+   "keys_without_value": 2499,
+   "reads_of_keys_without_value": 1181975,
+   "size_drift_reads": 556850,
+   "ops": {
+    "get": 5000000,
+    "set": 2236937
+   }
+  },
+  "downloaded": "2026-12-22T08:38:06Z",
+  "seconds": 5.0,
+  "file": "traces/twitter/twitter-46.rqt",
+  "sha256": "cdd87d582ce4d17538cf9c61a77e35b07f2d6277b14185e5d36a18b5c772f326",
+  "warmup": 500000,
+  "budgets": [
+   676826,
+   3384134,
+   6768269
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 1527460,
+   "object_bytes": 488720813,
+   "request_bytes": 1982472725,
+   "prefix_requests": 500000,
+   "prefix_objects": 177486,
+   "prefix_bytes": 67682698,
+   "first_requests_after_prefix": 1349974,
+   "objects_requested_once": 501786,
+   "requests_to_top_1pct": 2361653,
+   "size_p10": 63,
+   "size_p50": 63,
+   "size_p90": 97,
+   "size_p99": 8148,
+   "size_max": 8148
+  }
+ },
  "twitter-47": {
   "source": {
    "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster47.sort.sample10.zst",
@@ -3694,6 +5873,162 @@
    "size_p90": 520,
    "size_p99": 695,
    "size_max": 783
+  }
+ },
+ "twitter-52": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster52.sort.sample10.zst",
+   "etag": "a1d35f7663b60d3d643f1166d86c05a8-1110",
+   "bytes": 9307998177,
+   "last_modified": "Mon, 21 Jul 2025 00:08:22 GMT"
+  },
+  "conversion": {
+   "kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+   "lines": 5395270,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 551194,
+   "production_miss_reads": 110100,
+   "keys_without_value": 15683,
+   "reads_of_keys_without_value": 18647,
+   "size_drift_reads": 335564,
+   "ops": {
+    "add": 227747,
+    "cas": 130582,
+    "delete": 36418,
+    "get": 4851425,
+    "gets": 148575,
+    "set": 523
+   }
+  },
+  "downloaded": "2026-12-22T08:38:09Z",
+  "seconds": 3.2,
+  "file": "traces/twitter/twitter-52.rqt",
+  "sha256": "08705014e8827e08b9edeb01478ca6733f860e8e32fc6e3a7841fa948976d02c",
+  "warmup": 500000,
+  "budgets": [
+   211206,
+   1056031,
+   2112063
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 551194,
+   "object_bytes": 131293144,
+   "request_bytes": 1448846708,
+   "prefix_requests": 500000,
+   "prefix_objects": 91619,
+   "prefix_bytes": 21120633,
+   "first_requests_after_prefix": 459575,
+   "objects_requested_once": 253922,
+   "requests_to_top_1pct": 3268729,
+   "size_p10": 54,
+   "size_p50": 54,
+   "size_p90": 584,
+   "size_p99": 1188,
+   "size_max": 6386
+  }
+ },
+ "twitter-53": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster53.sort.sample10.zst",
+   "etag": "195a5dc64136b229f6c2892aad29e568-23",
+   "bytes": 192349239,
+   "last_modified": "Mon, 21 Jul 2025 00:08:24 GMT"
+  },
+  "conversion": {
+   "kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+   "lines": 5641124,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 245026,
+   "production_miss_reads": 1156626,
+   "keys_without_value": 124710,
+   "reads_of_keys_without_value": 978565,
+   "size_drift_reads": 2162051,
+   "ops": {
+    "delete": 58,
+    "get": 5000000,
+    "prepend": 480855,
+    "set": 160211
+   }
+  },
+  "downloaded": "2026-12-22T08:38:12Z",
+  "seconds": 3.2,
+  "file": "traces/twitter/twitter-53.rqt",
+  "sha256": "24863d64dfcfcb7f056e7588c22ea5da29b613b25245f113619606d590b14bfa",
+  "warmup": 500000,
+  "budgets": [
+   4778010,
+   23890053,
+   47780107
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 245026,
+   "object_bytes": 1154125058,
+   "request_bytes": 40903989106,
+   "prefix_requests": 500000,
+   "prefix_objects": 59127,
+   "prefix_bytes": 477801076,
+   "first_requests_after_prefix": 185899,
+   "objects_requested_once": 124028,
+   "requests_to_top_1pct": 3428390,
+   "size_p10": 21,
+   "size_p50": 27,
+   "size_p90": 26442,
+   "size_p99": 36121,
+   "size_max": 43767
+  }
+ },
+ "twitter-54": {
+  "source": {
+   "url": "https://cache-datasets.s3.amazonaws.com/cache_trace_twitter_memcache/sample10/cluster54.sort.sample10.zst",
+   "etag": "4f2318988616e6860ba75559a2c31289-1130",
+   "bytes": 9474748788,
+   "last_modified": "Mon, 21 Jul 2025 00:08:25 GMT"
+  },
+  "conversion": {
+   "kept": "reads (get, gets) only, sizes repaired, see docs/DATA.md",
+   "lines": 5132364,
+   "skipped_lines": 0,
+   "reads": 5000000,
+   "keys": 602121,
+   "production_miss_reads": 108741,
+   "keys_without_value": 78008,
+   "reads_of_keys_without_value": 78970,
+   "size_drift_reads": 83827,
+   "ops": {
+    "get": 5000000,
+    "set": 132364
+   }
+  },
+  "downloaded": "2026-12-22T08:38:12Z",
+  "seconds": 4.3,
+  "file": "traces/twitter/twitter-54.rqt",
+  "sha256": "38de5edee4ad29b88c6bc1f4d9cf8ad0019fafd2d782eb03ae3094a7d68b1791",
+  "warmup": 500000,
+  "budgets": [
+   426576,
+   2132882,
+   4265764
+  ],
+  "stats": {
+   "requests": 5000000,
+   "objects": 602121,
+   "object_bytes": 146960406,
+   "request_bytes": 1707223297,
+   "prefix_requests": 500000,
+   "prefix_objects": 143312,
+   "prefix_bytes": 42657644,
+   "first_requests_after_prefix": 458809,
+   "objects_requested_once": 320770,
+   "requests_to_top_1pct": 2222628,
+   "size_p10": 15,
+   "size_p50": 323,
+   "size_p90": 375,
+   "size_p99": 460,
+   "size_max": 15753
   }
  },
  "wikimedia-2016u": {

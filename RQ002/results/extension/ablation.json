@@ -612,7 +612,7 @@
   }
  },
  {
-  "what": "best setting of the grid: count capped at 16, old count halved plus 2, memory 2",
+  "what": "the grid setting that led on development traffic: count capped at 16, old count halved plus 2, memory 2",
   "rule": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 2",
   "development": 0.37851092181069956,
   "validation": 0.5484799341563786,
@@ -645,6 +645,117 @@
    "twitter-44": 0.33995881481481477,
    "twitter-47": 0.258895925925926,
    "twitter-48": 0.8491942962962963
+  }
+ },
+ {
+  "what": "the frozen grid setting, chosen by validation: the same with memory 1",
+  "rule": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 1",
+  "later": true,
+  "development": 0.377432279835391,
+  "validation": 0.544582049382716,
+  "bmr": 0.519571776594854,
+  "candidate_saves": [
+   0.008034859013867357,
+   0.0013729721220607344,
+   0.015430469861431088
+  ],
+  "clusters_worse_better": [
+   9,
+   7
+  ],
+  "omr_by_cluster": {
+   "twitter-12": 0.7224445185185185,
+   "twitter-19": 0.8769531851851852,
+   "twitter-25": 0.02269111111111111,
+   "twitter-26": 0.17551844444444445,
+   "twitter-29": 0.29524925925925927,
+   "twitter-33": 0.14716133333333334,
+   "twitter-34": 0.4568762962962963,
+   "twitter-49": 0.44170118518518525,
+   "twitter-51": 0.2582951851851852,
+   "twitter-01": 0.31972896296296294,
+   "twitter-08": 0.8771633333333333,
+   "twitter-11": 0.49500570370370367,
+   "twitter-13": 0.5935945925925926,
+   "twitter-37": 0.4879021481481482,
+   "twitter-40": 0.6873414814814814,
+   "twitter-44": 0.3344491851851852,
+   "twitter-47": 0.2559585925925926,
+   "twitter-48": 0.8500944444444444
+  }
+ },
+ {
+  "what": "simplified: credit without limit, bonus of 6 only if one more hit would have kept the object",
+  "rule": "priority: clock + if(hits, hits + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 * (away * clock / now * (size + 40) < 1000000); ghosts: 1.5",
+  "later": true,
+  "development": 0.3807429135802469,
+  "validation": 0.5388686748971193,
+  "bmr": 0.5231735922254983,
+  "candidate_saves": [
+   0.005443074517558211,
+   -0.004408869743420552,
+   0.01935516519329466
+  ],
+  "clusters_worse_better": [
+   7,
+   9
+  ],
+  "omr_by_cluster": {
+   "twitter-12": 0.7239398518518518,
+   "twitter-19": 0.8735572592592593,
+   "twitter-25": 0.022622666666666666,
+   "twitter-26": 0.19842807407407406,
+   "twitter-29": 0.2957097777777778,
+   "twitter-33": 0.14684066666666667,
+   "twitter-34": 0.44961459259259257,
+   "twitter-49": 0.4543734814814815,
+   "twitter-51": 0.26159985185185186,
+   "twitter-01": 0.33206296296296295,
+   "twitter-08": 0.8359691851851853,
+   "twitter-11": 0.4920051851851852,
+   "twitter-13": 0.5938617037037037,
+   "twitter-37": 0.48806666666666665,
+   "twitter-40": 0.6636781481481482,
+   "twitter-44": 0.3361934814814815,
+   "twitter-47": 0.2571505925925926,
+   "twitter-48": 0.8508301481481482
+  }
+ },
+ {
+  "what": "simplified further: the old count forgotten as well",
+  "rule": "priority: clock + if(hits, hits + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: (away > 0) * 6 * (away * clock / now * (size + 40) < 1000000); ghosts: 1.5",
+  "later": true,
+  "development": 0.38239795884773664,
+  "validation": 0.5402988559670782,
+  "bmr": 0.5274801538269722,
+  "candidate_saves": [
+   0.008768579896273665,
+   -0.0022465304748627893,
+   0.02481267640239082
+  ],
+  "clusters_worse_better": [
+   10,
+   6
+  ],
+  "omr_by_cluster": {
+   "twitter-12": 0.723953037037037,
+   "twitter-19": 0.8738611111111112,
+   "twitter-25": 0.0226422962962963,
+   "twitter-26": 0.19831607407407406,
+   "twitter-29": 0.297283037037037,
+   "twitter-33": 0.14852955555555555,
+   "twitter-34": 0.450279925925926,
+   "twitter-49": 0.4644190370370371,
+   "twitter-51": 0.26229755555555556,
+   "twitter-01": 0.3361557037037037,
+   "twitter-08": 0.8361876296296297,
+   "twitter-11": 0.4945160740740741,
+   "twitter-13": 0.5938603703703703,
+   "twitter-37": 0.48834555555555553,
+   "twitter-40": 0.6668988888888889,
+   "twitter-44": 0.3370622962962963,
+   "twitter-47": 0.25804881481481484,
+   "twitter-48": 0.8516143703703704
   }
  }
 ]

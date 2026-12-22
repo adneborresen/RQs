@@ -578,6 +578,7 @@
  {
   "what": "best rule of the runs in which GP continued the model's first batch",
   "rule": "age * (size + 3290) / (res + 1.7)",
+  "later": true,
   "development": 0.3936634951989026,
   "validation": 0.5549119698216736,
   "bmr": 0.49246535787026846,

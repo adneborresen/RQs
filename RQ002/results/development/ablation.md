@@ -22,4 +22,4 @@ this traffic, so small differences in its favour prove little.
 | LRU-SP, constants tuned on 40 settings | `age * (size + 32) / (hits + 0.2)` | 39.52 | 55.79 | +0.33 [+0.09, +0.65] | 11 / 4 | 49.32 |
 | the patent's formula (2011) per byte | `age * size / min(hits + 1, (res - age) / age)` | 40.31 | 57.66 | +3.03 [+1.72, +4.40] | 15 / 1 | 50.64 |
 | GDSF, the comparator | `GDSF` | 38.69 | 54.91 | -1.50 [-3.43, +0.05] | 9 / 9 | 53.70 |
-| best rule of the runs in which GP continued the model's first batch | `age * (size + 3290) / (res + 1.7)` | 39.37 | 55.49 | -0.15 [-1.05, +0.73] | 10 / 7 | 49.25 |
+| best rule of the runs in which GP continued the model's first batch (added after the test) | `age * (size + 3290) / (res + 1.7)` | 39.37 | 55.49 | -0.15 [-1.05, +0.73] | 10 / 7 | 49.25 |

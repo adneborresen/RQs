@@ -66,7 +66,8 @@
   },
   {
    "what": "best rule of the runs in which GP continued the model's first batch",
-   "rule": "age * (size + 3290) / (res + 1.7)"
+   "rule": "age * (size + 3290) / (res + 1.7)",
+   "later": true
   }
  ],
  "extension": [
@@ -139,8 +140,23 @@
    "rule": "GDSF"
   },
   {
-   "what": "best setting of the grid: count capped at 16, old count halved plus 2, memory 2",
+   "what": "the grid setting that led on development traffic: count capped at 16, old count halved plus 2, memory 2",
    "rule": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 2"
+  },
+  {
+   "what": "the frozen grid setting, chosen by validation: the same with memory 1",
+   "rule": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 1",
+   "later": true
+  },
+  {
+   "what": "simplified: credit without limit, bonus of 6 only if one more hit would have kept the object",
+   "rule": "priority: clock + if(hits, hits + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 * (away * clock / now * (size + 40) < 1000000); ghosts: 1.5",
+   "later": true
+  },
+  {
+   "what": "simplified further: the old count forgotten as well",
+   "rule": "priority: clock + if(hits, hits + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: (away > 0) * 6 * (away * clock / now * (size + 40) < 1000000); ghosts: 1.5",
+   "later": true
   }
  ]
 }

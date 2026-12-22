@@ -5,6 +5,7 @@
 
 Repeats candidate against comparator, one sampling seed, when
 
+* the memory budget is 0.3% or 30% of the bytes seen in the warm-up, sizes that no search used,
 * metadata costs nothing (every policy may fill the whole budget with payload),
 * sampled policies look at 16, 32 or 64 residents instead of 8,
 * the Twitter test clusters come from the published binary files, phantom sizes included,
@@ -18,6 +19,7 @@ sensitivity.md.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 
 import numpy as np
@@ -28,6 +30,7 @@ from .prepare import load_splits
 ROOT = engine.ROOT
 SEED = final.SEEDS[0]
 SAMPLES = (16, 32, 64)
+OTHER_BUDGETS = (0.003, 0.3)
 
 
 def traffic(study: str) -> dict[str, tuple]:
@@ -41,8 +44,13 @@ def traffic(study: str) -> dict[str, tuple]:
             return suites.split("reserve", **kw)
         both = suites.twitter("test").cells + suites.split("transfer").cells
         return suites.Suite(split, both, **kw)
+
+    def resized(share):
+        manifest, one = json.loads(suites.MANIFEST.read_text()), {c.trace: c for c in main_suite().cells if c.source in confirmatory}
+        return suites.Suite(f"budget {share:g}", [dataclasses.replace(c, budget=int(manifest[t]["stats"]["prefix_bytes"] * share)) for t, c in one.items()])
     clusters = suites.twitter("test")
     return {"as registered": (confirmatory, main_suite(), None),
+            **{f"memory budget {100 * x:g}%": (confirmatory, resized(x), None) for x in OTHER_BUDGETS},
             "metadata free of charge": (confirmatory, main_suite(metadata=False), main_suite()),
             "published binary Twitter files": (("twitterbin",), suites.real("published", names("twitterbin")), clusters),
             "all operations, Twitter": (("twitterall",), suites.real("all operations", names("twitterall")), clusters)}

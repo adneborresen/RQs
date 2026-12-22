@@ -3,14 +3,15 @@
     python -m rq2.ablate development|extension [--test]
 
 `data/variants.json` lists the variants of each study with a sentence on what was changed. The
-first one must be the frozen candidate. Every variant is replayed on the full development and
+first one must be the frozen candidate, and those written after a test result was known are marked
+"later". Every variant is replayed on the full development and
 validation windows. The table shows how many more misses it has than the candidate, with a
 bootstrap interval over the clusters of both splits. Because the candidate was chosen on this
 traffic, small differences in its favour prove little. Writes results/<study>/ablation.json and
 ablation.md.
 
 `--test` repeats this once on the two confirmatory sources of the test, after the test had been
-opened, with one sampling seed. The list of variants was committed before the first replay of that
+opened, with one sampling seed. Unmarked variants were committed before the first replay of that
 traffic. It describes the frozen candidate and decides nothing. Writes ablation-test.json and
 ablation-test.md.
 """
@@ -26,6 +27,10 @@ from . import engine, final, programs, report, select, stats, suite as suites
 ROOT = engine.ROOT
 VARIANTS = ROOT / "data" / "variants.json"
 SEEDS = (301, 302, 303)
+
+
+def label(v: dict) -> str:
+    return v["what"] + (" (added after the test)" if v.get("later") else "")
 
 
 def policy(study: str, text: str) -> engine.Policy:
@@ -59,14 +64,15 @@ def on_test(study: str, listed: list[dict], ps: list[engine.Policy]) -> None:
                     "candidate_saves": [change.value, change.low, change.high], "candidate_saves_by_source": apart,
                     "traces_worse_better": worse, "omr_by_trace": x.by_trace()})
         first = v is listed[0]
-        rows.append([v["what"], *(report.pct(omr[q].mean()) for q in sources), "" if first else f"{100 * change.value:+.2f} [{100 * change.low:+.2f}, {100 * change.high:+.2f}]",
+        rows.append([label(v), *(report.pct(omr[q].mean()) for q in sources), "" if first else f"{100 * change.value:+.2f} [{100 * change.low:+.2f}, {100 * change.high:+.2f}]",
                      *("" if first else f"{100 * apart[q]:+.2f}" for q in sources), "" if first else f"{worse[0]} / {worse[1]}",
                      report.pct(np.mean([bmr[q].mean() for q in sources]))])
     folder, names = ROOT / "results" / study, [report.SOURCE[q] for q in sources]
     (folder / "ablation-test.json").write_text(json.dumps(out, indent=1) + "\n")
     text = [f"# What each part is worth on unseen traffic: {study}", "",
             f"Written by `python -m rq2.ablate {study} --test` after the test had been opened. It describes the frozen candidate and decides",
-            f"nothing. {', '.join(f'{len(base[q])} {n} traces' for q, n in zip(sources, names))}, sampling seed {final.SEEDS[0]}. Object miss ratios in percent. The rules are in ablation.md.", "",
+            f"nothing. {', '.join(f'{len(base[q])} {n} traces' for q, n in zip(sources, names))}, sampling seed {final.SEEDS[0]}. Object miss ratios in percent. The rules are in ablation.md.",
+            "Unmarked variants were committed before the first replay of this traffic.", "",
             report.table(["variant", *names, "misses the candidate saves, % [95%]", *(f"... {n}" for n in names), "traces worse / better", "BMR"], rows, "l" + "r" * 7), ""]
     (folder / "ablation-test.md").write_text("\n".join(text))
     print("\n".join(text))
@@ -95,7 +101,7 @@ def main() -> None:
         out.append({**v, "development": float(np.mean(list(d["omr"].values()))), "validation": float(np.mean(list(w["omr"].values()))),
                     "bmr": float(both["bmr"].mean()), "candidate_saves": [change.value, change.low, change.high],
                     "clusters_worse_better": worse, "omr_by_cluster": d["omr"] | w["omr"]})
-        rows.append([v["what"], f"`{v['rule']}`", report.pct(out[-1]["development"]), report.pct(out[-1]["validation"]),
+        rows.append([label(v), f"`{v['rule']}`", report.pct(out[-1]["development"]), report.pct(out[-1]["validation"]),
                      "" if v is listed[0] else f"{100 * change.value:+.2f} [{100 * change.low:+.2f}, {100 * change.high:+.2f}]",
                      "" if v is listed[0] else f"{worse[0]} / {worse[1]}", report.pct(both["bmr"].mean())])
     folder = ROOT / "results" / a.study

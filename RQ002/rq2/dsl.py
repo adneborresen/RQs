@@ -51,8 +51,9 @@ def _tokens(text: str) -> list[tuple[str, str]]:
 class _Parser:
     """Precedence, loosest first: comparison (at most one), + -, * /, unary minus."""
 
-    def __init__(self, text: str):
+    def __init__(self, text: str, names: tuple[str, ...]):
         self.toks = _tokens(text)
+        self.names = names
         self.i = 0
 
     def peek(self):
@@ -105,7 +106,7 @@ class _Parser:
         if kind == "num":
             return (float(val),)
         if kind == "name":
-            if val in FEATURES:
+            if val in self.names:
                 return (val,)
             arity = {"min": 2, "max": 2, "if": 3}.get(val)
             if arity is None:
@@ -126,11 +127,11 @@ class _Parser:
         raise RuleError(f"unexpected {val or 'end of rule'!r}")
 
 
-def parse(text: str) -> Node:
+def parse(text: str, names: tuple[str, ...] = FEATURES) -> Node:
     """Parse and validate. Raises RuleError when the text is not a legal rule."""
     if not isinstance(text, str):
         raise RuleError("rule must be text")
-    p = _Parser(text)
+    p = _Parser(text, names)
     node = p.comparison()
     if p.i != len(p.toks):
         raise RuleError(f"trailing input at {p.peek()[1]!r}")
@@ -244,17 +245,17 @@ N_TERMINALS = len(FEATURES) + 1  # the features and one ephemeral random constan
 P_TERMINAL = N_TERMINALS / (N_TERMINALS + len(FUNCTIONS))  # Koza's uniform choice over all primitives
 
 
-def random_terminal(rng: random.Random) -> Node:
-    return random_constant(rng) if rng.randrange(N_TERMINALS) == 0 else (rng.choice(FEATURES),)
+def random_terminal(rng: random.Random, names: tuple[str, ...] = FEATURES) -> Node:
+    return random_constant(rng) if rng.randrange(len(names) + 1) == 0 else (rng.choice(names),)
 
 
-def random_tree(rng: random.Random, max_depth: int, full: bool) -> Node:
+def random_tree(rng: random.Random, max_depth: int, full: bool, names: tuple[str, ...] = FEATURES) -> Node:
     """Koza's full and grow methods. Depth 1 is a single terminal."""
     if max_depth <= 1 or (not full and rng.random() < P_TERMINAL):
-        return random_terminal(rng)
+        return random_terminal(rng, names)
     op = rng.choice(FUNCTIONS)
     arity = 3 if op == "if" else 2
-    return (op, *(random_tree(rng, max_depth - 1, full) for _ in range(arity)))
+    return (op, *(random_tree(rng, max_depth - 1, full, names) for _ in range(arity)))
 
 
 def random_rule(rng: random.Random, depths: tuple[int, int] = (2, 5)) -> Node:

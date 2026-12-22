@@ -1,0 +1,93 @@
+# Results: pilot
+
+Written by `python -m rq2.report pilot` from the raw counts in `test/`. OMR and BMR are object and byte
+miss ratios in percent. Budgets of a trace, then traces of a source, then sources weigh the same.
+
+* candidate: `if(hits, (size + 400) * max(age, min(130, 133120 / size) - age), (size + 400) * age + 427200)` (LLM-guided, run 4, attempt 35)
+* comparator: LRU-SP, the best baseline on validation traffic
+
+## Leaderboard
+
+Synthetic traffic: six patterns with ten test seeds each. Intervals cover only the randomness of the generators.
+
+| policy | OMR | fewer misses than the comparator, % [95% interval] | hot | scan | bursts | reversal | loop | mixed | BMR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **LLM candidate** | 29.56 | +3.1 [+3.0, +3.2] | 20.1 | 28.4 | 20.0 | 35.0 | 6.8 | 67.0 | 29.5 |
+| best rule of LLM-guided = LLM candidate | 29.56 | +3.1 [+3.0, +3.2] | 20.1 | 28.4 | 20.0 | 35.0 | 6.8 | 67.0 | 29.5 |
+| best rule of LLM without feedback | 29.79 | +2.4 [+2.3, +2.5] | 20.1 | 28.4 | 20.0 | 34.9 | 8.2 | 67.0 | 30.9 |
+| LRU-SP *(comparator)* | 30.51 |  | 20.1 | 28.3 | 19.4 | 36.6 | 12.3 | 66.4 | 31.3 |
+| best rule of GP, textbook | 30.56 | -0.2 [-0.2, -0.1] | 20.1 | 28.3 | 22.3 | 34.6 | 11.6 | 66.6 | 30.8 |
+| best rule of GP, mixed mutations | 31.05 | -1.8 [-1.9, -1.7] | 20.1 | 28.3 | 25.3 | 35.6 | 10.4 | 66.6 | 32.7 |
+| best rule of Random search | 32.11 | -5.2 [-5.4, -5.0] | 20.1 | 28.3 | 25.3 | 35.6 | 10.4 | 73.0 | 30.1 |
+| LRU-2, no history | 32.40 | -6.2 [-6.4, -6.0] | 20.1 | 28.3 | 22.7 | 34.5 | 13.9 | 75.0 | 30.5 |
+| Frequency per byte | 33.23 | -8.9 [-9.2, -8.6] | 20.1 | 28.3 | 37.0 | 38.4 | 9.2 | 66.4 | 34.9 |
+| S3-FIFO | 33.97 | -11.3 [-11.5, -11.2] | 20.0 | 28.2 | 24.0 | 32.9 | 24.6 | 74.0 | 32.0 |
+| Hyperbolic-size | 34.69 | -13.7 [-13.8, -13.6] | 20.6 | 28.9 | 21.4 | 38.7 | 28.0 | 70.5 | 35.8 |
+| Hyperbolic | 36.48 | -19.5 [-19.6, -19.4] | 20.6 | 28.9 | 21.4 | 38.7 | 28.0 | 81.2 | 35.0 |
+| Size-adjusted LRU | 36.75 | -20.4 [-20.6, -20.3] | 22.8 | 30.9 | 18.9 | 39.8 | 37.0 | 71.1 | 37.6 |
+| LRU on 8 samples | 38.56 | -26.4 [-26.5, -26.3] | 22.8 | 30.9 | 18.9 | 39.8 | 37.0 | 82.0 | 37.2 |
+| Random | 40.41 | -32.4 [-32.6, -32.3] | 34.2 | 41.1 | 29.1 | 45.4 | 9.4 | 83.2 | 39.2 |
+| GDSF | 43.83 | -43.6 [-43.9, -43.4] | 20.0 | 28.2 | 21.9 | 37.6 | 100.0 | 55.3 | 47.0 |
+| GDSF, metadata counted as size | 43.88 | -43.8 [-44.0, -43.6] | 20.0 | 28.2 | 22.0 | 37.2 | 100.0 | 55.8 | 46.6 |
+| SIEVE | 46.24 | -51.5 [-51.8, -51.2] | 20.0 | 28.2 | 21.7 | 32.6 | 100.0 | 74.9 | 44.4 |
+| ARC | 46.64 | -52.8 [-53.0, -52.6] | 20.0 | 28.2 | 18.9 | 35.1 | 100.0 | 77.5 | 44.9 |
+| CLOCK | 47.80 | -56.6 [-56.8, -56.5] | 20.6 | 28.9 | 17.6 | 38.4 | 100.0 | 81.3 | 46.3 |
+| LRU | 48.59 | -59.2 [-59.4, -59.1] | 21.8 | 30.0 | 18.1 | 39.6 | 100.0 | 82.0 | 47.2 |
+| FIFO | 54.82 | -79.7 [-79.9, -79.4] | 34.3 | 41.1 | 25.1 | 45.4 | 100.0 | 83.1 | 53.6 |
+| LFU | 58.32 | -91.1 [-92.0, -90.2] | 20.0 | 28.2 | 70.7 | 62.5 | 100.0 | 68.4 | 57.6 |
+| (oracle) farthest reuse, 8 samples | 26.40 | +13.5 [+13.4, +13.6] | 19.7 | 28.0 | 16.3 | 25.3 | 5.5 | 63.6 | 24.0 |
+| (oracle) reuse distance x size, 8 samples | 24.94 | +18.3 [+18.2, +18.3] | 19.7 | 28.0 | 16.3 | 25.3 | 5.5 | 54.8 | 25.9 |
+
+
+
+## Question 1: candidate against comparator
+
+| condition | result | met |
+|---|---:|---|
+| 1. fewer misses, interval above zero | +3.11% [+3.02%, +3.20%] | yes |
+| 2a. BMR rises by at most 1 point | -1.84 points | yes |
+| 2b. no source's OMR rises by more than 2 points | worst: bursts +0.58 points | yes |
+
+By source:
+
+| source | traces | candidate OMR | comparator OMR | fewer misses, % | traces won |
+|---|---:|---:|---:|---:|---:|
+| hot | 10 | 20.10 | 20.10 | +0.0 [-0.0, +0.1] | 5 of 10 |
+| scan | 10 | 28.43 | 28.31 | -0.4 [-0.4, -0.4] | 0 of 10 |
+| bursts | 10 | 20.00 | 19.41 | -3.0 [-3.2, -2.7] | 0 of 10 |
+| reversal | 10 | 35.04 | 36.59 | +4.2 [+4.0, +4.5] | 10 of 10 |
+| loop | 10 | 6.84 | 12.26 | +44.2 [+44.2, +44.2] | 10 of 10 |
+| mixed | 10 | 66.98 | 66.40 | -0.9 [-1.1, -0.7] | 0 of 10 |
+
+## Question 2: search methods
+
+Finalist of every run, on all test sources with equal weight:
+
+| method | runs | development, median | validation, median | test, median | test, mean | best run | worst run | standard deviation | wasted attempts per run |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| LLM-guided | 4 | 29.85 | 29.70 | 29.81 | 29.85 | 29.57 | 30.23 | 0.28 | 0.2 |
+| LLM without feedback | 4 | 29.90 | 29.77 | 29.84 | 29.91 | 29.78 | 30.19 | 0.19 | 0.0 |
+| GP, textbook | 40 | 33.43 | 33.30 | 33.40 | 33.41 | 30.59 | 34.56 | 1.14 | 11.2 |
+| GP, mixed mutations | 40 | 33.43 | 33.34 | 33.31 | 33.56 | 31.06 | 34.54 | 0.99 | 13.7 |
+| Random search | 40 | 34.18 | 34.13 | 34.02 | 33.86 | 32.08 | 34.54 | 0.79 | 11.0 |
+
+| LLM-guided against (runs 1-4) | misses, % | interval over runs | over traffic | over both | wins-losses | p | p, Holm | P(better) | p, unpaired, all runs |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| GP, textbook | -12.77 | [-13.96, -11.34] | [-13.28, -12.29] | [-14.15, -11.25] | 4-0 | 0.12 | 0.5 | 1.00 | 0.001 |
+| GP, mixed mutations | -10.49 | [-12.46, -8.85] | [-10.84, -10.18] | [-12.59, -8.78] | 4-0 | 0.12 | 0.5 | 1.00 | 0.00083 |
+| LLM without feedback | -0.19 | [-1.56, +1.09] | [-0.27, -0.10] | [-1.55, +1.07] | 3-1 | 0.62 | 0.62 | 0.62 | 0.69 |
+| Random search | -11.70 | [-13.01, -10.35] | [-11.80, -11.59] | [-13.06, -10.34] | 4-0 | 0.12 | 0.5 | 1.00 | 0.00077 |
+
+![Search progress](figures/search-progress.png)
+
+![Finalists by run](figures/finalists-by-run.png)
+
+## Cost of the searches
+
+| method | runs | replay CPU seconds per run | output tokens per run | input tokens per run | model seconds per run |
+|---|---:|---:|---:|---:|---:|
+| LLM-guided | 4 | 1 | 16,158 | 196,326 | 148 |
+| LLM without feedback | 4 | 1 | 19,954 | 252,030 | 185 |
+| GP, textbook | 40 | 1 | 0 | 0 | 0 |
+| GP, mixed mutations | 40 | 1 | 0 | 0 | 0 |
+| Random search | 40 | 1 | 0 | 0 | 0 |

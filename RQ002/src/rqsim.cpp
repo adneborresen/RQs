@@ -4,6 +4,7 @@
 //   rqsim log  <trace> <limit> <budget> <metadata> <seed> <policy> <args>
 //   rqsim stats <trace> <limit> <prefix>
 //   rqsim diagnose <trace> <limit> <warmup> <budget> <seed> <rpn>
+//   rqsim diagnose-program <trace> <limit> <warmup> <budget> <args>
 #include <atomic>
 #include <fstream>
 #include <iostream>
@@ -11,11 +12,18 @@
 #include <mutex>
 #include <thread>
 
+#include "program.hpp"
 #include "simulate.hpp"
 
 using namespace rq;
 
 namespace {
+
+Result run_any(const Trace& tr, const std::string& policy, const std::string& args, bool metadata, u64 budget, u64 seed,
+               const RunConfig& cfg) {
+  return policy == "program" ? run_program(tr, args, metadata, budget, cfg)
+                             : run_policy(tr, policy, args, metadata, budget, seed, cfg);
+}
 
 struct Job {
   std::string id, trace, policy, args;
@@ -49,7 +57,7 @@ int cmd_run(int argc, char** argv) {
       cfg.limit = j.limit;
       cfg.warmup = j.warmup;
       cfg.timeout = j.timeout;
-      const Result r = run_policy(*traces.at(j.trace), j.policy, j.args, j.metadata, j.budget, j.seed, cfg);
+      const Result r = run_any(*traces.at(j.trace), j.policy, j.args, j.metadata, j.budget, j.seed, cfg);
       std::lock_guard<std::mutex> g(out);
       std::printf("%s\t%llu\t%llu\t%llu\t%llu\t%llu\t%llu\t%llu\t%llu\t%016llx\t%u\t%u\t%.4f\t%d\n", j.id.c_str(),
                   (unsigned long long)r.requests, (unsigned long long)r.misses, (unsigned long long)r.bytes,
@@ -71,7 +79,7 @@ int cmd_log(int argc, char** argv) {
   RunConfig cfg;
   cfg.limit = std::stoull(argv[3]);
   cfg.log = &log;
-  const Result r = run_policy(tr, argv[7], argv[8], argv[5][0] == '1', std::stoull(argv[4]), std::stoull(argv[6]), cfg);
+  const Result r = run_any(tr, argv[7], argv[8], argv[5][0] == '1', std::stoull(argv[4]), std::stoull(argv[6]), cfg);
   std::printf("requests %llu misses %llu bytes %llu missed_bytes %llu\n", (unsigned long long)r.requests,
               (unsigned long long)r.misses, (unsigned long long)r.bytes, (unsigned long long)r.missed_bytes);
   for (const auto& e : log) std::printf("%llu %u\n", (unsigned long long)e.first, e.second);
@@ -204,6 +212,58 @@ int cmd_diagnose(int argc, char** argv) {
   return 0;
 }
 
+// The same for the extension. The comparison is with eight random residents that stayed.
+int cmd_diagnose_program(int argc, char** argv) {
+  RQ_CHECK(argc == 7, "usage: rqsim diagnose-program <trace> <limit> <warmup> <budget> <args>");
+  Trace tr(argv[2]);
+  RunConfig cfg;
+  cfg.limit = std::stoull(argv[3]);
+  cfg.warmup = std::stoull(argv[4]);
+  const auto next = next_uses(tr, cfg.limit);
+  using Rec = Programmed::Rec;
+  struct Case {
+    u64 t, back;
+    Rec victim, better;
+  };
+  std::vector<Case> cases;
+  u64 evictions = 0, returned = 0, avoidable = 0;
+  Rng pick{12345};
+  const Result r = run_program(tr, argv[6], true, std::stoull(argv[5]), cfg, [&](u64 t, const Rec& v, const Rec* const* o, u32 n) {
+    if (t <= cfg.warmup) return;
+    ++evictions;
+    const u32 back = next[v.last];
+    if (!back) return;
+    ++returned;
+    for (u32 i = 0; i < n; ++i)
+      if (!next[o[i]->last] && o[i]->size >= v.size) {
+        ++avoidable;
+        const Case k{t, back - t, v, *o[i]};
+        constexpr u64 KEEP = 4000;
+        if (cases.size() < KEEP)
+          cases.push_back(k);
+        else if (const u64 j = pick.next() % avoidable; j < KEEP)
+          cases[j] = k;
+        return;
+      }
+  });
+  std::printf("{\"requests\": %llu, \"misses\": %llu, \"evictions\": %llu, \"returned\": %llu, \"avoidable\": %llu, \"cases\": [",
+              (unsigned long long)r.requests, (unsigned long long)r.misses, (unsigned long long)evictions,
+              (unsigned long long)returned, (unsigned long long)avoidable);
+  const auto feats = [](const Rec& e, u64 t) {
+    std::printf("[%llu, %llu, %u, %u]", (unsigned long long)(t - e.last), (unsigned long long)(t - e.ins), e.hits, e.size);
+  };
+  for (std::size_t i = 0; i < cases.size(); ++i) {
+    std::printf("%s{\"t\": %llu, \"back_in\": %llu, \"victim\": ", i ? ", " : "", (unsigned long long)cases[i].t,
+                (unsigned long long)cases[i].back);
+    feats(cases[i].victim, cases[i].t);
+    std::printf(", \"better\": ");
+    feats(cases[i].better, cases[i].t);
+    std::printf("}");
+  }
+  std::printf("]}\n");
+  return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -212,6 +272,7 @@ int main(int argc, char** argv) {
   if (cmd == "log") return cmd_log(argc, argv);
   if (cmd == "stats") return cmd_stats(argc, argv);
   if (cmd == "diagnose") return cmd_diagnose(argc, argv);
-  std::fprintf(stderr, "usage: rqsim run|log|stats|diagnose ...\n");
+  if (cmd == "diagnose-program") return cmd_diagnose_program(argc, argv);
+  std::fprintf(stderr, "usage: rqsim run|log|stats|diagnose|diagnose-program ...\n");
   return 2;
 }

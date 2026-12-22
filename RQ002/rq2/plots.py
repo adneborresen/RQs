@@ -1,0 +1,120 @@
+"""Figures. Colors, line weights and label rules are set here once for all of them."""
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.font_manager as fm  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+from matplotlib.ticker import FuncFormatter  # noqa: E402
+
+INK, SOFT, GRID, AXIS, FAINT = "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#b5b5b5"
+# One color per search method, whatever else is in the figure. The order was checked for
+# color-blind readers with neighbours in this sequence.
+COLOR = {"LLM-guided": "#257de0", "GP, mixed mutations": "#f47230", "LLM without feedback": "#00b894",
+         "GP, textbook": "#f2a600", "Random search": "#ee7fac"}
+CANDIDATE, COMPARATOR, THIRD = "#257de0", "#f47230", "#00b894"
+percent = FuncFormatter(lambda v, _: f"{100 * v:g}%")
+
+_HAVE = {f.name for f in fm.fontManager.ttflist}
+plt.rcParams.update({
+    "font.family": [f for f in ("Inter", "DejaVu Sans") if f in _HAVE], "font.size": 10, "text.color": INK, "axes.labelcolor": SOFT,
+    "xtick.color": SOFT, "ytick.color": SOFT, "axes.edgecolor": AXIS, "axes.linewidth": 0.8, "axes.spines.top": False,
+    "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.8, "axes.axisbelow": True,
+    "xtick.major.size": 0, "ytick.major.size": 0, "axes.titlesize": 11, "axes.titleweight": "medium", "axes.titlelocation": "left",
+    "lines.linewidth": 2, "lines.solid_capstyle": "round", "lines.solid_joinstyle": "round", "legend.frameon": False,
+    "figure.facecolor": "white", "savefig.dpi": 200, "savefig.bbox": "tight", "savefig.pad_inches": 0.15})
+
+
+def _title(fig, title: str, subtitle: str) -> None:
+    fig.suptitle(title, x=0.01, y=1.0, ha="left", va="bottom", fontsize=13, fontweight="semibold")
+    fig.text(0.01, 0.985, subtitle, ha="left", va="top", fontsize=9.5, color=SOFT)
+
+
+def _save(fig, path: Path) -> None:
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def progress(curves: dict[str, list[list[float]]], path: Path) -> None:
+    """Best development score after each attempt: median run and the middle half of the runs."""
+    fig, ax = plt.subplots(figsize=(7.6, 4.6))
+    order = [m for m in COLOR if m in curves]
+    n = max(len(c[0]) for c in curves.values())
+    for m in order[::-1]:
+        x = np.array(curves[m])
+        t = np.arange(x.shape[1])
+        low, mid, high = np.quantile(x, (0.25, 0.5, 0.75), axis=0)
+        ax.fill_between(t, low, high, step="post", color=COLOR[m], alpha=0.12, linewidth=0)
+        ax.step(t, mid, where="post", color=COLOR[m])
+        ax.plot(t[-1], mid[-1], "o", ms=8, color=COLOR[m], mec="white", mew=2, clip_on=False, zorder=5)
+    for x in range(8, n - 1, 8):
+        ax.axvline(x, color=AXIS, linewidth=0.8, zorder=0)
+    ax.set_xlim(0, n - 1)
+    ax.set_xticks(range(0, n, 8))
+    ax.grid(axis="x", visible=False)
+    ax.yaxis.set_major_formatter(percent)
+    ax.set_xlabel("attempts spent after the eight starting rules (vertical lines: rounds)")
+    handles = [plt.Line2D([], [], color=COLOR[m], lw=2, label=f"{m} ({len(curves[m])} runs)") for m in curves if m in COLOR]
+    fig.tight_layout(rect=(0, 0.1, 1, 0.94))
+    fig.legend(handles=handles, loc="lower left", ncols=3, bbox_to_anchor=(0.0, -0.02), labelcolor=INK)
+    _title(fig, "Best rule found so far, by number of attempts",
+           "Mean object miss ratio on development traffic. Line: median run. Band: middle half of the runs.")
+    _save(fig, path)
+
+
+def miss_curves(s, comparator: str, path: Path, names: dict[str, str]) -> None:
+    """Object miss ratio by memory budget, one panel per source with several budgets."""
+    sources = [n for n in s.names() if len(s.cell["candidate"][s.sources.index(n)]) > 1]
+    if not sources:
+        return
+    shown = {"candidate": ("LLM candidate", CANDIDATE), comparator: (comparator, COMPARATOR)}
+    if comparator != "S3-FIFO":
+        shown["S3-FIFO"] = ("S3-FIFO", THIRD)
+    context = [p for p in ("Random", "FIFO", "LRU", "LFU", "CLOCK", "SIEVE", "ARC", "GDSF", "Sampled LRU", "LRU-SP") if p not in shown]
+    fig, axes = plt.subplots(1, len(sources), figsize=(3.1 * len(sources) + 0.6, 3.9), squeeze=False)
+    x = np.arange(3)
+    for ax, n in zip(axes[0], sources):
+        at = [i for i, q in enumerate(s.sources) if q == n]
+        mean = lambda p: np.mean([s.cell[p][i] for i in at], axis=0)  # noqa: E731
+        for p in context:
+            ax.plot(x, mean(p), color=FAINT, linewidth=1, zorder=1)
+        for p, (_, color) in reversed(shown.items()):
+            ax.plot(x, mean(p), color=color, marker="o", ms=7, mec="white", mew=1.5, zorder=3)
+        ax.set_title(f"{names[n]} ({len(at)} trace{'s' if len(at) > 1 else ''})")
+        ax.set_xticks(x, ["1%", "5%", "10%"])
+        ax.set_xlim(-0.15, 2.15)
+        ax.yaxis.set_major_formatter(percent)
+        ax.grid(axis="x", visible=False)
+    axes[0][0].set_xlabel("memory budget, share of the objects seen in the warm-up", loc="left")
+    handles = [plt.Line2D([], [], color=c, lw=2, marker="o", ms=7, mec="white", label=t) for t, c in shown.values()]
+    handles.append(plt.Line2D([], [], color=FAINT, lw=1, label="other baselines"))
+    fig.tight_layout(rect=(0, 0.07, 1, 0.92))
+    fig.legend(handles=handles, loc="lower left", ncols=4, bbox_to_anchor=(0.0, -0.01), labelcolor=INK)
+    _title(fig, "Object miss ratio by memory budget", "Test traffic, mean over the traces of a source. Scales differ between panels.")
+    _save(fig, path)
+
+
+def finalists(values: dict[str, np.ndarray], reference: float, name: str, path: Path) -> None:
+    """Test score of every run's finalist."""
+    order = list(values)
+    fig, ax = plt.subplots(figsize=(7.6, 0.62 * len(order) + 1.3))
+    rng = np.random.default_rng(0)
+    for i, m in enumerate(order):
+        v, y = np.sort(values[m]), len(order) - 1 - i
+        ax.scatter(v, y + rng.uniform(-0.2, 0.2, len(v)), s=36, color=CANDIDATE, alpha=0.55, linewidth=0)
+        ax.plot([np.median(v)] * 2, [y - 0.34, y + 0.34], color=INK, linewidth=2)
+    ax.axvline(reference, color=SOFT, linewidth=1.5, linestyle=(0, (4, 2.7)), zorder=1)
+    ax.annotate(f"{name} {100 * reference:.1f}%", (reference, len(order) - 0.45), xytext=(4, 0), textcoords="offset points",
+                color=SOFT, fontsize=9, va="bottom")
+    ax.set_yticks(range(len(order)), [f"{m} ({len(values[m])})" for m in order[::-1]], color=INK)
+    ax.set_ylim(-0.6, len(order) - 0.4)
+    ax.grid(axis="y", visible=False)
+    ax.xaxis.set_major_formatter(percent)
+    ax.set_xlabel("object miss ratio on test traffic, all sources with equal weight")
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    _title(fig, "One dot per search run", "Test score of the rule that won the run's validation. Bars: medians. Number of runs in brackets.")
+    _save(fig, path)

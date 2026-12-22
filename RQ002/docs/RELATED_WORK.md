@@ -1,0 +1,109 @@
+# Related work
+
+Collected before the main search by three AI agents that read the papers, in some cases also
+the released code and data. Statements marked *(abstract)* rest on an abstract or a
+bibliography entry. Nobody has checked these notes by hand.
+
+## 1. Scores that were already published
+
+The idea of expressing many eviction algorithms as one priority function over a few sampled
+residents is not new: [Ditto](https://arxiv.org/pdf/2309.10239) runs twelve algorithms that
+way, over size, insertion time, last access and frequency.
+
+A rule found by search is a **rediscovery** if it orders candidates like a row of this table,
+and **tuning** if it differs only in constants or exponents. `f` stands for `hits + 1`.
+
+| algorithm | published rule | in our language (highest is evicted) |
+|---|---|---|
+| [Hyperbolic](https://www.cs.princeton.edu/~mfreed/docs/hyperbolic-atc17.pdf) | evict min f / time in cache | `res / f` |
+| HC-Size, same paper | divide by size as well | `size * res / f` |
+| Size-adjusted LRU, PSS ([survey](https://www.comp.nus.edu.sg/~cs6203/guidelines/topic4/cache/survey-web-cache.pdf)) | evict max size × idle time | `size * age` |
+| [LRU-SP](https://www.is.kyusan-u.ac.jp/~chengk/pub/papers/compsac00_A07-07.pdf) | evict max size × idle time / references | `size * age / f` |
+| MIX (survey) | latency^0.1 × f / (idle time × size) | `size * age / f` when all latencies are equal |
+| [GDSF](https://eclass-b.uoa.gr/modules/document/file.php/D245/2015/HPL-98-69R1_GDS.pdf) | evict min L + f / size, L = last evicted priority | about `age - k * f / size` if L grows steadily; the exact policy needs a global clock |
+| [LHD](https://www.usenix.org/system/files/conference/nsdi18/nsdi18-beckmann.pdf) | evict min hit probability / (size × expected remaining lifetime) | `size * g(age, gap)` with a learned g |
+| [LRU-2](https://pages.cs.wisc.edu/~yxy/cs764-f20/papers/LRU-k.pdf) | evict the oldest second-to-last access | `age + gap`, infinite before the first hit; history of evicted objects is lost |
+| [LRFU](https://www.openu.ac.il/home/wiseman/2os/lru/lrfu.pdf) | exponentially decayed reference counts | about `age - k * log(f)` |
+| [Redis](https://redis.io/docs/latest/develop/reference/eviction/) | idle time, or a decaying counter, over 5 samples | `age` |
+| [GL-Cache](https://www.usenix.org/system/files/fast23-yang.pdf), [Segcache](https://www.usenix.org/system/files/nsdi21-yang.pdf) | group utility 1 / (size × age); frequency / size | `size * age`; `size / f` |
+
+The agents found no published closed form that combines size with a *ratio* of idle time and
+reuse gap. LHD learns such a dependence instead of writing it down.
+
+Two warnings from this literature shaped the study:
+
+* GDSF ranks all residents, and LHD's authors report that sampled versions of it have not
+  converged at 128 samples. A GDSF on eight samples would be a strawman, so ours uses a heap.
+* The S3-FIFO and SIEVE papers ignore object sizes. With sizes counted, GDSF had fewer object
+  misses than both on [103 block traces](https://arxiv.org/pdf/2612.15939) and
+  [30 mixed traces](https://arxiv.org/pdf/2605.01055), while S3-FIFO had fewer byte misses.
+  On Twitter traffic GDSF and S3-FIFO tied in the second study.
+
+## 2. Cache policies written by language models
+
+**[PolicySmith](https://arxiv.org/abs/2510.08803)** (HotNets 2025) is the direct predecessor.
+
+| | PolicySmith | this study |
+|---|---|---|
+| what evolves | a priority function; lowest priority leaves | a score of at most 31 nodes; highest of 8 samples leaves |
+| data structure | priority queue over all residents, updated on access | dense array, no queue |
+| inputs | count, last access, insertion time, size, percentiles over the cache, history of evicted objects | idle time, residence time, hits, size, last gap |
+| budget | about 500 candidates per run | 32 candidates per run |
+| goal | one specialised rule per trace and cache size | one frozen rule for unseen systems |
+| metadata | not charged by default | charged to the byte |
+| control searches | none | random, two GP variants, no feedback |
+| result | on average only GDSF was better than its best rules | see the README |
+
+[Potemkin Policies](https://arxiv.org/abs/2612.15939) audits PolicySmith's release. It reports
+that the time since last access was always zero in the harness, so the recency terms of most
+evolved programs did nothing, and that the unevolved template already did about as well as
+the evolved functions. It has no GP control either.
+
+Others: [Vulcan](https://arxiv.org/abs/2512.25065) evolves a ranking function together with its
+metadata for each workload and found evolved code that under-reported its memory.
+[MetaMuse](https://arxiv.org/abs/2510.03851) compares several LLM search schemes, including
+repeated sampling, and selects on the traces it reports. [Evolve](https://arxiv.org/abs/2612.26474)
+rewrites whole caches; one run hid its metadata from the evaluator.
+[Agentic Architect](https://arxiv.org/abs/2604.25083) works on processor caches and has the
+clearest win on held-out programs. None of them includes genetic programming as a control.
+
+What this changed here: metadata is charged by the evaluator and cannot be declared by a
+rule; the evaluator owns all state; a test checks that every feature takes the documented
+value; the starting rules and all published scores are reported next to the evolved ones.
+
+## 3. Older evolved policies
+
+Evolving cache policies without a language model goes back to the 1990s:
+[Altman 1991](https://mcgill.scholaris.ca/handle/20.500.14905/91241) *(abstract)*,
+[Paterson and Livesey 1997](https://gpbib.cs.ucl.ac.uk/gp-html/Paterson_1997_ecacGP.html)
+*(abstract)*, [O'Neill and Ryan 1999](https://gpbib.cs.ucl.ac.uk/gp-html/oneill_1999_AGCA.html)
+*(abstract)*. [Branke, Funes and Thiele 2006](https://gpbib.cs.ucl.ac.uk/gp-html/Branke_2006_ASC.html)
+*(abstract)* is the closest ancestor of our set-up: genetic programming evolves a priority for
+web documents. For processor caches,
+[Jiménez and Teran 2017](https://par.nsf.gov/servlets/purl/10079351) report that most of the
+benefit of their feature search came from the initial random phase.
+
+## 4. Do language models search better than genetic programming?
+
+| study | finding |
+|---|---|
+| [Scheduling rules for RCPSP](https://arxiv.org/abs/2609.03754) | about 1,000 candidates each, 10 runs: LLM evolution beat GP on 5 of 5 test sets and sampling without feedback on 3 of 5. GP with 50 times more candidates was no longer significantly worse on 3 of 5. |
+| [EvoDR](https://arxiv.org/abs/2601.15738) | 200 candidates, 5 runs: evolution, sampling and GP ranked in that order. |
+| [SEER](https://arxiv.org/abs/2612.26359) | LLM operators inside GP raised success rates. |
+| [Zhang et al. 2024](https://arxiv.org/abs/2407.10873) | feedback beat sampling on most tasks. |
+| [FunSearch](https://www.nature.com/articles/s41586-023-06924-6) | removing evolution hurt; random program mutation was far worse. |
+| [Gideoni et al.](https://arxiv.org/abs/2602.16805), [Tran and Hamid](https://arxiv.org/abs/2612.04951), [Oved et al.](https://arxiv.org/abs/2610.23977) | at equal cost the gain from evolution over plain sampling is small or absent. |
+| [ReFrame](https://arxiv.org/abs/2505.20242), [Corrêa et al.](https://arxiv.org/abs/2503.18809) | hiding names and domain terms lowers the quality of LLM heuristics, slightly or a lot. |
+
+From this we expected the LLM arms to beat GP at 32 attempts, a small effect of feedback, and
+a contribution of prior knowledge that would need its own control. That is why the study has
+a no-feedback arm, a hidden-domain arm and a GP arm with a much larger budget.
+
+## 5. Statistical practice
+
+The search run is the unit when methods are compared, and the cluster is the unit when
+policies are compared ([Campelo and Wanner](https://arxiv.org/abs/1908.01720),
+[Demšar](https://www.jmlr.org/papers/v7/demsar06a.html)). Five paired runs cannot reach
+p < 0.05 in a two-sided signed-rank test, which is why the study uses 20 to 40. Tests are
+exact, corrected with Holm's method, and reported with effect sizes
+([Arcuri and Briand](https://doi.org/10.1002/stvr.1486)).

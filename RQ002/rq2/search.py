@@ -31,23 +31,30 @@ DEVELOPMENT_READS = 2_000_000  # requests per trace replayed during search
 class Run:
     """The archive of one search."""
 
+    start, start_names = START, START_NAMES
+
     def __init__(self, method: str, seed: int, suite: suites.Suite, path: Path | None = None):
         self.method, self.seed, self.suite, self.path = method, seed, suite, path
         self.attempts: list[dict] = []
-        self._spend([{"rule": r, "how": "start", "note": n} for r, n in zip(START, START_NAMES)], 0)
+        self._spend([{"rule": r, "how": "start", "note": n} for r, n in zip(self.start, self.start_names)], 0)
+
+    @staticmethod
+    def read(text: str) -> tuple[str, int, set[str], engine.Policy]:
+        """Canonical text, number of nodes, features and engine policy. Raises RuleError."""
+        node = dsl.parse(text)
+        return dsl.rpn(node), dsl.size(node), dsl.features(node), engine.rule(node, text)
 
     # -------------------------------------------------------------- evaluation
     def _spend(self, proposals: list[dict], round_: int) -> list[dict]:
         t0 = time.time()
         first_of = {a["rpn"]: a["id"] for a in self.attempts if "rpn" in a}
-        new = []
+        new, policy = [], {}
         for p in proposals:
             a = {"id": len(self.attempts) + len(new) + 1, "round": round_, **p}
             try:
-                node = dsl.parse(p["rule"])
-                if not dsl.features(node) and round_ > 0:
+                a["rpn"], a["nodes"], used, policy[a["id"]] = self.read(p["rule"])
+                if not used and round_ > 0:
                     raise dsl.RuleError("the rule uses no feature")
-                a["rpn"], a["nodes"] = dsl.rpn(node), dsl.size(node)
                 a["status"] = "ok"
                 if a["rpn"] in first_of:
                     a["status"], a["same_as"] = "duplicate", first_of[a["rpn"]]
@@ -56,7 +63,7 @@ class Run:
                 a["status"], a["error"] = "invalid", str(e)
             new.append(a)
         live = [a for a in new if a["status"] == "ok"]
-        scores = self.suite.evaluate([engine.Policy(a["rule"], "rule", f"{engine.SAMPLE}|{a['rpn']}") for a in live])
+        scores = self.suite.evaluate([policy[a["id"]] for a in live])
         seen = {a["signature"]: a["id"] for a in self.attempts if a["status"] == "ok"}
         for a, s in zip(live, scores):
             a["cpu_seconds"] = s.seconds
@@ -114,10 +121,10 @@ class Run:
         tmp.replace(self.path)
 
     def _requests(self):
-        return self.suite.evaluate([engine.rule(START[0])])[0].requests
+        return self.suite.evaluate([self.read(self.start[0])[3]])[0].requests
 
     def _bytes(self):
-        return self.suite.evaluate([engine.rule(START[0])])[0].bytes
+        return self.suite.evaluate([self.read(self.start[0])[3]])[0].bytes
 
     @classmethod
     def load(cls, path: Path, suite: suites.Suite) -> "Run":
@@ -162,38 +169,38 @@ def crossover(rng: random.Random, a: dsl.Node, b: dsl.Node) -> dsl.Node:
     return dsl.put(a, pick(rng, a), dsl.get(b, pick(rng, b)))
 
 
-def subtree_mutation(rng: random.Random, a: dsl.Node) -> dsl.Node:
-    return dsl.put(a, rng.choice(list(dsl.paths(a))), dsl.random_tree(rng, rng.randint(1, 4), full=False))
+def subtree_mutation(rng: random.Random, a: dsl.Node, names=dsl.FEATURES) -> dsl.Node:
+    return dsl.put(a, rng.choice(list(dsl.paths(a))), dsl.random_tree(rng, rng.randint(1, 4), False, names))
 
 
-def point_mutation(rng: random.Random, a: dsl.Node) -> dsl.Node:
+def point_mutation(rng: random.Random, a: dsl.Node, names=dsl.FEATURES) -> dsl.Node:
     p = rng.choice(list(dsl.paths(a)))
     old = dsl.get(a, p)
     if len(old) == 1:
-        return dsl.put(a, p, dsl.random_terminal(rng))
+        return dsl.put(a, p, dsl.random_terminal(rng, names))
     if old[0] == "if":
         return dsl.put(a, p, ("if", old[1], old[3], old[2]))
     return dsl.put(a, p, (rng.choice(dsl.BINARY), *old[1:]))
 
 
-def constant_mutation(rng: random.Random, a: dsl.Node) -> dsl.Node:
+def constant_mutation(rng: random.Random, a: dsl.Node, names=dsl.FEATURES) -> dsl.Node:
     spots = [p for p in dsl.paths(a) if isinstance(dsl.get(a, p)[0], float)]
     if not spots:
-        return point_mutation(rng, a)
+        return point_mutation(rng, a, names)
     p = rng.choice(spots)
     return dsl.put(a, p, (float(f"{(dsl.get(a, p)[0] or 1.0) * 2 ** rng.gauss(0, 1.5):.3g}"),))
 
 
-def hoist_mutation(rng: random.Random, a: dsl.Node) -> dsl.Node:
+def hoist_mutation(rng: random.Random, a: dsl.Node, names=dsl.FEATURES) -> dsl.Node:
     p = rng.choice(list(dsl.paths(a)))
     sub = dsl.get(a, p)
     return dsl.put(a, p, dsl.get(sub, rng.choice(list(dsl.paths(sub)))))
 
 
-def growth_mutation(rng: random.Random, a: dsl.Node) -> dsl.Node:
+def growth_mutation(rng: random.Random, a: dsl.Node, names=dsl.FEATURES) -> dsl.Node:
     """Wrap a random subtree in a new operator. Lets one-node rules grow without being replaced."""
     p = rng.choice(list(dsl.paths(a)))
-    args = [dsl.get(a, p), dsl.random_tree(rng, rng.randint(1, 2), full=False)]
+    args = [dsl.get(a, p), dsl.random_tree(rng, rng.randint(1, 2), False, names)]
     rng.shuffle(args)
     return dsl.put(a, p, (rng.choice(dsl.BINARY), *args))
 

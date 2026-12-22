@@ -90,6 +90,11 @@ def _engine_id() -> str:
     return h.hexdigest()[:12]
 
 
+def _program_engine_id() -> str:
+    """The extension has its own simulator file, which must not invalidate the main study."""
+    return hashlib.sha256((ROOT / "src" / "program.hpp").read_bytes()).hexdigest()[:12]
+
+
 class Suite:
     def __init__(self, name: str, cells: Sequence[Cell], *, limit: int = 0, seed: int = 1, metadata: bool = True):
         self.name, self.cells, self.limit, self.seed, self.metadata = name, tuple(cells), limit, seed, metadata
@@ -117,7 +122,8 @@ class Suite:
     def evaluate(self, policies: Sequence[engine.Policy], seed: int | None = None) -> list[Score]:
         """Replays are deterministic, so finished ones are remembered on disk."""
         seed = self.seed if seed is None else seed
-        keys = [f"{p.kind}|{p.args}|{seed if p.randomised else 0}" for p in policies]
+        kind = lambda p: f"program@{_program_engine_id()}" if p.kind == "program" else p.kind  # noqa: E731
+        keys = [f"{kind(p)}|{p.args}|{seed if p.randomised else 0}" for p in policies]
         todo = {k: p for k, p in zip(keys, policies) if k not in self._memo}
         jobs = [engine.Job(str(ROOT / c.path), p, c.budget, c.warmup, self.limit, self.metadata, seed, TIMEOUT)
                 for p in todo.values() for c in self.cells]

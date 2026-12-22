@@ -1,10 +1,10 @@
 {
  "study": "pilot",
  "test": "synthetic",
- "frozen_commit": "157e9ecb740fef9e3cc96253283e849c46a8658e",
+ "frozen_commit": "74b20a1abd9ab5de8e42141ef2b78157363d37db",
  "suite": {
   "name": "pilot/test",
-  "id": "27fd8ba3dad4",
+  "id": "c23fd6b8905b",
   "limit": 0,
   "seed": 1,
   "metadata": true,

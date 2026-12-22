@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import functools
 import json
 import statistics
 from pathlib import Path
@@ -124,6 +125,7 @@ def groups(s: suites.Suite) -> dict[str, list[str]]:
     return {chr(ord("A") + i): [n] for i, n in enumerate(names)}
 
 
+@functools.cache
 def _facts(path: str, limit: int, warmup: int) -> dict:
     ids, sizes = traces.read(ROOT / path, limit)
     order = np.argsort(ids, kind="stable")

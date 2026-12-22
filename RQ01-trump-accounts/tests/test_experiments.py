@@ -9,7 +9,7 @@ from ta_sim import experiments as ex
 from ta_sim import uncertainty as un
 from ta_sim.engine import Assets, factor_tables
 from ta_sim.evaluate import gain_after_cuts, with_top
-from ta_sim.setup import World, current_design, load_config, make_world
+from ta_sim.setup import World, central_path, current_design, load_config, make_world
 
 CFG = load_config()
 NOW = current_design(CFG)
@@ -29,7 +29,11 @@ def test_reaching_children(world):
 
 
 def test_family_saving(world):
-    parents = ex.experiment_sources(world).set_index("source_of_500_a_year").change_in_family_wealth
+    ways = ex.experiment_sources(world).set_index("source_of_500_a_year")
+    same_fee = replace(world, tables=factor_tables(central_path(CFG), replace(world.assets, fee_edu=world.assets.fee_ta)))
+    gain = [ex.experiment_sources(w).change_in_child_assets[0] for w in (world, same_fee)]
+    assert 0.7 < gain[1] / gain[0] < 0.9  # the README: most of the gain from moving money is payment for market risk, the rest is lower cost
+    parents = ways.change_in_family_wealth
     assert abs(parents["moved from the parents' own saving"]) < 0.01
     s = ex.experiment_saving(CFG, world)[1].set_index("scenario")
     half = s.loc["contributions education, half moved"]

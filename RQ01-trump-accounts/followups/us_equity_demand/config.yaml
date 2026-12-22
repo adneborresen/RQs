@@ -37,6 +37,14 @@ transfers:                        # share of each dollar that would otherwise ha
   # the filings do not say that the sale paid for the gift [E7].
   gifts: {fewest: 0.0, middle: 0.22, most: 1.0}
 
+quoted:                           # OBSERVED, used only in the text
+  foundation_dell_shares: {March: 2682335, June: 2459804, September: 0}   # held at the end of each month of 2026 [E7]
+  foundation_prices: {June: 465.31, September: 507.40}   # dollars a share in its two sale notices of 2026 [E7]
+  foundation_securities: 3.79     # $ billion, all US securities it reported at the end of June 2026 [E7]
+  fund_price: {launch: 87.7512, october_average: 90.6273, latest: 85.5023}   # dollars a share: 2 July, October and 18 December 2026 [E10]
+  fund_inflow: {since_launch: 42.0, half_year_before: 46.0}   # all investors; calculated from the daily number of shares and their price [E10]
+  new_treasury_debt: {total: 2044, foreign investors: 356, Federal Reserve: 348, money market funds: 253, households: 170}   # year to September 2026 [E6]
+
 market:                           # OBSERVED yardsticks
   us_equities: 78288              # value of US listed companies, fund shares excluded, 30 September 2026 [E6]
   trading_per_day: 1011           # average, 6 July to 18 December 2026 [E8]

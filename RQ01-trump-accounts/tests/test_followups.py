@@ -20,7 +20,7 @@ def test_committed_outputs_come_from_this_code(name):
     assert NEW[name].keys() == T[name].keys()
     for key, d in NEW[name].items():
         a, b = (x.select_dtypes("number").to_numpy(float) for x in (d, T[name][key]))
-        assert a.shape == b.shape and np.allclose(a, b, rtol=1e-4, atol=1e-6), key
+        assert a.shape == b.shape and np.allclose(a, b, rtol=1e-4, atol=1e-6, equal_nan=True), key
 
 
 # ---------------------------------------------------------------- Norway
@@ -43,7 +43,7 @@ def test_the_deposit_grows_as_by_hand():
 def test_savings_by_parents_income_follow_the_assumed_correlation():
     persons, mean = np.array([50.0, 30.0, 20.0]), np.array([0.0, 100.0, 400.0])
     average = persons @ mean / persons.sum()
-    none, some, nearly_all = (no.mean_by_fifth(persons, mean, r) for r in (0.0, 0.2, 0.9999))
+    none, some, nearly_all = (no.mean_by_group(persons, mean, r) for r in (0.0, 0.2, 0.9999))
     assert np.allclose(none, average) and some.mean() == pytest.approx(average, rel=1e-3)
     assert (np.diff(some) > 0).all()
     assert np.allclose(nearly_all, [0, 0, 50, 100, 400], atol=3)  # sorted: the top fifth holds the largest deposits
@@ -153,14 +153,38 @@ def test_balances_without_returns_are_the_money_put_in():
     assert np.allclose(h["sold"], 0.5 * h["left"])
 
 
+def test_halves_are_ranked_like_fifths():
+    whole = no.savings_at_25(NO, 0.2, groups=10).reshape(2, 5).mean(axis=1)
+    assert np.allclose(no.savings_at_25(NO, 0.2, groups=2), whole)  # a half is the mean of its five tenths
+    even = no.savings_at_25(NO, 0.0, groups=2)
+    assert even[0] == pytest.approx(even[1])
+
+
+def test_additional_sales_leave_out_what_only_replaces_other_stocks():
+    d, ones = us.flows(US, MAIN), np.ones((len(us.YEARS) - 1, 1))
+    full, part = us.holdings(US, d, (ones, ones), 0.5, "low")["sold"][:, 0], us.additional_sales(US, d, (ones, ones), "low")[:, 0]
+    assert part[0] == full[0] == 0 and (part[1:] < full[1:]).all()
+    assert np.allclose(us.additional_sales(US, d, (ones, ones), "high"), us.holdings(US, d, (ones, ones), 0.5, "high")["sold"])  # no transfers: all of it is additional
+    none = {**US, "transfers": {**US["transfers"], "gifts": {k: 1.0 for k in US["transfers"]["gifts"]}, "federal": {k: 1.0 / US["us_share_of_equities"] for k in US["transfers"]["federal"]},
+                                "family": {k: {"from_portfolios": 1.0, "equity_share": 1.0 / US["us_share_of_equities"]} for k in US["transfers"]["family"]}}}
+    only_gifted_shares = us.additional_sales(none, d, (ones, ones), "low")[:, 0]
+    gifted = US["so_far"]["gifts_new_shares"] + US["so_far"]["gifts_existing_shares"]
+    sizes = np.array([us.cohort_size(US, b) for b in range(2009, 2027)])
+    assert np.allclose(only_gifted_shares[1:18], 0.5 * gifted * sizes[:17] / sizes.sum())  # everything else only replaces other stocks
+
+
 # ---------------------------------------------------------------- text and tables
+
+SEEN = "observed by parents' wealth"
+
 
 def norway_statements(t) -> list[str]:
     d, kr = t["designs"].set_index(["design", "weights"]), no.kr
     flat, progressive = d.loc[("Birth deposit", "flat")], d.loc[("Birth deposit", "progressive")]
     b, disc = t["budget"].set_index("item")["value"], t["discounting"].set_index("discount_rate")
     base = t["baseline"].pivot(index="case", columns="income_fifth", values="liquid_savings_at_25")
-    gap, spent = (base.highest - base.lowest)["central"], NO["spent_within_a_year"]
+    gap, spent, half = (base.highest - base.lowest)["central"], NO["spent_within_a_year"], t["halves"].set_index("case").upper_half_over_lower_half
+    assert half["central"] < half["high"] < half[SEEN]  # "a cross-check points to a larger gap"
     return [
         f"An equally costly progressive deposit narrows the gap by NOK {kr(-progressive.gap_change)}.",
         f"The assumed gap is NOK {round(gap, -4):,.0f},",
@@ -169,7 +193,11 @@ def norway_statements(t) -> list[str]:
         f"the flat deposit narrows the gap by {kr(-flat.gap_change_if_parents_cut)}, because higher-income parents save more often. "
         f"The progressive deposit then narrows it by {kr(-progressive.gap_change_if_parents_cut)}",
         f"with little in the bank spent {100 * spent[0]:.0f}% of the prize within a year, those with most {100 * spent[-1]:.0f}%",
-        f"the flat deposit has widened the gap by about {kr(flat.gap_change_one_year_later)}, and the progressive deposit still narrows it by {kr(-progressive.gap_change_one_year_later)}",
+        f"the lowest fifth would spend {100 * flat.spent_lowest:.0f}% and the highest {100 * flat.spent_highest:.0f}%. A year after the payout, the flat deposit has widened the gap by about "
+        f"{kr(flat.gap_change_one_year_later)}. The progressive deposit narrows it by {kr(-progressive.gap_change_one_year_later)} instead of {kr(-progressive.gap_change)}",
+        f"held {half[SEEN]:.1f} times as much themselves as the others", f"the half with higher-income parents would hold {half['central']:.1f} times as much as the other half",
+        f"nearer the top of the range used here, where the progressive deposit closes {progressive.gap_closed_pct_if_gap_large:.0f}%",
+        f"the highest fifth of taxpayers pays {100 * no.tax_shares()[-1]:.0f}% of the bill and the lowest {100 * no.tax_shares()[0]:.0f}%",
         f"the gap would be NOK {round(-100 * progressive.gap_change / progressive.gap_closed_pct_if_savings_grow, -3):,.0f}, and the progressive deposit would close {progressive.gap_closed_pct_if_savings_grow:.0f}% of it",
         f"A deposit for one year of births costs NOK {b['cost of one year of births, NOK billion']:.2f} billion",
         f"{b['as % of planned use of the oil fund in 2027']:.2f}% more than the planned use in 2027, which would rise from {b['planned use, % of the fund']:.3f}% to "
@@ -198,6 +226,13 @@ def equity_statements(t) -> list[str]:
     assert 0.38 < h.change_in_value[2040] / h.value[2040] < 0.42  # "two fifths"
     assert t["flows"].query("case == 'middle' and year > 2029").federal.max() < 0.35  # "fade out after 2029"
     bought, cuts = first.bought["total"], pipeline.read()["saving_summary"].set_index("scenario").cut_per_dollar_of_deposit
+    price, inflow, debt = (US["quoted"][k] for k in ("fund_price", "fund_inflow", "new_treasury_debt"))
+    assert round(inflow["since_launch"] / bought - 1) == 3 and inflow["half_year_before"] > inflow["since_launch"]  # "three times as much", "more still"
+    held, notice, gift = US["quoted"]["foundation_dell_shares"], US["quoted"]["foundation_prices"], 6.25
+    sold = ((held["March"] - held["June"]) * notice["June"] + (held["June"] - held["September"]) * notice["September"]) / 1e9
+    assert round(sold / gift, 2) == US["transfers"]["gifts"]["middle"] and US["quoted"]["foundation_securities"] < gift  # "less than the gift"
+    below, share = lambda k: f"{100 * (1 - price['latest'] / price[k]):.1f}%", lambda k: f"{100 * debt[k] / debt['total']:.0f}%"
+    later = t["periods"].query("period == '2031–44'").set_index("case")
     return [
         f"the accounts bought about ${bought:.1f} billion of US stocks, {y.pct_of_us_equities['first 24 weeks, bought']:.3f}% of what those stocks are worth. "
         f"Under the assumptions here, ${first.net_most['total']:.1f} to ${first.net_fewest['total']:.1f} billion of that was additional demand, ${first.net_middle['total']:.1f} billion in the middle case",
@@ -206,6 +241,16 @@ def equity_statements(t) -> list[str]:
         f"between {ahead('after transfers', 'low').pct_of_us_equities:.3f}% and {ahead('after transfers', 'high').pct_of_us_equities:.3f}% of the market each year",
         f"So far that is $0, ${moved.net_middle:.1f} or ${moved.net_most:.1f} billion of the ${bought:.1f} billion",
         f"${in_kind:.1f} billion was never a purchase",
+        f"disposed of about ${sold:.2f} billion of Dell shares in 2026", f"were worth ${US['quoted']['foundation_securities']:.1f} billion, less than the gift",
+        f"{held['March'] / 1e6:.2f} million in March, {held['June'] / 1e6:.2f} million in June and none in September 2026, worth ${sold:.2f} billion at the prices in its two sale notices",
+        f"stood {below('launch')} lower than at launch and {below('october_average')} below its October average",
+        f"${price['launch']:.2f} on 2 July, ${price['october_average']:.2f} on average in October, ${price['latest']:.2f} on 18 December 2026",
+        f"${inflow['since_launch']:.1f} billion since 2 July, ${inflow['half_year_before']:.1f} billion in the half-year before",
+        f"foreign investors bought {share('foreign investors')} of the new marketable debt, the Federal Reserve {share('Federal Reserve')}, money market funds {share('money market funds')} "
+        f"and households directly {share('households')}",
+        f"After 2030 less is left on balance, ${later.after_transfers_and_sales['middle']:.1f} to ${later.after_transfers_and_additional_sales['middle']:.1f} billion a year in the middle case",
+        f"it shows {us.bn(later.after_transfers_and_additional_sales['low'])} instead of {us.bn(later.after_transfers_and_sales['low'])} for 2031–44 in the low case, "
+        f"and {us.bn(later.after_transfers_and_additional_sales['middle'])} instead of {us.bn(later.after_transfers_and_sales['middle'])} in the middle case",
         f"about {y.pct_of_one_trading_day['first 24 weeks, bought']:.0f}% of one day's trading in US shares and funds [E8], and about {y.pct_of_buybacks['first 24 weeks, bought']:.0f}% of what the companies",
         f"With 16% instead of half, the middle case for 2027–30 would be ${ahead('after transfers', 'middle, with the survey' + chr(39) + 's share').billion:.1f} billion a year instead of ${ahead('after transfers', 'middle').billion:.1f} billion",
         f"the high case would be about ${most.billion:.0f} billion a year, {most.pct_of_us_equities:.3f}% of the market",

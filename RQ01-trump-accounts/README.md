@@ -8,30 +8,38 @@
 
 ## Answer in brief
 
-**It depends on who receives the deposit, who adds family money, and whether that money is new.**
+**The gap widens if the highest fifth receives the deposit more often or sooner than the lowest, or adds more family money. It narrows if the lowest fifth does, or if higher-income families cut other saving enough to make up the difference.** In most similar programs higher-income families took part more often, and where amounts were recorded they also paid in more ([evidence](docs/EVIDENCE.md)). That points to a wider gap: slightly wider from the deposit alone, and more so with family money.
 
-- **The deposit alone** raises average savings in every income fifth. It widens the gap if the highest fifth receives it more often, or sooner, than the lowest, and narrows it if less often. If 45% of the lowest fifth and 70% of the highest receive it, an assumption based on similar programs, the gap at 18 grows by $708. That is 1% to 3%, depending on the starting data. If nobody in the lowest fifth and everybody in the highest received it, the gap would grow by about $3,200, or 7%.
-- **Family money can matter more, in either direction.** At the pace seen so far, about $45 a year per child, the total change is −$900 if the highest fifth adds nothing and +$700 if every fifth adds the same. It is +$2,000 to +$2,400 if giving follows similar programs in the UK and Pennsylvania. It is +$6,500 if giving follows today's education saving, or +$1,800 if that money is only moved from the child's other accounts.
+- **The deposit alone** raises average savings in every income fifth. If 45% of the lowest fifth and 70% of the highest receive it, an assumption based on similar programs, the gap at 18 grows by $708. That is 1% to 3%, depending on the starting data. At the very most, if everybody in the highest fifth received it soon after birth and nobody in the lowest did, the gap would grow by about $3,200, or 7%.
+- **Cuts in other saving can offset part of this.** If every family that already saves for the child cut $1 per $1 of deposit, the gap would still grow, by $216 instead of $708. With a smaller difference in who receives the deposit, it would narrow.
+- **Family money can matter more, in either direction.** At the pace seen so far, about $45 a year per child, the total change is −$900 if the highest fifth adds nothing and +$700 if every fifth adds the same. It is +$2,000 to +$2,400 if giving follows similar programs in the UK and Pennsylvania. It is +$6,500 if giving follows today's education saving, or +$1,800 if that money is only moved from other savings.
 - **The design matters too.** With the same federal deposits, automatic payments weighted toward lower incomes would narrow the gap by $1,900 to $3,800 before any family money. Equal automatic payments would leave it unchanged. Both need a new law.
 - **Averages hide a lot.** One child in ten holds 78% of the highest fifth's savings. In the main case the median child goes from nothing to about $3,200 in the highest fifth, and stays at nothing in the lowest.
 - **In relative terms the gap narrows** in nearly every combination, but by how much is very uncertain ([why](#1-the-deposit-by-income-fifth)).
 
-These are simulated results of stated assumptions, not a forecast and not an estimate of cause and effect.
+These are simulated results of stated assumptions, not a forecast and not an estimate of cause and effect. One assumption is that US stocks go on earning 7.15% a year above inflation, their average since 1926.
 
-**The most consequential unknown** is who adds family money, and whether it is new. If it could reach $200 a year per child and be as uneven as education saving is today, it matters far more than the deposit. If it stays near the pace seen so far, and no more uneven than in Pennsylvania, who receives the deposit matters more. No figures by parents' income have been published on either.
+**The most consequential unknown** is who adds family money, and whether it is new. At the pace seen so far, new money given as in Pennsylvania would add about $1,700 to the gap, more than twice the $708 from the deposit. Who receives the deposit is the larger unknown only in the narrowest range tested: family money of $0 to $50 a year, no more uneven than in Pennsylvania ([figure](docs/RESULTS.md#which-assumptions-matter-most)). No figures by parents' income have been published on either.
 
-**What could resolve it.** Trustees report each account's contributions to the tax authority every year. Linked to parents' tax returns, these reports would show how much family money children receive at each income level. Linked to other education accounts, for children born just before and just after January 2025, they would show how much was moved. Counts of $1,000 payments by parents' income, repeated each year, would show who has received the deposit and whether the difference closes ([more](docs/EVIDENCE.md#6-data-that-would-settle-the-open-questions)).
+**What could resolve it.** Trustees report each account's contributions to the tax authority every year. Linked to parents' tax returns, these reports would show how much family money children receive at each income level. Linked to other education accounts, they would show how much was moved from there. Comparing children born just before and just after 1 January 2025 would show how the $1,000 itself changes other saving. Counts of $1,000 payments by parents' income, repeated each year, would show who has received the deposit and whether the difference closes ([more](docs/EVIDENCE.md#6-data-that-would-settle-the-open-questions)).
 
-> **Terms.** *Financial assets set aside for a child*, or savings for short, are the Trump Account, 529 and Coverdell education accounts, and bank deposits in the child's name. They are not spendable cash, family wealth or new national wealth. *Gap* is the average of the highest fifth minus the average of the lowest, counting children with nothing. A *529* is a tax-favored education savings account. *Dollars a year* of family money are averages over all children, including those who get none, while accounts are open; over all 18 years they come to about 15% less. *Central* or *main case* means the main set of assumptions. All amounts are in July 2026 dollars, before tax and before any withdrawal.
+**Terms**
+- *Financial assets set aside for a child*, or savings for short: the Trump Account, 529 and Coverdell education accounts, and bank deposits in the child's name. They are not spendable cash, family wealth or new national wealth.
+- *Gap*: the average of the highest fifth minus the average of the lowest, counting children with nothing.
+- *529*: a tax-favored education savings account.
+- *Dollars a year* of family money: averages over all children, including those who get none, while accounts are open.
+- *New* family money is saved by spending less. *Moved* money comes from the child's other accounts and, where these are too small, from the parents' own savings.
+- *Central* or *main case*: 45% to 70% receipt from the lowest to the highest fifth, and no change in other saving.
+- All amounts are in July 2026 dollars, before tax and before any withdrawal.
 
 ---
 
 ## Which combinations narrow the gap?
 
-Change in the gap at 18 compared with no program, with one family response at a time. **Bold: the gap narrows.** Family money averages $45 a year per child. Everything here and in the next section is **simulated**.
+Change in the gap at 18 compared with no program, with one family response at a time. **Bold: the gap narrows.** In the last four columns family money averages $45 a year per child. Everything here and in the next section is **simulated**.
 
 <!-- table:combinations -->
-| Receives the deposit, lowest / highest fifth | Nothing else changes, or every fifth adds the same | Families that save cut $1 per $1 of deposit | Lowest fifth adds $1.12 of its own per $1 of deposit | Only the other four fifths add money | Families add money as in the UK program | …as they save for education, all moved | …as they save for education, all new |
+| Receives the deposit, lowest / highest fifth | Nothing else changes, or every fifth adds the same new money | Families that save cut $1 per $1 of deposit | Lowest fifth adds $1.12 of its own per $1 of deposit | Every fifth except the highest adds new money | New family money, spread as in the UK program | Family money spread like education saving, all moved | Same, all new |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 65% / 50% | **−⁠$418** | **−⁠$760** | **−⁠$1,691** | **−⁠$2,030** | +⁠$893 | +⁠$688 | +⁠$5,249 |
 | 60% / 60% | +⁠$1 | **−⁠$416** | **−⁠$1,181** | **−⁠$1,627** | +⁠$1,325 | +⁠$1,120 | +⁠$5,724 |
@@ -43,7 +51,7 @@ Change in the gap at 18 compared with no program, with one family response at a 
 
 **A rule of thumb.** One percentage point of difference in receipt counts about as much as $1 a year of difference in new family money. In the central case the highest fifth receives the deposit 25 points more often. The gap would stay the same if children in the lowest fifth received about $24 a year more in new family money than children in the highest.
 
-**All of these varied together** give 504 combinations: 157 narrow the gap by more than $50 and 332 widen it. That counts assumptions; it is not a probability.
+**A grid of 504 combinations** varies receipt as above, cuts of $0 to $1 per $1, and family money of $0 to $200 a year. That money is spread equally, like early sign-ups or like education saving, and is all new, half moved or all moved. Of these, 157 narrow the gap by more than $50 and 332 widen it by more than $50. They count assumptions and are not probabilities.
 
 **The mechanism, by hand.** Suppose 60% of the lowest and 90% of the highest fifth receive $1,000, and it grows by 4% a year for 18 years. The average gain is $1,215 and $1,823, so the gap widens by $608. If each recipient family in the highest fifth had saved $333 less elsewhere, both groups would gain the same. If every child receives the deposit, the gap stays the same while the ratio between the groups falls. These numbers are unit tests, kept apart from the simulation.
 
@@ -67,8 +75,8 @@ Highest fifth ÷ lowest fifth: 107× without the program, 30× with it, 14× wit
 <!-- /table -->
 
 - **Why 45% and 70%?** No official figure shows receipt by income. In most similar programs that parents had to join, lower-income families took part about 0.5 to 0.8 times as often as others; 45 against 70 is 0.64 ([evidence](docs/EVIDENCE.md#1-who-receives-the-1000)).
-- **The starting gap rests on few families.** In the highest fifth 59% of children have no such savings, and two surveyed families supply 21% of the average. The gap has a standard error of $10,027, and other data choices give $25,700 to $61,400.
-- **The ratio is not an estimate.** Only five surveyed families in the lowest fifth hold an invested education account. Across the data choices the highest fifth starts with 10 to more than 1,000 times as much as the lowest. It ends with 8 to 40 times as much under the current program, and 6 to 18 times with automatic payment.
+- **The starting gap rests on few families.** In the highest fifth 59% of children have no such savings, and two surveyed families supply 21% of the average. The gap has a standard error of $10,027, and other data and settings give $25,700 to $61,400.
+- **The ratio is not an estimate.** Only five surveyed families in the lowest fifth hold an invested education account. Across these alternatives the highest fifth starts with 10 to more than 1,000 times as much as the lowest. It ends with 8 to 40 times as much under the current program, and 6 to 18 times with automatic payment.
 
 ### 2. Reaching eligible children
 
@@ -101,7 +109,7 @@ Highest fifth ÷ lowest fifth: 107× without the program, 30× with it, 14× wit
 | New saving: the family spends less | $17,575 | +⁠$17,575 | +⁠$17,575 |
 <!-- /table -->
 
-Money moved from a 529 still adds something, because the Trump Account is held entirely in stocks and costs less. That is payment for more market risk, and the comparison ignores the 529's better tax treatment.
+Money moved from a 529 still adds something, because the Trump Account is held entirely in stocks and costs less. Most of that is payment for more market risk, and the comparison ignores the 529's better tax treatment.
 
 ![Three bar charts by income fifth. With the deposit only, account balance and gain are equal. When families move money from other child accounts, the highest fifth's balance is about $15,000 but its gain about $4,500. With new saving, balance and gain are both about $14,900.](figures/fig1_balances_vs_gains.png)
 
@@ -120,19 +128,23 @@ Money moved from a 529 still adds something, because the Trump Account is held e
 
 - **The difference in dollars counts, not the ratio.** The UK and Pennsylvania sources separate only two income groups, so the highest fifth may have given more than shown.
 - **Equal giving narrows the gap only if the money is moved.** In the highest fifth it leaves the child's other accounts, so the child gains little. In the lowest there is little to move, so it comes from the parents' own savings: the child gains, the family does not. Counting the whole family (last column), the gap widens.
+- **With middle values for every response at once** the gap widens by $8,568, or 17%: $100 a year like planned education saving, 70% of it new in the lowest fifth and 10% in the highest, and cuts of $0.50 per $1. This is not the main case, because the share that is new is a judgment and recorded giving elsewhere was less uneven.
 - **Employer matches and donated shares** change the gap by $0 to $153 in the cases tested ([details](docs/RESULTS.md#employers-donors-and-balances-moved-in)).
 
 **How far can cuts in other saving go?** Some families may save less for the child when the deposit arrives. On the lines below, cuts in the highest fifth keep the gap unchanged.
 
 ![Two panels showing the average cut in other saving per highest-fifth recipient that would keep the gap unchanged, against the receipt gap. With the deposit only, the line passes the level reached when every saver cuts one dollar per dollar at about 18 points. With family money spread like early sign-ups or moved like education saving, the required cut is far higher.](figures/fig2_break_even.png)
 
-- **Cuts of $1 per $1 cannot offset the 25 points assumed.** If every highest-fifth family that saves for the child makes them, they offset 18 points, or 13 if spread evenly over the years to 18. Only if these families cut until the child is no better off do they offset more, 27 points ([details](docs/RESULTS.md#how-far-cuts-in-other-saving-can-go)).
+- **Cuts in savings the survey shows cannot offset the 25 points assumed, even at $1 per $1.** If every highest-fifth family that saves for the child makes them, they offset 18 points, or 22 if savers are likelier to claim. Spread evenly over the years to 18, they offset 13 to 16. Only if these families cut until the child is no better off do they offset more, 27 to 33. Cuts in savings the survey does not show could also offset them ([details](docs/RESULTS.md#how-far-cuts-in-other-saving-can-go)).
 - *Held fixed:* 70% receipt in the highest fifth, receipt linear in income rank, timing fitted to official payments, no cuts in the other fifths.
 - **Family money can reverse the direction.** Given equally, it leaves the line where it is. Spread like early sign-ups or education saving, it lifts the line, because the highest fifth then gains more to begin with. Suppose the lowest fifth received the deposit 20 points more often. The gap would narrow by $525, but widen by $267 with new family money spread like sign-ups.
 
 ### 4. The same federal deposits, designed differently
 
-Four designs that spend the same expected amount on deposits, and one that spends more. Taxes forgone and administration are not included, so equal deposits do not mean equal total cost. Automatic payments also come earlier, which makes them 8% more expensive in present value.
+Four designs that spend the same expected amount on deposits, and one that spends more. From the lowest to the highest fifth, the weights are 1.5, 1.25, 1, 0.75 and 0.5 in the progressive design and 2, 1.5, 1, 0.5 and 0 in the steeper one, rescaled to the same budget.
+
+- *Not in the cost:* taxes forgone and administration, so equal deposits do not mean equal total cost. Automatic payments also come earlier, which makes them 8% more expensive in present value.
+- *In the two columns with family money,* savers also cut $0.50 per $1 of deposit, and the share of the money that is new falls from 70% in the lowest fifth to 10% in the highest.
 
 <!-- table:designs -->
 | Design | Grant by fifth, lowest to highest | Federal deposit per eligible child | Change in the gap, deposit only | Same, 10th–90th percentile of markets | With cuts and $45 a year of family money, UK pattern (range over six patterns) | Same with $100 a year | Highest ÷ lowest, deposit only |
@@ -144,7 +156,7 @@ Four designs that spend the same expected amount on deposits, and one that spend
 | *Larger budget: $1,000 for every child* | $1,000 each | $1,000 | $0 | $0 | +⁠$344 (−⁠$1,943 to +⁠$3,265) | +⁠$1,209 (−⁠$3,939 to +⁠$7,717) | 14× |
 <!-- /table -->
 
-- **A uniform automatic grant cannot narrow the dollar gap,** because it gives every child the same amount. Grants weighted toward lower incomes narrow it, by 3.9% or 7.8% of the starting gap.
+- **A uniform automatic grant by itself leaves the dollar gap unchanged,** because it gives every child the same amount. It narrows the gap by $232 if savers cut $0.50 per $1. Grants weighted toward lower incomes narrow it by 3.9% or 7.8% of the starting gap.
 - **Whether family money outweighs the design depends on how much comes in, and from whom.** At $45 a year the steeper grant narrows the gap under all six giving patterns. At $100 it does so under five, but not if giving follows today's education saving ([all patterns](docs/RESULTS.md#designs-under-every-giving-pattern)).
 - $1,000 for every child would cost $410 more per child than the central case, or about $5.9 billion for four years of births.
 
@@ -160,8 +172,6 @@ Four kinds of uncertainty, kept apart:
 | **Behavior** (assumptions, not probabilities) | −$418 to +$2,010 across receipt scenarios; −$2,925 to +$13,490 across giving patterns at $100 a year |
 | **Survey data** | None on the $708 itself, which does not depend on other savings. The starting gap is uncertain, as shown above |
 | **Random draw** of the simulated children | About ±$1. Up to about ±$60 where families move money, so +$47 for sign-up giving, all moved, is about zero |
-
-Which assumption matters most depends on the range allowed for family money ([figure](docs/RESULTS.md#which-assumptions-matter-most)).
 
 ---
 
@@ -183,7 +193,7 @@ Which assumption matters most depends on the range allowed for family money ([fi
 **Simulated:** every balance, gain and gap at age 18.
 
 **Speculative**
-- Reaching more low-income children can keep the deposit from widening the *dollar* gap but cannot narrow it much. That would take larger deposits, gifts or new saving for lower-income children.
+- Reaching more low-income children can keep the deposit from widening the *dollar* gap but cannot narrow it much. That would take larger deposits, gifts or new saving for lower-income children, or high-income families that add little or cut other savings.
 - If the aim is that *every* child has something at 18, the share who receive the deposit matters most.
 - A wider gap can go with gains for everyone, and the money for deposits could be used in other ways. Which aim matters is a political judgment that this study cannot make.
 
@@ -195,12 +205,12 @@ Mechanisms outside the main assumptions, and what each would do to the central +
 |---|---|---|
 | The deposit draws in low-income parents' own money | Canada: about $1.12 of parents' money per $1 of grant among low-income families, followed to age 17 ([study](https://docs.iza.org/dp19113.pdf)) | −$181 if only the lowest fifth responds; +$1,202 if every fifth does |
 | High-income families add nothing | Education accounts are usually taxed better. In a 2026 survey 46% of parents earning $150,000–200,000 planned to add nothing, against 31% below $50,000. Planned amounts still rose with income | −$928 at $45 a year |
-| High-income families cut savings the survey does not show, such as custodial accounts | No usable data found | $0 if the highest fifth's recipients cut 49 cents per $1 on average |
+| High-income families cut savings the survey does not show, such as custodial accounts | No usable data found | $0 if the highest fifth's recipients cut 49 cents per $1 on average and those savings would have grown like a 529. Still +$368 at 50 cents if they would have grown like a bank account |
 | Low-income families cut savings the survey does not show | A trial among low-income families in Michigan points that way, imprecisely | +$927 to +$1,176 if they cut 50 cents per $1 |
 | Children change income rank as they grow | Assumed away in the main case | Still +$708. If 30% change rank, the starting gap falls to $34,376 and the ratio can rise |
 | Sign-up becomes automatic, or part of birth or tax forms | Being discussed for birth forms; automatic payment needs a new law | Toward $0 as receipt evens out |
 
-**Oklahoma may not carry over.** The [SEED for Oklahoma Kids](https://www.rti.org/sites/default/files/resources/seed_ok_impact_eval_rpt.pdf) experiment gave newborns $1,000 automatically and found almost no change in other saving after four years. Here children are followed to 18, the deposit must be asked for, and the account belongs to the child and accepts family money ([details](docs/EVIDENCE.md#why-results-here-may-differ-from-oklahoma)).
+**Oklahoma may not carry over.** The [SEED for Oklahoma Kids](https://www.rti.org/sites/default/files/resources/seed_ok_impact_eval_rpt.pdf) experiment gave newborns $1,000 automatically and found almost no change in other saving on average after four years. Here children are followed to 18, the deposit must be asked for, and the account belongs to the child and accepts family money ([details](docs/EVIDENCE.md#why-results-here-may-differ-from-oklahoma)).
 
 ## Hypotheses
 
@@ -210,11 +220,11 @@ Written down and committed before any policy scenario was run ([plan](HYPOTHESES
 |  | Hypothesis | In the model | Strongest result against it |
 | --- | --- | --- | --- |
 | H1 | With the deposit only, the receipt gap decides whether the gap widens or narrows | holds if every fifth claims equally fast (built in) | With equal receipt, but later claims in the lower fifths, the gap still widens by $215 |
-| H2 | The deposit alone changes the gap by less than 5% | holds (built in) | If all of the highest and none of the lowest fifth received it, the change would be 6.6% |
+| H2 | The deposit alone changes the gap by less than 5% | holds (built in) | If all of the highest fifth received it soon after birth and none of the lowest did, the change would be 6.6% |
 | H3 | For the lowest fifth, never receiving the deposit costs more than receiving it late | holds | With high receipt, waiting explains 36% of the shortfall, against 9% in the central case |
-| H4 | Cuts in other saving can offset a small receipt gap but not a large one | holds in part | Within reach at only 8 of 9 points where the rule expected it. The receipt gap that cuts can offset runs from 13 to 33 points, depending on how and when savers cut and how likely they are to claim |
-| H5 | Family money matters more for the size of the change than the federal deposit | holds | With at most $50 a year, spread no more unevenly than in Pennsylvania, the deposit matters more: 55% against 33% |
-| H6 | Whether family money is new or moved decides how much it matters | fails as registered, holds after a later change | Failed as registered: moved money had 63% of the effect, not under 25%. With one observed 529 mix it still has 28% |
+| H4 | Cuts in other saving can offset a small receipt gap but not a large one | holds in part | Cuts were enough in only 8 of the 9 receipt gaps where the rule expected it. The gap in receipt that they can offset runs from 13 to 33 points, depending on how and when savers cut and how likely they are to claim |
+| H5 | Family money matters more for the size of the change than the federal deposit | holds | With at most $50 a year, spread no more unevenly than in Pennsylvania, the deposit explains more of the spread in results: 55% against 33% |
+| H6 | Whether family money is new or moved decides how much it matters | fails as registered, holds after a later change | As first coded, moved money changed the gap 63% as much as new money, not under 25%. With one observed 529 mix it is still 28% |
 | H7 | The dollar gap and the ratio often disagree | holds (built in) | If 30% of children change income rank, the ratio rises in 70 of 504 combinations |
 | H8 | With a fixed budget, reallocating the deposit narrows the gap by less than 5% | holds in part | The steeper grant narrows it by 7.8%. Where the lowest fifth claims more, automatic payment widens the gap by $418 compared with today's program |
 | H9 | Markets change the size of the effect, not its direction | holds (built in) | If family money is only moved, the gap narrows on 8% of market paths, 17% if stocks return 3 points less |
@@ -231,7 +241,7 @@ Written down and committed before any policy scenario was run ([plan](HYPOTHESES
 
 ## Limits
 
-- **Taxes are left out.** Trump Account withdrawals are taxed, including the $1,000 itself; 529 gains used for education are not. After tax, moving money is less attractive than shown.
+- **Taxes are left out.** Gains in a Trump Account and the $1,000 itself are taxed on withdrawal; money paid in by the family is not. 529 gains used for education are not taxed. After tax, moving money is less attractive than shown.
 - **Some child savings are not counted:** custodial brokerage accounts and money in the parents' own name. Both omissions probably understate the starting dollar gap. In proportion, leaving out parents' own savings affects the lower fifths most.
 - **Families do not react** to market returns, and planned saving stays constant in real terms.
 - **US stock returns since 1926 may not repeat.** With returns 3 points lower, the central change is $433 instead of $708.

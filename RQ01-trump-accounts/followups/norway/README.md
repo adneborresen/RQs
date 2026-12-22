@@ -6,9 +6,9 @@
 
 ## Answer
 
-**No. The same deposit for every child leaves the gap in kroner unchanged. So does the same payment at 25. An equally costly progressive deposit narrows the gap by NOK 104,700.**
+**No. If families save as before, the same deposit for every child leaves the gap in kroner unchanged. So does the same payment at 25. An equally costly progressive deposit narrows the gap by NOK 104,700.**
 
-- **The assumed gap is NOK 120,000,** because no published figure shows savings at 25 by parents' income ([how it was set](#where-the-nok-120000-comes-from)). The progressive deposit closes 87% of it. Across the range tested, the share runs from 58% to 174%. Above 100%, the lowest fifth would end up with more than the highest.
+- **The assumed gap is NOK 120,000,** because no published figure shows savings at 25 by parents' income ([how it was set](#where-the-nok-120000-comes-from)). The progressive deposit closes 87% of it. Across the range tested, the share runs from 58% to 174%, and a cross-check points toward the lower end. Above 100%, the lowest fifth would end up with more than the highest.
 - **In relative terms the flat deposit does narrow the gap.** The highest fifth would hold 1.6 times the savings of the lowest instead of 2.1 times.
 - **Who gets more matters. The date of payment does not, if two conditions hold:** the money earns the same in both cases, and families behave the same. That follows from the setup, not from evidence. The date still decides who owns the money for 25 years, who carries the market risk and who is reached.
 
@@ -30,13 +30,13 @@
 Two responses could change this. Neither has been measured in Norway for a deposit like this one.
 
 - **Parents save less.** If parents who already save cut NOK 0.50 per krone, the flat deposit narrows the gap by 16,800, because higher-income parents save more often. The progressive deposit then narrows it by 79,000. This assumes that parents react to a payment promised for age 25 as they do to money already in the account. If they react only to the account, the birth deposit and the payment at 25 no longer do the same.
-- **The money is spent.** Norwegian lottery winners with little in the bank spent 44% of the prize within a year, those with most 22% [N10]. Parents' income says little about a young adult's bank deposits, so the effect here is small. A year after the payout, the flat deposit has *widened* the gap by about 4,500, and the progressive deposit still narrows it by 63,300.
+- **The money is spent.** Norwegian lottery winners with little in the bank spent 44% of the prize within a year, those with most 22% [N10]. Parents' income is assumed to be only weakly linked to a young adult's deposits, so the lowest fifth would spend 37% and the highest 33%. A year after the payout, the flat deposit has *widened* the gap by about 4,500. The progressive deposit narrows it by 63,300 instead of 104,700.
 
 ## Where the NOK 120,000 comes from
 
 - **Observed:** bank deposits of people aged 17–24 and 25–34 at the end of 2024 [N7]. Age 25 is taken as halfway between the two groups.
 - **Assumed:** a rank correlation of 0.2 between parents' income and the young adult's deposits. For Norwegians born in 1960–64, parents' and children's ranks correlate at about 0.20 in income, and at 0.10 to 0.25 in wealth [N14]. The range used here is 0.1 to 0.3.
-- **A cross-check:** at about age 30, people whose parents had more financial wealth than the median held about twice as much themselves as the others [N15]. That compares halves by wealth, not fifths by income, but it is close to the ratio of 2.1 assumed here.
+- **A cross-check points to a larger gap.** At about age 30, people whose parents had more financial wealth than the median held 1.9 times as much themselves as the others [N15]. With the link assumed here, the half with higher-income parents would hold 1.5 times as much as the other half. Ranking by wealth instead of income may explain part of the difference. Still, the true gap may be nearer the top of the range used here, where the progressive deposit closes 58%.
 - **Not in the range:** if real savings grow by 1% a year until 2052, the gap would be NOK 159,000, and the progressive deposit would close 66% of it. Funds, shares and housing would make the gap larger still.
 
 ## What it costs and who pays
@@ -49,7 +49,7 @@ A deposit for one year of births costs NOK 2.82 billion. Any one of these change
 
 **The fiscal rule** says that use of the fund should over time follow its expected real return, estimated at 3%. The finance ministry has estimated that 2.7% in normal years already does so [N4]. More oil money would therefore use room that is kept for bad years.
 
-**The way of paying can matter as much as the design.** Paid for by lower child benefit, each income group gets back what it pays, but single families do not. A family with a newborn receives 50,000 and gives up child benefit worth 36,400 over 18 years. A family with a ten-year-old only pays, about 18,600. Paid for by taxes, most of the bill goes to people with high incomes.
+**The way of paying can matter as much as the design.** With lower child benefit and a flat deposit, each income group as a whole gets back what it pays, but individual families do not. A family with a newborn receives 50,000 and gives up child benefit worth 36,400 over 18 years. A family with a ten-year-old only pays, about 18,600. With higher taxes, the highest fifth of taxpayers pays 46% of the bill and the lowest 6%.
 
 <!-- table:financing -->
 | Net NOK per newborn, paid by | Deposit | Lowest | Second | Middle | Fourth | Highest |

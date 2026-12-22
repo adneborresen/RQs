@@ -111,4 +111,4 @@ The model follows 24,000 simulated children, 4,800 in each fifth of parental inc
 - **Linear in time.** Families do not react to market returns.
 - **US history.** Returns are drawn from the United States since 1926, which may not repeat; 3 points less is run as a check.
 - **Shares treated as an index.** Donated single-company shares are riskier than modeled.
-- **Before tax.** Trump Account gains are taxed on withdrawal; 529 gains used for education are not. After tax, moving money out of a 529 is less attractive than shown.
+- **Before tax.** Gains in a Trump Account and the $1,000 itself are taxed on withdrawal; money paid in by the family is not. 529 gains used for education are not taxed. After tax, moving money out of a 529 is less attractive than shown.

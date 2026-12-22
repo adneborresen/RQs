@@ -23,6 +23,7 @@ from ta_sim.setup import load_config as load_main
 
 HERE = Path(__file__).resolve().parent
 CASES = ("low", "middle", "high")
+TRANSFERS = {"low": "most", "middle": "middle", "high": "fewest"}  # few purchases go with most transfers, and the reverse
 YEARS = np.arange(2026, 2045)
 SOURCES = ("federal", "family", "gifts")
 
@@ -88,7 +89,6 @@ def cohort_size(cfg: dict, birth_year: int) -> float:
 def flows(cfg: dict, main: dict) -> pd.DataFrame:
     """Purchases by year, source and case, before and after transfers from other investments."""
     out = replaced(cfg)
-    pairs = {"low": "most", "middle": "middle", "high": "fewest"}  # few purchases with most transfers, and the reverse
     rows = []
     for case in CASES:
         a = cfg["ahead"][case]
@@ -99,7 +99,7 @@ def flows(cfg: dict, main: dict) -> pd.DataFrame:
             gifts = cfg["so_far"]["gifts_cash"] if year == 2026 else 0.0
             bought = {"federal": federal[i], "family": family, "gifts": gifts}
             rows.append({"case": case, "year": year, **bought, "bought": sum(bought.values()),
-                         "after_transfers": sum(v * (1 - out.loc[k, pairs[case]]) for k, v in bought.items()),
+                         "after_transfers": sum(v * (1 - out.loc[k, TRANSFERS[case]]) for k, v in bought.items()),
                          "after_middle_transfers": sum(v * (1 - out.loc[k, "middle"]) for k, v in bought.items())})
     return pd.DataFrame(rows)
 
@@ -151,6 +151,16 @@ def holdings(cfg: dict, d: pd.DataFrame, growth: tuple[np.ndarray, np.ndarray], 
     return {k: np.array(v) for k, v in out.items()}
 
 
+def additional_sales(cfg: dict, d: pd.DataFrame, growth: tuple[np.ndarray, np.ndarray], case: str) -> np.ndarray:
+    """Sales at 18 of the additional part of the accounts only, as if the investments they replace would have been sold then too.
+
+    Gifted shares were never counted as purchases, so their sale counts in full.
+    """
+    left = 1 - replaced(cfg)[TRANSFERS[case]]
+    given = {**cfg["so_far"], "gifts_cash": cfg["so_far"]["gifts_cash"] * left.gifts}
+    return holdings({**cfg, "so_far": given}, d.assign(federal=d.federal * left.federal, family=d.family * left.family), growth, cfg["ahead"]["sold_at_18"], case)["sold"]
+
+
 def balance_sheet(cfg: dict, main: dict, d: pd.DataFrame) -> pd.DataFrame:
     """Money put in, changes in value and sales, on the central path and across market paths."""
     hist, fee = load_history(), main["assets"]["fee_trump_account"]
@@ -159,11 +169,12 @@ def balance_sheet(cfg: dict, main: dict, d: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for case in CASES:
         h, m = (holdings(cfg, d, g, cfg["ahead"]["sold_at_18"], case) for g in (central, many))
+        additional = additional_sales(cfg, d, central, case)
         x = d[d.case == case].set_index("year")
         for i, year in enumerate(YEARS):
             lo, hi = np.percentile(m["value"][i], [10, 90])
             rows.append({"case": case, "year": year, "value": h["value"][i, 0], "money_put_in": h["put_in"][i, 0], "change_in_value": h["value"][i, 0] - h["put_in"][i, 0],
-                         "value_p10": lo, "value_p90": hi, "turned_18": h["left"][i, 0], "sold_at_18": h["sold"][i, 0],
+                         "value_p10": lo, "value_p90": hi, "turned_18": h["left"][i, 0], "sold_at_18": h["sold"][i, 0], "sold_at_18_additional": additional[i, 0],
                          "bought_less_sold": x.bought[year] - h["sold"][i, 0], "bought_less_all_leaving": x.bought[year] - h["left"][i, 0]})
     return pd.DataFrame(rows)
 
@@ -184,10 +195,11 @@ def yardsticks(cfg: dict, d: pd.DataFrame) -> pd.DataFrame:
 
 def periods(d: pd.DataFrame, h: pd.DataFrame) -> pd.DataFrame:
     """Yearly averages by case and period: what the accounts buy, what is left after transfers, and after sales at 18."""
-    x = d.merge(h[["case", "year", "sold_at_18"]], on=["case", "year"])
+    x = d.merge(h[["case", "year", "sold_at_18", "sold_at_18_additional"]], on=["case", "year"])
     x["after_transfers_and_sales"] = x.after_transfers - x.sold_at_18
+    x["after_transfers_and_additional_sales"] = x.after_transfers - x.sold_at_18_additional
     x["period"] = np.select([x.year < 2027, x.year <= 2030], ["2026", "2027–30"], "2031–44")
-    cols = ["federal", "family", "bought", "after_transfers", "sold_at_18", "after_transfers_and_sales"]
+    cols = ["federal", "family", "bought", "after_transfers", "sold_at_18", "after_transfers_and_sales", "after_transfers_and_additional_sales"]
     return x[x.year >= 2027].groupby(["case", "period"], sort=False)[cols].mean().reset_index()
 
 
@@ -208,7 +220,7 @@ NAMES = {"federal": "Federal $1,000 deposits", "family": "Families and friends",
 
 
 def table_so_far(t) -> str:
-    return markdown(["Source, 4 July to 21 December 2026, $ billion", "Paid in", "Shares bought by the accounts", "Left after transfers: most", "middle", "fewest"],
+    return markdown(["Source, 4 July to 21 December 2026, $ billion", "Paid in", "Shares bought by the accounts", "Additional if transfers are largest", "middle case", "no transfers"],
                     [[NAMES[r.source], bn(r.deposited), bn(r.bought), bn(r.net_most), bn(r.net_middle), bn(r.net_fewest)] for r in t["so_far"].itertuples()])
 
 
@@ -219,7 +231,7 @@ BASIS = {"federal": "Someone has to buy the Treasury debt that pays for the depo
 
 def table_transfers(t) -> str:
     share = lambda x: f"{100 * x:.0f}%"
-    return markdown(["Share of each dollar that only replaces other holdings of US stocks", "Assumption for fewest, middle and most transfers", "Fewest", "Middle", "Most"],
+    return markdown(["Share of each dollar that only replaces other holdings of US stocks", "Assumption for no, middle and most transfers", "None", "Middle", "Most"],
                     [[NAMES[r.source], BASIS[r.source], share(r.fewest), share(r.middle), share(r.most)] for r in t["transfers"].itertuples()], left=2)
 
 

@@ -26,8 +26,8 @@ def load_config() -> dict:
 
 # ---------------------------------------------------------------- starting point
 
-def mean_by_fifth(persons: np.ndarray, mean: np.ndarray, rank_correlation: float) -> np.ndarray:
-    """Mean deposits of young adults by fifth of parents' income, if the two ranks have this correlation.
+def mean_by_group(persons: np.ndarray, mean: np.ndarray, rank_correlation: float, groups: int = 5) -> np.ndarray:
+    """Mean deposits of young adults by fifth (or half) of parents' income, if the two ranks have this correlation.
 
     `persons` and `mean` describe size groups from small to large. Gaussian copula.
     """
@@ -35,24 +35,32 @@ def mean_by_fifth(persons: np.ndarray, mean: np.ndarray, rank_correlation: float
     upper = norm.ppf(np.append(np.cumsum(persons)[:-1] / persons.sum(), 1.0))
     parents = norm.ppf((np.arange(5000) + 0.5) / 5000)[:, None]
     below = norm.cdf((upper - rho * parents) / np.sqrt(1 - rho**2))
-    return (np.diff(below, axis=1, prepend=0) @ mean).reshape(5, -1).mean(axis=1)
+    return (np.diff(below, axis=1, prepend=0) @ mean).reshape(groups, -1).mean(axis=1)
 
 
-def baseline(cfg: dict) -> pd.DataFrame:
-    """Assumed liquid savings at 25. Age 25 lies halfway between the centers of the two published age groups."""
+def savings_at_25(cfg: dict, rank_correlation: float, groups: int = 5) -> np.ndarray:
+    """Assumed liquid savings at 25 by parents' income. Age 25 lies halfway between the centers of the two published age groups."""
     d = pd.read_csv(HERE / "data" / "bank_deposits_2024.csv", comment="#")
     prices = cfg["baseline_gap"]["prices"]
     d["mean"] = 1e6 * d.total_million / d.persons * prices["November 2026"] / prices["end of 2024"]
-    rows = []
-    for case, corr in cfg["baseline_gap"]["rank_correlation"].items():
-        both = [mean_by_fifth(g.persons.values, g["mean"].values, corr) for _, g in d.groupby("age")]
-        rows += [{"case": case, "rank_correlation": corr, "income_fifth": q, "liquid_savings_at_25": v} for q, v in zip(FIFTHS, np.mean(both, axis=0))]
-    return pd.DataFrame(rows)
+    return np.mean([mean_by_group(g.persons.values, g["mean"].values, rank_correlation, groups) for _, g in d.groupby("age")], axis=0)
+
+
+def baseline(cfg: dict) -> pd.DataFrame:
+    return pd.DataFrame([{"case": case, "rank_correlation": corr, "income_fifth": q, "liquid_savings_at_25": v}
+                         for case, corr in cfg["baseline_gap"]["rank_correlation"].items() for q, v in zip(FIFTHS, savings_at_25(cfg, corr))])
+
+
+def halves(cfg: dict) -> pd.DataFrame:
+    """A check: savings of the half with higher-income parents over those of the other half, next to an observed ratio by parents' wealth."""
+    ratio, seen = lambda corr: float(np.divide(*savings_at_25(cfg, corr, groups=2)[::-1])), cfg["baseline_gap"]["seen_by_halves"]
+    rows = [{"case": case, "rank_correlation": corr, "upper_half_over_lower_half": ratio(corr)} for case, corr in cfg["baseline_gap"]["rank_correlation"].items()]
+    return pd.DataFrame([*rows, {"case": "observed by parents' wealth", "upper_half_over_lower_half": seen["upper"] / seen["lower"]}])
 
 
 def spent_by_fifth(cfg: dict, rank_correlation: float) -> np.ndarray:
     """Share of the payout spent within a year, by fifth of parents' income. Spending is known by quarter of bank deposits."""
-    return mean_by_fifth(np.ones(4), np.array(cfg["spent_within_a_year"]), rank_correlation)
+    return mean_by_group(np.ones(4), np.array(cfg["spent_within_a_year"]), rank_correlation)
 
 
 # ---------------------------------------------------------------- designs
@@ -88,6 +96,7 @@ def designs(cfg: dict) -> pd.DataFrame:
             "gap_closed_pct_if_savings_grow": -100 * change / later,
             "ratio_before": base.loc["central"].iloc[-1] / base.loc["central"].iloc[0], "ratio_after": total[-1] / total[0],
             "gap_change_if_parents_cut": change - cut * (savers[-1] * at_25[-1] - savers[0] * at_25[0]),
+            "spent_lowest": 1 - keep["central"][0], "spent_highest": 1 - keep["central"][-1],
             **{f"gap_change_one_year_later{suffix}": keep[case][-1] * at_25[-1] - keep[case][0] * at_25[0]
                for case, suffix in (("central", ""), ("low", "_if_link_weak"), ("high", "_if_link_strong"))},
             "present_value_per_birth": paid.mean() / (growth(r, years) if when == "25" else 1) / share,
@@ -188,7 +197,7 @@ def ownership(cfg: dict) -> pd.DataFrame:
 
 def run() -> dict[str, pd.DataFrame]:
     cfg = load_config()
-    return {"baseline": baseline(cfg), "designs": designs(cfg), "discounting": discounting(cfg), "financing": financing(cfg), "budget": budget(cfg), "ownership": ownership(cfg)}
+    return {"baseline": baseline(cfg), "halves": halves(cfg), "designs": designs(cfg), "discounting": discounting(cfg), "financing": financing(cfg), "budget": budget(cfg), "ownership": ownership(cfg)}
 
 
 # ---------------------------------------------------------------- tables and figure
@@ -274,7 +283,7 @@ def draw(t: dict[str, pd.DataFrame]) -> None:
         own.grid(axis="y")
         legend = [Line2D([], [], color=BLUE, lw=2, label="Young people (private)"), Line2D([], [], color=ORANGE, lw=2, label="Oil fund (public)"),
                   Line2D([], [], color=INK, lw=2, label="Birth deposit"), Line2D([], [], color=INK, lw=2, ls=dots, label="Payment at 25")]
-        save(fig, "figure", "Only larger amounts for lower-income children narrow the gap in kroner",
+        save(fig, "figure", "Equal amounts leave the gap in kroner unchanged, progressive ones narrow it",
              "Calculated, prices of November 2026, 3% real return and discount rate. Panel a: dots are the expected return, lines the 10th to 90th percentile of market "
              "outcomes. A payment at 25 is a promised amount, so the state carries that risk. Panel b: paid for by the oil fund.",
              legend, "Panel b:", out=HERE)

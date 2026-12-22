@@ -24,6 +24,7 @@ baseline_gap:
   # Liquid savings at 25 by parents' income are not published. Bank deposits by size [N7] are combined with an ASSUMED
   # rank correlation between parents' income and the young adult's deposits.
   rank_correlation: {low: 0.10, central: 0.20, high: 0.30}
+  seen_by_halves: {upper: 27000, lower: 14000}   # OBSERVED: financial wealth at about age 30 by half of parents' financial wealth, US dollars [N15]; a check
   prices: {end of 2024: 98.55, November 2026: 104.2}   # OBSERVED consumer prices, 2025 = 100; the first is the mean of the 2024 and 2025 averages [N13]
   growth_check: {rate: 0.01, years: 28}   # ASSUMPTION for a check: real savings grow 1% a year from the end of 2024 to 2052
 

@@ -49,9 +49,9 @@ def combinations(t) -> str:
     d = t["combinations"]
     d = d[d.pace == d.pace.min()]
     gap, receipt = d.pivot(index="receipt", columns="scenario", values="gap_change"), d.drop_duplicates("receipt").set_index("receipt")
-    responses = {"nothing else changes": "Nothing else changes, or every fifth adds the same", "savers cut other saving": "Families that save cut $1 per $1 of deposit",
-                 "deposit draws in money, lowest fifth": "Lowest fifth adds $1.12 of its own per $1 of deposit", "top_stays_out, new": "Only the other four fifths add money",
-                 "uk_trust_fund, new": "Families add money as in the UK program", "education, moved": "…as they save for education, all moved", "education, new": "…as they save for education, all new"}
+    responses = {"nothing else changes": "Nothing else changes, or every fifth adds the same new money", "savers cut other saving": "Families that save cut $1 per $1 of deposit",
+                 "deposit draws in money, lowest fifth": "Lowest fifth adds $1.12 of its own per $1 of deposit", "top_stays_out, new": "Every fifth except the highest adds new money",
+                 "uk_trust_fund, new": "New family money, spread as in the UK program", "education, moved": "Family money spread like education saving, all moved", "education, new": "Same, all new"}
     show = lambda x: f"**{signed(x)}**" if x <= -0.5 else signed(x)
     rows = [[f"{pct(receipt.receipt_lowest[k])} / {pct(receipt.receipt_highest[k])}{note}", *(show(gap.loc[k, c]) for c in responses)]
             for k, note in {"reversed": "", "equal": "", "high": "", "central": " (central)", "low": "", "wide": " (stress test)"}.items()]
@@ -157,15 +157,15 @@ def contrary(t) -> dict[str, str]:
     gain = lambda case, name="529s in age-based target portfolios": robust[name, case] - robust[name, "federal deposit only"]
     offset, steep = 100 * t["break_even_limits"].receipt_gap_offset, t["designs_summary"].query("scenario == 'steep' and receipt == 'central' and behavior == 'deposit only'").gap_change_pct.iloc[0]
     rises, main = grid.loc["income rank persists for 70%"], [k for k in market.index.levels[0] if k.startswith("main")][0]
-    moved = "contributions education, all moved"
+    moved, within = "contributions education, all moved", parts[(parts.hypothesis == "H4") & parts.part.str.contains("within reach")].observed.iloc[0].split()
     return {
         "H1": f"With equal receipt, but later claims in the lower fifths, the gap still widens by {money(reach.gap_change['current: equal, lowest fifths later'])}",
-        "H2": f"If all of the highest and none of the lowest fifth received it, the change would be {100 * reach.gain_highest['automatic'] / reach.gap_no_program['automatic']:.1f}%",
+        "H2": f"If all of the highest fifth received it soon after birth and none of the lowest did, the change would be {100 * reach.gain_highest['automatic'] / reach.gap_no_program['automatic']:.1f}%",
         "H3": f"With high receipt, waiting explains {pct(delay['current: high'])} of the shortfall, against {pct(delay['current: central'])} in the central case",
-        "H4": f"Within reach at only {parts[(parts.hypothesis == 'H4') & parts.part.str.contains('within reach')].observed.iloc[0]} where the rule expected it. The receipt gap that cuts can offset "
+        "H4": f"Cuts were enough in only {within[0]} of the {within[2]} receipt gaps where the rule expected it. The gap in receipt that they can offset "
               f"runs from {offset.min():.0f} to {offset.max():.0f} points, depending on how and when savers cut and how likely they are to claim",
-        "H5": f"With at most $50 a year, spread no more unevenly than in Pennsylvania, the deposit matters more: {pct(deposit)} against {pct(family)}",
-        "H6": f"Failed as registered: moved money had {parts[parts.hypothesis == 'H6 as first coded'].observed.iloc[0]} of the effect, not under 25%. With one observed 529 mix it still has {pct(gain(moved) / gain('contributions education, new'))}",
+        "H5": f"With at most $50 a year, spread no more unevenly than in Pennsylvania, the deposit explains more of the spread in results: {pct(deposit)} against {pct(family)}",
+        "H6": f"As first coded, moved money changed the gap {parts[parts.hypothesis == 'H6 as first coded'].observed.iloc[0]} as much as new money, not under 25%. With one observed 529 mix it is still {pct(gain(moved) / gain('contributions education, new'))}",
         "H7": f"If 30% of children change income rank, the ratio rises in {rises.ratio_rises} of {rises.combinations} combinations",
         "H8": f"The steeper grant narrows it by {-steep:.1f}%. Where the lowest fifth claims more, automatic payment widens the gap by {money(-reach.gap_change['current: reversed'])} compared with today's program",
         "H9": f"If family money is only moved, the gap narrows on {pct(market[main, moved])} of market paths, {pct(market['equity return 3 points lower', moved])} if stocks return 3 points less"}

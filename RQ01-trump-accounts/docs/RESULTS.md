@@ -84,7 +84,7 @@ Change in the gap when families add $100 a year per child on average, including 
 
 ## Designs under every giving pattern
 
-Change in the gap with cuts in other saving of $0.50 per $1 of deposit, and with family money that is partly moved. The first four designs spend the same federal deposits.
+Change in the gap with cuts in other saving of $0.50 per $1 of deposit, and with family money of which 70% is new in the lowest fifth, falling to 10% in the highest. The first four designs spend the same federal deposits.
 
 <!-- table:design_patterns -->
 | A year | Who gives | Current opt-in | Uniform, automatic | Progressive, automatic | Steeper, automatic | Larger budget: $1,000 for every child |

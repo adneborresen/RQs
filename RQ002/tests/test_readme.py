@@ -7,7 +7,7 @@ import statistics
 import numpy as np
 import pytest
 
-from rq2 import engine, followup, report, select, stats, third
+from rq2 import engine, followup, fourth, report, select, stats, third
 from test_second_simulator import second
 
 ROOT = engine.ROOT
@@ -77,6 +77,14 @@ def agree(text: str, *expected: float) -> None:
     assert len(found) == len(expected), (text, expected)
     for (shown, half), true in zip(found, expected):
         assert abs(shown - true) <= half * ROUNDING, f"{text!r}: {shown} is not {true:.4f}"
+
+
+def with_preferred(path) -> report.Scores:
+    """Raw counts of the third or the fourth test; "preferred" is the guided finalist with the fewest misses in validation."""
+    counts = json.loads(path.read_text())
+    run = json.loads((ROOT / "frozen/extension.json").read_text())["best_of_method"]["llm-guided"]["run"]
+    counts["policies"]["preferred"] = counts["runs"]["llm-guided"][str(run)]
+    return report.Scores([counts])
 
 
 def scores(study: str) -> report.Scores:
@@ -236,7 +244,7 @@ def test_second_test():
             [*against(base, both), won(both), 100 * (both.per_trace(program) / both.per_trace(base) - 1).max()],
         r"The best of the 20 separate LLM-guided runs comes out the same: (.*?\])": percent(followup.fewer(both, vote, base)),
         r"as judged by validation traffic, does as well: it saves (\S+)% in the first two tests together": [100 * followup.fewer(both, vote, base).value],
-        r"The median run saves (.*?) and \S+% in the three tests": [median(report.Scores([first])), median(second)],
+        r"The median run saves (\S+ \S+), \S+ and \S+% in the four tests": [median(report.Scores([first])), median(second)],
         r"In the first two tests together it misses (.*?) than ARC": [fewer_bytes(base), -fewer_bytes("S3-FIFO"), -fewer_bytes("ARC")],
         r"That is the extension: (.*?)\. On Twitter it is borderline, (.*?)%, and": [-100 * joint.difference["runs"].value, 29, (joint.d < 0).sum(), len(joint.d), -100 * disks["runs"].value, 60,
                                                                                          -100 * disks["both"].high, -100 * disks["both"].low, -100 * joint.difference["both"].high, -100 * joint.difference["both"].low],
@@ -251,14 +259,13 @@ def test_second_test():
 
 
 def test_third_test():
-    """The tables and sentences on the third test, and those on all three."""
-    counts, program, base, three = json.loads((third.OUT / "raw" / "counts.json").read_text()), third.PROGRAM, third.BASE, third.DECIDE
-    preferred = json.loads((ROOT / "frozen/extension.json").read_text())["best_of_method"]["llm-guided"]["run"]
-    counts["policies"]["preferred"] = counts["runs"]["llm-guided"][str(preferred)]
-    s = report.Scores([counts])
+    """The tables and sentences on the third test, and those on all four."""
+    program, base, three, cloud = third.PROGRAM, third.BASE, third.DECIDE, fourth.NEW
+    s, last = with_preferred(third.OUT / "raw" / "counts.json"), with_preferred(fourth.OUT / "raw" / "new-volumes.json")
     percent = lambda r: [100 * r.value, 100 * r.low, 100 * r.high]  # noqa: E731
     fewer = lambda a, b, sources=three: followup.fewer(s, a, b, sources=sources)  # noqa: E731
-    lead = lambda a, b=base: percent(fewer(a, b))  # noqa: E731
+    lead = lambda a, b=base, q=three: percent(fewer(a, b, q))  # noqa: E731
+    in_fourth = lambda a, b=base: percent(followup.fewer(last, a, b, sources=cloud))  # noqa: E731
     won = lambda label, sources=three: int((s.per_trace(label) < s.per_trace(base))[np.isin(s.source, sources)].sum())  # noqa: E731
     names = {"CloudPhysics": ("cloudphysics",), "Alibaba": ("alibaba",), "Tencent": ("tencentblock",), "average of these three": three, "MSR Cambridge": ("msr",), "Meta storage": ("metastorage",)}
     table = rows("### A third test on disk logs")
@@ -276,21 +283,22 @@ def test_third_test():
             agree(result, abs(value))
 
     first, second = scores("extension"), report.Scores(raw("twitter", "transfer"))
-    three_tests = rows("| test of the frozen program |")
-    for (_, _, against_gdsf, wins, against_gdsp), x, sources in zip(three_tests, (first, second, s), (BOTH, BOTH, three), strict=True):
+    tests = [(first, BOTH), (second, BOTH), (s, three), (last, cloud)]
+    for (_, systems, against_gdsf, wins, against_gdsp), (x, sources) in zip(rows("| test of the frozen program |"), tests, strict=True):
+        assert [int(n) for n, _ in numbers(systems)] == [int((x.source == n).sum()) for n in sources]
         signed(against_gdsf, followup.fewer(x, program, base, sources=sources))
         signed(against_gdsp, followup.fewer(x, program, third.PAPER, sources=sources))
         keep = np.isin(x.source, sources)
         agree(wins.replace(" of", ""), int((x.per_trace(program) < x.per_trace(base))[keep].sum()), int(keep.sum()))
-    tests = [(first, BOTH), (second, BOTH), (s, three)]
-    in_two = lambda label: sum(int((x.per_trace(label) < x.per_trace(base))[np.isin(x.source, BOTH)].sum()) for x in (first, second))  # noqa: E731
-    gp = report.compare(s, ("gp",), three)["gp"]
-    guided = 1 - s.run_means("llm-guided", three) / s.mean(base, three)
+    in_all = lambda label: sum(int((x.per_trace(label) < x.per_trace(base))[np.isin(x.source, q)].sum()) for x, q in tests)  # noqa: E731
+    systems = sum(int(np.isin(x.source, q).sum()) for x, q in tests)
+    gp, gp_last = (report.compare(x, ("gp",), q)["gp"] for x, q in tests[2:])
+    median = lambda x, q: 100 * float(np.median(1 - x.run_means("llm-guided", q) / x.mean(base, q)))  # noqa: E731
     rule, simple = third.RULE, next(iter(followup.simpler()))
     points = lambda sources: 100 * (s.mean(program, sources, "bmr") - s.mean(base, sources, "bmr"))  # noqa: E731
-    in_words = [-100 * gp.difference["both"].value, -100 * gp.difference["both"].high, -100 * gp.difference["both"].low]
+    in_words, in_last = ([-100 * getattr(c.difference["both"], end) for end in ("value", "high", "low")] for c in (gp, gp_last))
     prose = " ".join(both_texts().split())
-    established, cloud = [p.name for p in select.ESTABLISHED], ("alibaba", "tencentblock")
+    established = [p.name for p in select.ESTABLISHED]
     bytes_below = lambda label: sum(s.mean(n, three, "bmr") < s.mean(label, three, "bmr") for n in established)  # noqa: E731
     than_gdsp = stats.improvement(s.by_source(program, three, "bmr"), s.by_source(third.PAPER, three, "bmr"))
     described = {n: report.compare(s, ("gp",), (n,))["gp"] for n in ("msr", "metastorage")}
@@ -303,16 +311,22 @@ def test_third_test():
     bytes_in_third = [100 * stats.improvement(s.by_source(program, three, "bmr"), s.by_source(other, three, "bmr")).value for other in (base, "S3-FIFO", "ARC")]
     for pattern, values in {
         r"in the third (\S+)% fewer than GDSF, (\S+)% more than S3-FIFO and (\S+)% more than ARC": [bytes_in_third[0], -bytes_in_third[1], -bytes_in_third[2]],
-        r"evicted objects, saves (.*?)% in the three tests": [100 * followup.fewer(x, third.PAPER, base, sources=q).value for x, q in tests],
+        r"evicted objects, saves (.*?)% in the four tests": [100 * followup.fewer(x, third.PAPER, base, sources=q).value for x, q in tests],
         r"The program's lead over it is (.*?)%\.": [100 * followup.fewer(x, program, third.PAPER, sources=q).value for x, q in tests],
         r"at worst it has (\S+)% more misses": [100 * max((x.per_trace(third.CONTROL) / x.per_trace(base) - 1)[np.isin(x.source, q)].max() for x, q in tests)],
-        r"confirm it: 3\.1% on 49 systems \([^)]*\) and (.*?) systems whose disk logs nobody here had opened \((.*?)%\)": [lead(program)[0], 104, *lead(program)[1:]],
-        r"In the three tests it wins on (.*?) systems": [in_two(program) + won(program), 89 + 104],
-        r"it saves 3\.0% in the first two tests together and (\S+)% in the third": lead("preferred")[:1],
-        r"The median run saves \S+ \S+ and (\S+)% in the three tests": [100 * float(np.median(guided))],
-        r"In the third test it is (.*?) pairs": [*in_words, 20],
-        r"in the second test \[0\.6, 1\.4\] and (\S+)% fewer in the third \[(.*?)\]": lead(program, third.CONTROL),
-        r"\[1\.8, 2\.9\] and (.*?), and wins on (.*?) systems": [*lead(third.CONTROL), in_two(third.CONTROL) + won(third.CONTROL), 193],
+        r"confirm it: 3\.1% on 49 systems \([^)]*\), (.*?) systems whose disk logs nobody here had opened \((.*?)%\), and (.*?) more cloud disks \((.*?)%\)":
+            [lead(program)[0], 104, *lead(program)[1:], in_fourth(program)[0], 74, *in_fourth(program)[1:]],
+        r"In the four tests it wins on (.*?) systems": [in_all(program), systems],
+        r"On the same 40 systems \(first test\) the frozen program has (\S+)% fewer misses than GDSF \((.*?)%\)": percent(followup.fewer(first, program, base)),
+        r"Against GDSF the control saves (\S+)%\. The program has (\S+)% fewer misses than the control here \[(.*?)\]": [percent(followup.fewer(first, third.CONTROL, base))[0], *percent(followup.fewer(first, program, third.CONTROL))],
+        r"a smaller one than on the same two sources in the third test \((\S+)%\)": lead(program, base, cloud)[:1],
+        r"it saves 3\.0% in the first two tests together, (\S+)% in the third and (\S+)% in the fourth": [lead("preferred")[0], in_fourth("preferred")[0]],
+        r"The median run saves \S+ \S+, (\S+) and (\S+)% in the four tests": [median(x, q) for x, q in tests[2:]],
+        r"In the third test it is (.*?) and in the fourth (.*?), both in all (\d+) pairs": [*in_words, *in_last, 20],
+        r"in the second test \[0\.6, 1\.4\], (\S+)% fewer in the third \[(.*?)\] and (\S+)% fewer in the fourth \[(.*?)\]": lead(program, third.CONTROL) + in_fourth(program, third.CONTROL),
+        r"\[1\.8, 2\.9\], (.*?) in the third (.*?) and (.*?) in the fourth (.*?), and wins on (.*?) systems": [*lead(third.CONTROL), *in_fourth(third.CONTROL), in_all(third.CONTROL), systems],
+        r"In the third test it was (.*?)%, and in the fourth the gain was gone: (\S+)% more and (\S+)% fewer, neither certain":
+            [lead(rule.format(32))[0], lead(rule.format(64))[0], -in_fourth(rule.format(32))[0], in_fourth(rule.format(64))[0]],
         r"its byte miss ratio, average of all five sources, is (.*?) points below that of GDSF": [-points(None)],
         r"the condition on bytes is easy: (\d+) of the other (\d+) established policies miss fewer bytes than GDSF on the three sources, and (\d+) fewer than the program":
             [bytes_below(base), len(established) - 1, bytes_below(program)],
@@ -327,7 +341,7 @@ def test_third_test():
         r"slightly better than its simpler version, by (.*?)\]": lead(program, simple),
         r"The rule of the main study\*\* has (.*?) more misses than GDSF with eight objects \[(.*?)\], (.*?) with 32 \[(.*?)\] and (.*?) with 64 \[(.*?)\]":
             [-lead(rule.format(8))[0], -lead(rule.format(8))[2], -lead(rule.format(8))[1], *lead(rule.format(32)), *lead(rule.format(64))],
-        r"against genetic programming:\*\* (.*?) pairs": [*in_words, int((gp.d < 0).sum()), len(gp.d)],
+        r"against genetic programming:\*\* (2\.2.*?) pairs": [*in_words, int((gp.d < 0).sum()), len(gp.d)],
         r"The one that validation preferred has (.*?)\] and so (\S+)% fewer than the program": [*lead("preferred"), lead("preferred", program)[0]],
     }.items():
         found = re.findall(pattern, prose)
@@ -341,17 +355,110 @@ def test_third_test():
     for pattern, values in {
         r"address and length together name the object, the program has (.*?)\]": other(by_length, base), r"make all objects equally large, the program has (.*?)\]": other(equal, base),
         r"But then it has (\S+) more than S3-FIFO \[(.*?)\]": other(equal, "S3-FIFO", -1), r"and only (\S+) fewer than ARC \[(.*?)\]": other(equal, "ARC"),
-        r"of the third test equally large, it still had (\S+)% fewer misses than GDSF, but S3-FIFO had (\S+)% fewer": [other(equal, base)[0], 100 * followup.fewer(equal, "S3-FIFO", base, sources=three).value],
         r"the program has (\S+)% fewer misses in the smallest cache, (\S+)% more in the middle one and (\S+)% more in the largest \[(.*?)\]":
             [by_size[0][0], -by_size[1][0], -by_size[2][0], -by_size[2][2], -by_size[2][1]]}.items():
         found = re.findall(pattern, prose)
         assert len(found) == 1, (pattern, len(found))
         agree(" ".join(found[0]) if isinstance(found[0], tuple) else found[0], *values)
-    assert (first.per_trace(program) / first.per_trace(base)).max() > (s.per_trace(program) / s.per_trace(base)).max()  # the worst regression of the program is not here
+    assert int((gp_last.d < 0).sum()) == int((gp.d < 0).sum()) == 20  # "both in all 20 pairs"
+    assert all(in_fourth(rule.format(k))[1] < 0 < in_fourth(rule.format(k))[2] for k in (32, 64))  # "neither certain"
     assert [third.best_established(s, (n,)) for n in three] == ["GDSF", "GDSF", "GDSF-footprint"]
     assert 0 < followup.fewer(s, "GDSF-footprint", base, sources=("tencentblock",)).value < 0.0001
     assert max(100 * (s.mean(program, (n,)) - s.mean(base, (n,))) for n in s.names()) < 0.3
     assert abs(s.mean("LRU", ("metastorage",)) / s.mean(base, ("metastorage",)) - 1) < 0.001  # "level with GDSF"
+
+
+def test_fourth_test():
+    """The tables and sentences on the fourth test and on the other readings of the disk logs."""
+    program, base, paper, control, smith, rule, new, three = third.PROGRAM, third.BASE, third.PAPER, third.CONTROL, third.SMITH, third.RULE, fourth.NEW, third.DECIDE
+    stored = {p.stem: json.loads(p.read_text()) for p in (fourth.OUT / "raw").glob("*.json")}
+    s = with_preferred(fourth.OUT / "raw" / "new-volumes.json")
+    less = lambda x, a, b, sources=new, what="omr": [100 * v for v in (lambda r: (r.value, r.low, r.high))(followup.fewer(x, a, b, what, sources))]  # noqa: E731
+    more = lambda *a, **k: (lambda v: [-v[0], -v[2], -v[1]])(less(*a, **k))  # noqa: E731
+    won = lambda x, label, sources: int((x.per_trace(label) < x.per_trace(base))[np.isin(x.source, sources)].sum())  # noqa: E731
+    names = {"Alibaba": new[:1], "Tencent": new[1:], "average": new}
+    table = rows("### A fourth test that counts only reads")
+    assert [r[0] for r in table] == list(names)
+    for name, systems, *ratios, result, wins in table:
+        sources = names[name]
+        assert (int(systems), int(wins)) == (int(np.isin(s.source, sources).sum()), won(s, program, sources))
+        for shown, label in zip(ratios, (program, paper, base), strict=True):
+            agree(shown, 100 * s.mean(label, sources))
+        signed(result, followup.fewer(s, program, base, sources=sources))
+
+    # the earlier logs in other readings
+    longer = json.loads((third.OUT / "raw" / "length.json").read_text())
+    true = [stored["lengths"], fourth.only(longer, lambda t, x: x not in ("cloudphysics", "msr"))]
+    table, tests = rows("| reading of the disk logs |"), fourth.tests()
+    for column, test in enumerate(("first test of the program", "second test", "third test", "main study, its rule"), 1):
+        blocks, sources, policy = tests[test]
+        as_tested = report.Scores(fourth.keep_common([d | {"runs": {}} for d in blocks]))
+        for row, x in zip(table, (as_tested, fourth.with_reading(blocks, [stored["reads"]], tuple(fourth.UNIT))[0], fourth.with_reading(blocks, true, tuple(fourth.UNIT))[0]), strict=True):
+            signed(row[column], followup.fewer(x, policy, base, sources=sources))
+    known, dropped = fourth.known(), fourth.left_out("reads", fourth.known())
+    agree(re.search(r"only reads; (.*?) logs have too few", both_texts())[1].replace(" of", ""), len(dropped), len(known))
+
+    cut = report.Scores([stored["blocks"]])
+    at = lambda label, k: {n: np.array([cut.cell[label][i][k] for i in np.where(cut.source == n)[0]]) for n in three}  # noqa: E731
+    size = [[100 * v for v in (lambda r: (r.value, r.low, r.high))(stats.improvement(at(program, k), at("S3-FIFO", k)))] for k in range(3)]
+    shared = {g: {w: report.Scores([stored["read-misses"][g][w]]) for w in ("reads", "all requests")} for g in ("new", "known")}
+    fresh, old = shared["new"]["reads"], shared["known"]["reads"]
+    worst = fresh.traces.index("tencentblock-4851")
+    change = lambda x, i: 100 * (x.per_trace(program)[i] / x.per_trace(base)[i] - 1)  # noqa: E731
+    assert max(change(x["reads"], i) for x in shared.values() for i in range(len(x["reads"].traces))) == change(fresh, worst)
+    everything = shared["new"]["all requests"]
+    of_third = json.loads((third.OUT / "raw" / "counts.json").read_text())
+    remain = {c["trace"] for c in stored["reads"]["suite"]["cells"]}
+    with_writes = report.Scores([fourth.only(of_third, lambda t, x: x in three and t in remain)])
+    without = report.Scores([fourth.only(stored["reads"] | {"policies": stored["reads"]["policies"] | stored["reads-policysmith"]["policies"]}, lambda t, x: t in with_writes.traces)])
+    gp = report.compare(s, ("gp",), new)["gp"]
+    median = lambda m: 100 * float(np.median(1 - s.run_means(m, new) / s.mean(base, new)))  # noqa: E731
+    in_words = [-100 * getattr(gp.difference["both"], end) for end in ("value", "high", "low")]
+    held = [line.rsplit("|", 2)[1].strip() for name in ("report", "readings", "read-misses") for line in (fourth.OUT / f"{name}.md").read_text().split("## Predictions")[1].split("\n## ")[0].splitlines()[4:] if line.startswith("|")]
+    share = {n: [100 * e["reads"] / e["requests"] for c in dict.fromkeys(c["trace"] for c in of_third["suite"]["cells"] if c["source"] == n) for e in [json.loads(fourth.MANIFEST.read_text())[c]["found"]]] for n in three}
+    printed = [100 * (s.per_trace(smith) / s.per_trace(base) - 1).max()]
+    prose = " ".join((both_texts() + "\n\n" + "\n\n".join((ROOT / "docs" / n).read_text() for n in ("FOURTH_TEST.md", "THIRD_TEST.md", "DATA.md"))).split())
+    for pattern, count, values in (
+        (r"Its byte miss ratio is (\S+) points below that of GDSF, but it misses (\S+)% more bytes than GDSP \[(.*?)\]", 1, [100 * (s.mean(base, new, "bmr") - s.mean(program, new, "bmr")), *more(s, program, paper, what="bmr")]),
+        (r"Its worst volume has (\S+)% more misses", 1, [100 * (s.per_trace(program) / s.per_trace(base) - 1).max()]),
+        (r"It is (\S+)% ahead of the control \[(.*?)\], which has (\S+)% fewer misses than GDSF \[(.*?)\]", 1, less(s, program, control) + less(s, control, base)),
+        (r"is as good as the full one: (\S+)% fewer than GDSF \[(.*?)\]", 1, less(s, next(iter(followup.simpler())), base)),
+        (r"The rule of the main study\*\* has (\S+)% more misses than GDSF with eight objects \[([^]]*)\]\. A larger sample", 1, more(s, rule.format(8), base)),
+        (r"only draws level here: (\S+)% more with 32 \[(.*?)\], (\S+)% fewer with 64 \[(.*?)\]", 1, more(s, rule.format(32), base) + less(s, rule.format(64), base)),
+        (r"against genetic programming:\*\* 2\.0(% fewer) misses \[(.*?)\], in 20 of 20 pairs", 1, in_words[1:]),
+        (r"The median guided run has (\S+)% fewer misses than GDSF, the median run of genetic programming (\S+)% fewer\.", 1, [median("llm-guided"), median("gp")]),
+        (r"validation preferred has (\S+)% fewer \[([^]]*)\], (\S+)% fewer than the program", 1, [*less(s, "preferred", base), less(s, "preferred", program)[0]]),
+        (r"the program then has (\S+)% fewer misses than GDSF \[(.*?)\], but (\S+)% more than S3-FIFO \[(.*?)\]", 1, less(cut, program, base, three) + more(cut, program, "S3-FIFO", three)),
+        (r"On the (\d+) disks of CloudPhysics, Alibaba and Tencent the program", 1, [int(np.isin(cut.source, three).sum())]),
+        (r"still has (\S+)% fewer than S3-FIFO \[(.*?)\], in the largest (\S+)% more \[(.*?)\]", 1, [*size[0], -size[2][0], -size[2][2], -size[2][1]]),
+        (r"the program still has (\S+)% fewer misses than GDSF, but (\S+)% more than S3-FIFO \((.*?)%\)", 1, [less(cut, program, base, three)[0], *more(cut, program, "S3-FIFO", three)]),
+        (r"it has (\S+)% fewer misses than the program \[(.*?)\]", 1, less(cut, "S3-FIFO", program, three)),
+        (r"With reads only the lead in the first three is (.*?)%\.", 1, [100 * followup.fewer(fourth.with_reading(b, [stored["reads"]], tuple(fourth.UNIT))[0], p, base, sources=q).value for t, (b, q, p) in tests.items() if t != "main study, its rule"]),
+        (r"only missed reads count, it is (\S+)% on the old disk logs and (\S+)% on the new ones", 1, [less(old, program, base, three)[0], less(fresh, program, base)[0]]),
+        (r"the program has (\S+)% fewer of them than GDSF on the new volumes \[(.*?)\] and (\S+)% fewer on the earlier logs \[(.*?)\]", 1, less(fresh, program, base) + less(old, program, base, three)),
+        (r"as far as they have enough reads \((\d+) and (\d+) systems", 1, [len(fresh.traces), int(np.isin(old.source, three).sum())]),
+        (r"it has (\S+)% fewer misses than GDSF, but (\S+)% more missed reads: (\S+) instead of (\S+)% of them", 2,
+         [-change(everything, everything.traces.index("tencentblock-4851")), change(fresh, worst), 100 * fresh.per_trace(program)[worst], 100 * fresh.per_trace(base)[worst]]),
+        (r"the program has (\S+)% more of them than GDSF on Tencent volume 4851 \((\S+) instead of (\S+)%\)", 1, [change(fresh, worst), 100 * fresh.per_trace(program)[worst], 100 * fresh.per_trace(base)[worst]]),
+        (r"In the third test the rule has (\S+)% more misses than GDSF \[(.*?)\]\. (\d+) of those logs have enough reads", 1, [*more(report.Scores([of_third]), smith, base, three), len(with_writes.traces)]),
+        (r"On these the rule has (\S+)% more misses than GDSF with the writes \[(.*?)\] and (\S+)% fewer without them \[(.*?)\]", 1, more(with_writes, smith, base, three) + less(without, smith, base, three)),
+        (r"On the reads of the fourth test it has (\S+)% fewer \[(.*?)\], but up to (\S+)% more", 1, less(s, smith, base) + printed),
+        (r"On (\d+) disks of the third test it has (\S+)% more misses than GDSF, but (\S+)% fewer if one leaves out the writes", 1, [len(with_writes.traces), more(with_writes, smith, base, three)[0], less(without, smith, base, three)[0]]),
+        (r"in the middle cloud disk of the third test (\S+) to (\S+)% of the requests are writes", 1, [100 - statistics.median(share["tencentblock"]), 100 - statistics.median(share["alibaba"])]),
+        (r"in the middle volume of Alibaba only (\S+)% of the requests are reads, at Tencent (\S+)%", 1, [statistics.median(share[n]) for n in new]),
+        (r"of (\d+) before the fourth (\d+)\.", 1, [len(held), held.count("yes")]),
+        (r"The program has (\S+)% fewer misses than GDSF \[(.*?)\] and wins on (\d+) volumes\. Its byte miss ratio is (\S+) points lower", 1,
+         [*less(s, program, base), won(s, program, new), 100 * (s.mean(base, new, "bmr") - s.mean(program, new, "bmr"))]),
+        (r"when writes share the cache\*\* \([^)]*\)[^:]*: (\S+)% fewer missed reads than GDSF on the new volumes \[(.*?)\], (\S+)% fewer on the old logs \[(.*?)\]", 1, less(fresh, program, base) + less(old, program, base, three)),
+    ):
+        found = re.findall(pattern, prose)
+        assert len(found) == count, (pattern, len(found))
+        for one in found:
+            agree((" ".join(one) if isinstance(one, tuple) else one).replace("% fewer", ""), *values)
+    assert len(held) == 20 and round(in_words[0], 1) == 2.0
+    assert abs(statistics.median(share["cloudphysics"]) - 50) < 1  # "half"
+    assert cut.mean("S3-FIFO", three) == min(cut.mean(n, three) for n in cut.cell)  # "the best of the nine policies"
+    assert less(fresh, program, base)[0] > less(everything, program, base)[0] and less(old, program, base, three)[0] > less(shared["known"]["all requests"], program, base, three)[0]
 
 
 def test_worst_regression():
@@ -365,16 +472,19 @@ def test_worst_regression():
     worst = lambda s, label: max(zip(s.per_trace(label) / s.per_trace("GDSF"), s.traces))[1]  # noqa: E731
     rule = "candidate of the main study"
     assert (worst(main, "candidate"), worst(ext, rule), worst(ext, "candidate")) == ("cloudphysics-75", "twitter-53", "twitter-09")
-    disks, eight = report.Scores([json.loads((third.OUT / "raw" / "counts.json").read_text())]), third.RULE.format(8)
+    (disks, last), eight = (with_preferred(p) for p in (third.OUT / "raw" / "counts.json", fourth.OUT / "raw" / "new-volumes.json")), third.RULE.format(8)
     assert more(disks, eight, "cloudphysics-35") > max(more(main, "candidate", "cloudphysics-75"), more(ext, rule, "twitter-53"))
     assert worst(disks, eight) in ("cloudphysics-35", "msr-prxy_0") and round(more(disks, eight, "msr-prxy_0")) == round(more(disks, eight, "cloudphysics-35"))
-    assert points(corrected, rule, "metacdn") > max(points(s, x, n) for s, x in ((main, "candidate"), (disks, eight)) for n in s.names())
-    single = [max(at_one_size(main, "candidate"), at_one_size(ext, rule), at_one_size(corrected, rule), at_one_size(disks, eight)), max(at_one_size(s, "candidate") for s in (ext, corrected, second, disks))]
+    assert max(100 * (last.per_trace(eight) / last.per_trace("GDSF") - 1)) < more(disks, eight, "cloudphysics-35")
+    assert points(last, eight, "alibaba") > max(points(s, x, n) for s, x in ((main, "candidate"), (disks, eight), (corrected, rule)) for n in s.names())
+    single = [max(at_one_size(main, "candidate"), at_one_size(ext, rule), at_one_size(corrected, rule), at_one_size(disks, eight), at_one_size(last, eight)),
+              max(at_one_size(s, "candidate") for s in (ext, corrected, second, disks, last))]
     on_cdn = [points(s, rule, "metacdn") for s in better]
     assert max(on_cdn) == points(corrected, rule, "metacdn") and "CloudPhysics machine 35 and on volume prxy_0" in row
-    assert single[0][1] == "msr-prxy_0" and more(ext, "candidate", "twitter-09") == max(100 * (s.per_trace("candidate") / s.per_trace("GDSF") - 1).max() for s in (ext, second, disks))
-    agree(row.replace("prxy_0", ""), more(disks, eight, "cloudphysics-35"), 35, more(main, "candidate", "cloudphysics-75"), 75, points(main, "candidate", "wikimedia"),
-          min(on_cdn), max(on_cdn), points(ext, rule, "metacdn"), more(ext, "candidate", "twitter-09"), 9, single[0][0], single[1][0], int(single[1][1].rsplit("-", 1)[1]))
+    assert single[0][1] == "alibaba-477" and more(ext, "candidate", "twitter-09") == max(100 * (s.per_trace("candidate") / s.per_trace("GDSF") - 1).max() for s in (ext, second, disks, last))
+    row = re.sub(r" If only missed reads count .*", "", row)  # test_fourth_test has the numbers of this sentence
+    agree(row.replace("prxy_0", ""), more(disks, eight, "cloudphysics-35"), 35, more(main, "candidate", "cloudphysics-75"), 75, points(main, "candidate", "wikimedia"), points(last, eight, "alibaba"),
+          min(on_cdn), max(on_cdn), points(ext, rule, "metacdn"), more(ext, "candidate", "twitter-09"), 9, single[0][0], 477, single[1][0], int(single[1][1].rsplit("-", 1)[1]))
 
 
 def test_other_assumptions():
@@ -426,7 +536,7 @@ def test_larger_sample():
     big, prose = "the rule, 64 objects", " ".join(both_texts().split())
     for pattern, values in {
         r"When it compares 32 random objects, it has (.*?)%\), with 64": percent("the rule, 32 objects", "GDSF"), r", with 64 objects (.*?)%\), as predicted": percent(big, "GDSF"),
-        r"it then needs (.*?) times the CPU time of GDSF": [cpu[32], cpu[64]],
+        r"It also needs (.*?) times the CPU time of GDSF": [cpu[32], cpu[64]],
         r"With 64 objects each, the evolved rule has (.*?)\]": percent(big, "LRU-SP, 64 objects"),
         r"Without it the rule with 64 objects has (.*?)\]": percent("the rule without its hit count, 64 objects", "GDSF")}.items():
         found = re.findall(pattern, prose)
@@ -524,7 +634,7 @@ def test_dearer_memory():
     control8, control20 = lead["first and second", ("twitter",), second.CONTROL]
     level = followup.fewer(both_tests, f"dear {second.PROGRAM}", f"dear {second.CONTROL}", sources=("twitter",))
     disks = [abs(x[0][0] - x[1][0]) for (_, where, _), x in lead.items() if len(where) == 1 and where != ("twitter",)]
-    assert len(disks) == 12 and max(disks) < 0.06 and first20[1] < 0 < second20[1]  # "on disks nothing changes", "no longer certain"
+    assert len(disks) == 16 and max(disks) < 0.06 and first20[1] < 0 < second20[1]  # "on disks nothing changes", "no longer certain"
     prose = " ".join(both_texts().split())
     for pattern, values in {
         r"its lead there shrinks from (\S+) to (\S+)% in the first test, where it is no longer certain, and from (\S+) to (\S+)% in the second \((.*?)%\)": [first8[0], first20[0], second8[0], *second20],
@@ -537,8 +647,8 @@ def test_dearer_memory():
         assert len(found) == 1, (pattern, len(found))
         agree(re.sub(r"clusters of both|there", "", " ".join(found[0]) if isinstance(found[0], tuple) else found[0]), *values)
     assert 0.45 < all20[0] / all8[0] < 0.55 and "About half of the gain there depends on remembering an evicted object in 8 bytes" in prose
-    counted = [int(line.split("|")[3]) for line in second.OUT.with_suffix(".md").read_text().splitlines() if re.match(r"\| (first|second|third) \| \d", line)]
-    assert len(counted) == 3 and f"All {sum(counted):,} results agree exactly" in " ".join((ROOT / "docs/REFERENCE_CHECKS.md").read_text().split())
+    counted = [int(line.split("|")[3]) for line in second.OUT.with_suffix(".md").read_text().splitlines() if re.match(r"\| (first|second|third|fourth) \| \d", line)]
+    assert len(counted) == 4 and f"All {sum(counted):,} results agree exactly" in " ".join((ROOT / "docs/REFERENCE_CHECKS.md").read_text().split())
     apart = []
     for test in ("first", "second"):
         dear = stored[f"20 bytes per remembered object, {test} test"]
@@ -576,11 +686,11 @@ def test_times_not_asked_for():
 
 def test_links():
     texts = {*TEXTS, *(ROOT / "docs").glob("*.md")} - {ROOT / "docs" / "BRIEF.md"}
-    anchors = {p: {re.sub(r"[^a-z0-9 -]", "", h.lower()).replace(" ", "-") for h in re.findall(r"^#+ (.*)$", p.read_text(), re.M)} for p in texts}
+    anchors = lambda p: {re.sub(r"[^a-z0-9 -]", "", h.lower()).replace(" ", "-") for h in re.findall(r"^#+ (.*)$", p.read_text(), re.M)}  # noqa: E731
     for p in sorted(texts):
         for target in re.findall(r"\]\(([^)]+)\)", p.read_text()):
             if "://" not in target:
                 file, _, anchor = target.partition("#")
                 page = (p.parent / file).resolve() if file else p
                 assert page.exists(), target
-                assert not anchor or anchor in anchors[page], target
+                assert not anchor or anchor in anchors(page), target

@@ -356,7 +356,22 @@ def keep_common(ds: list[dict]) -> list[dict]:
     return [d | {"policies": {n: p for n, p in d["policies"].items() if n in common}} for d in ds]
 
 
-def readings(raw: dict[str, dict]) -> str:
+def printed_rule(reads: dict, smith: dict) -> list[str]:
+    """The rule from the PolicySmith paper with writes and without, on the same logs."""
+    remain = {c["trace"] for c in reads["suite"]["cells"]}
+    with_writes = report.Scores([only(json.loads((third.OUT / "raw" / "counts.json").read_text()), lambda t, s: s in third.DECIDE and t in remain)])
+    without = report.Scores([only(reads | {"policies": reads["policies"] | smith["policies"]}, lambda t, s: t in with_writes.traces)])
+    new = report.Scores([json.loads((OUT / "raw" / "new-volumes.json").read_text())])
+    rows = []
+    for title, s, sources in (("logs of the third test, reads and writes", with_writes, third.DECIDE), ("the same logs, only reads", without, third.DECIDE), ("new volumes, only reads (part A)", new, NEW)):
+        less, more = lambda *q: span(followup.fewer(s, third.SMITH, BASE, sources=q)), 100 * (s.per_trace(third.SMITH) / s.per_trace(BASE) - 1)  # noqa: E731
+        rows.append([title, len(s.traces), less(*sources), f"{int((more < 0).sum())} of {len(more)}", f"{more.max():+.0f}", *(less(n) if n in sources else "" for n in third.DECIDE)])
+    return ["## The rule from the PolicySmith paper", "",
+            "*Not in the plan.* On the logs of the third test this rule had far more misses than GDSF, on the reads of the new volumes fewer. So we replayed it on the same logs without the writes. Fewer misses than GDSF in percent [95% interval]:", "",
+            table(["logs", "number", "average", "systems won", "worst system, % more misses", *(SOURCE[n] for n in third.DECIDE)], rows, "lrrrrrrr"), ""]
+
+
+def readings(raw: dict[str, dict], smith: dict) -> str:
     longer = json.loads((third.OUT / "raw" / "length.json").read_text())  # Alibaba, Tencent and Meta storage with their true lengths
     lead, rows = {}, []
     for test, (blocks, sources, policy) in tests().items():
@@ -393,7 +408,7 @@ def readings(raw: dict[str, dict]) -> str:
                       "## What is in the logs", "", "The first 5 million requests of each log; the median, and in brackets the range.", "", what_is_in_them(), "",
                       "## The tests again", "", "Fewer misses than GDSF in percent [95% interval], of the policy that was tested. Twitter counts as tested. With reads only, logs with fewer than 500,000 reads drop out;", "the third column shows the test on the logs that remain.", "",
                       table(["test", "as tested", "as tested, on the logs that remain", "reads only", "systems won", "true lengths"], rows), "",
-                      *parts, "## Predictions", "", table(["prediction", "result", "held"], [[p, r, yes(ok)] for p, r, ok in held], "lrl"), ""])
+                      *parts, *printed_rule(raw["reads"], smith), "## Predictions", "", table(["prediction", "result", "held"], [[p, r, yes(ok)] for p, r, ok in held], "lrl"), ""])
 
 
 def main() -> None:
@@ -411,7 +426,8 @@ def main() -> None:
     draw(d)
     few = {n: every[n] for n in (PROGRAM, CONTROL, PAPER, BASE, "S3-FIFO", "ARC", "SIEVE", "LRU", RULE)}
     raw = {r: followup.save(r, third.measure(suite(r, known()), few, {}), OUT) for r in ("reads", "lengths", "blocks")}
-    (OUT / "readings.md").write_text(readings(raw))
+    smith = followup.save("reads-policysmith", third.measure(suite("reads", known()), {third.SMITH: every[third.SMITH]}, {}), OUT)  # added after the replays
+    (OUT / "readings.md").write_text(readings(raw, smith))
     print((OUT / "report.md").read_text(), (OUT / "readings.md").read_text(), sep="\n")
 
 

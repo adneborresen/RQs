@@ -23,7 +23,7 @@ Some names to know:
 **The test in short.** There are two studies. In the **main study** a rule scores eight randomly drawn objects, and one of them leaves; that is what the
 assignment asks for. In the **extension** a program ranks the whole cache and remembers some of the objects it evicted. A **run** is one search with 32
 attempts. The best rule of each study was chosen on other Twitter clusters (**validation**), frozen, and then tested on systems that no search had used; the
-program of the extension was tested three times. What counts as success was written down before (**the plan**): fewer misses than GDSF over the whole 95%
+program of the extension was tested four times. What counts as success was written down before (**the plan**): fewer misses than GDSF over the whole 95%
 interval, and limits for missed bytes, single sources, memory and CPU time. A **95% interval**, often in brackets, shows how much a result depends on which
 systems happened to be tested.
 
@@ -31,23 +31,29 @@ systems happened to be tested.
 
 **1. Can one frozen policy reduce cache misses on systems it has never seen, with the same memory as its competitors?**
 
-Yes, by 3 to 4% against GDSF and 1 to 2% against the best published policy we tried, if it may rank the whole cache and remember evicted objects. The simpler
-rule that the assignment describes, which compares eight random objects, does not. When it compares 32, it has fewer misses than GDSF, but takes far too much CPU
-time.
+Yes, by 3 to 5% against GDSF and 1 to 2% against the best published policy we tried, if it may rank the whole cache and remember evicted objects. The simpler
+rule that the assignment describes, which compares eight random objects, does not. When it compares 32, it has slightly fewer misses than GDSF in two of three
+tests, but takes far too much CPU time.
 
 * **Main study: no.** The frozen rule has 1.7% more misses than GDSF (95% interval: 0.7 to 2.7% more). None of the 160 search runs beat GDSF; on Twitter
   alone two did.
-* **The same rule with a larger sample: fewer misses, but far too slow.** When it compares 32 random objects, it has 1.4% fewer misses than GDSF on 40 further
-  systems (0.5 to 2.2%), with 64 objects 1.7% fewer (1.1 to 2.4%), as predicted before that test; in the third test 0.5 and 1.0%. But it then needs 3.6 and 10
-  times the CPU time of GDSF; the plan allows 1.25.
-* **Extension: yes.** On the same 40 systems (first test) the frozen program has 3.1% fewer misses than GDSF (2.1 to 4.0%). Two more tests, with predictions
-  written down beforehand, confirm it: 3.1% on 49 systems (2.2 to 4.1%) and 4.1% on 104 systems whose disk logs nobody here had opened (3.4 to 4.9%). In the
-  three tests it wins on 184 of 193 systems.
-* **At least half of the gain was already known.** GDSP, a policy from 2000 that also remembers evicted objects, saves 1.9, 1.7 and 2.1% in the three tests. The
-  program's lead over it is 1.1, 1.4 and 2.1%.
+* **The same rule with a larger sample: a small gain at best, and far too slow.** When it compares 32 random objects, it has 1.4% fewer misses than GDSF on 40
+  further systems (0.5 to 2.2%), with 64 objects 1.7% fewer (1.1 to 2.4%), as predicted before that test. In the third test it was 0.5 and 1.0%, and in the fourth
+  the gain was gone: 0.4% more and 0.4% fewer, neither certain. It also needs 3.6 and 10 times the CPU time of GDSF; the plan allows 1.25.
+* **Extension: yes.** On the same 40 systems (first test) the frozen program has 3.1% fewer misses than GDSF (2.1 to 4.0%). Three more tests, with predictions
+  written down beforehand, confirm it: 3.1% on 49 systems (2.2 to 4.1%), 4.1% on 104 systems whose disk logs nobody here had opened (3.4 to 4.9%), and 5.4% on
+  the reads of 74 more cloud disks (4.5 to 6.4%). In the four tests it wins on 256 of 267 systems.
+* **The lead does not come from writes.** The first three tests replayed reads and writes to disks alike, because the published logs do not mark them. Only
+  later did we find the same logs with that mark: in the middle cloud disk of the third test 97 to 98% of the requests are writes. Hence the fourth test. With
+  reads only the lead in the first three is 3.3, 3.1 and 4.7%. If writes share the cache and only missed reads count, it is 5.3% on the old disk logs and 6.5%
+  on the new ones.
+* **For blocks of equal size S3-FIFO is better.** When every request to the disks is cut into blocks of 4 KB, the program still has 2.6% fewer misses than GDSF,
+  but 0.6% more than S3-FIFO (0.1 to 1.1%).
+* **At least half of the gain was already known.** GDSP, a policy from 2000 that also remembers evicted objects, saves 1.9, 1.7, 2.1 and 3.1% in the four tests.
+  The program's lead over it is 1.1, 1.4, 2.1 and 2.4%.
 * **The AI that ran this project wrote the program itself, with a head start over the search runs** (80 attempts instead of 32, and more, see below). But the
-  best of 20 ordinary runs of the same model, as judged by validation traffic, does as well: it saves 3.0% in the first two tests together and 4.3% in the
-  third. The median run saves 1.4, 1.1 and 2.0% in the three tests, less than GDSP.
+  best of 20 ordinary runs of the same model, as judged by validation traffic, does as well: it saves 3.0% in the first two tests together, 4.3% in the third
+  and 5.8% in the fourth. The median run saves 1.4, 1.1, 2.0 and 1.9% in the four tests, less than GDSP.
 * **The program is made to save requests, not bytes.** It misses about 3% fewer bytes than GDSF, but 3 to 6% more than S3-FIFO and ARC.
 
 **2. Given the same number of attempts, does LLM-guided evolution find better policies than ordinary evolutionary search?**
@@ -63,13 +69,13 @@ With 32 attempts per run it does. But the lead comes from the model's first eigh
   the LLM-guided runs by means and 76% by medians.
 * **When both start from good policies, the lead is small.** That is the extension: 1.1% on the 29 Twitter clusters of the first two tests, in 19 of 20 pairs, and
   1.3% on the 60 CloudPhysics machines (0.8 to 1.8%). On Twitter it is borderline, 0.04 to 2.3%, and not certain in either test alone.
-  In the third test it is 2.2% (1.6 to 2.9%), in all 20 pairs.
+  In the third test it is 2.2% (1.6 to 2.9%) and in the fourth 2.0% (1.2 to 2.8%), both in all 20 pairs.
 
 | | |
 |---|---|
-| Strongest result | The program of the extension: 3.1% fewer misses than GDSF on 40 unseen systems, with every condition of the plan met (the one on memory only in the simulator, see [below](#cpu-time-latency-and-memory)), again 3.1% on 49 others and 4.1% on 104 disk logs that nobody here had opened. The assignment's stretch goal of 10% was not reached. |
-| Worst regression | Rule of the main study with eight objects: 60% more misses than GDSF on CloudPhysics machine 35 and on volume prxy_0 of Microsoft's servers (MSR; both in the third test). In its own test it was 16% (machine 75), and on Wikimedia's web traffic a miss ratio 3.1 points higher, which breaks a condition of the plan. On the logs of Meta's content delivery network (CDN) it is 1.0 to 3.4 points higher, depending on how one reads them (8.3 in the test, which misread them). Program of the extension: 2.3% more misses on Twitter cluster 09. These are means of three cache sizes. At a single size the worst cases are 78% for the rule (prxy_0) and 5.9% for the program (cluster 09). |
-| Largest uncertainty | Whether the gain survives in a real cache. Nothing here is ever deleted or expires, and the Twitter caches typically hold only 0.2 to 3 MB. About half of the gain there depends on remembering an evicted object in 8 bytes. 164 of the 193 systems are disks. When we made all objects of the 104 newest ones equally large, the program still beat GDSF, but no longer S3-FIFO. Everything said about LLMs rests on a single model. |
+| Strongest result | The program of the extension: 3.1% fewer misses than GDSF on 40 unseen systems, with every condition of the plan met (the one on memory only in the simulator, see [below](#cpu-time-latency-and-memory)), again 3.1% on 49 others, 4.1% on 104 disk logs that nobody here had opened, and 5.4% on the reads of 74 more cloud disks. The assignment's stretch goal of 10% was not reached. |
+| Worst regression | Rule of the main study with eight objects: 60% more misses than GDSF on CloudPhysics machine 35 and on volume prxy_0 of Microsoft's servers (MSR; both in the third test). In its own test it was 16% (machine 75), and on Wikimedia's web traffic a miss ratio 3.1 points higher, which breaks a condition of the plan. Over the reads of Alibaba's volumes it is 4.2 points higher (fourth test), on the logs of Meta's content delivery network (CDN) 1.0 to 3.4, depending on how one reads them (8.3 in the test, which misread them). Program of the extension: 2.3% more misses on Twitter cluster 09. These are means of three cache sizes. At a single size the worst cases are 107% for the rule (Alibaba volume 477, fourth test) and 5.9% for the program (cluster 09). If only missed reads count in a cache that writes share, the program has 22% more of them than GDSF on Tencent volume 4851 (1.7 instead of 1.4%). |
+| Largest uncertainty | Whether the gain survives in a real cache. Nothing here is ever deleted or expires, and the Twitter caches typically hold only 0.2 to 3 MB. About half of the gain there depends on remembering an evicted object in 8 bytes. 238 of the 267 systems are disks, and a cache that keeps their data in equal blocks should rather use S3-FIFO. Everything said about LLMs rests on a single model. |
 
 ## What was done
 
@@ -80,6 +86,7 @@ With 32 attempts per run it does. But the lead comes from the model's first eigh
 | [Extension](results/extension/report.md) | a program: a value for every object in the cache, a second chance for the next victim, a starting count for new objects, a memory of evicted objects | the same 9 clusters | 10 further Twitter clusters, 30 further CloudPhysics machines; outside the average 3 Meta CDN and 2 Tencent photo logs |
 | [Second test](results/followup/report.md) | nothing, it replays frozen rules | none | the test systems of the main study for the extension, and the other way round |
 | [Third test](results/third/report.md) | nothing, it replays frozen rules | none | 45 further CloudPhysics machines, 30 disk volumes of Alibaba and 29 of Tencent; outside the average 11 disk volumes of MSR Cambridge and 5 logs of Meta's storage |
+| [Fourth test](results/fourth/report.md) | nothing, it replays frozen rules | none | only the reads of 38 more disk volumes of Alibaba and 36 of Tencent |
 
 All logs come from the public [cacheMon collection](https://github.com/cacheMon/cache_dataset) (CC BY 4.0).
 
@@ -99,16 +106,16 @@ All logs come from the public [cacheMon collection](https://github.com/cacheMon/
   first search (GDSF was the best of them), for Alibaba and Tencent from [twelve other volumes](docs/THIRD_TEST.md#a-correction-to-the-plan).
 * **Intervals.** For a 95% interval we draw clusters, machines and volumes again at random from those tested, 20,000 times, always with all three cache sizes.
 
-**[docs/RESULTS.md](docs/RESULTS.md) has the results in detail**: more tables, what each part of the winners is worth, two further tests, other assumptions, and
+**[docs/RESULTS.md](docs/RESULTS.md) has the results in detail**: more tables, what each part of the winners is worth, three further tests, other assumptions, and
 the pilot.
 
 ## Question 1: one frozen policy on unseen systems
 
 The object miss ratio is the share of requests that miss, the byte miss ratio the share of requested bytes that do. Both are in percent here, means of three
 cache sizes. "Fewer misses" refers to the average of the sources with enough independent systems: Twitter and CloudPhysics, in the third test CloudPhysics,
-Alibaba and Tencent. The others count only in the conditions on bytes and single sources. Only the Twitter columns show new clusters of a source that the
-searches knew. All other columns show transfer to sources that no search had used. The [pilot](docs/RESULTS.md#pilot) on invented traffic counts for neither
-question.
+Alibaba and Tencent, in the fourth Alibaba and Tencent. The others count only in the conditions on bytes and single sources. Only the Twitter columns show new
+clusters of a source that the searches knew. All other columns show transfer to sources that no search had used. The [pilot](docs/RESULTS.md#pilot) on invented
+traffic counts for neither question.
 
 **Main study** ([all policies](results/development/report.md))
 
@@ -155,8 +162,9 @@ And 12 to 23% of the requests there ask only for a part of a file, but count as 
 | first, decides | 10 Twitter, 30 CloudPhysics | **3.1% fewer** [2.1, 4.0] | 38 of 40 | 1.1% fewer [0.5, 1.8] |
 | second | 19 Twitter, 30 CloudPhysics | 3.1% fewer [2.2, 4.1] | 45 of 49 | 1.4% fewer [0.8, 2.1] |
 | third, logs that nobody here had opened | 45 CloudPhysics, 30 Alibaba, 29 Tencent | 4.1% fewer [3.4, 4.9] | 101 of 104 | 2.1% fewer [1.7, 2.5] |
+| fourth, only reads, logs that nobody here had opened | 38 Alibaba, 36 Tencent | 5.4% fewer [4.5, 6.4] | 72 of 74 | 2.4% fewer [1.8, 3.0] |
 
-![Program of the extension against GDSF in all three tests, by source](results/third/all-tests.png)
+![Program of the extension against GDSF in all four tests, by source](results/fourth/all-tests.png)
 
 *One pale dot per system or log. Right of the dashed line the program has fewer misses than GDSF. Meta CDN corrected.*
 
@@ -171,17 +179,16 @@ And 12 to 23% of the requests there ask only for a part of a file, but count as 
 * **The author's head start** over the 20 LLM-guided runs: 80 attempts instead of 32, the scores of the baselines, about 25 programs tried by hand, and our
   notes on related work.
 * **What tuning achieves.** Against GDSF the control saves 2.5%. The program has 0.5% fewer misses than the control here [0.2, 1.0], 1.0% fewer in the
-  second test [0.6, 1.4] and 1.4% fewer in the third [1.1, 1.8].
+  second test [0.6, 1.4], 1.4% fewer in the third [1.1, 1.8] and 2.3% fewer in the fourth [1.8, 2.8].
 * **The condition on bytes says little**, because GDSF is weak there: on the same average 10 of the 17 established policies miss fewer bytes in the main study
   and 15 in the extension. The program fits a cache where every miss costs the same, not one that has to save traffic. With GDSP as the opponent it would just
   miss this condition: 1.2 points above.
 * **Where it does not help.** On the five logs of Meta's storage it has 0.5% more misses than GDSF (but [these logs say little](docs/DATA.md)). On Meta CDN it
-  gains only 0.8 to 1.1%, and over all four sources of the first test 2.0%. And its lead over S3-FIFO and ARC comes from the sizes: when we made all objects of the
-  third test equally large, it still had 2.9% fewer misses than GDSF, but S3-FIFO had 3.2% fewer.
-* **Predictions.** Of 8 statements committed before the first tests 5 came true, of 15 before the second all, of 13 before the third 12. The one that failed
-  there: one of the 17 established policies should have beaten GDSF by more than 1% on Alibaba or Tencent. All 8 before the test with larger samples came true,
-  one of them only because of the unknown sizes in the Meta CDN logs. And we had thought that a higher price for the memory of evicted objects would cost
-  less on Twitter than it does (next point).
+  gains only 0.8 to 1.1%, and over all four sources of the first test 2.0%. And its lead over S3-FIFO and ARC comes from the sizes; without them S3-FIFO is better.
+* **Predictions.** Of 8 statements committed before the first tests 5 came true, of 15 before the second all, of 13 before the third 12, of 20 before the fourth
+  16. The one that failed in the third: one of the 17 established policies should have beaten GDSF by more than 1% on Alibaba or Tencent. The four that failed
+  in the fourth had all expected a smaller lead. All 8 before the test with larger samples came true, one of them only because of the unknown sizes in the Meta
+  CDN logs. And we had thought that a higher price for the memory of evicted objects would cost less on Twitter than it does (next point).
 * **Other assumptions.** The program also stays ahead with smaller and larger caches, with free bookkeeping and with other ways to read the logs, by
   1.8 to 3.3% ([tables](docs/RESULTS.md#do-the-results-hold-up)). On Twitter, where objects are small, the price of its memory matters: with 20 instead of 8
   bytes for every evicted object its lead there shrinks from 3.3 to 1.3% in the first test, where it is no longer certain, and from 3.0 to 1.7% in the second
@@ -255,13 +262,15 @@ It remembers 1.5 evicted objects for every object in the cache, at 8 bytes each.
 So the most that can be claimed is a new combination of known parts ([docs/RELATED_WORK.md](docs/RELATED_WORK.md), section 6). The rows overlap, so they do not
 add up. They were measured on the test traffic after the test; they explain and decide nothing. [PolicySmith](https://arxiv.org/abs/2510.08803) (2025), the
 closest earlier project, lets a language model write a new rule for every log and cache size. The one rule that its paper prints does well on CloudPhysics,
-where it comes from, and badly on Twitter ([details](docs/RESULTS.md#policysmith)).
+where it comes from, and badly on Twitter. On 57 disks of the third test it has 7.2% more misses than GDSF, but 3.6% fewer if one leaves out the writes. So a
+ranking of policies on disk logs can depend on whether writes count ([details](docs/RESULTS.md#policysmith)).
 
 **What a GDSF cache could adopt.** Use `value = L + min(count + 0.5, 16) / (size + 40)`; `count` is 0 for a new object. Remember the key and the count of one
 evicted object per object in the cache. Let an object that returns start with half its old count plus 2, rounded down. This is the control of the extension. It
-saves 2.3% in the first two tests together [1.8, 2.9] and 2.7% in the third [2.2, 3.4], and wins on 181 of 193 systems; at worst it has 6.3% more misses. It
-takes 1.23 times the CPU time of GDSF, the full program 1.21 in the same measurement. All this assumes 8 bytes for every remembered object, three of them for the
-key. With the whole key, 20 bytes, the gain on the 29 Twitter clusters falls from 2.6 to 1.6% [0.5, 2.8]; on disks nothing changes.
+saves 2.3% in the first two tests together [1.8, 2.9], 2.7% in the third [2.2, 3.4] and 3.2% in the fourth [2.6, 3.9], and wins on 248 of 267 systems; at worst
+it has 6.3% more misses. It takes 1.23 times the CPU time of GDSF, the full program 1.21 in the same measurement. All this assumes 8 bytes for every remembered
+object, three of them for the key. With the whole key, 20 bytes, the gain on the 29 Twitter clusters falls from 2.6 to 1.6% [0.5, 2.8]; on disks nothing
+changes.
 
 ## Two short sequences
 
@@ -335,8 +344,8 @@ runs](docs/RESULTS.md#cost-of-a-search-run).
   five million requests of each are used, so the Twitter caches are small. All other systems that count are disks, where an object is an address with the length
   of its first request; of web, photo and video caches there are only eight logs. The logs are public: "unseen" means that no search here used them. The model
   may have met results about them in its training.
-* **Replay.** Deletes and expiry are left out, and time is counted in requests. Writes are left out for Twitter and Meta key-value; the other logs do not mark
-  them, so there they count as reads ([docs/DATA.md](docs/DATA.md)).
+* **Replay.** Deletes and expiry are left out, and time is counted in requests. Writes are left out for Twitter, for Meta key-value and in the fourth test;
+  everywhere else they count like reads ([docs/DATA.md](docs/DATA.md)).
 * **One model.** The 20 runs show how repeatable this model with this prompt is. They are not 20 independent discoveries.
 * **Not quite equal conditions.** The model also learns what the search traffic looks like, sees wrong evictions, and may build on all earlier rules. Genetic
   programming gets only scores, takes parents from the four best rules, and wastes 8 of its 32 attempts on rules that decide like earlier ones. The assignment
@@ -353,7 +362,7 @@ runs](docs/RESULTS.md#cost-of-a-search-run).
 * Each call saw the stored prompt and about 60,000 tokens that the software around the model adds: general instructions, descriptions of tools and the name of
   the project's folder. That text is not stored here. The calls could have read files; the transcripts show that none did. One round of the extension also
   carried the user's request ([docs/EXTENSION.md](docs/EXTENSION.md)).
-* What stands in for human checks: second simulators written from the text of the documents alone, one of which repeats all three tests exactly for the program,
+* What stands in for human checks: second simulators written from the text of the documents alone, one of which repeats all four tests exactly for the program,
   its control and three known policies; comparisons with [libCacheSim](https://github.com/cacheMon/libCacheSim), sequences that can be checked by hand, a second
   analysis program that recomputes the verdicts from the raw counts, and AI reviewers who tried to refute code, plan and claims
   ([docs/REFERENCE_CHECKS.md](docs/REFERENCE_CHECKS.md)). They found real errors, also in earlier versions of this text. But all of them were instances of the
@@ -385,10 +394,10 @@ make finalists
   compared with the stored one.
 * `make finalists` downloads the test traffic, replays the frozen finalists, compares every count with the stored ones and rebuilds the reports. It
   streams about 7.5 GB, needs 4 GB of disk and about 4 hours on four cores.
-* After that, every other report can be repeated with the command in its first lines; the third test and the checks under other assumptions first need
-  `python -m rq2.prepare third` and `python -m rq2.prepare sensitivity`.
+* After that, every other report can be repeated with the command in its first lines; the third test, the fourth and the checks under other assumptions first
+  need `python -m rq2.prepare third`, `python -m rq2.fourth prepare` and `python -m rq2.prepare sensitivity`.
 * `python -m rq2.prepare development` and `python -m rq2.search gp-mixed 1 40` repeat a search on real traffic.
-* Random seeds: the number of the run in the searches, 101 for validation, 201 to 205 for the tests (in the third only 201). How logs become traces:
+* Random seeds: the number of the run in the searches, 101 for validation, 201 to 205 for the tests (in the last two only 201). How logs become traces:
   [docs/DATA.md](docs/DATA.md).
 
 ## Files
@@ -401,6 +410,6 @@ make finalists
 | `tests/`, `scripts/` | tests; one-off checks |
 | `data/` | splits, file identities, checksums and budgets of every trace, number of model calls |
 | `frozen/` | the finalists, committed before the test |
-| `results/<study>/` | `pilot`, `development` (the main study), `extension`, `followup` (second test), `third`: reports with all tables and figures |
+| `results/<study>/` | `pilot`, `development` (the main study), `extension`, `followup` (second test), `third`, `fourth`: reports with all tables and figures |
 | `results/<study>/<method>/run-*.json` | every attempt: rule, parents, reason, prediction, raw counts, tokens; prompts next to them |
 | `results/<study>/test/`, `raw/` | raw counts of the one test and of later replays |

@@ -80,3 +80,31 @@ hm_0): in their first 5 million requests 30, 3, 93, 23, 0.1, 0, 2 and 36% were r
 address. No policy had been replayed in any of the new readings. Of the new volumes we knew the names and the sizes of the files. *Added after the draw:* one of them, Tencent 1351,
 appears in a paper on [3L-Cache](https://www.usenix.org/conference/fast25/presentation/zhou-wenbin) that an agent had opened, with the CPU time and the byte misses of a learned policy;
 nothing there concerns GDSF or a policy of ours.
+
+## What came of it
+
+Added after the replays, on 2026-12-23. Nothing above was changed.
+
+**A. Every condition of the verdict is met** ([all numbers](../results/fourth/report.md)). Six of the 80 volumes have fewer than 500,000 reads and dropped out; 38 of Alibaba and 36 of
+Tencent remain. The program has 5.4% fewer misses than GDSF [4.5, 6.4] and wins on 72 volumes. Its byte miss ratio is 2.3 points lower, and it is ahead on both sources.
+
+**B. The earlier answers do not hang on writes or lengths** ([all numbers](../results/fourth/readings.md)). With reads only the program has 3.3, 3.1 and 4.7% fewer misses than GDSF in its three
+tests, and the rule of the main study still has more. True lengths change nothing on CloudPhysics. But when every request is cut into blocks of 4 KB, S3-FIFO is the best of the nine
+policies: it has 0.6% fewer misses than the program [0.1, 1.1].
+
+**C. The program saves reads, too, when writes share the cache** ([all numbers](../results/fourth/read-misses.md)): 6.5% fewer missed reads than GDSF on the new volumes [4.7, 8.5], 5.3% fewer on
+the old logs [3.8, 6.9]. It cannot tell the two apart, though, and sometimes trades one for the other. On Tencent volume 4851 it has 17% fewer misses than GDSF, but 22% more missed reads: 1.7
+instead of 1.4% of them.
+
+**Predictions.** Ten of the 14 came true. The other four failed because the program did better than we had thought. Its lead is above the 1 to 5% of prediction 1; it is not smaller than on
+the same two sources in the third test (5.4 and 5.3%, prediction 2); it is 2.3% ahead of the control, not less than 1.5% (prediction 5); and it is larger for reads than for all requests,
+not smaller (prediction 14).
+
+**What else happened**
+
+* **The draw was repeated.** `choose` had written its file with one brace too many. We repaired the program and drew again with the same seed: the same volumes.
+* **The converter was replaced before the first replay.** The first version looked only at the next few requests and gave up on six CloudPhysics logs ([check of both
+  versions](REFERENCE_CHECKS.md#the-converter-of-the-fourth-test)). Two files of CloudPhysics have a false start, which the program skips
+  ([DATA.md](DATA.md#the-disk-logs-with-operations-and-true-lengths)).
+* **One replay was not planned.** The rule from the PolicySmith paper had far more misses than GDSF in the third test and fewer on the reads of the new volumes. So we replayed it once more on the
+  old logs without their writes. There, too, it has fewer misses than GDSF ([RESULTS.md](RESULTS.md#policysmith)).

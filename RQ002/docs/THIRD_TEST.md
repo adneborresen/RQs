@@ -70,7 +70,7 @@ this plan did not know it. None of the twelve volumes is among our 60. Another r
 The plan says that reads and writes are not told apart. How much hangs on that we saw only after the test, when we found the same logs in a second format that
 [gives the operation](DATA.md#the-disk-logs-with-operations-and-true-lengths). In the middle volume of Alibaba 1.7% of the requests that we replayed are reads, at Tencent 3.2%, on the
 CloudPhysics machines about half. So the numbers above tell how often a request of any kind finds its address in the cache, and for most of the cloud volumes that means a write.
-The [fourth test](FOURTH_TEST.md) replays only reads, on other volumes and on these.
+The [fourth test](FOURTH_TEST.md) replays only reads, on other volumes and on these. The program's lead is no smaller there.
 
 ### Checks
 

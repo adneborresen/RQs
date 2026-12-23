@@ -29,8 +29,8 @@ author of the first. 150 random cases agree in every eviction.
 
 The references above replay short random traces. `tests/second_simulator.cpp` is fast enough for the real ones. An AI reviewer who tried to refute
 the third test wrote it from the documents alone, for LRU, GDSF, GDSP and the frozen program of the extension; the program's control was added later.
-`python scripts/second_simulator.py` compares it with the stored results of all three tests, for every log and every cache size: misses, missed bytes,
-requests and bytes. All 3,300 results agree exactly ([table](../results/second-simulator.md)). The test suite lets both replay 90 random traces.
+`python scripts/second_simulator.py` compares it with the stored results of all four tests, for every log and every cache size: misses, missed bytes,
+requests and bytes. All 4,410 results agree exactly ([table](../results/second-simulator.md)). The test suite lets both replay 90 random traces.
 
 In the first run 36 results differed, all of them on the three Meta CDN logs. The second simulator added up bytes in 32 bits, and these logs contain objects
 of 4,294,967,295 bytes. So our simulator was right, but the size was not: it stands for "unknown" ([DATA.md](DATA.md)). None of our own checks had asked
@@ -129,7 +129,7 @@ let the last digit of a floating-point number break a tie. The project was wrong
 showed wording in the plan that could be read in two ways; it is now stated among the changes of the plan.
 
 `python scripts/recheck.py .` recomputes the main results of both studies from the raw counts, and
-`tests/test_recheck.py` compares them with the report. That test also lets the same program recount the second and the third test: the program and the main
+`tests/test_recheck.py` compares them with the report. That test also lets the same program recount the second, the third and the fourth test: the program and the main
 study's rule against their rivals, and the finalists of guided search against those of genetic programming.
 
 `tests/test_readme.py` holds the tables and the most important sentences of the README and of [RESULTS.md](RESULTS.md) against the same raw counts.

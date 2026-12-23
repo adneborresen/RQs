@@ -12,6 +12,11 @@ spec.loader.exec_module(independent)
 NOISE = 0.1  # percentage points between the ends of two bootstrap intervals with different random numbers
 
 
+def noise(r: stats.Interval) -> float:
+    """For wide intervals more: with another seed each end moves by about 0.5% of the width (standard deviation), so those of two analyses differ by 0.7%."""
+    return max(NOISE, 100 * 0.03 * (r.high - r.low))
+
+
 @pytest.mark.parametrize("study", ["development", "extension"])
 def test_report_agrees_with_an_independent_analysis(study):
     layout = report.LAYOUT[study]
@@ -84,7 +89,7 @@ def test_third_and_fourth_agree_with_an_independent_analysis(monkeypatch, raw, d
         mine, theirs = followup.fewer(s, a, b, sources=decide), independent.question_1(omr[a], omr[b])
         average = theirs["question 1"]["confirmatory"]
         assert 100 * mine.value == pytest.approx(average["improvement"], abs=1e-9)
-        assert [100 * mine.low, 100 * mine.high] == pytest.approx(average["95% interval"], abs=NOISE)
+        assert [100 * mine.low, 100 * mine.high] == pytest.approx(average["95% interval"], abs=noise(mine))
         assert 100 * (s.mean(a, None, "bmr") - s.mean(b, None, "bmr")) == pytest.approx(theirs["conditions"]["2a: rise of BMR over all sources"]["value"], abs=1e-9)
 
     groups = independent.groups_of(omr[third.PROGRAM]["OMR"])

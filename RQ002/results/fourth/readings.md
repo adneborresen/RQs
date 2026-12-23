@@ -75,6 +75,16 @@ Average, interval and wins: CloudPhysics, each with the same weight. No log drop
 
 Average, interval and wins: CloudPhysics, Alibaba, Tencent block, each with the same weight. Left out: 13 logs.
 
+## The rule from the PolicySmith paper
+
+*Not in the plan.* On the logs of the third test this rule had far more misses than GDSF, on the reads of the new volumes fewer. So we replayed it on the same logs without the writes. Fewer misses than GDSF in percent [95% interval]:
+
+| logs | number | average | systems won | worst system, % more misses | CloudPhysics | Alibaba | Tencent block |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| logs of the third test, reads and writes | 57 | -7.2 [-11.2, -3.4] | 17 of 57 | +64 | -2.2 [-5.5, +0.9] | -5.4 [-15.5, +1.9] | -17.3 [-24.8, -9.2] |
+| the same logs, only reads | 57 | +3.6 [+1.3, +5.9] | 46 of 57 | +73 | +3.1 [+1.0, +5.3] | +2.9 [-2.1, +8.1] | +4.9 [+0.0, +9.7] |
+| new volumes, only reads (part A) | 74 | +3.2 [+0.9, +5.5] | 47 of 74 | +40 |  | +0.4 [-3.0, +3.3] | +6.0 [+2.5, +9.2] |
+
 ## Predictions
 
 | prediction | result | held |

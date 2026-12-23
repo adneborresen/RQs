@@ -1,4 +1,4 @@
-# A second simulator on the systems of all three tests
+# A second simulator on the systems of all four tests
 
 Written by `python scripts/second_simulator.py` after the tests. It decides nothing. The simulator, tests/second_simulator.cpp, was written by an AI reviewer
 from the documents alone. The control was added last.
@@ -13,6 +13,7 @@ Five policies (the program, its control, GDSF, GDSP with the first request as in
 | first, Meta CDN logs corrected | 3 | 45 | 0 |
 | second | 55 | 825 | 0 |
 | third | 120 | 1800 | 0 |
+| fourth | 74 | 1110 | 0 |
 
 In the first run 36 results of the first test differed, all on the Meta CDN logs: the second simulator added up bytes in 32 bits, and the published files give
 objects of unknown size 4,294,967,295 bytes. That was repaired. What the logs without these objects say: results/extension/known-sizes.md.
@@ -37,6 +38,9 @@ In the tests every remembered object costs 8 bytes; our native cache keeps the t
 | ... CloudPhysics | +2.6 [+1.5, +4.1] | +2.6 [+1.5, +4.0] | +1.6 [+0.9, +2.6] | +1.6 [+0.9, +2.5] | +1.3 [+0.6, +2.2] | +1.3 [+0.8, +1.9] | +1.0 [+0.5, +1.6] |
 | ... Alibaba | +5.6 [+4.2, +7.2] | +5.6 [+4.2, +7.2] | +4.3 [+3.2, +5.7] | +4.3 [+3.2, +5.7] | +2.8 [+2.0, +3.9] | +2.8 [+2.1, +3.7] | +1.3 [+1.0, +1.8] |
 | ... Tencent block | +4.9 [+3.7, +6.3] | +4.9 [+3.7, +6.2] | +2.9 [+1.7, +4.2] | +2.9 [+1.6, +4.1] | +2.5 [+1.7, +3.4] | +2.5 [+1.8, +3.2] | +2.1 [+1.3, +3.2] |
+| **fourth** | +5.4 [+4.5, +6.4] | +5.4 [+4.4, +6.4] | +3.2 [+2.6, +3.9] | +3.2 [+2.6, +3.9] | +3.1 [+2.4, +3.9] | +2.3 [+1.8, +3.0] | +2.3 [+1.8, +2.8] |
+| ... Alibaba | +4.7 [+3.5, +6.0] | +4.6 [+3.5, +6.0] | +2.6 [+1.9, +3.3] | +2.5 [+1.9, +3.3] | +2.3 [+1.4, +3.4] | +2.4 [+1.5, +3.6] | +2.2 [+1.5, +3.1] |
+| ... Tencent block | +6.1 [+4.7, +7.7] | +6.1 [+4.7, +7.6] | +3.8 [+2.8, +5.1] | +3.8 [+2.8, +5.0] | +3.8 [+2.7, +5.1] | +2.3 [+1.7, +3.1] | +2.3 [+1.7, +3.1] |
 
 ## A request that is longer than the cached copy is a miss
 
@@ -57,7 +61,7 @@ Written in the script before its first complete run.
 
 | expected | result | held |
 |---|---|---|
-| both simulators agree everywhere | 36 results differed in the first run; now 0 of 3,345 do | only after a repair of the second |
+| both simulators agree everywhere | 36 results differed in the first run; now 0 of 4,455 do | only after a repair of the second |
 | 20 bytes cost the program at most half a point on Twitter | 2.0 and 1.3 points | **no** |
 | ... and next to nothing on disks | at most 0.05 points | yes |
 | with a longer request as a miss it keeps more than 3% | +3.4 [+2.7, +4.2] | yes |

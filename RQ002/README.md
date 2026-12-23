@@ -78,10 +78,10 @@ With 32 attempts per run it does. But all or most of the lead comes from the mod
 * **Seeing the results did not help this model on new systems.** Rules written without any feedback do as well there. With feedback they improved on the nine
   clusters used for searching, and only there.
 * **With a smaller model the lead is the same, and feedback helps a little.** We repeated these runs with a [smaller model](docs/SMALLER_MODEL.md) of the same
-  maker. It has the same lead of 7 to 8% over genetic programming, and 6.5 to 7.5% without any feedback. It starts with the plain formula of LRU-SP, and after
-  eight attempts the first model has 1.2% fewer misses. With feedback it draws level: its rules have 0.7% fewer misses on new Twitter clusters than without (0.3
-  to 1.2%), and 0.9% fewer than if genetic programming goes on from the same first eight proposals (0.2 to 1.8%). We call less than 1% negligible, and on the
-  CloudPhysics machines feedback makes no clear difference.
+  maker. It has the same lead of 7 to 8% over genetic programming, and 6.5 to 7.5% without any feedback. It starts with the plain formula of LRU-SP, while the
+  first model adds good constants at once and has 1.2% fewer misses after eight attempts. With feedback the smaller one finds such constants, too, and draws
+  level: its rules have 0.7% fewer misses on new Twitter clusters than without (0.3 to 1.2%), and 0.9% fewer than if genetic programming goes on from the same
+  first eight proposals (0.2 to 1.8%). We call less than 1% negligible, and on the CloudPhysics machines feedback makes no clear difference.
 * **Genetic programming had hardly begun.** A quarter of its 32 attempts decide like earlier ones. Ten times as many attempts close 57% of its gap to
   the LLM-guided runs by means and 76% by medians.
 * **When both start from good policies, the lead is small.** That is the extension: its guided runs have 1.1% fewer misses than genetic programming on the 29

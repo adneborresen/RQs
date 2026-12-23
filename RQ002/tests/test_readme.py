@@ -742,10 +742,10 @@ def test_smaller_model():
     tokens = {m: statistics.fmean(a["call"]["output_tokens"] for d in runs[m] for a in d["attempts"] if a.get("call", {}).get("output_tokens")) for m in (guided, blind, "llm-guided", "llm-no-feedback")}
     assert 2.5 < tokens[guided] / tokens["llm-guided"] < tokens[blind] / tokens["llm-no-feedback"] < 3.5  # "about three times as many"
     checked(" ".join(TEXTS[0].read_text().split()),
-            (r"With feedback it draws level: its rules have (.*?)% fewer misses on new Twitter clusters than without \((.*?)%\), and (.*?)% fewer than if genetic programming goes on from the same first eight proposals "
+            (r"finds such constants, too, and draws level: its rules have (.*?)% fewer misses on new Twitter clusters than without \((.*?)%\), and (.*?)% fewer than if genetic programming goes on from the same first eight proposals "
              r"\((.*?)%\)", *fewer(guided, blind), *fewer(guided, then_gp)),
             (r"lead of 7 to 8% over genetic programming, and (.*?) to (.*?)% without any feedback", fewer(blind, "gp-mixed")[0], fewer(blind, "gp-textbook")[0]),
-            (r"after eight attempts the first model has (.*?)% fewer", fewer("llm-guided@8", early)[0]), (r"The smaller one saves (.*?)% with them if", fewer(guided, early)[0]),
+            (r"adds good constants at once and has (.*?)% fewer misses after eight attempts", fewer("llm-guided@8", early)[0]), (r"The smaller one saves (.*?)% with them if", fewer(guided, early)[0]),
             (r"both models end near the (.*?)% that LRU-SP reaches", tuned))
     checked(" ".join(TEXTS[1].read_text().split()), (r"Its guided runs have (.*?) and (.*?)% fewer misses than the two forms", fewer(guided, "gp-textbook")[0], fewer(guided, "gp-mixed")[0]),
             (r"Without feedback it is (.*?) and (.*?)%\.", fewer(blind, "gp-textbook")[0], fewer(blind, "gp-mixed")[0]),

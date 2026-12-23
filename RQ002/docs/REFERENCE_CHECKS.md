@@ -179,12 +179,18 @@ study's rule against their rivals, and the finalists of guided search against th
 
 ## All commands once more in a fresh clone
 
-Near the end the branch was cloned from GitHub into an empty folder, with its own Python packages in the pinned versions. At commit 12451f5 we ran the commands
-of the README there: `make test`, `make pilot`, `make finalists`, then `python3 -m rq2.prepare third` and `python3 -m rq2.third`. The clone downloaded and
-converted all logs of the three tests itself. Every command ended without an error, and no stored file changed.
+Near the end the branch was cloned from GitHub into an empty folder, with its own Python packages in the pinned versions. The clone downloaded and converted all
+logs itself. Every command ended without an error, and no stored file changed:
+
+* At commits 12451f5 and 20c13ff the commands of the README: `make test`, `make pilot`, `make finalists`, `python3 -m rq2.third`. After 20c13ff only texts
+  changed, and two patterns in the tests that compare the README with the data.
+* At commit 598cd7e the fourth test and what followed it: `python3 -m rq2.fourth prepare` (streamed about 79 GB, took 21.5 GB of disk), `python3 -m rq2.fourth`,
+  and in `scripts/` `read_misses.py`, `cache_sizes.py`, `reviewers_draw.py`, `related_disks.py` and `second_simulator.py readings`.
+* At commit 7eb1390 the runs of the smaller model: all 60 archives with `python3 -m rq2.replay`, then `python3 -m rq2.final smaller` and `python3 -m rq2.smaller`.
 
 Replays are remembered in `build/memo`, so that an interrupted command can go on. The clone got the memory of the project's folder without a random 15% of its
-entries. So it repeated 703 of them, each one policy on all logs of a split: 25,143 single replays, 4.0 hours of CPU time. All counts were the same.
+entries, and without those of the smaller model. So it repeated 2,525 policies, each on all logs of a split: 87,987 single replays, 9.2 hours of CPU time. All
+counts were the same.
 
 ## Where the running times and sizes in the README come from
 

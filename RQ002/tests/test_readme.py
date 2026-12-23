@@ -605,6 +605,8 @@ def test_larger_caches():
             (r"Of all data in the log that is little, (.*?)% on the middle system of the four tests and never more than (\S+)%", *np.median(tested, axis=0), tested.max()),
             (r"With half of the data (\d+) to (\d+)% of the requests still miss in GDSF, and (\d+) to (\d+)% are first requests", min(still), max(still), min(first), max(first)),
             (r"The program has at least (\d+)% fewer misses than S3-FIFO at every size", min(min(lead(k, "S3-FIFO")) for k in range(6))),
+            (r"with half of the data the program still has (\S+) to (\S+)% fewer misses than it; we had expected less than 3%", min(lead(5, "S3-FIFO")), max(lead(5, "S3-FIFO"))),
+            (r"the reviewer had reported 7\.4% for the fourth test, but its own counts give (\S+)%, like ours", every[1][2]),
             (r"and they are small: about (.*?)% of all data in a log\.", *np.median(tested, axis=0)),
             (r"With 10% of all data the program still has (\S+) to (\S+)% fewer misses than GDSF, with 50% it is no better", min(every[2]), max(every[2])),
             (r"On the middle system the three sizes are (.*?)% of all data in the log\.", *np.median(tested, axis=0)),

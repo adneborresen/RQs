@@ -141,9 +141,8 @@ traffic counts for neither question.
 | LRU among eight random objects | 54.0 | 10.5% more [7.9, 13.3] | 42.5 | 65.6 | 77.7 | 40.9 | 58.8 |
 
 The rule is level with GDSF on Twitter and loses on CloudPhysics. It still beats 15 of the 17 established policies; seven of these, LRU-SP among them, also see
-only eight random objects here. One of the 17 beat
-the opponent on the test, by a hair: GDSF that counts its bookkeeping as part of an object's size has 0.1% fewer misses than GDSF here and 0.2% fewer in the
-extension.
+only eight random objects here. One of the 17 beat the opponent on the test, by a hair: GDSF that counts its bookkeeping as part of an object's size has 0.1%
+fewer misses than GDSF here and 0.2% fewer in the extension.
 
 **Extension** ([all policies](results/extension/report.md)). The programs of the extension rank the whole cache and get what the rules of the main study lack:
 GDSF's clock `L` and a memory of evicted objects. This was planned before the test of the main study.
@@ -360,10 +359,9 @@ runs](docs/RESULTS.md#cost-of-a-search-run).
 * **Not quite equal conditions.** The model also learns what the search traffic looks like, sees wrong evictions, and may build on all earlier rules. Genetic
   programming gets only scores, takes parents from the four best rules, and wastes 8 of its 32 attempts on rules that decide like earlier ones. The assignment
   asked for the same choice of parents and a common limit on tokens; what we did instead and why: [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md).
-* **Intervals** are a little too narrow. In a [simulation without any true advantage](results/interval-check.md) 3.0 to 3.5% of them lie wholly on the side of an
-  advantage; 2.5% would be right. And they treat all disks as independent, but
-  some [belong together](docs/RESULTS.md#disks-that-belong-together): if whole families of disks are drawn, the program's lead over GDSF is 3.0 to 4.9% in the third
-  test and 4.2 to 6.5% in the fourth.
+* **Intervals** are a little too narrow. In a [simulation without any true advantage](results/interval-check.md) 3.0 to 3.5% of them lie wholly on the side of
+  an advantage; 2.5% would be right. And they treat all disks as independent, but some [belong together](docs/RESULTS.md#disks-that-belong-together): if whole
+  families of disks are drawn, the program's lead over GDSF is 3.0 to 4.9% in the third test and 4.2 to 6.5% in the fourth.
 
 ## AI-generated work and human checks
 

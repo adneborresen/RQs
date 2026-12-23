@@ -203,6 +203,10 @@ tests with 1 to 50% of all data ([all numbers](../results/cache-sizes/report.md)
 * **The other policies do not catch up**, as long as the objects differ in size. The program has at least 6% fewer misses than S3-FIFO at every size, and the rule
   of the main study always has more than GDSF.
 
+Four of our six expectations came true. S3-FIFO is further behind than we thought: with half of the data the program still has 6.6 to 9.0% fewer misses than it; we
+had expected less than 3%. The other one failed by rounding: with 3% of the data the reviewer had reported 7.4% for the fourth test, but its own counts give 7.3%,
+like ours.
+
 ### Disks that belong together
 
 The intervals treat every disk as a system of its own. But one customer can run the same application on many. A reviewer noticed that eleven new volumes of

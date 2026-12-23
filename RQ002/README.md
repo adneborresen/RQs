@@ -32,9 +32,9 @@ CloudPhysics and so on), memory and CPU time.
 
 **1. Can one frozen policy reduce cache misses on systems it has never seen, with the same memory as its competitors?**
 
-Yes, by 3 to 5% against GDSF and by 1 to 2% against GDSP, if it may rank the whole cache and remember evicted objects. On the reads of disks, however, a rule
-that another project had published, PolicySmith, is about as good as the program. The simpler rule that the assignment describes, which compares eight random
-objects, has more misses than GDSF.
+Yes, by 3 to 5% against GDSF and by 1 to 2% against GDSP, if it may rank the whole cache and remember evicted objects. But for disks it is hardly the best
+choice: if the cache keeps their data in equal blocks, S3-FIFO is better, and on their reads a rule that another project had published, PolicySmith, is about as
+good. The simpler rule that the assignment describes, which compares eight random objects, has more misses than GDSF.
 
 * **Main study: no.** The frozen rule has 1.7% more misses than GDSF (95% interval: 0.7 to 2.7% more). None of the 160 search runs beat GDSF; on Twitter
   alone two did.
@@ -48,8 +48,9 @@ objects, has more misses than GDSF.
   in the middle Alibaba and Tencent volume of the third test 98 and 97% of the requests are writes. So the fourth test replays only reads. With reads only the
   lead in the first three is 3.3, 3.1 and 4.7% on the 31, 45 and 57 systems with enough reads; with the writes it was 3.3, 3.2 and 4.1% there. If writes share the
   cache and only missed reads count, it is 5.3% on 102 old disk logs and 6.5% on 53 new ones.
-* **In blocks of equal size it has no advantage over S3-FIFO.** If every request to the disks is cut into blocks of 4 KB, the program has 2.6% fewer misses than
-  GDSF, but 0.6% more than S3-FIFO (0.1 to 1.1%). There even the rule of the main study beats GDSF, by 1.4% (1.0 to 1.9%).
+* **For blocks of equal size S3-FIFO is better.** If every request to the disks is cut into blocks of 4 KB, the program still has 2.6% fewer misses than GDSF,
+  but 0.6% more than S3-FIFO (0.1 to 1.1%). If only the reads of the fourth test are cut, it has 3.8% more than S3-FIFO (3.0 to 4.7%), and GDSP is ahead of it,
+  too. The rule of the main study beats GDSF there (1.4 and 2.5%), but not S3-FIFO.
 * **Much of the gain was already known.** GDSP saves 1.9, 1.7, 2.1 and 3.1% in the four tests; the program's lead over it is 1.1, 1.4, 2.1 and 2.4%. The rule
   that the PolicySmith paper (2025) prints is far behind GDSF on Twitter and in the third test. But on the reads of the fourth test the program has only 2.2% fewer
   misses than it (-0.1 to 4.7%), and on the reads of 86 CloudPhysics machines 1.3% more (0.3 to 2.3%).
@@ -77,7 +78,7 @@ With 32 attempts per run it does. But the lead comes from the model's first eigh
 |---|---|
 | Strongest result | The program of the extension: 3.1% fewer misses than GDSF on 40 unseen systems, with every condition of the plan met (the one on memory only in the simulator, see [below](#cpu-time-latency-and-memory)), again 3.1% on 49 others, 4.1% on 104 disk logs that nobody here had opened, and 5.4% on the reads of 74 more cloud disks. The assignment's stretch goal of 10% was not reached. |
 | Worst regression | Rule of the main study with eight objects: 60% more misses than GDSF on two disks of the third test, CloudPhysics machine 35 and volume prxy_0 of Microsoft's servers (MSR). The plan allows a miss ratio 2 points higher on a source; it is 3.1 points higher on Wikimedia and 4.2 on the reads of Alibaba's volumes. Program of the extension: 2.3% more misses on Twitter cluster 09. These are means of three cache sizes. At a single size it is 107% for the rule (Alibaba volume 477) and 5.9% for the program (cluster 09). If writes share the cache and only missed reads count, the program has 22% more of them than GDSF on Tencent volume 4851 (1.7 instead of 1.4% of the reads), and 58% more in the smallest cache. |
-| Largest uncertainty | Whether the gain survives in a real cache. Nothing here is ever deleted or expires, and the Twitter caches typically hold only 0.2 to 3 MB. About half of the gain there depends on remembering an evicted object in 8 bytes. 238 of the 267 systems are disks, and a cache that keeps their data in equal blocks gains nothing over S3-FIFO, which takes less CPU time. Everything said about LLMs rests on a single model. |
+| Largest uncertainty | Whether the gain survives in a real cache. Nothing here is ever deleted or expires, and the Twitter caches typically hold only 0.2 to 3 MB. About half of the gain there depends on remembering an evicted object in 8 bytes. 238 of the 267 systems are disks, and a cache that keeps their data in equal blocks should rather use S3-FIFO, which takes less CPU time, too. Everything said about LLMs rests on a single model. |
 
 ## What was done
 
@@ -186,11 +187,10 @@ fault](docs/RESULTS.md#two-faults-in-the-meta-cdn-logs)).
   and 15 in the extension. The program fits a cache where every miss costs the same, not one that has to save traffic. With GDSP as the opponent it would just
   miss this condition: 1.2 points above.
 * **Where it does not help.** On the five logs of Meta's storage it has 0.5% more misses than GDSF (but [these logs say little](docs/DATA.md)). On Meta CDN it
-  gains only 0.8 to 1.1%, and over all four sources of the first test 2.0%. And its lead over S3-FIFO and ARC comes from the sizes; without them S3-FIFO is as good.
-* **Predictions.** Of 8 statements committed before the first tests 5 came true, of 15 before the second all, of 13 before the third 12, of 20 before the fourth
-  16. The one that failed in the third: one of the 17 established policies should have beaten GDSF by more than 1% on Alibaba or Tencent. The four that failed
-  in the fourth had all expected a smaller lead. All 8 before the test with larger samples came true, one of them only because of the unknown sizes in the Meta
-  CDN logs. And we had thought that a higher price for the memory of evicted objects would cost less on Twitter than it does (next point).
+  gains only 0.8 to 1.1%, and over all four sources of the first test 2.0%. And its lead over S3-FIFO and ARC comes from the sizes; without them S3-FIFO is better.
+* **Predictions.** Of 72 statements committed before the tests and replays 63 came true: 5 of 8 for the first tests ([main study](docs/PREREGISTRATION.md),
+  [extension](docs/EXTENSION.md)), all 23 for the [second test and the larger samples](docs/FOLLOWUP.md) (one only because of a fault in the logs), 12 of 13 for
+  the [third test](docs/THIRD_TEST.md) and 23 of 28 for the [fourth](docs/FOURTH_TEST.md). Four of the last five misses had expected a smaller lead.
 * **Other assumptions.** The program also stays ahead with smaller and larger caches, with free bookkeeping and with other ways to read the Twitter
   logs, by 1.8 to 3.3% ([tables](docs/RESULTS.md#do-the-results-hold-up)). On Twitter, where objects are small, the price of its memory matters: with 20 instead of 8
   bytes for every evicted object its lead there shrinks from 3.3 to 1.3% in the first test, where it is no longer certain, and from 3.0 to 1.7% in the second

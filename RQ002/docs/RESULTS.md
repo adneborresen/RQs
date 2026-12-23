@@ -151,7 +151,7 @@ turns around ([all numbers](../results/fourth/readings.md)).
 
 With only reads 31, 45, 57 and 45 systems remain, in the third test only 8 of them from Tencent. Twitter counts as tested in every row.
 
-* **In blocks of 4 KB the program has no advantage over S3-FIFO.** If every request is cut into blocks, as the page cache of an operating system does it, all
+* **In blocks of 4 KB S3-FIFO is better.** If every request is cut into blocks, as the page cache of an operating system does it, all
   objects are equally large. On the 153 disks of CloudPhysics, Alibaba and Tencent the program then has 2.6% fewer misses than GDSF [2.0, 3.5], but 0.6% more than
   S3-FIFO [0.1, 1.1]. In the smallest cache it still has 0.9% fewer than S3-FIFO [0.3, 1.7], in the largest 2.8% more [2.0, 3.6]. The rule of the main study has
   1.4% fewer misses than GDSF on these disks [1.0, 1.9], but 1.9% more than S3-FIFO [1.5, 2.3].
@@ -160,6 +160,20 @@ With only reads 31, 45, 57 and 45 systems remain, in the third test only 8 of th
   less than over all requests, and it is more. But the program cannot tell reads from writes and sometimes trades one for the other: it misses more reads than GDSF
   on 6 of the 53 and 8 of the 102. On Tencent volume 4851 it has 17% fewer misses than GDSF, but 22% more missed reads: 1.7 instead of 1.4% of them. On volume 1746
   it has 16% more, 5.3 instead of 4.6%. The control is worse there, with 40 and 17% more.
+
+**The reads of the new volumes in two more readings.** A reviewer of this text suspected that the lead of 5.4% would shrink with the true lengths, and noted
+that blocks had only been tried together with writes. So we added both to the [plan](FOURTH_TEST.md#d-the-same-reads-in-two-more-readings), again with
+predictions, which all came true ([all numbers](../results/fourth/report.md#the-same-reads-in-two-more-readings)). It decides nothing, but it sets a limit.
+
+| the program against | GDSF | GDSP (2000) | the PolicySmith rule | S3-FIFO | ARC |
+|---|---|---|---|---|---|
+| as tested, 74 volumes | 5.4% fewer [4.5, 6.4] | 2.4% fewer [1.8, 3.0] | 2.2% fewer [-0.1, 4.7] | 10.1% fewer [7.7, 12.9] | 11.9% fewer [9.4, 14.7] |
+| address and true length together name the object, 74 | 5.3% fewer [4.3, 6.4] | 2.1% fewer [1.6, 2.7] | 1.9% fewer [-0.3, 4.3] | 9.3% fewer [7.2, 11.8] | 11.1% fewer [8.8, 13.7] |
+| blocks of 4 KB, 65 | 3.8% fewer [2.9, 4.8] | 0.9% more [0.3, 1.5] | 0.8% fewer [-1.5, 3.2] | **3.8% more** [3.0, 4.7] | 0.4% more [-0.4, 1.1] |
+
+The true lengths change nothing. In blocks S3-FIFO is clearly the best policy: it beats the program on 60 of 65 volumes and at every cache size, by about 4%. So
+whoever caches the blocks of disks should not use our program. The rule of the main study has 2.5% fewer misses than GDSF there [1.8, 3.2], but that only shows
+that GDSF is a weak opponent when all objects are equally large.
 
 ### Other assumptions
 

@@ -270,8 +270,8 @@ def left_out(reading: str, logs) -> list[list[str]]:
 
 def dropped(out: list[list[str]]) -> str:
     few = sum(why.startswith("only") for _, why in out)
-    reasons = [f"{few} with too few reads"] * (few > 0) + [f"{len(out) - few} with 95% first-time requests"] * (len(out) > few)
-    return f"Left out: {len(out)} logs, {' and '.join(reasons)}." if out else "No log dropped out."
+    reasons = [f"{n} {why}" for n, why in ((few, "with too few reads"), (len(out) - few, "with 95% first-time requests")) if n]
+    return f"Left out: {len(out)} logs, {' and '.join(reasons)}." if len(reasons) == 2 else f"Left out: {len(out)} logs {reasons[0].partition(' ')[2]}." if out else "No log dropped out."
 
 
 def same_reads(d: dict, more: dict[str, dict]) -> list[str]:
@@ -281,7 +281,11 @@ def same_reads(d: dict, more: dict[str, dict]) -> list[str]:
     text = ["## The same reads in two more readings", "", "Part D of the plan, added after all other results. It decides nothing.", ""]
     for r, title in (("read-lengths", "Address and number of blocks together name the object"), ("read-blocks", "Blocks of 4 KB, the first 5 million blocks read")):
         text += [f"### {title}", "", followup.comparison(s[r], names(s[r], NEW), BASE, sources=NEW), "", dropped(left_out(r, [(n, w) for n in NEW for w in drawn[n]])), ""]
-    before, true, cut = followup.fewer(report.Scores([d]), PROGRAM, BASE, sources=NEW), less("read-lengths", PROGRAM, BASE), less("read-blocks", PROGRAM, BASE)
+    as_tested = report.Scores([d])
+    three, rivals = {"as in part A": as_tested, "true lengths": s["read-lengths"], "blocks of 4 KB": s["read-blocks"]}, {"GDSF": BASE, "GDSP, first request as in the paper": PAPER, third.SMITH: third.SMITH, "S3-FIFO": "S3-FIFO", "ARC": "ARC"}
+    text += ["### The program against single policies", "", "Fewer misses in percent [95% interval], and the volumes on which it has fewer.", "",
+             table(["reading", *rivals], [[r, *(f"{span(followup.fewer(x, PROGRAM, b, sources=NEW))}; {int((x.per_trace(PROGRAM) < x.per_trace(b)).sum())} of {len(x.traces)}" for b in rivals.values())] for r, x in three.items()]), ""]
+    before, true, cut = followup.fewer(as_tested, PROGRAM, BASE, sources=NEW), less("read-lengths", PROGRAM, BASE), less("read-blocks", PROGRAM, BASE)
     fifo, rule, smith = less("read-blocks", PROGRAM, "S3-FIFO"), less("read-blocks", RULE, BASE), less("read-lengths", PROGRAM, third.SMITH)
     held = [("15. with true lengths the program has fewer misses than GDSF, interval above zero", span(true), true.low > 0),
             ("... its lead is smaller than in part A, by at most 1.5 points", f"{100 * true.value:+.1f} against {100 * before.value:+.1f}", 0 < before.value - true.value <= 0.015),

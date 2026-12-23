@@ -17,15 +17,15 @@ The first 5 million requests of each log; the median, and in brackets the range.
 
 ## The tests again
 
-Fewer misses than GDSF in percent [95% interval], of the policy that was tested. Twitter counts as tested. With reads only, logs with fewer than 500,000 reads drop out;
-the third column shows the test on the logs that remain.
+Fewer misses than GDSF in percent [95% interval], of the policy that was tested. Twitter counts as tested. With reads only many logs drop out;
+the third column shows the test on the logs that remain, and "systems won" belongs to the fourth.
 
-| test | as tested | as tested, on the logs that remain | reads only | systems won | true lengths |
-|---|---:|---:|---:|---:|---:|
-| main study, its rule | -1.7 [-2.7, -0.7] | -1.7 [-2.8, -0.7] | -1.1 [-2.2, -0.2] | 17 of 45 | -1.6 [-2.6, -0.7] |
-| first test of the program | +3.1 [+2.1, +4.0] | +3.3 [+2.3, +4.3] | +3.3 [+2.2, +4.6] | 30 of 31 | +3.0 [+2.1, +4.0] |
-| second test | +3.1 [+2.2, +4.1] | +3.2 [+2.2, +4.2] | +3.1 [+2.1, +4.3] | 41 of 45 | +3.2 [+2.2, +4.3] |
-| third test | +4.1 [+3.4, +4.9] | +4.1 [+3.2, +5.2] | +4.7 [+3.4, +6.3] | 52 of 57 | +3.4 [+2.7, +4.2] |
+| test | as tested | as tested, on the logs that remain | reads only | systems won | true lengths | blocks of 4 KB |
+|---|---:|---:|---:|---:|---:|---:|
+| main study, its rule | -1.7 [-2.7, -0.7] | -1.7 [-2.8, -0.7] | -1.1 [-2.2, -0.2] | 17 of 45 | -1.6 [-2.6, -0.7] | +0.6 [+0.0, +1.3] |
+| first test of the program | +3.1 [+2.1, +4.0] | +3.3 [+2.3, +4.3] | +3.3 [+2.2, +4.6] | 30 of 31 | +3.0 [+2.1, +4.0] | +1.9 [+1.2, +2.7] |
+| second test | +3.1 [+2.2, +4.1] | +3.2 [+2.2, +4.2] | +3.1 [+2.1, +4.3] | 41 of 45 | +3.2 [+2.2, +4.3] | +1.9 [+1.3, +2.6] |
+| third test | +4.1 [+3.4, +4.9] | +4.1 [+3.2, +5.2] | +4.7 [+3.4, +6.3] | 52 of 57 | +3.4 [+2.7, +4.2] | +2.7 [+1.9, +3.5] |
 
 ## Reads only
 
@@ -41,7 +41,7 @@ the third column shows the test on the logs that remain.
 | SIEVE | 80.19 | -10.3 [-16.0, -6.1] | 16 of 104 | +71.9 | 86.77 | 78.67 | 75.12 | 89.36 |
 | LRU | 84.47 | -16.2 [-23.3, -10.4] | 3 of 104 | +133.2 | 88.42 | 87.55 | 77.44 | 90.40 |
 
-Average, interval and wins: CloudPhysics, Alibaba, Tencent block, each with the same weight. Left out: 61 logs.
+Average, interval and wins: CloudPhysics, Alibaba, Tencent block, each with the same weight. Left out: 61 logs, 59 with too few reads and 2 with 95% first-time requests.
 
 ## Address and number of blocks together name the object
 
@@ -57,7 +57,7 @@ Average, interval and wins: CloudPhysics, Alibaba, Tencent block, each with the 
 | SIEVE | 67.70 | -5.5 [-6.7, -4.3] | 6 of 105 | +99.6 | 67.70 | 71.60 |
 | LRU | 69.54 | -8.3 [-10.1, -6.8] | 1 of 105 | +142.6 | 69.54 | 72.71 |
 
-Average, interval and wins: CloudPhysics, each with the same weight. No log dropped out.
+Average, interval and wins: CloudPhysics. No log dropped out.
 
 ## Blocks of 4 KB, reads and writes
 
@@ -73,7 +73,7 @@ Average, interval and wins: CloudPhysics, each with the same weight. No log drop
 | LRU | 72.37 | -1.4 [-1.8, -1.0] | 9 of 153 | +17.3 | 80.23 | 72.59 | 64.28 | 69.64 |
 | SIEVE | 72.71 | -1.9 [-3.0, -0.9] | 58 of 153 | +36.7 | 80.66 | 73.49 | 63.99 | 70.99 |
 
-Average, interval and wins: CloudPhysics, Alibaba, Tencent block, each with the same weight. Left out: 13 logs.
+Average, interval and wins: CloudPhysics, Alibaba, Tencent block, each with the same weight. Left out: 13 logs with 95% first-time requests.
 
 ## The rule from the PolicySmith paper
 
@@ -83,14 +83,28 @@ Average, interval and wins: CloudPhysics, Alibaba, Tencent block, each with the 
 |---|---:|---:|---:|---:|---:|---:|---:|
 | logs of the third test, reads and writes | 57 | -7.2 [-11.2, -3.4] | 17 of 57 | +64 | -2.2 [-5.5, +0.9] | -5.4 [-15.5, +1.9] | -17.3 [-24.8, -9.2] |
 | the same logs, only reads | 57 | +3.6 [+1.3, +5.9] | 46 of 57 | +73 | +3.1 [+1.0, +5.3] | +2.9 [-2.1, +8.1] | +4.9 [+0.0, +9.7] |
+| logs of the first three tests, only reads | 104 | +4.0 [+1.8, +6.1] | 85 of 104 | +73 | +4.2 [+2.8, +5.5] | +2.9 [-2.1, +8.1] | +4.9 [+0.0, +9.7] |
+| the CloudPhysics machines among them, reads and writes | 86 |  | 37 of 86 | +64 | -1.7 [-3.6, +0.2] |  |  |
 | new volumes, only reads (part A) | 74 | +3.2 [+0.9, +5.5] | 47 of 74 | +40 |  | +0.4 [-3.0, +3.3] | +6.0 [+2.5, +9.2] |
+
+The program against this rule, fewer misses in percent:
+
+| logs | number | average | systems won | worst system, % more misses | CloudPhysics | Alibaba | Tencent block |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| logs of the third test, reads and writes | 57 | +10.5 [+7.0, +14.0] | 43 of 57 | +10 | +4.7 [+2.2, +7.6] | +10.3 [+2.1, +19.8] | +19.0 [+13.0, +23.5] |
+| the same logs, only reads | 57 | +1.1 [-1.4, +4.2] | 24 of 57 | +11 | -0.7 [-2.2, +0.9] | +2.5 [-2.9, +8.1] | +2.0 [-3.3, +10.4] |
+| logs of the first three tests, only reads | 104 | +0.9 [-1.6, +3.9] | 38 of 104 | +11 | -1.3 [-2.3, -0.3] | +2.5 [-2.9, +8.1] | +2.0 [-3.3, +10.4] |
+| the CloudPhysics machines among them, reads and writes | 86 |  | 64 of 86 | +11 | +4.5 [+2.9, +6.3] |  |  |
+| new volumes, only reads (part A) | 74 | +2.2 [-0.1, +4.7] | 41 of 74 | +21 |  | +4.3 [+1.4, +7.7] | +0.1 [-3.3, +3.9] |
 
 ## Predictions
 
 | prediction | result | held |
 |---|---:|---|
 | 8. with reads only the program has fewer misses than GDSF in each of its three tests, intervals above zero | +3.3 [+2.2, +4.6]; +3.1 [+2.1, +4.3]; +4.7 [+3.4, +6.3] | yes |
-| 9. the rule of the main study has no fewer misses than GDSF | -1.1 [-2.2, -0.2] | yes |
+| 9. the rule of the main study has no fewer misses than GDSF: with reads only | -1.1 [-2.2, -0.2] | yes |
+| ... with true lengths | -1.6 [-2.6, -0.7] | yes |
+| ... in blocks | +0.6 [+0.0, +1.3] | **no** |
 | 10. true lengths change the program's lead on CloudPhysics by at most half a point | +2.8 [+2.2, +3.6] as tested, +2.8 [+2.1, +3.5] so | yes |
 | 11. with blocks the program has fewer misses than GDSF and LRU | 69.49; GDSF 71.37, LRU 72.37 | yes |
 | ... but not than the better one of S3-FIFO and ARC | S3-FIFO 69.07, ARC 69.90 | yes |

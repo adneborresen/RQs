@@ -87,3 +87,62 @@ Byte miss ratio, average of the two: **the program** 72.04, control, best of 40 
 | tencentblock-7255 | only 119,602 reads in 21,537,936 requests |
 | tencentblock-12825 | only 442,424 reads in 1,536,181 requests |
 | tencentblock-19873 | only 246,458 reads in 3,868,831 requests |
+
+## The same reads in two more readings
+
+Part D of the plan, added after all other results. It decides nothing.
+
+### Address and number of blocks together name the object
+
+| policy | average | fewer misses than GDSF, % [95%] | systems won | worst system, % more misses | Alibaba (38) | Tencent block (36) |
+|---|---:|---:|---:|---:|---:|---:|
+| **the program** | 61.65 | +5.3 [+4.3, +6.4] | 72 of 74 | +0.5 | 60.98 | 62.32 |
+| PolicySmith's printed rule | 62.84 | +3.5 [+1.1, +5.7] | 47 of 74 | +37.6 | 63.34 | 62.35 |
+| control, best of 40 settings | 62.92 | +3.4 [+2.6, +4.2] | 68 of 74 | +1.4 | 62.01 | 63.82 |
+| GDSP, first request as in the paper | 62.98 | +3.3 [+2.4, +4.2] | 69 of 74 | +10.3 | 62.25 | 63.71 |
+| GDSF | 65.11 |  |  |  | 63.82 | 66.39 |
+| rule of the main study, 8 objects | 67.69 | -4.0 [-5.6, -2.6] | 8 of 74 | +47.6 | 67.65 | 67.73 |
+| S3-FIFO | 67.96 | -4.4 [-6.7, -2.4] | 20 of 74 | +77.0 | 68.24 | 67.67 |
+| ARC | 69.35 | -6.5 [-9.0, -4.4] | 15 of 74 | +81.7 | 69.24 | 69.46 |
+| SIEVE | 71.95 | -10.5 [-13.9, -7.6] | 12 of 74 | +103.2 | 72.97 | 70.93 |
+| LRU | 75.63 | -16.2 [-20.9, -12.3] | 3 of 74 | +125.8 | 77.16 | 74.11 |
+
+Left out: 6 logs with too few reads.
+
+### Blocks of 4 KB, the first 5 million blocks read
+
+| policy | average | fewer misses than GDSF, % [95%] | systems won | worst system, % more misses | Alibaba (30) | Tencent block (35) |
+|---|---:|---:|---:|---:|---:|---:|
+| S3-FIFO | 71.79 | +7.3 [+6.0, +8.7] | 62 of 65 | +7.4 | 76.02 | 67.56 |
+| GDSP, first request as in the paper | 73.89 | +4.6 [+3.4, +5.9] | 58 of 65 | +2.5 | 77.84 | 69.94 |
+| ARC | 74.22 | +4.2 [+3.4, +5.0] | 58 of 65 | +26.1 | 78.73 | 69.72 |
+| **the program** | 74.53 | +3.8 [+2.9, +4.8] | 58 of 65 | +4.4 | 79.24 | 69.83 |
+| control, best of 40 settings | 74.81 | +3.4 [+2.5, +4.4] | 51 of 65 | +5.6 | 79.49 | 70.13 |
+| PolicySmith's printed rule | 75.10 | +3.0 [+0.5, +5.5] | 43 of 65 | +78.6 | 77.34 | 72.86 |
+| rule of the main study, 8 objects | 75.53 | +2.5 [+1.8, +3.2] | 54 of 65 | +2.1 | 80.48 | 70.58 |
+| SIEVE | 76.51 | +1.2 [-0.8, +2.9] | 48 of 65 | +50.6 | 81.48 | 71.53 |
+| GDSF | 77.46 |  |  |  | 82.66 | 72.26 |
+| LRU | 79.69 | -2.9 [-3.8, -2.1] | 7 of 65 | +32.6 | 86.11 | 73.27 |
+
+Left out: 15 logs, 6 with too few reads and 9 with 95% first-time requests.
+
+### The program against single policies
+
+Fewer misses in percent [95% interval], and the volumes on which it has fewer.
+
+| reading | GDSF | GDSP, first request as in the paper | PolicySmith's printed rule | S3-FIFO | ARC |
+|---|---:|---:|---:|---:|---:|
+| as in part A | +5.4 [+4.5, +6.4]; 72 of 74 | +2.4 [+1.8, +3.0]; 68 of 74 | +2.2 [-0.1, +4.7]; 41 of 74 | +10.1 [+7.7, +12.9]; 63 of 74 | +11.9 [+9.4, +14.7]; 69 of 74 |
+| true lengths | +5.3 [+4.3, +6.4]; 72 of 74 | +2.1 [+1.6, +2.7]; 70 of 74 | +1.9 [-0.3, +4.3]; 39 of 74 | +9.3 [+7.2, +11.8]; 64 of 74 | +11.1 [+8.8, +13.7]; 69 of 74 |
+| blocks of 4 KB | +3.8 [+2.9, +4.8]; 58 of 65 | -0.9 [-1.5, -0.3]; 35 of 65 | +0.8 [-1.5, +3.2]; 26 of 65 | -3.8 [-4.7, -3.0]; 5 of 65 | -0.4 [-1.1, +0.4]; 20 of 65 |
+
+### Predictions
+
+| prediction | result | held |
+|---|---:|---|
+| 15. with true lengths the program has fewer misses than GDSF, interval above zero | +5.3 [+4.3, +6.4] | yes |
+| ... its lead is smaller than in part A, by at most 1.5 points | +5.3 against +5.4 | yes |
+| 16. in blocks the program has fewer misses than GDSF, interval above zero | +3.8 [+2.9, +4.8] | yes |
+| ... but not fewer than S3-FIFO | -3.8 [-4.7, -3.0] | yes |
+| 17. in blocks the rule of the main study has fewer misses than GDSF | +2.5 [+1.8, +3.2] | yes |
+| 18. with true lengths the program has fewer misses than the PolicySmith rule, but the interval includes zero | +1.9 [-0.3, +4.3] | yes |

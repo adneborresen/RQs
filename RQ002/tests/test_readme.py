@@ -421,7 +421,16 @@ def test_fourth_test():
     gp = report.compare(s, ("gp",), new)["gp"]
     median = lambda m: 100 * float(np.median(1 - s.run_means(m, new) / s.mean(base, new)))  # noqa: E731
     in_words = [-100 * getattr(gp.difference["both"], end) for end in ("value", "high", "low")]
-    held = [line.rsplit("|", 2)[1].strip() for name in ("report", "readings", "read-misses") for line in (fourth.OUT / f"{name}.md").read_text().split("## Predictions")[1].split("\n## ")[0].splitlines()[4:] if line.startswith("|")]
+    held = [line.rsplit("|", 2)[1].strip() for name in ("report", "readings", "read-misses") for part in re.split(r"\n##+ Predictions\n", (fourth.OUT / f"{name}.md").read_text())[1:]
+            for line in part.split("\n#")[0].splitlines() if line.startswith("|") and not line.startswith(("|---", "| prediction |"))]
+    same_reads = [s, *(report.Scores([stored[r]]) for r in ("read-lengths", "read-blocks"))]
+    for (reading, *cells), x in zip(rows("| the program against | GDSF |"), same_reads, strict=True):
+        assert numbers(reading)[-1][0] == len(x.traces)
+        for cell, other in zip(cells, (base, paper, smith, "S3-FIFO", "ARC"), strict=True):
+            signed(cell, followup.fewer(x, program, other, sources=new))
+    lengths_only, block_reads = same_reads[1:]
+    each_size = [100 * stats.improvement(*({n: np.array([block_reads.cell[x][i][k] for i in np.where(block_reads.source == n)[0]]) for n in new} for x in (program, "S3-FIFO"))).value for k in range(3)]
+    assert all(-4.5 < x < -3.5 for x in each_size) and block_reads.mean("S3-FIFO", new) == min(block_reads.mean(n, new) for n in block_reads.cell)  # "at every cache size, by about 4%"
     share = {n: [100 * e["reads"] / e["requests"] for c in dict.fromkeys(c["trace"] for c in of_third["suite"]["cells"] if c["source"] == n) for e in [json.loads(fourth.MANIFEST.read_text())[c]["found"]]] for n in three}
     printed = [100 * (s.per_trace(smith) / s.per_trace(base) - 1).max()]
     ahead = lambda x, sources: int((x.per_trace(program) < x.per_trace(smith))[np.isin(x.source, sources)].sum())  # noqa: E731
@@ -449,8 +458,13 @@ def test_fourth_test():
         (r"the program then has (\S+)% fewer misses than GDSF \[(.*?)\], but (\S+)% more than S3-FIFO \[(.*?)\]", 1, less(cut, program, base, three) + more(cut, program, "S3-FIFO", three)),
         (r"On the (\d+) disks of CloudPhysics, Alibaba and Tencent the program", 1, [int(np.isin(cut.source, three).sum())]),
         (r"still has (\S+)% fewer than S3-FIFO \[(.*?)\], in the largest (\S+)% more \[(.*?)\]", 1, [*size[0], -size[2][0], -size[2][2], -size[2][1]]),
-        (r"the program has (\S+)% fewer misses than GDSF, but (\S+)% more than S3-FIFO \((.*?)%\)", 1, [less(cut, program, base, three)[0], *more(cut, program, "S3-FIFO", three)]),
-        (r"There even the rule of the main study beats GDSF, by (\S+)% \((.*?)%\)", 1, less(cut, rule.format(8), base, three)),
+        (r"the program still has (\S+)% fewer misses than GDSF, but (\S+)% more than S3-FIFO \((.*?)%\)", 1, [less(cut, program, base, three)[0], *more(cut, program, "S3-FIFO", three)]),
+        (r"If only the reads of the fourth test are cut, it has (\S+)% more than S3-FIFO \((.*?)%\), and GDSP is ahead of it, too", 1, more(block_reads, program, "S3-FIFO")),
+        (r"The rule of the main study beats GDSF there \((\S+) and (\S+)%\), but not S3-FIFO", 1, [less(x, rule.format(8), base, q)[0] for x, q in ((cut, three), (block_reads, new))]),
+        (r"it beats the program on (\d+) of (\d+) volumes and at every cache size, by about 4%", 1, [int((block_reads.per_trace("S3-FIFO") < block_reads.per_trace(program)).sum()), len(block_reads.traces)]),
+        (r"The rule of the main study has (\S+)% fewer misses than GDSF there \[(.*?)\], but that only shows", 1, less(block_reads, rule.format(8), base)),
+        (r"With the true lengths the lead over GDSF is (\S+)% \[(.*?)\], practically", 1, less(lengths_only, program, base)),
+        (r"in blocks the program has (\S+)% more misses than S3-FIFO \[(.*?)\] and more than GDSP, too: (\S+)% \[(.*?)\]", 1, more(block_reads, program, "S3-FIFO") + more(block_reads, program, paper)),
         (r"The rule of the main study has (\S+)% fewer misses than GDSF on these disks \[(.*?)\], but (\S+)% more than S3-FIFO \[(.*?)\]", 1, less(cut, rule.format(8), base, three) + more(cut, rule.format(8), "S3-FIFO", three)),
         (r"the rule of the main study has fewer misses than GDSF: (\S+)% on the (\d+) disks \[(.*?)\], (\S+)% on the systems of its own test \[(.*?)\]", 1,
          [less(cut, rule.format(8), base, three)[0], int(np.isin(cut.source, three).sum()), *less(cut, rule.format(8), base, three)[1:], *lead["main study, its rule", "blocks"]]),
@@ -481,7 +495,8 @@ def test_fourth_test():
          less(every, program, smith, three) + [ahead(every, three), int(np.isin(every.source, three).sum()), len(machines.traces)] + more(every, program, smith, cp) + less(machines, program, smith, cp)),
         (r"in the middle Alibaba and Tencent volume of the third test (\S+) and (\S+)% of the requests are writes", 1, [100 - statistics.median(share[n]) for n in new]),
         (r"in the middle volume of Alibaba only (\S+)% of the requests are reads, at Tencent (\S+)%", 1, [statistics.median(share[n]) for n in new]),
-        (r"of (\d+) before the fourth (\d+)\.", 1, [len(held), held.count("yes")]),
+        (r"Of (\d+) statements committed before the tests and replays (\d+) came true", 1, [8 + 23 + 13 + len(held), 5 + 23 + 12 + held.count("yes")]),
+        (r"and (\d+) of (\d+) for the \[fourth\]", 1, [held.count("yes"), len(held)]),
         (r"The program has (\S+)% fewer misses than GDSF \[(.*?)\] and wins on (\d+) volumes\. Its byte miss ratio is (\S+) points lower", 1,
          [*less(s, program, base), won(s, program, new), 100 * (s.mean(base, new, "bmr") - s.mean(program, new, "bmr"))]),
         (r"when writes share the cache\*\* \([^)]*\)[^:]*: (\S+)% fewer missed reads than GDSF on the new volumes \[(.*?)\], (\S+)% fewer on the old logs \[(.*?)\]", 1, less(fresh, program, base) + less(old, program, base, three)),
@@ -490,7 +505,8 @@ def test_fourth_test():
         assert len(found) == count, (pattern, len(found))
         for one in found:
             agree((" ".join(one) if isinstance(one, tuple) else one).replace("% fewer", ""), *values)
-    assert len(held) == 20 and round(in_words[0], 1) == 2.0
+    assert round(in_words[0], 1) == 2.0
+    assert all(x.mean(rule.format(8), q) > x.mean("S3-FIFO", q) for x, q in ((cut, three), (block_reads, new)))  # "but not S3-FIFO"
     assert abs(statistics.median(share["cloudphysics"]) - 50) < 1  # "half"
     assert cut.mean("S3-FIFO", three) == min(cut.mean(n, three) for n in cut.cell)  # "the best of the nine policies"
     assert less(fresh, program, base)[0] > less(everything, program, base)[0] and less(old, program, base, three)[0] > less(shared["known"]["all requests"], program, base, three)[0]

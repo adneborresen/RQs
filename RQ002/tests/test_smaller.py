@@ -24,6 +24,16 @@ def test_refined_at_once(rules, refined):
     assert smaller.refined_at_once({"attempts": [{"round": 0, "rule": "age * (size + 5) / (hits + 1)"}, *({"round": 1, "rule": r} for r in rules)]}) is refined
 
 
+@pytest.mark.parametrize("rule, evened, less, spared", [
+    ("age * size / (hits + 1)", 0, 0, 0), ("age * (size + 100) / (hits + 1)", 1, 0, 0), ("age * size / (hits + 0.3)", 0, 1, 0),
+    ("age * size * (1 + 8 * (hits < 1)) / (hits + 1)", 0, 1, 0), ("age * (size + 64) / (1 + 8 * hits)", 1, 1, 0),
+    ("if((hits < 1) * (age < 2000), 1, age * size / (hits + 1))", 0, 0, 1)])
+def test_with_property(rule, evened, less, spared):
+    first, second = smaller.REFINED.values()
+    count = lambda *t: smaller.with_property([rule], *t)  # noqa: E731
+    assert (count(first), count(second), count(first, second), count(smaller.SPARED)) == (evened, less, max(evened, less), spared)
+
+
 def test_extra_from_feedback():
     """Known effects: feedback saves 10% of the smaller model's misses, 4% of the first one's."""
     rng = np.random.default_rng(5)

@@ -15,7 +15,7 @@ import statistics
 
 import numpy as np
 
-from . import dsl, engine, final, plots, report, search, select, stats
+from . import dsl, engine, final, mechanisms, plots, report, search, select, stats
 from .report import pct, table
 
 ROOT = engine.ROOT
@@ -54,6 +54,18 @@ def lru_sp(rule: str) -> tuple[float, float] | None:
     return round(c, 3), round(d, 3)
 
 
+# What a finalist can do that LRU-SP does not: the two refinements that help on new systems, and the one that hurts there.
+REFINED = {
+    "small sizes are evened out": mechanisms.RULES[1][1],
+    "a first request counts for less": lambda r, at: mechanisms.above(mechanisms.shield(r, at, 1, 0.5), 2.2)}  # 2 in LRU-SP
+SPARED = mechanisms.RULES[6][1]
+
+
+def with_property(rules: list[str], *tests) -> int:
+    """How many rules have at least one of the properties?"""
+    return sum(any(mechanisms.has(dsl.parse(r), t, mechanisms.RULE_POINTS) for t in tests) for r in rules)
+
+
 def archives(arms: tuple[str, ...] = ARMS) -> dict[str, list[dict]]:
     """The finished runs of both models."""
     return {name(m): [d for _, d in select.archives(study, m)] for study, name in (("development", str), ("smaller", SMALL)) for m in arms}
@@ -88,9 +100,11 @@ def best_rules(method: str) -> list[float]:
 
 
 def draw(runs: dict[str, list[dict]]) -> None:
+    """The progress of all runs in `runs`, those of the hybrid included."""
     published = engine.PUBLISHED_SCORES["LRU-SP"].args.split("|")[1]
     same = [a["omr"] for by in runs.values() for d in by for a in d["attempts"] if a["status"] == "ok" and a["rpn"] == published]
-    plots.two_models({(model, report.METHOD[m]): [report.curve(d) for d in runs[name(m)]] for model, name in (("first model", str), ("smaller model", SMALL)) for m in ARMS},
+    who = {**{m: report.METHOD[m] for m in ARMS}, HYBRID: "GP"}
+    plots.two_models({(model, who[m]): [report.curve(d) for d in runs[name(m)]] for model, name in (("first model", str), ("smaller model", SMALL)) for m in who},
                      {"LRU-SP": statistics.fmean(same)}, "The smaller model starts at LRU-SP; with scores it finds the refinements", OUT / "search-progress.png")
 
 
@@ -178,6 +192,11 @@ def write_up() -> str:
             f"Genetic programming, when it goes on from the same first eight proposals, improves the best rule on the search clusters in {sum(gain(d) > 1e-9 for d in hybrid[then_gp])} of 20 runs of the smaller model, "
             f"by {gains[then_gp]:.2f} points in the median, and in {sum(gain(d) > 1e-9 for d in hybrid[HYBRID])} of 20 runs of the first model, by {gains[HYBRID]:.2f}. With feedback the smaller model "
             f"improves it in {sum(gain(d) > 1e-9 for d in runs[guided])} runs, without in {sum(gain(d) > 1e-9 for d in runs[blind])}.", "",
+            "## What the finalists share", "", "Counted by behaviour, not by text, as in [mechanisms.md](../development/mechanisms.md): 100 bytes score less than 1.7 times as high as 50; an object without a hit scores more than 2.2 times",
+            "as high as one with a hit (2 in LRU-SP); and an object without hits gets a grace period, which hurts on new systems.", "",
+            table(["runs", *REFINED, "one of the two or both", "new objects are spared at first"],
+                  [[label[m], *(f"{with_property(rules, *tests)} of {len(rules)}" for tests in (*zip(REFINED.values()), tuple(REFINED.values()), (SPARED,)))]
+                   for m in (*NAME, *map(SMALL, NAME)) for rules in [[e["rule"] for e in frozen[m].values()]]], "lrrrr"), "",
             "## What we had predicted", "", table(["prediction", "result", "held"], [[a, b, yes[bool(c)]] for a, b, c in held], "lll"), "",
             "## The calls", "", table(["runs", "calls", "output tokens per call", "seconds per call", "other tools used"],
                                        [[label[m], len(c), f"{statistics.fmean(x['output_tokens'] for x in c):,.0f}", f"{statistics.fmean(x['seconds'] for x in c):.0f}", sum(x["tools"] != ["StructuredOutput"] for x in c)] for m, c in calls.items()], "lrrrr"), ""]
@@ -186,7 +205,7 @@ def write_up() -> str:
 
 def main() -> None:
     text = write_up()
-    draw(archives())
+    draw(archives((*ARMS, HYBRID)))
     (OUT / "report.md").write_text(text)
     print(text)
 

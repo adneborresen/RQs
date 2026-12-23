@@ -68,7 +68,8 @@ def progress(curves: dict[str, list[list[float]]], path: Path) -> None:
 
 
 def two_models(curves: dict[tuple[str, str], list[list[float]]], references: dict[str, float], title: str, path: Path) -> None:
-    """Median best score after each attempt for two models, with and without feedback. Color: feedback or not. Line style: model."""
+    """Median best score after each attempt for two models. Color: who proposes from round two on. Line style: model."""
+    after = {"LLM-guided": "with feedback", "LLM without feedback": "without feedback", "GP": "then genetic programming"}
     fig, ax = plt.subplots(figsize=(7.6, 4.2))
     ends = {}
     for (model, method), runs in curves.items():
@@ -77,7 +78,7 @@ def two_models(curves: dict[tuple[str, str], list[list[float]]], references: dic
         t = np.arange(8, 8 + len(y))
         ax.step(t, y, where="post", color=COLOR[method], linestyle="-" if first else (0, (4, 1.6)), zorder=3)
         ax.plot(t[-1], y[-1], "o", ms=8, color=COLOR[method] if first else "white", mec=COLOR[method], mew=2, clip_on=False, zorder=5)
-        ends[f"{model}, {'with' if method == 'LLM-guided' else 'without'} feedback"] = y[-1]
+        ends[f"{model}, {after[method]}"] = y[-1]
     for name, y in references.items():
         ax.axhline(y, color=SOFT, linewidth=1.2, linestyle=(0, (1, 2)), zorder=1)
         ax.annotate(name, (32, y), (-2, 4), textcoords="offset points", fontsize=9, color=SOFT, ha="right")
@@ -89,7 +90,7 @@ def two_models(curves: dict[tuple[str, str], list[list[float]]], references: dic
     ax.grid(axis="x", visible=False)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{100 * v:.1f}%"))
     ax.set_xlabel("attempts (vertical lines: rounds)", loc="left")
-    fig.tight_layout(rect=(0, 0, 0.76, 0.93))
+    fig.tight_layout(rect=(0, 0, 0.72, 0.93))
     apart, last = 0.05 * (ax.get_ylim()[1] - ax.get_ylim()[0]), -np.inf
     for name, y in sorted(ends.items(), key=lambda e: e[1]):  # labels that would overlap move up
         last = max(y, last + apart)

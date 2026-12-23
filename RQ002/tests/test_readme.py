@@ -8,7 +8,7 @@ import statistics
 import numpy as np
 import pytest
 
-from rq2 import engine, followup, fourth, report, select, stats, third
+from rq2 import engine, final, followup, fourth, report, select, smaller, stats, third
 from test_second_simulator import second
 
 ROOT = engine.ROOT
@@ -27,7 +27,8 @@ LEADERBOARDS = {
 
 METHODS = {"LLM-guided": ("llm-guided", None), "LLM without feedback": ("llm-no-feedback", "llm-no-feedback"),
            "genetic programming, textbook": ("gp-textbook", "gp-textbook"), "genetic programming, mixed": ("gp-mixed", "gp-mixed"), "random search": ("random", "random"),
-           "only the first 8 attempts of the LLM-guided runs": ("llm-guided@8", "llm-guided@8"), "those 8, then 24 by genetic programming": ("gp-after-llm", "gp-after-llm")}
+           "only the first 8 attempts of the LLM-guided runs": ("llm-guided@8", "llm-guided@8"), "those 8, then 24 by genetic programming": ("gp-after-llm", "gp-after-llm"),
+           "smaller model, LLM-guided": (smaller.SMALL("llm-guided"),) * 2, "smaller model without feedback": (smaller.SMALL("llm-no-feedback"),) * 2}
 
 ABLATIONS = {
     "development": ("| change to the rule |", {
@@ -117,8 +118,13 @@ def test_leaderboard(study):
             agree(shown, 100 * s.by_source(label)[source].mean())
 
 
+def frozen_runs() -> dict[str, dict[str, dict]]:
+    """The finalists of all runs of the main study and of its runs with the smaller model."""
+    return {name(m): by for study, name in (("development", str), ("smaller", smaller.SMALL)) for m, by in final.load(study)["runs"].items()}
+
+
 def test_search_methods():
-    s = scores("development")
+    s, frozen = smaller.scores(), frozen_runs()
     with open(ROOT / "results/development/runs.csv") as f:
         finalists = list(csv.DictReader(f))
     table = rows("| method, 32 attempts per run |")
@@ -126,10 +132,12 @@ def test_search_methods():
     for name, runs, *medians, against in table:
         method, rival = METHODS[name]
         assert int(runs) == len(s.runs[method])
-        mine = [r for r in finalists if r["method"] == method]
-        validation, test = ([100 * float(r[k]) for r in mine] for k in ("validation_omr", "test_omr"))
-        agree(medians[1], statistics.median(validation))
-        agree(medians[2], statistics.median(test))
+        agree(medians[0], 100 * statistics.median(smaller.best_rules(method)))
+        agree(medians[1], 100 * statistics.median(e["validation"] for e in frozen[method].values()))
+        agree(medians[2], 100 * float(np.median(s.run_means(method, ("twitter",)))))
+        for k, shown in (("validation_omr", medians[1]), ("test_omr", medians[2])):
+            if mine := [100 * float(r[k]) for r in finalists if r["method"] == method]:
+                agree(shown, statistics.median(mine))
         if rival is None:
             assert against == ""
             continue
@@ -425,6 +433,8 @@ def test_fourth_test():
     in_words = [-100 * getattr(gp.difference["both"], end) for end in ("value", "high", "low")]
     held = [line.rsplit("|", 2)[1].strip() for name in ("report", "readings", "read-misses") for part in re.split(r"\n##+ Predictions\n", (fourth.OUT / f"{name}.md").read_text())[1:]
             for line in part.split("\n#")[0].splitlines() if line.startswith("|") and not line.startswith(("|---", "| prediction |"))]
+    later = re.findall(r"\| (yes|\*\*no\*\*) \|\n", (smaller.OUT / "report.md").read_text().split("## What we had predicted")[1])  # the nine for the smaller model
+    assert len(later) == 9
     same_reads = [s, *(report.Scores([stored[r]]) for r in ("read-lengths", "read-blocks"))]
     for (reading, *cells), x in zip(rows("| the program against | GDSF |"), same_reads, strict=True):
         assert numbers(reading)[-1][0] == len(x.traces)
@@ -503,8 +513,9 @@ def test_fourth_test():
          less(every, program, smith, three) + [ahead(every, three), int(np.isin(every.source, three).sum()), len(machines.traces)] + more(every, program, smith, cp) + less(machines, program, smith, cp)),
         (r"in the middle Alibaba and Tencent volume of the third test (\S+) and (\S+)% of the requests are writes", 1, [100 - statistics.median(share[n]) for n in new]),
         (r"in the middle volume of Alibaba only (\S+)% of the requests are reads, at Tencent (\S+)%", 1, [statistics.median(share[n]) for n in new]),
-        (r"Of (\d+) statements committed before the tests and replays (\d+) came true", 1, [8 + 23 + 13 + len(held), 5 + 23 + 12 + held.count("yes")]),
-        (r"and (\d+) of (\d+) for the \[fourth\]", 1, [held.count("yes"), len(held)]),
+        (r"Of (\d+) statements committed before the tests and replays (\d+) came true", 1, [8 + 23 + 13 + len(held) + len(later), 5 + 23 + 12 + held.count("yes") + later.count("yes")]),
+        (r"and (\d+) of (\d+) for the \[smaller model\]", 1, [later.count("yes"), len(later)]),
+        (r", (\d+) of (\d+) for the \[fourth\]", 1, [held.count("yes"), len(held)]),
         (r"The program has (\S+)% fewer misses than GDSF \[(.*?)\] and wins on (\d+) volumes\. Its byte miss ratio is (\S+) points lower", 1,
          [*less(s, program, base), won(s, program, new), 100 * (s.mean(base, new, "bmr") - s.mean(program, new, "bmr"))]),
         (r"when writes share the cache\*\* \([^)]*\)[^:]*: (\S+)% fewer missed reads than GDSF on the new volumes \[(.*?)\], (\S+)% fewer on the old logs \[(.*?)\]", 1, less(fresh, program, base) + less(old, program, base, three)),
@@ -654,6 +665,56 @@ def test_related_disks():
             (r"(\d+) of its (\d+) volumes share a tenth of their places with a disk of the four tests, among them (\d+) of the (\d+) from Alibaba\. On the (\d+) volumes of Tencent that do not, the program has (\S+)% fewer misses than GDSF \[(.*?)\], as many as on the (\d+) that do",
              len(known), len(later), sum(later[x] == "alibaba" for x in known), count("alibaba"), sum(n == "tencentblock" and t not in known for t, n in later.items()),
              *(100 * v for v in (tencent[0].value, tencent[0].low, tencent[0].high)), sum(later[x] == "tencentblock" for x in known)))
+
+
+def test_smaller_model():
+    s, small, frozen = smaller.scores(), smaller.SMALL, frozen_runs()
+    guided, blind, early, then_gp = (small(m) for m in ("llm-guided", "llm-no-feedback", "llm-guided@8", "gp-after-llm"))
+    runs = smaller.archives((*smaller.ARMS, smaller.HYBRID))
+
+    def fewer(a: str, b: str, source: str = "twitter", leave_out: int = 0) -> tuple[float, float, float]:
+        """Fewer misses of a than of b in percent, with the interval over runs and systems."""
+        numbers, keep = [i for i in range(1, 21) if i != leave_out], s.source == source
+        d = stats.method_difference(s.matrix(a, numbers)[:, keep], s.matrix(b, numbers)[:, keep], s.source[keep].tolist())["both"]
+        return -100 * d.value, -100 * d.high, -100 * d.low
+
+    def share(m: str, *tests) -> int:
+        return smaller.with_property([e["rule"] for e in frozen[m].values()], *tests)
+    median = {m: 100 * float(np.median(s.run_means(m, ("twitter",)))) for m in (guided, blind, early, then_gp, "llm-guided")}
+    gain = {m: [smaller.gain(d) for d in runs[m]] for m in runs}
+    even, less = smaller.REFINED.values()
+    prose = " ".join((ROOT / "docs/SMALLER_MODEL.md").read_text().split("## Results")[1].split())
+    extra = smaller.extra_from_feedback(s)
+    checked(prose, (r"have (.*?)% \[(.*?)\] and (.*?)% \[(.*?)\] fewer misses than the two forms", *fewer(guided, "gp-textbook"), *fewer(guided, "gp-mixed")),
+            (r"first model: (.*?) and (.*?)% misses", median[guided], median["llm-guided"]), (r"on average (.*?)% fewer \[(.*?)\]", *fewer(guided, "llm-guided")),
+            (r"in the first eight proposals of only one of its (\d+) runs", len(runs[guided]) + len(runs[blind])),
+            (r"With feedback the smaller model has (.*?)% \[(.*?)\] fewer", *fewer(guided, blind)), (r"The first model has (.*?)% more", -fewer("llm-guided", "llm-no-feedback")[0]),
+            (r"these two effects is (.*?) percentage points \[(.*?)\]", -100 * extra.value, -100 * extra.high, -100 * extra.low),
+            (r"save the smaller model another (.*?)% \[(.*?)\] on the test clusters and (.*?)% \[(.*?)\] on CloudPhysics", *fewer(guided, early), *fewer(guided, early, "cloudphysics")),
+            (r"(\d+) of its 20 finalists have one of them or both, against (\d+) after", share(guided, even, less), share(early, even, less)),
+            (r"it improves (\d+) of 20 runs, by (.*?) points in the median; the model improves all (\d+), by (.*?) points", sum(g > 1e-9 for g in gain[then_gp]),
+             statistics.median(gain[then_gp]), sum(g > 1e-9 for g in gain[guided]), statistics.median(gain[guided])),
+            (r"(\d+) of its 20 finalists count a first request for less, none evens out", share(then_gp, less)),
+            (r"The guided runs have (.*?)% \[(.*?)\] fewer misses than these on the test clusters and (.*?)% \[(.*?)\] on CloudPhysics", *fewer(guided, then_gp), *fewer(guided, then_gp, "cloudphysics")),
+            (r"Without it the (.*?)% are (.*?)% \[(.*?)\]", fewer(guided, then_gp)[0], *fewer(guided, then_gp, leave_out=11)),
+            (r"bring the smaller model (.*?) points, less than the (.*?) of the first", statistics.median(gain[guided]), statistics.median(gain["llm-guided"])),
+            (r"only (\d+) of ([\d,]+) attempts were wasted", sum(a["status"] != "ok" for m in (guided, blind) for d in runs[m] for a in d["attempts"] if a["round"]), 40 * 32),
+            (r"score of its own: (\d+)% of it", 100 * (s.run_means("gp-mixed", ("twitter",), range(1, 21)) - s.run_means(early, ("twitter",))).mean()
+             / (s.run_means("gp-mixed", ("twitter",), range(1, 21)) - s.run_means(guided, ("twitter",))).mean()),
+            (r"near the (.*?)% that LRU-SP reaches", 100 * s.mean("tuned LRU-SP", ("twitter",))))
+    assert share(then_gp, even) == 0 and share(guided, smaller.SPARED) == 0 and share("llm-guided", smaller.SPARED) == 8  # "none", "none", "eight"
+    assert sum(map(smaller.refined_at_once, runs[guided] + runs[blind])) == 1 and all(map(smaller.refined_at_once, runs["llm-guided"] + runs["llm-no-feedback"]))
+    assert {d["seed"] for d in runs[guided] if smaller.first_with_lru_sp(d) != 1} == {11}
+    for m in ("llm-guided", "llm-no-feedback"):  # no clear difference on CloudPhysics
+        low, high = fewer(guided if m == "llm-guided" else "llm-guided", blind if m == "llm-guided" else "llm-no-feedback", "cloudphysics")[1:]
+        assert low < 0 < high
+    low, high = fewer("llm-guided", "llm-guided@8")[1:]
+    assert low < 0 < high  # "They save the first model nothing."
+    checked(" ".join(TEXTS[0].read_text().split()), (r"with feedback its rules have (.*?)% fewer misses on new clusters than without \((.*?)%\), and (.*?)% fewer than if genetic programming goes on "
+                                                      r"from the same first eight proposals \((.*?)%\)", *fewer(guided, blind), *fewer(guided, then_gp)))
+    checked(" ".join(TEXTS[1].read_text().split()), (r"Its guided runs have (.*?) and (.*?)% fewer misses than the two forms", fewer(guided, "gp-textbook")[0], fewer(guided, "gp-mixed")[0]),
+            (r"formula of LRU-SP \((.*?)% after eight attempts\)", median[early]), (r"it stays at (.*?)%, with feedback it reaches (.*?)%, and", median[blind], median[guided]),
+            (r"from the same first proposals (.*?)%\.", median[then_gp]))
 
 
 def test_worst_regression():

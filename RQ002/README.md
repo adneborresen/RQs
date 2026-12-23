@@ -69,13 +69,17 @@ GDSF.
 
 **2. Given the same number of attempts, does LLM-guided evolution find better policies than ordinary evolutionary search?**
 
-With 32 attempts per run it does. But the lead comes from the model's first eight proposals, not from the evolution.
+With 32 attempts per run it does. But all or most of the lead comes from the model's first eight proposals, not from the evolution.
 
 * **The lead is there from the start.** On unseen Twitter clusters the rules of the LLM-guided runs have 7 to 8% fewer misses than those of
   genetic programming (95% intervals between 5 and 11%) and win all 20 pairs of runs with the same number. But the first eight proposals, written before the model
   sees any result of its own, already account for the whole lead. In all 20 runs they contain LRU-SP or a near copy of it.
-* **Seeing the results did not help on new systems.** Rules written without any feedback do as well there. With feedback they improved on the nine
+* **Seeing the results did not help this model on new systems.** Rules written without any feedback do as well there. With feedback they improved on the nine
   clusters used for searching, and only there.
+* **A smaller model needs the results, and then does as well.** We repeated these runs with a [smaller model](docs/SMALLER_MODEL.md) of the same
+  maker. It has the same lead of 7 to 8% over genetic programming. But at first it writes down the plain formula of LRU-SP, without the refinements that the
+  first model adds at once. The scores lead it to them: with feedback its rules have 0.7% fewer misses on new clusters than without (0.3 to 1.2%), and 0.9%
+  fewer than if genetic programming goes on from the same first eight proposals (0.2 to 1.8%).
 * **Genetic programming had hardly begun.** A quarter of its 32 attempts decide like earlier ones. Ten times as many attempts close 57% of its gap to
   the LLM-guided runs by means and 76% by medians.
 * **When both start from good policies, the lead is small.** That is the extension: its guided runs have 1.1% fewer misses than genetic programming on the 29
@@ -86,7 +90,7 @@ With 32 attempts per run it does. But the lead comes from the model's first eigh
 |---|---|
 | Strongest result | The program of the extension: 3.1% fewer misses than GDSF on 40 unseen systems, with every condition of the plan met (the one on memory only in the simulator, see [below](#cpu-time-latency-and-memory)), again 3.1% on 49 others, 4.1% on 104 disk logs that nobody here had opened, and 5.4% on the reads of 74 more cloud disks. The assignment's stretch goal of 10% was not reached. |
 | Worst regression | Rule of the main study with eight objects: 60% more misses than GDSF on two disks of the third test, CloudPhysics machine 35 and volume prxy_0 of Microsoft's servers (MSR). The plan allows a miss ratio 2 points higher on a source; it is 3.1 points higher on Wikimedia and 4.2 on the reads of Alibaba's volumes. Program of the extension: 2.3% more misses on Twitter cluster 09. These are means of three cache sizes. At a single size it is 107% for the rule (Alibaba volume 477) and 5.9% for the program (cluster 09). If writes share the cache and only missed reads count, the program has 22% more of them than GDSF on Tencent volume 4851 (1.7 instead of 1.4% of the reads), and 58% more in the smallest cache. |
-| Largest uncertainty | Whether the gain survives in a real cache. Nothing here is ever deleted or expires, and the caches are small, on Twitter typically 0.2 to 3 MB; where a cache holds half of the data, nothing is left of it. About half of the gain there depends on remembering an evicted object in 8 bytes. 238 of the 267 systems are disks, and a cache that keeps their data in equal blocks should rather use S3-FIFO, which takes less CPU time, too. Everything said about LLMs rests on a single model. |
+| Largest uncertainty | Whether the gain survives in a real cache. Nothing here is ever deleted or expires, and the caches are small, on Twitter typically 0.2 to 3 MB; where a cache holds half of the data, nothing is left of it. About half of the gain there depends on remembering an evicted object in 8 bytes. 238 of the 267 systems are disks, and a cache that keeps their data in equal blocks should rather use S3-FIFO, which takes less CPU time, too. What is said about LLMs rests on two models of the same maker. |
 
 ## What was done
 
@@ -97,6 +101,7 @@ With 32 attempts per run it does. But the lead comes from the model's first eigh
 | [Extension](results/extension/report.md) | a program: a value for every object in the cache, a second chance for the next victim, a starting count for new objects, a memory of evicted objects | the same 9 clusters | 10 further Twitter clusters, 30 further CloudPhysics machines; outside the average 3 Meta CDN and 2 Tencent photo logs |
 | [Second test](results/followup/report.md) | nothing, it replays frozen rules | none | the test systems of the main study for the extension, and the other way round |
 | [Third test](results/third/report.md) | nothing, it replays frozen rules | none | 45 further CloudPhysics machines, 30 disk volumes of Alibaba and 29 of Tencent; outside the average 11 disk volumes of MSR Cambridge and 5 logs of Meta's storage |
+| [Smaller model](results/smaller/report.md) | the rules of the main study once more, only by an LLM and by genetic programming that goes on from it | the same 9 clusters | the test systems of the main study, all known by then |
 | [Fourth test](results/fourth/report.md) | nothing, it replays frozen rules | none | only the reads of 38 more disk volumes of Alibaba and 36 of Tencent, drawn from the quarter of the volumes that read most |
 
 All logs come from the public [cacheMon collection](https://github.com/cacheMon/cache_dataset) (CC BY 4.0).
@@ -198,9 +203,10 @@ no trend: the sources change.*
   miss this condition: 1.2 points above.
 * **Where it does not help.** On the five logs of Meta's storage it has 0.5% more misses than GDSF (but [these logs say little](docs/DATA.md)). On Meta CDN it
   gains only 0.8 to 1.1%, and over all four sources of the first test 2.0%. And its lead over S3-FIFO and ARC comes from the sizes; without them S3-FIFO is better.
-* **Predictions.** Of 72 statements committed before the tests and replays 63 came true: 5 of 8 for the first tests ([main study](docs/PREREGISTRATION.md),
+* **Predictions.** Of 81 statements committed before the tests and replays 69 came true: 5 of 8 for the first tests ([main study](docs/PREREGISTRATION.md),
   [extension](docs/EXTENSION.md)), all 23 for the [second test and the larger samples](docs/FOLLOWUP.md) (one only because of a fault in the logs), 12 of 13 for
-  the [third test](docs/THIRD_TEST.md) and 23 of 28 for the [fourth](docs/FOURTH_TEST.md). Four of the last five misses had expected a smaller lead.
+  the [third test](docs/THIRD_TEST.md), 23 of 28 for the [fourth](docs/FOURTH_TEST.md) and 6 of 9 for the [smaller model](docs/SMALLER_MODEL.md). Four of the
+  five misses in the fourth had expected a smaller lead.
 * **Other assumptions.** The program also stays ahead with caches of 0.3 and 30% instead of 1 to 10%, with free bookkeeping and with other ways to read the Twitter
   logs, by 1.8 to 3.3% ([tables](docs/RESULTS.md#do-the-results-hold-up)). On Twitter, where objects are small, the price of its memory matters: with 20 instead of 8
   bytes for every evicted object its lead there shrinks from 3.3 to 1.3% in the first test, where it is no longer certain, and from 3.0 to 1.7% in the second
@@ -225,11 +231,13 @@ one part at random; the mixed form has four more kinds of change. Random search 
 | random search | 40 | 42.46 | 60.42 | **42.47** | 7.7% fewer [5.3, 10.3], 20 of 20 pairs |
 | *only the first 8 attempts of the LLM-guided runs* | 20 | 39.84 | 55.80 | **38.52** | 0.1% more [-0.5, 0.6], negligible |
 | *those 8, then 24 by genetic programming* | 20 | 39.83 | 55.77 | **38.52** | 0.1% more [-0.4, 0.7], negligible |
+| *smaller model, LLM-guided* | 20 | 39.79 | 55.96 | **38.57** | 0.1% more [-0.4, 0.6], negligible |
+| *smaller model without feedback* | 20 | 39.99 | 56.24 | **38.98** | 0.6% fewer [0.0, 1.3], negligible |
 
 Median miss ratios in percent. Compare within a column only, because the clusters differ. The first column is the best rule of a run, the next two its finalist.
-The last compares averages over runs 1 to 20, run 1 against run 1 and so on; its intervals cover the choice of runs and of clusters. Differences below 1% count as
-negligible. The rows in italics were added to the plan after the model's runs, but before the test. GDSF has 38.32 on the test clusters; only two of the 20 guided
-finalists beat it.
+The last compares averages over runs 1 to 20, run 1 against run 1 and so on; its intervals cover the choice of runs and of clusters. Differences below 1% count
+as negligible. The first two rows in italics were added to the plan after the model's runs, but before the test, those of the [smaller
+model](docs/SMALLER_MODEL.md) after all tests. GDSF has 38.32 on the test clusters; only two of the 20 guided finalists beat it.
 
 ![Best rule by number of attempts](results/development/figures/search-progress.png)
 
@@ -359,7 +367,8 @@ runs](docs/RESULTS.md#cost-of-a-search-run).
   may have met results about them in its training.
 * **Replay.** Deletes and expiry are left out, and time is counted in requests. Writes are left out for Twitter, for Meta key-value and in the fourth test;
   everywhere else they count like reads ([docs/DATA.md](docs/DATA.md)).
-* **One model.** The 20 runs show how repeatable this model with this prompt is. They are not 20 independent discoveries.
+* **Two models of one maker.** Twenty runs show how repeatable a model with this prompt is. They are not 20 independent discoveries. Both models end near the
+  38.45% that LRU-SP reaches with two tuned constants, so this task may be too easy to tell them apart.
 * **Not quite equal conditions.** The model also learns what the search traffic looks like, sees wrong evictions, and may build on all earlier rules. Genetic
   programming gets only scores, takes parents from the four best rules, and wastes 8 of its 32 attempts on rules that decide like earlier ones. The assignment
   asked for the same choice of parents and a common limit on tokens; what we did instead and why: [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md).
@@ -372,7 +381,7 @@ runs](docs/RESULTS.md#cost-of-a-search-run).
 * Everything here was made by an AI: the plan, the simulators, the tests, the analysis, this text and all evolved rules. A person wrote the
   assignment. **No person has checked any of it.**
 * The AI that carried out the project wrote the rules of one run per study itself: run 1 of the guided runs in the pilot, the runs called `session` in
-  the other two studies. All other rules of the language model come from 308 separate calls of the same model.
+  the other two studies. All other rules of the language model come from 308 separate calls of the same model, those of the smaller model from 160 calls.
 * Each call saw the stored prompt and about 60,000 tokens that the software around the model adds; that text is not stored here. The calls could have read files;
   the transcripts show that none did. One round of the extension also carried the user's request ([docs/EXTENSION.md](docs/EXTENSION.md)).
 * What stands in for human checks: second simulators written from the text of the documents alone, one of which repeats all four tests exactly for the program,
@@ -381,7 +390,7 @@ runs](docs/RESULTS.md#cost-of-a-search-run).
   raw counts, and AI reviewers who tried to refute code, plan and claims ([docs/REFERENCE_CHECKS.md](docs/REFERENCE_CHECKS.md)). They found real errors, also in
   earlier versions of this text. But all of them were instances of the same model as the author, so they may share its blind spots. Only libCacheSim is
   independent.
-* The environment in which the work was done forbids naming the model in files; the last lines of the commit messages name it. Its
+* The environment in which the work was done forbids naming the model in files; the last lines of the commit messages name the first one. Its
   proposals can be replayed from the archives, but the calls cannot be repeated exactly.
 
 ## Reproduce
@@ -425,7 +434,7 @@ make finalists
 | `tests/`, `scripts/` | tests; one-off checks |
 | `data/` | splits, file identities, checksums and budgets of every trace, number of model calls |
 | `frozen/` | the finalists, committed before the test |
-| `results/<study>/` | `pilot`, `development` (the main study), `extension`, `followup` (second test), `third`, `fourth`: reports with all tables and figures |
+| `results/<study>/` | `pilot`, `development` (the main study), `smaller` (its runs with a smaller model), `extension`, `followup` (second test), `third`, `fourth`: reports with all tables and figures |
 | `results/cache-sizes/`, `results/*.md` | larger caches, disks that belong together, and other single checks |
 | `results/<study>/<method>/run-*.json` | every attempt: rule, parents, reason, prediction, raw counts, tokens; prompts next to them |
 | `results/<study>/test/`, `raw/` | raw counts of the one test and of later replays |

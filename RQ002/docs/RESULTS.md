@@ -318,11 +318,15 @@ rule stands: it takes far too much CPU time. So it has fewer misses, but by the 
   count, both chosen in 40 plain attempts, it accounts for all of it: it has 38.45% misses on the test clusters and beats 16 of the 20 guided runs.
 * **Memory or insight?** Whether the model remembers the formula or works it out remains open. Ten runs with a prompt that hid the subject did as well, but
   six of them named caching anyway.
-* **What feedback taught.** One useful thing and one harmful one. In 13 of the 20 guided runs the finalist lets old hits lose their value, against one
-  of 20 without feedback; in the frozen rule that saves 0.4%. Eight guided finalists spare a new object for a fixed time, seven of
-  them for 1,300 to 3,000 requests. That saves 8% of the misses on one search cluster and less than 1% on each of the 28 validation and test clusters. As predicted
-  before the test, these are the eight worst of the 20, and removing this one term improves each of them, by 0.5 to 1.5%
-  ([table](../results/development/sparing.md)).
+* **A smaller model.** We repeated the runs with and without feedback with a smaller model of the same maker ([plan and results](SMALLER_MODEL.md),
+  [all numbers](../results/smaller/report.md)). Its guided runs have 8.2 and 7.2% fewer misses than the two forms of genetic programming, like those of the
+  first model. It starts with the plain formula of LRU-SP (39.00% after eight attempts), and what the scores teach it are the refinements that the first model
+  wrote down at once. Without feedback it stays at 38.98%, with feedback it reaches 38.57%, and if genetic programming goes on from the same first proposals
+  38.93%.
+* **What feedback taught the first model.** One useful thing and one harmful one. In 13 of the 20 guided runs the finalist lets old hits lose their value,
+  against one of 20 without feedback; in the frozen rule that saves 0.4%. Eight guided finalists spare a new object for a fixed time, seven of them for 1,300 to
+  3,000 requests. That saves 8% of the misses on one search cluster and less than 1% on each of the 28 validation and test clusters. As predicted before the
+  test, these are the eight worst of the 20, and removing this one term improves each of them, by 0.5 to 1.5% ([table](../results/development/sparing.md)).
 * **More attempts for genetic programming.** Its median miss ratio falls from 41.6% after 32 attempts to 39.3% after 320 (10 runs) and 39.4% after 1,600
   (3 runs). By medians that closes 76% and 73% of the gap, by means 57% and 74%.
 * **On CloudPhysics**, where no search took place, the guided runs lead by 4.2% [3.0, 5.6] over the textbook form and 2.6% [1.6, 3.7] over the

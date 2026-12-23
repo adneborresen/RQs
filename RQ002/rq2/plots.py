@@ -202,3 +202,29 @@ def generalisation(panels: dict[str, dict[str, np.ndarray]], colors: dict[str, s
     fig.tight_layout(rect=(0, 0, 1, 0.9), w_pad=2)
     _title(fig, "The same finalists on three sets of Twitter clusters", "One dot per run, bars: medians. The search saw only the development clusters.")
     _save(fig, path)
+
+
+def lead_by_size(panels: dict[str, dict[str, list]], shares: tuple[int, ...], path: Path) -> None:
+    """Fewer misses than GDSF by cache size, with 95% intervals: one panel per source, one line per policy."""
+    columns = 3
+    lines = -(-len(panels) // columns)
+    fig, axes = plt.subplots(lines, columns, figsize=(3.3 * columns, 2.7 * lines + 0.9), sharex=True, sharey=True, squeeze=False)
+    colors, x = {"program": CANDIDATE, "S3-FIFO": THIRD}, np.arange(len(shares))
+    for ax, (name, by) in zip(axes.flat, panels.items()):
+        ax.axhline(0, color=SOFT, linewidth=1.5, linestyle=(0, (4, 2.7)), zorder=1)
+        for policy, found in by.items():
+            ax.fill_between(x, [i.low for i in found], [i.high for i in found], color=colors[policy], alpha=0.15, linewidth=0, zorder=2)
+            ax.plot(x, [i.value for i in found], color=colors[policy], marker="o", ms=6, mec="white", mew=1.5, zorder=3)
+        ax.set_title(name)
+        ax.set_xticks(x, [f"{s}%" for s in shares])
+        ax.grid(axis="x", visible=False)
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{100 * v:+g}%" if abs(v) > 1e-9 else "0%"))
+    for ax in list(axes.flat)[len(panels):]:
+        ax.set_visible(False)
+    axes[-1][0].set_xlabel("cache size, share of the bytes of all objects in the log", loc="left")
+    handles = [plt.Line2D([], [], color=c, lw=2, marker="o", ms=6, mec="white", label=n) for n, c in colors.items()]
+    handles.append(plt.Line2D([], [], color=SOFT, lw=1.5, linestyle=(0, (4, 2.7)), label="GDSF"))
+    fig.tight_layout(rect=(0, 0.04, 1, 0.93))
+    fig.legend(handles=handles, loc="lower left", ncols=3, bbox_to_anchor=(0.0, -0.02), labelcolor=INK)
+    _title(fig, "Fewer misses than GDSF, by cache size", "Above zero: fewer misses than GDSF. Bands: 95% intervals. Number of systems in brackets.")
+    _save(fig, path)

@@ -4,7 +4,7 @@ Written by `python scripts/read_misses.py`. Plan and predictions: docs/FOURTH_TE
 percent, averages with the same weight for every source. The second simulator replays; its misses of all requests are the stored ones of the first three tests in all
 1,680 cases that can be compared.
 
-## The 80 new volumes: misses of all requests
+## The new volumes: misses of all requests
 
 | policy | average | fewer misses than GDSF, % [95%] | systems won | worst system, % more misses | Alibaba (20) | Tencent block (33) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -14,7 +14,7 @@ percent, averages with the same weight for every source. The second simulator re
 | GDSF | 51.75 |  |  |  | 52.51 | 50.99 |
 | LRU | 62.16 | -20.1 [-26.1, -15.5] | 0 of 53 | +127.2 | 63.88 | 60.45 |
 
-## The 80 new volumes: misses of reads
+## The new volumes: misses of reads
 
 | policy | average | fewer misses than GDSF, % [95%] | systems won | worst system, % more misses | Alibaba (20) | Tencent block (33) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -24,7 +24,7 @@ percent, averages with the same weight for every source. The second simulator re
 | GDSF | 65.86 |  |  |  | 68.92 | 62.80 |
 | LRU | 76.07 | -15.5 [-21.5, -10.9] | 0 of 53 | +262.6 | 80.59 | 71.55 |
 
-Reads are 34% of the requests in the middle log. Left out for want of reads: 27 logs. Average, interval and wins: Alibaba, Tencent block.
+Reads are 34% of the requests in the middle log. Left out: 27 logs with too few reads. Average, interval and wins: Alibaba, Tencent block.
 
 ## The disk logs of the earlier tests: misses of all requests
 
@@ -46,7 +46,7 @@ Reads are 34% of the requests in the middle log. Left out for want of reads: 27 
 | GDSF | 73.26 |  |  |  | 84.81 | 69.12 | 65.86 | 85.91 |
 | LRU | 83.79 | -14.4 [-19.8, -9.5] | 6 of 102 | +98.1 | 89.41 | 89.00 | 72.95 | 91.18 |
 
-Reads are 54% of the requests in the middle log. Left out for want of reads: 63 logs. Average, interval and wins: CloudPhysics, Alibaba, Tencent block.
+Reads are 54% of the requests in the middle log. Left out: 63 logs with too few reads. Average, interval and wins: CloudPhysics, Alibaba, Tencent block.
 
 ## Predictions
 

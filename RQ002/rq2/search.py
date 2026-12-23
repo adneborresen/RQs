@@ -272,6 +272,7 @@ def _pilot() -> suites.Suite:
 SUITES: dict[str, Callable[[int], suites.Suite]] = {
     "development": lambda run: _development().seeded(run),
     "pilot": lambda run: _pilot(),
+    "smaller": lambda run: _development().seeded(run),  # the main study's runs with a smaller model, docs/SMALLER_MODEL.md
 }
 
 

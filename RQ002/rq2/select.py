@@ -1,6 +1,6 @@
 """From search archives to frozen finalists. Nothing here touches test traffic.
 
-    python -m rq2.select pilot          # or: development, extension
+    python -m rq2.select pilot          # or: development, extension, smaller
     python -m rq2.select development --look gp-textbook gp-mixed    # validation medians only, freezes nothing
 
 1. Every run sends its three best distinct rules to validation.
@@ -57,6 +57,7 @@ STUDIES = {
                                    "gp-long": 10, "gp-longest": 3}),
     "extension": Study(_real, {"gp": 32, "llm-guided": 32, "llm-guided@8": 8, "session": 80}, {"gp": 20, "llm-guided": 20, "session": 1},
                        programs.charged),
+    "smaller": Study(_real, {"llm-guided": 32, "llm-guided@8": 8, "llm-no-feedback": 32, "llm-no-feedback@8": 8}, {"llm-guided": 20, "llm-no-feedback": 20}),
 }
 # Everything a comparator may be: the baselines of the brief, a GDSF whose sizes include
 # metadata, and published scores that the rule language can express.

@@ -294,7 +294,7 @@ def next_prompt(run: search.Run) -> tuple[int, Path]:
     return round_, run.path.with_suffix("") / f"round-{round_}.prompt.md"
 
 
-def cmd_prompts(suite_name: str, arms: list[str], seeds: list[int], workflow: Path | None, effort: str) -> None:
+def cmd_prompts(suite_name: str, arms: list[str], seeds: list[int], workflow: Path | None, effort: str, model: str | None = None) -> None:
     calls = {}
     for arm in arms:
         for seed in seeds:
@@ -310,7 +310,7 @@ def cmd_prompts(suite_name: str, arms: list[str], seeds: list[int], workflow: Pa
     if workflow:
         workflow.parent.mkdir(parents=True, exist_ok=True)
         workflow.write_text(WORKFLOW.replace("__CALLS__", json.dumps(calls)).replace("__SCHEMA__", json.dumps(SCHEMA))
-                            .replace("__EFFORT__", json.dumps(effort)))
+                            .replace("__EFFORT__", json.dumps(effort) + (f", model: {json.dumps(model)}" if model else "")))
         print(f"{len(calls)} calls in {workflow}")
 
 
@@ -374,12 +374,13 @@ def main() -> None:
     p.add_argument("--runs", type=seeds, required=True)
     p.add_argument("--workflow", type=Path, help="also write a script that sends every prompt to a fresh context")
     p.add_argument("--effort", default="high")
+    p.add_argument("--model", help="another model for the calls; default: the one that runs the session")
     r = sub.add_parser("record")
     r.add_argument("--suite", choices=sorted(search.SUITES), required=True)
     r.add_argument("answers", type=Path)
     a = ap.parse_args()
     if a.cmd == "prompts":
-        cmd_prompts(a.suite, a.arms, a.runs, a.workflow, a.effort)
+        cmd_prompts(a.suite, a.arms, a.runs, a.workflow, a.effort, a.model)
     else:
         cmd_record(a.suite, a.answers)
 

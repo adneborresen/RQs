@@ -41,8 +41,8 @@ DRAW, SEED, ENOUGH = 40, 20261224, 5_000_000  # volumes per source, seed of the 
 UNIT = {"cloudphysics": 512, "alibaba": 1, "tencentblock": 1, "msr": 1}  # bytes per unit of an address
 LCS = {"cloudphysics": "cloudphysics/w{:02d}_", "alibaba": "alibaba/{}.lcs.zst", "tencentblock": "tencentBlock/{}.lcs.zst", "msr": "msr/{}.csv.lcs.zst"}
 BASE_BLOCK = {"cloudphysics": 0, "msr": 0}  # in the others the numbers of the blocks begin elsewhere on every volume, and the first request tells where
-SKIP = {"cloudphysics-01": 30_422_853}  # so many blocks of a later time stand at the front of this file; those behind them are as many as its header counts
-OTHER = 0.05  # largest share of requests that may have no blocks
+SKIP = {"cloudphysics-01": 30_422_853, "cloudphysics-03": 193_034_872}  # so many blocks stand at the front of these two files before the log begins (again)
+OTHER = 0.01  # largest share of requests that may have no blocks
 RULE = third.RULE.format(8)
 
 

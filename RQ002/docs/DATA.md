@@ -10,6 +10,7 @@ replayed. The manifest holds the SHA-256 of every converted trace.
 | `data/splits.json` | which trace belongs to which split |
 | `data/sources.json` | URL, size, date and ETag of every published file, recorded before any search (169 entries later, see below) |
 | `data/manifest.json` | per converted trace: counts, checksum, warm-up, budgets, reason for exclusion |
+| `data/fourth.json`, `data/fourth-manifest.json` | the same for the [fourth test](FOURTH_TEST.md): its volumes, the files, and every reading of the disk logs |
 
 `prepare` refuses a file whose ETag differs from the recorded one, a download that breaks off, and a
 converted trace that differs from its entry in the manifest. It
@@ -28,7 +29,7 @@ added later than the rest, but before any test traffic was opened. The 125 files
 | Wikimedia CDN 2016, 2019 | images and page views at one site | trace (3) | transfer test |
 | Meta key-value 2022-2024 | one production pool, sampled 1/100 to 1/125 | collection period (3) | transfer test |
 | Meta CDN 2023, Tencent Photo 2016 | CDN and photo store | trace (3 and 2) | reserve |
-| Alibaba 2020, Tencent 2020 | block storage in the cloud | volume (603 and 3,611 with more than 100,000 objects) | 30 and 30 third test |
+| Alibaba 2020, Tencent 2020 | block storage in the cloud | volume (603 and 3,611 with more than 100,000 objects) | 30 and 30 third test, 40 and 40 fourth test |
 | MSR Cambridge 2007, Meta 2022 | block storage of servers, of one storage system | volume (14), period (5) | third test |
 
 The draw was random with fixed seeds (see the note in `data/splits.json`). Clusters 12 and
@@ -47,7 +48,7 @@ Reserve traces are kept closed for the extension.
 
 A trace is excluded, from its request counts alone, if fewer than 500,000 reads turn up in
 its first 60,000,000 log lines, or if at least 95% of the scored reads are first-time
-reads, because no cache can do anything there. The rule removes seven Twitter clusters and five disk logs of the third test:
+reads, because no cache can do anything there. The rule removes seven Twitter clusters, five disk logs of the third test and six of the fourth:
 
 | part | removed | reason |
 |---|---|---|
@@ -58,6 +59,7 @@ reads, because no cache can do anything there. The rule removes seven Twitter cl
 | test of the extension | Twitter 31, 38 | no key is ever read twice |
 | third test | CloudPhysics 64, MSR proj_1, proj_2, usr_1 | 96.0 to 99.7% first-time requests |
 | third test | Tencent block 25641 | 436,446 requests in the whole log |
+| fourth test | Alibaba 225, 740, Tencent block 6434, 7255, 12825, 19873 | 5 to 464,087 reads in the whole log or its first 60 million requests |
 
 ## From logs to a read-only replay
 
@@ -82,13 +84,27 @@ collection, only the first of its files is read.
 **Binary sources** (Wikimedia, CDN, photos and all disk logs). The published
 `oracleGeneral` records are `{time, object, size, next access}`. The converter skips the
 next access and never writes it: a converted record has 8 bytes, a dense object number and
-a size. Operations are not in these files, so reads and writes are both replayed. The size
-of the first request to an object is used throughout.
+a size. Operations are not in these files, so reads and writes are both replayed, except in the
+[fourth test](#the-disk-logs-with-operations-and-true-lengths). The size of the first request to an object is used throughout.
 
 In the logs of CloudPhysics, MSR Cambridge, Alibaba and Tencent an object is an address, and its size the length of the
 request. The files of the first two give each address one length only. In those of Alibaba and Tencent 25 and 28% of the
 requests (median log) have another length than the first to the same address. The replay ignores that;
-`scripts/block_sizes.py` and `scripts/second_simulator.py` try three other readings.
+`scripts/block_sizes.py`, `scripts/second_simulator.py` and `python -m rq2.fourth` try other readings.
+
+### The disk logs with operations and true lengths
+
+The collection holds the logs of CloudPhysics, MSR Cambridge, Alibaba and Tencent a second time, as LCS files. They have a record for every 4 KB block of
+every read and write, with the operation, but do not say where one request ends and the next begins. `src/disks.cpp` lays both files side by side and deals the blocks out
+to the requests, as an exact alignment of two sequences: every block belongs to a request, and as few requests as possible stay without. We noticed these files only after
+the third test. They show (first 5 million requests of each log, [table](../results/fourth/readings.md)):
+
+* **Most of the cloud volumes hardly read.** In the middle volume of the third test 1.7% of the requests are reads at Alibaba and 3.2% at Tencent. In the CloudPhysics logs of all
+  tests it is about half, in those of MSR Cambridge 71%. So what the first three tests call a miss is often a write to an address that is not in the cache.
+* **CloudPhysics and MSR do change their lengths.** In the middle log 10 and 4% of the requests have another number of blocks than the first request to the address, at most 35 and 20%.
+* **A few requests are neither reads nor writes** but other commands to the disk. Only the CloudPhysics logs have them, at most 0.5% of the requests of a log. The first three tests counted them, too.
+* **Two files have a false start.** Those of CloudPhysics machines 1 and 3 begin with 30 and 193 million blocks of an earlier conversion; the log starts behind them.
+  The program skips them. In all 255 logs that it read, every block finds its request, except in 44 CloudPhysics logs for the very last request, which the file without operations lacks.
 
 **Meta storage is different.** There the number names a block of 40 MB of which each request reads a part, and the size in
 the published file is the length of that part (41% of the requests have another length than the first). The replay
@@ -118,7 +134,7 @@ policy reads them for anything but equality.
 
 ## What the replay leaves out
 
-Writes, deletes and expiry. Production caches drop expired and deleted objects, so a real
+Deletes and expiry, and the writes of Twitter and Meta key-value. Production caches drop expired and deleted objects, so a real
 cache has more free space and more forced misses than this replay. Also left out: the
 concurrency of requests, the cost of a miss, allocator fragmentation and admission control.
 Time is measured in requests, not in seconds.

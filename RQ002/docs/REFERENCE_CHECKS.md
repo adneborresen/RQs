@@ -41,6 +41,17 @@ of a file ([DATA.md](DATA.md)). A check of the simulator cannot find such faults
 scripts of its own, which treat files of unknown size in another way. There the program has 0.7% fewer misses than GDSF with every part as an object, and 1.0% fewer
 with pieces of 1 MB; `scripts/partial_requests.py` gives 0.8 and 1.1%.
 
+## The converter of the fourth test
+
+The disk logs come in two files. One has every request but no operations, the other only the blocks of 4 KB that were read or written
+([DATA.md](DATA.md#the-disk-logs-with-operations-and-true-lengths)). `src/disks.cpp` has to find out which blocks belong to which request.
+
+* Hand-made and random logs for which the answer is known come back exactly, with changed lengths, other commands and rounded times among them (`tests/test_disks.py`).
+* Two versions that work differently agree. The first looked only at the next few requests, and it gave up on six old machines. The second compares all ways to
+  deal the blocks out. For the 80 new volumes both gave the same files. On the old logs at most 2,359 of 5 million reads came out differently, where the first had lost track.
+* Of 23.8 billion blocks in 255 logs only those of the very last request of 44 logs have no counterpart. In the 160 logs that were read to their end, the numbers of blocks
+  and of blocks read are those in the header of the file.
+
 ## Checks against libCacheSim
 
 Two builds were compared with this engine: the cacheMon repository named in the brief

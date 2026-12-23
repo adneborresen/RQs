@@ -88,17 +88,19 @@ Added after the replays, on 2026-12-23. Nothing above was changed.
 **A. Every condition of the verdict is met** ([all numbers](../results/fourth/report.md)). Six of the 80 volumes have fewer than 500,000 reads and dropped out; 38 of Alibaba and 36 of
 Tencent remain. The program has 5.4% fewer misses than GDSF [4.5, 6.4] and wins on 72 volumes. Its byte miss ratio is 2.3 points lower, and it is ahead on both sources.
 
-**B. The earlier answers do not hang on writes or lengths** ([all numbers](../results/fourth/readings.md)). With reads only the program has 3.3, 3.1 and 4.7% fewer misses than GDSF in its three
-tests, and the rule of the main study still has more. True lengths change nothing on CloudPhysics. But when every request is cut into blocks of 4 KB, S3-FIFO is the best of the nine
-policies: it has 0.6% fewer misses than the program [0.1, 1.1].
+**B. The program stays ahead of GDSF in every reading** ([all numbers](../results/fourth/readings.md)). With reads only it has 3.3, 3.1 and 4.7% fewer misses in its three tests, about as much as
+with the writes on the same logs (3.3, 3.2 and 4.1%). True lengths change nothing on CloudPhysics; in the third test, where Alibaba and Tencent count, too, they bring the lead from 4.1 to 3.4%.
+The rule of the main study has more misses than GDSF in these two readings. **In blocks of 4 KB two things turn around.** S3-FIFO is the best of the nine policies there, with 0.6% fewer
+misses than the program [0.1, 1.1]. And the rule of the main study has fewer misses than GDSF: 1.4% on the 153 disks [1.0, 1.9], 0.6% on the systems of its own test [0.0, 1.3].
 
 **C. The program saves reads, too, when writes share the cache** ([all numbers](../results/fourth/read-misses.md)): 6.5% fewer missed reads than GDSF on the new volumes [4.7, 8.5], 5.3% fewer on
 the old logs [3.8, 6.9]. It cannot tell the two apart, though, and sometimes trades one for the other. On Tencent volume 4851 it has 17% fewer misses than GDSF, but 22% more missed reads: 1.7
 instead of 1.4% of them.
 
-**Predictions.** Ten of the 14 came true. The other four failed because the program did better than we had thought. Its lead is above the 1 to 5% of prediction 1; it is not smaller than on
-the same two sources in the third test (5.4 and 5.3%, prediction 2); it is 2.3% ahead of the control, not less than 1.5% (prediction 5); and it is larger for reads than for all requests,
-not smaller (prediction 14).
+**Predictions.** Nine of the 14 came true. Four failed because the program did better than we had thought. Its lead is above the 1 to 5% of prediction 1; it is not smaller than on the same
+two sources in the third test (5.4 and 5.3%, prediction 2); it is 2.3% ahead of the control, not less than 1.5% (prediction 5); and it is larger for reads than for all requests, not smaller
+(prediction 14; on the new volumes the difference is not certain). Only the third of these is a clear miss. Prediction 9 names no reading. It holds with reads only and with true lengths,
+but not in blocks. We had first counted it as held, because the script checked it with reads only; a reviewer pointed that out.
 
 **What else happened**
 
@@ -108,3 +110,23 @@ not smaller (prediction 14).
   ([DATA.md](DATA.md#the-disk-logs-with-operations-and-true-lengths)).
 * **One replay was not planned.** The rule from the PolicySmith paper had far more misses than GDSF in the third test and fewer on the reads of the new volumes. So we replayed it once more on the
   old logs without their writes. There, too, it has fewer misses than GDSF ([RESULTS.md](RESULTS.md#policysmith)).
+
+## D. The same reads in two more readings
+
+*Added on 2026-12-23 at 02:50 UTC, after all results above and after a review of this text, but before any of these replays.*
+
+In part A an object is an address with the length of its first read. A reviewer suspected that the lead of 5.4% would shrink if the true lengths counted, and noted that blocks had only been
+replayed together with writes. So the reads of the new volumes are replayed twice more:
+
+* **True lengths:** address and number of blocks together name the object.
+* **Blocks:** every read is cut into blocks of 4 KB; the first 5 million blocks.
+
+Policies are the nine of part B and the rule from the PolicySmith paper, which in part A was the best of the published ones. Budgets, warm-up, averages and intervals are as in part A.
+This decides nothing.
+
+**Predictions.**
+
+15. With true lengths the program still has fewer misses than GDSF, with an interval above zero. Its lead is smaller than 5.4%, but by no more than 1.5 points.
+16. In blocks it has fewer misses than GDSF, with an interval above zero, but not fewer than S3-FIFO.
+17. In blocks the rule of the main study has fewer misses than GDSF.
+18. With true lengths the program has fewer misses than the PolicySmith rule, but the interval includes zero.

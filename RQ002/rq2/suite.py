@@ -10,7 +10,6 @@ import dataclasses
 import hashlib
 import json
 from collections import defaultdict
-from pathlib import Path
 from typing import Iterable, Sequence
 
 from . import engine, traces

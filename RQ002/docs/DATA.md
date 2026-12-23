@@ -118,7 +118,8 @@ were 14 to 20 times too large, and their byte miss ratios mean nothing. We notic
 `scripts/unknown_sizes.py` replays the logs without these objects; with `--origin` it also looks up the first million records of every
 binary log in the text log: all 18,635 records of 4,294,967,295 bytes have -1 there ([results](../results/extension/known-sizes.md)). The
 raw results of the test stay as they were. In all other logs the largest object has 236 MB. 56 to 61% of the objects without a size
-at their first request get one in a later request of the same log.
+at their first request get one in a later request of the same log. The notes of the collection do not mention these sizes (version of
+4 September 2026).
 
 **Meta CDN has requests for parts of files.** 12 to 23% of the requests ask for less than the whole file, with a first and a last byte. That is in the
 text logs only. The replay charges the whole file each time and takes a later request for another part for a hit. Such requests make up 92 to 98% of

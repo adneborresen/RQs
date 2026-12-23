@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from rq2 import engine, followup, fourth, prepare, report, select, suite as suites, third  # noqa: E402
+from rq2 import engine, followup, fourth, prepare, report, select, third  # noqa: E402
 
 PROGRAM, BASE, PAPER, CONTROL = third.PROGRAM, third.BASE, third.PAPER, third.CONTROL
 NAMES = {"GDSF": BASE, "program": PROGRAM, "GDSP": PAPER, "LRU": "LRU", "control": CONTROL}

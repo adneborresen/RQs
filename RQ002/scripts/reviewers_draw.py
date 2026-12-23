@@ -27,7 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from rq2 import engine, followup, fourth, prepare, report, select, suite as suites, third  # noqa: E402
+from rq2 import engine, followup, fourth, prepare, report, suite as suites, third  # noqa: E402
 from rq2.followup import fewer, span  # noqa: E402
 
 ROOT = engine.ROOT

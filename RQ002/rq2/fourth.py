@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 import zstandard
 
-from . import engine, final, followup, plots, prepare, report, select, suite as suites, third
+from . import engine, final, followup, plots, prepare, report, suite as suites, third
 from .followup import BASE, CONTROL, PAPER, PROGRAM, span
 from .report import SOURCE, pct, table
 

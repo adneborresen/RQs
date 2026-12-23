@@ -12,7 +12,7 @@ import json
 
 import numpy as np
 
-from . import engine, final, followup, plots, report, select, stats, suite as suites
+from . import engine, final, followup, plots, report, select, suite as suites
 from .followup import BASE, CONTROL, PAPER, PROGRAM, span
 from .report import SOURCE, pct, table
 

@@ -175,6 +175,26 @@ The true lengths change nothing. In blocks S3-FIFO is clearly the best policy: i
 whoever caches the blocks of disks should not use our program. The rule of the main study has 2.5% fewer misses than GDSF there [1.8, 3.2], but that only shows
 that GDSF is a weak opponent when all objects are equally large.
 
+### Disks that belong together
+
+The intervals treat every disk as a system of its own. But one customer can run the same application on many. A reviewer noticed that eleven new volumes of
+Alibaba read largely the same places. So we took the first 300,000 reads and the first 300,000 requests of all 238 disks and counted which places, that is
+address and length, two disks have in common ([all numbers](../results/related-disks.md)). It decides nothing. Of the 18,385 pairs from different sources, which
+cannot belong together, 2 share at least a tenth of the places that they read and 4 a tenth of all places. So we call disks of one source that share that much,
+directly or through others, a family. Then the 238 disks are only 166 families. The largest have 18 and 12 volumes of Alibaba and 19 of Tencent, spread over the
+third and the fourth test.
+
+| test of the program | every disk by itself, as reported | families drawn as a whole | every family counts like one disk | families and single systems won |
+|---|---|---|---|---:|
+| first | 3.1% fewer [2.1, 4.0] | 3.1% fewer [2.1, 4.1] | 3.1% fewer [2.2, 4.2] | 35 of 36 |
+| second | 3.1% fewer [2.2, 4.1] | 3.1% fewer [2.2, 4.1] | 3.1% fewer [2.2, 4.1] | 45 of 49 |
+| third | 4.1% fewer [3.4, 4.9] | 4.1% fewer [3.0, 4.9] | 3.6% fewer [2.8, 4.5] | 75 of 78 |
+| fourth | 5.4% fewer [4.5, 6.4] | 5.4% fewer [4.2, 6.5] | 4.8% fewer [3.8, 5.9] | 44 of 46 |
+
+The lead over GDSF stays certain in every test. But the third and the fourth say less than their numbers of volumes suggest, and they are not independent of each
+other: 35 of the 74 volumes of the fourth share a tenth of their places with a volume of the third. On the other 39 the program has 4.9% fewer misses than GDSF
+[3.7, 6.2].
+
 ### Other assumptions
 
 One random seed, same systems as in the first tests, except for the two rows on 19 Twitter clusters. These replays decide nothing.

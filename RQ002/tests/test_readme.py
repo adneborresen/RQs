@@ -1,5 +1,6 @@
 """The tables of README.md and docs/RESULTS.md against the stored raw results, and their links against the files."""
 import csv
+import importlib.util
 import json
 import re
 import statistics
@@ -515,6 +516,43 @@ def test_fourth_test():
     assert abs(statistics.median(share["cloudphysics"]) - 50) < 1  # "half"
     assert cut.mean("S3-FIFO", three) == min(cut.mean(n, three) for n in cut.cell)  # "the best of the nine policies"
     assert less(fresh, program, base)[0] > less(everything, program, base)[0] and less(old, program, base, three)[0] > less(shared["known"]["all requests"], program, base, three)[0]
+
+
+def test_related_disks():
+    """The table and the sentences on families of disks, recounted from the stored shares and the raw counts."""
+    spec = importlib.util.spec_from_file_location("related_disks", ROOT / "scripts" / "related_disks.py")
+    related = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(related)
+    stored = json.loads((ROOT / "results/related-disks.json").read_text())
+    names, pairs = list(stored["different places among the first reads and among the first requests"]), stored["pairs above 1%"]
+    head = related.families(names, pairs, 0.1)
+    size = sorted(((sum(h == f for h in head.values()), f.rpartition("-")[0]) for f in set(head.values())), reverse=True)
+    new = json.loads((fourth.OUT / "raw" / "new-volumes.json").read_text()) | {"runs": {}}
+    tests = [(report.Scores(b), q) for b, q, _ in list(fourth.tests().values())[1:]] + [(report.Scores([new]), fourth.NEW)]
+    for (_, *cells, wins), (s, q) in zip(rows("| every disk by itself, as reported |"), tests, strict=True):
+        a, b = s.by_source(third.PROGRAM, q), s.by_source(third.BASE, q)
+        label = {n: np.array([head.get(x, x) for x, y in zip(s.traces, s.source) if y == n]) for n in q}
+        once = [{n: np.array([v[n][label[n] == f].mean() for f in dict.fromkeys(label[n])]) for n in q} for v in (a, b)]
+        for cell, r in zip(cells, (stats.improvement(a, b), stats.by_family(a, b, label), stats.improvement(*once)), strict=True):
+            signed(cell, r)
+        agree(wins.replace(" of", ""), sum(int((once[0][n] < once[1][n]).sum()) for n in q), sum(map(len, once[0].values())))
+    of_third, of_fourth = tests[2][0].traces, tests[-1][0].traces
+    kin = {x for a, b, share in pairs if share >= 0.1 for x, y in ((a, b), (b, a)) if x in of_fourth and y in of_third}
+    others = report.Scores([fourth.only(new, lambda t, _: t not in kin)])
+    lead = followup.fewer(others, third.PROGRAM, third.BASE, sources=fourth.NEW)
+    strangers = [line.split("|") for line in (ROOT / "results/related-disks.md").read_text().splitlines() if "two disks of different sources" in line]
+    prose = " ".join(both_texts().split())
+    for pattern, *values in (
+        (r"Of the (\S+) pairs from different sources, which cannot belong together, (\d+) share at least a tenth of the places that they read and (\d+) a tenth of all places",
+         *(float(x) for x in (strangers[0][3], strangers[0][8], strangers[1][8]))),
+        (r"Then the (\d+) disks are only (\d+) families\. The largest have (\d+) and (\d+) volumes of Alibaba and (\d+) of Tencent", len(names), len(size),
+         *[n for n, x in size if x == "alibaba"][:2], next(n for n, x in size if x == "tencentblock")),
+        (r"(\d+) of the (\d+) volumes of the fourth share a tenth of their places with a volume of the third\. On the other (\d+) the program has (\S+)% fewer misses than GDSF \[(.*?)\]", len(kin), len(of_fourth),
+         len(others.traces), *(100 * v for v in (lead.value, lead.low, lead.high))),
+    ):
+        found = re.findall(pattern, prose)
+        assert len(found) == 1, (pattern, len(found))
+        agree(" ".join(found[0]), *values)
 
 
 def test_worst_regression():

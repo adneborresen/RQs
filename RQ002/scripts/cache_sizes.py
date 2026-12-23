@@ -58,6 +58,13 @@ def of_size(d: dict, k: int) -> dict:
             "policies": {n: p | {q: {seed: pick(v) for seed, v in p[q].items()} for q in ("misses", "missed_bytes")} for n, p in d["policies"].items()}}
 
 
+def agrees(d: dict, his: dict) -> tuple[int, int]:
+    """Misses counted by the reviewer, with a converter and a simulator of its own, and how many of them differ from ours."""
+    at, label = {(c["trace"], c["budget"]): i for i, c in enumerate(d["suite"]["cells"])}, {"program": third.PROGRAM, "GDSF": third.BASE, "S3-FIFO": "S3-FIFO"}
+    both = [(m, next(iter(d["policies"][label[p]]["misses"].values()))[at[t, x["object bytes"] * int(k) // 100]]) for t, x in his.items() for p, row in x["misses"].items() for k, m in row.items()]
+    return len(both), sum(a != b for a, b in both)
+
+
 def lead(s: report.Scores, sources: tuple[str, ...]) -> list[str]:
     """The program against GDSF: interval, systems won, and the middle system."""
     a, b = s.per_trace(third.PROGRAM), s.per_trace(third.BASE)
@@ -95,6 +102,7 @@ def write_up(raw: dict[str, dict], found: dict[str, list[suites.Cell]], facts: d
     s3 = {(g, p): 100 * val(g, k, third.PROGRAM, "S3-FIFO").value for g in GROUPS for k, p in enumerate(SHARES)}
     rule = {(g, p): 100 * val(g, k, fourth.RULE, third.BASE).value for g in GROUPS for k, p in enumerate(SHARES)}
     yes = {True: "yes", False: "**no**"}
+    count, wrong = agrees(raw["fourth test"], json.loads((OUT / "raw" / "reviewer.json").read_text()))
     text += ["", "## What we had expected", "", "Written in the script before its first run.", "",
              table(["expected", "result", "held"], [
                  ["1. the fourth test gives the reviewer's numbers", ", ".join(f"{x:.1f}" for x in fourth_), yes[all(abs(a - b) < 0.0501 for a, b in zip(fourth_, REVIEWER))]],
@@ -102,13 +110,14 @@ def write_up(raw: dict[str, dict], found: dict[str, list[suites.Cell]], facts: d
                  ["3. with 50% the lead is below 1.5% in every test", ", ".join(f"{x:+.1f}" for x in half), yes[max(half) < 1.5]],
                  ["4. S3-FIFO stays behind the program everywhere", f"smallest lead {min(s3.values()):+.1f} ({', '.join(map(str, min(s3, key=s3.get)))}%)", yes[min(s3.values()) > 0]],
                  ["... with 50% by less than 3%", ", ".join(f"{s3[g, 50]:+.1f}" for g in GROUPS), yes[max(s3[g, 50] for g in GROUPS) < 3]],
-                 ["5. the rule of the main study has fewer misses than GDSF nowhere", f"best {max(rule.values()):+.1f} ({', '.join(map(str, max(rule, key=rule.get)))}%)", yes[max(rule.values()) <= 0]]], "lll"), ""]
+                 ["5. the rule of the main study has fewer misses than GDSF nowhere", f"best {max(rule.values()):+.1f} ({', '.join(map(str, max(rule, key=rule.get)))}%)", yes[max(rule.values()) <= 0]]], "lll"), "",
+             f"The reviewer's counts for the fourth test are in raw/reviewer.json: {count - wrong} of {count} come out again. With 3% both give {fourth_[1]:.2f}% fewer misses than GDSF; it had reported 7.4, rounded twice.", ""]
     panels = {}
     for n, reads in dict.fromkeys((n, g == "fourth test") for g, n in where):  # a source of several tests gets one panel, but reads only stay apart
         groups = [g for g, m in where if m == n and (g == "fourth test") == reads]
         joined = [report.Scores([of_size(raw[g], k) for g in groups]) for k in range(len(SHARES))]
-        panels[f"{SOURCE[n]}{', only reads' * reads} ({int((joined[0].source == n).sum())})"] = {name: [fewer(x, p, third.BASE, sources=(n,)) for x in joined] for name, p in (("program", third.PROGRAM), ("S3-FIFO", "S3-FIFO"))}
-    plots.lead_by_size(panels, SHARES, OUT / "by-size.png")
+        panels[f"{SOURCE[n]}{', only reads' * reads} ({int((joined[0].source == n).sum())})"] = [fewer(x, third.PROGRAM, third.BASE, sources=(n,)) for x in joined]
+    plots.lead_by_size(panels, SHARES, "Above zero: fewer misses than GDSF. Bands: 95% intervals. Number of systems in brackets. On this scale the caches of the tests are about 0.2 to 2%.", OUT / "by-size.png")
     return "\n".join(text)
 
 

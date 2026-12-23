@@ -112,6 +112,15 @@ but not in blocks. We had first counted it as held, because the script checked i
 * **One replay was not planned.** The rule from the PolicySmith paper had far more misses than GDSF in the third test and fewer on the reads of the new volumes. So we replayed it once more on the
   old logs without their writes. There, too, it has fewer misses than GDSF. We noticed only through a review that on reads it is also about as good as the program ([RESULTS.md](RESULTS.md#policysmith)).
 
+* **What the plan says less than exactly.** "More than 100,000 objects" counts reads and writes in the whole log; of the 74 replayed logs of reads 17 have fewer, Tencent 18072 only 1,481. And the
+  files leave out the last block of a request that does not begin at the edge of a block, so our blocks are not quite those of a page cache ([this changes
+  nothing](REFERENCE_CHECKS.md#the-fourth-test-attacked-by-two-more-reviewers)).
+* **Few cloud volumes carry part B.** With reads only, just 10 Alibaba and 8 Tencent volumes of the third test remain. The main study calls sources with fewer than ten logs descriptive. On the 39
+  CloudPhysics machines alone the program has 2.5% fewer misses than GDSF [1.4, 3.9].
+* **A reviewer repeated the test** with a converter and a simulator of its own, and then on 53 more volumes: 4.6% fewer misses than GDSF [3.4, 5.9]
+  ([more](REFERENCE_CHECKS.md#the-fourth-test-attacked-by-two-more-reviewers)). It also found that the lead vanishes in [large caches](RESULTS.md#larger-caches) and that [some of the volumes belong
+  together](RESULTS.md#disks-that-belong-together).
+
 ## D. The same reads in two more readings
 
 *Added on 2026-12-23 at 02:45 UTC, after all results above and after a review of this text, but before any of these replays.*

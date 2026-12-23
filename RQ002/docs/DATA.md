@@ -11,6 +11,7 @@ replayed. The manifest holds the SHA-256 of every converted trace.
 | `data/sources.json` | URL, size, date and ETag of every published file, recorded before any search (169 entries later, see below) |
 | `data/manifest.json` | per converted trace: counts, checksum, warm-up, budgets, reason for exclusion |
 | `data/fourth.json`, `data/fourth-manifest.json` | the same for the [fourth test](FOURTH_TEST.md): its volumes, the files, and every reading of the disk logs |
+| `data/reviewers-draw.json`, `data/reviewers-draw-manifest.json` | the same for the 60 volumes that a [reviewer drew](REFERENCE_CHECKS.md#the-fourth-test-attacked-by-two-more-reviewers) after the fourth test |
 
 `prepare` refuses a file whose ETag differs from the recorded one, a download that breaks off, and a
 converted trace that differs from its entry in the manifest. It
@@ -29,7 +30,7 @@ added later than the rest, but before any test traffic was opened. The 125 files
 | Wikimedia CDN 2016, 2019 | images and page views at one site | trace (3) | transfer test |
 | Meta key-value 2022-2024 | one production pool, sampled 1/100 to 1/125 | collection period (3) | transfer test |
 | Meta CDN 2023, Tencent Photo 2016 | CDN and photo store | trace (3 and 2) | reserve |
-| Alibaba 2020, Tencent 2020 | block storage in the cloud | volume (603 and 3,611 with more than 100,000 objects) | 30 and 30 third test, 40 and 40 fourth test (with at least 5 million blocks read) |
+| Alibaba 2020, Tencent 2020 | block storage in the cloud | volume (603 and 3,611 with more than 100,000 objects) | 30 and 30 third test, 40 and 40 fourth test (with at least 5 million blocks read), 12 and 48 more drawn by a reviewer |
 | MSR Cambridge 2007, Meta 2022 | block storage of servers, of one storage system | volume (14), period (5) | third test |
 
 The draw was random with fixed seeds (see the note in `data/splits.json`). Clusters 12 and

@@ -53,6 +53,33 @@ The disk logs come in two files. One has every request but no operations, the ot
 * Of 23.8 billion blocks in 255 logs only those of the very last request of 44 logs have no counterpart. In the 160 logs that were read to their end, the numbers of blocks
   and of blocks read are those in the header of the file.
 
+## The fourth test, attacked by two more reviewers
+
+Two AI reviewers were asked to refute the fourth test. One went through the claims; part D of the [plan](FOURTH_TEST.md) and the correction of prediction 9 come from its report. The other went
+through the data. It had finished its own converter and its own simulator before it looked at ours, and it found no error that changes a number:
+
+* **Draw.** The same numbers of volumes to draw from, and with the seed of the plan the same 80 volumes. The same six drop out.
+* **Conversion.** 41 of the 74 logs are the same from the first to the last read. For the other 33 it had time for 25.6 of their 132 million reads, and these are the same, too. So are the
+  reads in blocks on all 74 volumes, those with true lengths on the 40 it tried, reads and writes with their operations on 53 volumes, and ten logs of the third test. On one more log,
+  CloudPhysics machine 87, its converter gives 28 of 3.8 million requests to other blocks; the files leave that open.
+* **Results.** 2,610 stored results of six policies (program, control, GDSP, GDSF, S3-FIFO, LRU) are the same, and so are all averages and intervals that it recomputed.
+* **Not checked** were the other policies and the finalists of the search runs, all other CloudPhysics logs, MSR Cambridge, and CPU time.
+
+**A second draw.** To see whether the 80 volumes had been a lucky draw, the reviewer drew 60 more from those that no test had used, by the rules of the plan but with seeds of its own, and
+replayed them with its own programs: 4.6% fewer misses than GDSF, on 50 of the 53 volumes with enough reads. This was not planned. After the first 24 volumes it added 36 of Tencent,
+because Tencent had come out low. We converted and replayed the same volumes with our programs, and all 795 counts agree ([table](../results/fourth/reviewers-draw.md);
+[what it says](RESULTS.md#a-fourth-test-that-counts-only-reads)). These 60 volumes are no longer unseen; their names are in `data/reviewers-draw.json`.
+
+**Choices of ours that could flatter the program.** Most do not:
+
+* The files with operations leave out the last block of a request that does not begin at the edge of a block. That concerns more than 5% of the reads on 17 of the 74 volumes. On 39 volumes
+  the program has 3.14% more misses than S3-FIFO with these blocks and 3.16% without them.
+* If a hit counts as a miss when the data was overwritten since the last read, or when the copy is shorter than what is asked for, the lead over GDSF falls from 6.0 to 5.25% on 40 volumes.
+* On three volumes the smallest cache holds only 6 to 10 objects of mean size. Without the five volumes with the smallest caches the lead is 4.9% [4.1, 5.9] instead of 5.4%.
+
+Two doubts were serious. We followed them up on all four tests: the lead vanishes in [large caches](RESULTS.md#larger-caches), and [some disks belong
+together](RESULTS.md#disks-that-belong-together).
+
 ## Checks against libCacheSim
 
 Two builds were compared with this engine: the cacheMon repository named in the brief

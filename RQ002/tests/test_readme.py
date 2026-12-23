@@ -285,7 +285,8 @@ def test_third_test():
 
     first, second = scores("extension"), report.Scores(raw("twitter", "transfer"))
     tests = [(first, BOTH), (second, BOTH), (s, three), (last, cloud)]
-    for (_, systems, against_gdsf, wins, against_gdsp), (x, sources) in zip(rows("| test of the frozen program |"), tests, strict=True):
+    drawn = report.Scores([json.loads((fourth.OUT / "raw" / "reviewers-draw-reads.json").read_text())])
+    for (_, systems, against_gdsf, wins, against_gdsp), (x, sources) in zip(rows("| test of the frozen program |"), [*tests, (drawn, cloud)], strict=True):
         assert [int(n) for n, _ in numbers(systems)] == [int((x.source == n).sum()) for n in sources]
         signed(against_gdsf, followup.fewer(x, program, base, sources=sources))
         signed(against_gdsp, followup.fewer(x, program, third.PAPER, sources=sources))
@@ -518,17 +519,107 @@ def test_fourth_test():
     assert less(fresh, program, base)[0] > less(everything, program, base)[0] and less(old, program, base, three)[0] > less(shared["known"]["all requests"], program, base, three)[0]
 
 
+def script(name: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def checked(prose: str, *expected) -> None:
+    """Every pattern occurs exactly once, and its numbers are right."""
+    for pattern, *values in expected:
+        found = re.findall(pattern, prose)
+        assert len(found) == 1, (pattern, len(found))
+        agree(" ".join(found[0]) if isinstance(found[0], tuple) else found[0], *values)
+
+
+def test_second_draw():
+    """The sentences on the 60 volumes that a reviewer drew, and on what it found in the fourth test."""
+    program, base, smith, new = third.PROGRAM, third.BASE, third.SMITH, fourth.NEW
+    stored = lambda n: json.loads((fourth.OUT / "raw" / f"{n}.json").read_text())  # noqa: E731
+    less = lambda x, a, b, sources=new: [100 * v for v in (lambda r: (r.value, r.low, r.high))(followup.fewer(x, a, b, sources=sources))]  # noqa: E731
+    draw, same = script("reviewers_draw"), report.Scores([stored("reviewers-draw-reads")])
+    count, wrong = draw.agrees(stored("reviewers-draw-reads"), stored("reviewer"))
+    assert wrong == 0
+    won, usable = int((same.per_trace(program) < same.per_trace(base)).sum()), len(same.traces)
+    both = report.Scores(fourth.keep_common([stored("reviewers-draw-reads"), stored("new-volumes")]))
+    blocks = report.Scores([stored("reviewers-draw-read-blocks")])
+    lead, fifo = less(same, program, base), less(blocks, program, "S3-FIFO")
+    assert {n: len(v) for n, v in json.loads(draw.CHOICE.read_text())["new"].items()} == {"alibaba": 12, "tencentblock": 48}
+    of_third = {c["trace"] for c in json.loads((third.OUT / "raw" / "counts.json").read_text())["suite"]["cells"]}
+    few = report.Scores([fourth.only(stored("reads"), lambda t, s: t in of_third and s in third.DECIDE)])
+    read = {t: e["reads"]["stats"] for t, e in json.loads(fourth.MANIFEST.read_text()).items() if "stats" in e["reads"]}
+    fourth_ = json.loads((fourth.OUT / "raw" / "new-volumes.json").read_text()) | {"runs": {}}
+    smallest = {}
+    for c in fourth_["suite"]["cells"]:
+        smallest.setdefault(c["trace"], c["budget"])
+    tiny = sorted(smallest, key=smallest.get)[:5]
+    without = report.Scores([fourth.only(fourth_, lambda t, _: t not in tiny)])
+    in_objects = sorted(b / (read[t]["object_bytes"] / read[t]["objects"]) for t, b in smallest.items())
+    assert all(5.5 < x < 10.5 for x in in_objects[:3]) and in_objects[3] > 50  # "only 6 to 10 objects of mean size"
+    small = {t: read[t]["objects"] for t in smallest if read[t]["objects"] <= 100_000}
+    prose = " ".join("\n\n".join((ROOT / "docs" / f"{n}.md").read_text() for n in ("../README", "RESULTS", "FOURTH_TEST", "REFERENCE_CHECKS")).split())
+    checked(prose,
+            (r"A reviewer then drew (\d+) more volumes; there it is (\S+)% \((.*?)%\)", usable, *lead),
+            (r"On the (\d+) with enough reads the program has (\S+)% fewer misses than GDSF \[(.*?)\] and wins on (\d+)\. It has (\S+)% fewer than GDSP \[(.*?)\] and (\S+)% fewer than the control \[(.*?)\]",
+             usable, *lead, won, *less(same, program, third.PAPER), *less(same, program, third.CONTROL)),
+            (r"On all (\d+) volumes together it is (.*?)%\.", len(both.traces), *(less(both, program, n)[0] for n in (base, third.PAPER, third.CONTROL))),
+            (r"On the (\d+) usable volumes of the second draw it is (\S+)% \[(.*?)\]", len(blocks.traces), -fifo[0], -fifo[2], -fifo[1]),
+            (r"On the (\d+) volumes of the second draw the two are level: (\S+)% fewer \[(.*?)\]", usable, *less(same, program, smith)),
+            (r"and then on (\d+) more volumes: (\S+)% fewer misses than GDSF \[(.*?)\]", usable, *lead),
+            (r"replayed them with its own programs: (\S+)% fewer misses than GDSF, on (\d+) of the (\d+) volumes with enough reads", lead[0], won, usable),
+            (r"and all (\d+) counts agree", count),
+            (r"in the third test only (\d+) of them from Tencent and (\d+) from Alibaba", *(int((few.source == n).sum()) for n in new[::-1])),
+            (r"just (\d+) Alibaba and (\d+) Tencent volumes of the third test remain", *(int((few.source == n).sum()) for n in new)),
+            (r"On the (\d+) CloudPhysics machines alone the program has (\S+)% fewer misses than GDSF \[(.*?)\]", int((few.source == "cloudphysics").sum()), *less(few, program, base, third.DECIDE[:1])),
+            (r"of the (\d+) replayed logs of reads (\d+) have fewer, Tencent (\d+) only (\S+)\.", len(smallest), len(small), int(min(small, key=small.get).rpartition("-")[2]), min(small.values())),
+            (r"Without the five volumes with the smallest caches the lead is (\S+)% \[(.*?)\] instead of (\S+)%", *less(without, program, base), less(report.Scores([fourth_]), program, base)[0]))
+
+
+def test_larger_caches():
+    """The table and the sentences on caches of 1 to 50% of all data in a log, and how large the caches of the tests are on that scale."""
+    sizes, program, base = script("cache_sizes"), third.PROGRAM, third.BASE
+    raw_ = {g: json.loads((sizes.OUT / "raw" / f"{g.replace(' ', '-')}.json").read_text()) for g in sizes.GROUPS}
+    s = {g: [report.Scores([sizes.of_size(d, k)]) for k in range(len(sizes.SHARES))] for g, d in raw_.items()}
+    lead = lambda k, other=base, label=program: [100 * followup.fewer(s[g][k], label, other, sources=q).value for g, q in sizes.GROUPS.items()]  # noqa: E731
+    for k, ((size, *cells, won), share) in enumerate(zip(rows("### Larger caches"), sizes.SHARES, strict=True)):
+        agree(size, share)
+        for cell, (g, q) in zip(cells, sizes.GROUPS.items(), strict=True):
+            signed(cell, followup.fewer(s[g][k], program, base, sources=q))
+        agree(won, sum(int((x[k].per_trace(program) < x[k].per_trace(base)).sum()) for x in s.values()))
+    every = [lead(k) for k in range(len(sizes.SHARES))]
+    assert all(max(range(len(every)), key=lambda k: every[k][g]) == 1 for g in range(len(s)))  # "largest at about 3%"
+    assert all(abs(np.median(1 - x[k].per_trace(program) / x[k].per_trace(base))) < 0.005 for x in s.values() for k in (4, 5))  # "level from 30% on"
+    assert all(max(lead(k, label=third.PAPER)) < 0 for k in (3, 4, 5))  # GDSP against GDSF
+    assert all(max(lead(k, label=fourth.RULE)) < 0 for k in range(6)) and min(min(lead(k, "S3-FIFO")) for k in range(6)) > 6
+    found, facts = sizes.logs()
+    assert [len({c.trace for c in cells}) for cells in found.values()] == [len(x[0].traces) for x in s.values()]
+    tested = np.array([[100 * b / e["stats"]["object_bytes"] for b in e["budgets"]] for e in facts.values()])
+    first = [100 * np.mean([np.mean([(e := facts[c.trace]["stats"])["first_requests_after_prefix"] / (e["requests"] - e["prefix_requests"]) for c in found[g] if c.source == n]) for n in q]) for g, q in sizes.GROUPS.items()]
+    still = [100 * s[g][-1].mean(base, q) for g, q in sizes.GROUPS.items()]
+    tenth = [100 * facts[c.trace]["stats"]["prefix_bytes"] / facts[c.trace]["stats"]["object_bytes"] for c in found["first and second test"]]
+    checked(" ".join(both_texts().split()),
+            (r"89 systems \| third test, (\d+) systems \| fourth test, (\d+) systems, only reads \| systems won, of (\d+) \|", *(len(found[g]) for g in list(found)[1:]), len(facts)),
+            (r"Of all data in the log that is little, (.*?)% on the middle system of the four tests and never more than (\S+)%", *np.median(tested, axis=0), tested.max()),
+            (r"With half of the data (\d+) to (\d+)% of the requests still miss in GDSF, and (\d+) to (\d+)% are first requests", min(still), max(still), min(first), max(first)),
+            (r"The program has at least (\d+)% fewer misses than S3-FIFO at every size", min(min(lead(k, "S3-FIFO")) for k in range(6))),
+            (r"and they are small: about (.*?)% of all data in a log\.", *np.median(tested, axis=0)),
+            (r"With 10% of all data the program still has (\S+) to (\S+)% fewer misses than GDSF, with 50% it is no better", min(every[2]), max(every[2])),
+            (r"On the middle system the three sizes are (.*?)% of all data in the log\.", *np.median(tested, axis=0)),
+            (r"caches of 30%, likewise; that is about (\d+)% of all data", 0.3 * statistics.median(tenth)))
+
+
 def test_related_disks():
     """The table and the sentences on families of disks, recounted from the stored shares and the raw counts."""
-    spec = importlib.util.spec_from_file_location("related_disks", ROOT / "scripts" / "related_disks.py")
-    related = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(related)
+    related = script("related_disks")
     stored = json.loads((ROOT / "results/related-disks.json").read_text())
     names, pairs = list(stored["different places among the first reads and among the first requests"]), stored["pairs above 1%"]
     head = related.families(names, pairs, 0.1)
     size = sorted(((sum(h == f for h in head.values()), f.rpartition("-")[0]) for f in set(head.values())), reverse=True)
     new = json.loads((fourth.OUT / "raw" / "new-volumes.json").read_text()) | {"runs": {}}
     tests = [(report.Scores(b), q) for b, q, _ in list(fourth.tests().values())[1:]] + [(report.Scores([new]), fourth.NEW)]
+    whole = []
     for (_, *cells, wins), (s, q) in zip(rows("| every disk by itself, as reported |"), tests, strict=True):
         a, b = s.by_source(third.PROGRAM, q), s.by_source(third.BASE, q)
         label = {n: np.array([head.get(x, x) for x, y in zip(s.traces, s.source) if y == n]) for n in q}
@@ -536,23 +627,20 @@ def test_related_disks():
         for cell, r in zip(cells, (stats.improvement(a, b), stats.by_family(a, b, label), stats.improvement(*once)), strict=True):
             signed(cell, r)
         agree(wins.replace(" of", ""), sum(int((once[0][n] < once[1][n]).sum()) for n in q), sum(map(len, once[0].values())))
+        whole.append(stats.by_family(a, b, label))
     of_third, of_fourth = tests[2][0].traces, tests[-1][0].traces
     kin = {x for a, b, share in pairs if share >= 0.1 for x, y in ((a, b), (b, a)) if x in of_fourth and y in of_third}
     others = report.Scores([fourth.only(new, lambda t, _: t not in kin)])
     lead = followup.fewer(others, third.PROGRAM, third.BASE, sources=fourth.NEW)
     strangers = [line.split("|") for line in (ROOT / "results/related-disks.md").read_text().splitlines() if "two disks of different sources" in line]
-    prose = " ".join(both_texts().split())
-    for pattern, *values in (
-        (r"Of the (\S+) pairs from different sources, which cannot belong together, (\d+) share at least a tenth of the places that they read and (\d+) a tenth of all places",
-         *(float(x) for x in (strangers[0][3], strangers[0][8], strangers[1][8]))),
-        (r"Then the (\d+) disks are only (\d+) families\. The largest have (\d+) and (\d+) volumes of Alibaba and (\d+) of Tencent", len(names), len(size),
-         *[n for n, x in size if x == "alibaba"][:2], next(n for n, x in size if x == "tencentblock")),
-        (r"(\d+) of the (\d+) volumes of the fourth share a tenth of their places with a volume of the third\. On the other (\d+) the program has (\S+)% fewer misses than GDSF \[(.*?)\]", len(kin), len(of_fourth),
-         len(others.traces), *(100 * v for v in (lead.value, lead.low, lead.high))),
-    ):
-        found = re.findall(pattern, prose)
-        assert len(found) == 1, (pattern, len(found))
-        agree(" ".join(found[0]), *values)
+    checked(" ".join(both_texts().split()),
+            (r"Of the (\S+) pairs from different sources, which cannot belong together, (\d+) share at least a tenth of the places that they read and (\d+) a tenth of all places",
+             *(float(x) for x in (strangers[0][3], strangers[0][8], strangers[1][8]))),
+            (r"Then the (\d+) disks are only (\d+) families\. The largest have (\d+) and (\d+) volumes of Alibaba and (\d+) of Tencent", len(names), len(size),
+             *[n for n, x in size if x == "alibaba"][:2], next(n for n, x in size if x == "tencentblock")),
+            (r"if whole families of disks are drawn, the program's lead over GDSF is (\S+) to (\S+)% in the third test and (\S+) to (\S+)% in the fourth", *(100 * v for r in whole[2:] for v in (r.low, r.high))),
+            (r"(\d+) of the (\d+) volumes of the fourth share a tenth of their places with a volume of the third\. On the other (\d+) the program has (\S+)% fewer misses than GDSF \[(.*?)\]", len(kin), len(of_fourth),
+             len(others.traces), *(100 * v for v in (lead.value, lead.low, lead.high))))
 
 
 def test_worst_regression():

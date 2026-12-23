@@ -32,9 +32,10 @@ CloudPhysics and so on), memory and CPU time.
 
 **1. Can one frozen policy reduce cache misses on systems it has never seen, with the same memory as its competitors?**
 
-Yes, by 3 to 5% against GDSF and by 1 to 2% against GDSP, if it may rank the whole cache and remember evicted objects. But for disks it is hardly the best
-choice: if the cache keeps their data in equal blocks, S3-FIFO is better, and on their reads a rule that another project had published, PolicySmith, is about as
-good. The simpler rule that the assignment describes, which compares eight random objects, has more misses than GDSF.
+Yes, by 3 to 5% against GDSF and by 1 to 2% against GDSP, if it may rank the whole cache and remember evicted objects, and if the cache is small against the
+data. But for disks it is hardly the best choice: if the cache keeps their data in equal blocks, S3-FIFO is better, and on their reads a rule that another
+project had published, PolicySmith, is about as good. The simpler rule that the assignment describes, which compares eight random objects, has more misses than
+GDSF.
 
 * **Main study: no.** The frozen rule has 1.7% more misses than GDSF (95% interval: 0.7 to 2.7% more). None of the 160 search runs beat GDSF; on Twitter
   alone two did.
@@ -43,7 +44,10 @@ good. The simpler rule that the assignment describes, which compares eight rando
   and 10 times the CPU time of GDSF; the plan allows 1.25.
 * **Extension: yes.** On the same 40 systems (first test) the frozen program has 3.1% fewer misses than GDSF (2.1 to 4.0%). Three more tests, with predictions
   written down beforehand, confirm it: 3.1% on 49 systems (2.2 to 4.1%), 4.1% on 104 systems whose disk logs nobody here had opened (3.4 to 4.9%), and 5.4% on
-  the reads of 74 more cloud disks (4.5 to 6.4%). In the four tests it wins on 256 of 267 systems.
+  the reads of 74 more cloud disks (4.5 to 6.4%). In the four tests it wins on 256 of 267 systems. A reviewer then drew 53 more
+  volumes; there it is 4.6% (3.4 to 5.9%).
+* **In large caches the lead is gone.** The assignment sets the cache sizes, and they are small: about 0.2, 1 and 2% of all data in a log. With 10% of all data the
+  program still has 2.2 to 6.3% fewer misses than GDSF, with 50% it is no better ([table](docs/RESULTS.md#larger-caches)).
 * **The lead over GDSF does not come from writes.** The first three tests replayed reads and writes to disks alike, because the published logs do not mark them;
   in the middle Alibaba and Tencent volume of the third test 98 and 97% of the requests are writes. So the fourth test replays only reads. With reads only the
   lead in the first three is 3.3, 3.1 and 4.7% on the 31, 45 and 57 systems with enough reads; with the writes it was 3.3, 3.2 and 4.1% there. If writes share the
@@ -78,7 +82,7 @@ With 32 attempts per run it does. But the lead comes from the model's first eigh
 |---|---|
 | Strongest result | The program of the extension: 3.1% fewer misses than GDSF on 40 unseen systems, with every condition of the plan met (the one on memory only in the simulator, see [below](#cpu-time-latency-and-memory)), again 3.1% on 49 others, 4.1% on 104 disk logs that nobody here had opened, and 5.4% on the reads of 74 more cloud disks. The assignment's stretch goal of 10% was not reached. |
 | Worst regression | Rule of the main study with eight objects: 60% more misses than GDSF on two disks of the third test, CloudPhysics machine 35 and volume prxy_0 of Microsoft's servers (MSR). The plan allows a miss ratio 2 points higher on a source; it is 3.1 points higher on Wikimedia and 4.2 on the reads of Alibaba's volumes. Program of the extension: 2.3% more misses on Twitter cluster 09. These are means of three cache sizes. At a single size it is 107% for the rule (Alibaba volume 477) and 5.9% for the program (cluster 09). If writes share the cache and only missed reads count, the program has 22% more of them than GDSF on Tencent volume 4851 (1.7 instead of 1.4% of the reads), and 58% more in the smallest cache. |
-| Largest uncertainty | Whether the gain survives in a real cache. Nothing here is ever deleted or expires, and the Twitter caches typically hold only 0.2 to 3 MB. About half of the gain there depends on remembering an evicted object in 8 bytes. 238 of the 267 systems are disks, and a cache that keeps their data in equal blocks should rather use S3-FIFO, which takes less CPU time, too. Everything said about LLMs rests on a single model. |
+| Largest uncertainty | Whether the gain survives in a real cache. Nothing here is ever deleted or expires, and the caches are small, on Twitter typically 0.2 to 3 MB; where a cache holds half of the data, nothing is left of it. About half of the gain there depends on remembering an evicted object in 8 bytes. 238 of the 267 systems are disks, and a cache that keeps their data in equal blocks should rather use S3-FIFO, which takes less CPU time, too. Everything said about LLMs rests on a single model. |
 
 ## What was done
 
@@ -102,7 +106,8 @@ All logs come from the public [cacheMon collection](https://github.com/cacheMon/
 * **Controls** are formulas whose constants we tuned in 40 plain attempts on the same traffic, without a language model: LRU-SP in the main study, the
   model's ideas in simpler form in the extension.
 * **Memory.** Every policy gets 1, 5 or 10% of the total size of all objects in the first tenth of a log and pays its own bookkeeping from
-  that ([docs/MEMORY.md](docs/MEMORY.md)). The first tenth only fills the cache; misses count after it.
+  that ([docs/MEMORY.md](docs/MEMORY.md)). The first tenth only fills the cache; misses count after it. The assignment sets it so. On the middle system the
+  three sizes are 0.2, 1 and 2% of all data in the log.
 * **Order.** The rules for deciding were committed before the searches ([main study](docs/PREREGISTRATION.md), [extension](docs/EXTENSION.md)), the finalists
   before any policy ran on that study's test traffic. Each test ran once; later replays decide nothing. [Known
   beforehand](docs/RESULTS.md#a-second-test-on-other-systems) was how the established policies do on the systems of the second test, and from publications their
@@ -166,6 +171,7 @@ fault](docs/RESULTS.md#two-faults-in-the-meta-cdn-logs)).
 | second | 19 Twitter, 30 CloudPhysics | 3.1% fewer [2.2, 4.1] | 45 of 49 | 1.4% fewer [0.8, 2.1] |
 | third, logs that nobody here had opened | 45 CloudPhysics, 30 Alibaba, 29 Tencent | 4.1% fewer [3.4, 4.9] | 101 of 104 | 2.1% fewer [1.7, 2.5] |
 | fourth, likewise, but only the reads of volumes that read much | 38 Alibaba, 36 Tencent | 5.4% fewer [4.5, 6.4] | 72 of 74 | 2.4% fewer [1.8, 3.0] |
+| *not planned: more such volumes, drawn by a reviewer* | 12 Alibaba, 41 Tencent | 4.6% fewer [3.4, 5.9] | 50 of 53 | 2.3% fewer [1.5, 3.2] |
 
 ![Program of the extension against GDSF in all four tests, by source](results/fourth/all-tests.png)
 
@@ -192,7 +198,7 @@ no trend: the sources change.*
 * **Predictions.** Of 72 statements committed before the tests and replays 63 came true: 5 of 8 for the first tests ([main study](docs/PREREGISTRATION.md),
   [extension](docs/EXTENSION.md)), all 23 for the [second test and the larger samples](docs/FOLLOWUP.md) (one only because of a fault in the logs), 12 of 13 for
   the [third test](docs/THIRD_TEST.md) and 23 of 28 for the [fourth](docs/FOURTH_TEST.md). Four of the last five misses had expected a smaller lead.
-* **Other assumptions.** The program also stays ahead with smaller and larger caches, with free bookkeeping and with other ways to read the Twitter
+* **Other assumptions.** The program also stays ahead with caches of 0.3 and 30% instead of 1 to 10%, with free bookkeeping and with other ways to read the Twitter
   logs, by 1.8 to 3.3% ([tables](docs/RESULTS.md#do-the-results-hold-up)). On Twitter, where objects are small, the price of its memory matters: with 20 instead of 8
   bytes for every evicted object its lead there shrinks from 3.3 to 1.3% in the first test, where it is no longer certain, and from 3.0 to 1.7% in the second
   (0.04 to 3.4%). Over the 29 clusters of both tests it is still 1.6% (0.2 to 3.0%). On disks nothing changes.
@@ -355,7 +361,9 @@ runs](docs/RESULTS.md#cost-of-a-search-run).
   programming gets only scores, takes parents from the four best rules, and wastes 8 of its 32 attempts on rules that decide like earlier ones. The assignment
   asked for the same choice of parents and a common limit on tokens; what we did instead and why: [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md).
 * **Intervals** are a little too narrow. In a [simulation without any true advantage](results/interval-check.md) 3.0 to 3.5% of them lie wholly on the side of an
-  advantage; 2.5% would be right.
+  advantage; 2.5% would be right. And they treat all disks as independent, but
+  some [belong together](docs/RESULTS.md#disks-that-belong-together): if whole families of disks are drawn, the program's lead over GDSF is 3.0 to 4.9% in the third
+  test and 4.2 to 6.5% in the fourth.
 
 ## AI-generated work and human checks
 
@@ -366,10 +374,11 @@ runs](docs/RESULTS.md#cost-of-a-search-run).
 * Each call saw the stored prompt and about 60,000 tokens that the software around the model adds; that text is not stored here. The calls could have read files;
   the transcripts show that none did. One round of the extension also carried the user's request ([docs/EXTENSION.md](docs/EXTENSION.md)).
 * What stands in for human checks: second simulators written from the text of the documents alone, one of which repeats all four tests exactly for the program,
-  its control and three known policies; comparisons with [libCacheSim](https://github.com/cacheMon/libCacheSim), sequences that can be checked by hand, a second
-  analysis program that recomputes the verdicts from the raw counts, and AI reviewers who tried to refute code, plan and claims
-  ([docs/REFERENCE_CHECKS.md](docs/REFERENCE_CHECKS.md)). They found real errors, also in earlier versions of this text. But all of them were instances of the
-  same model as the author, so they may share its blind spots. Only libCacheSim is independent.
+  its control and three known policies; a reviewer's own converter and simulator, which give the same reads and misses for the fourth test; comparisons with
+  [libCacheSim](https://github.com/cacheMon/libCacheSim), sequences that can be checked by hand, a second analysis program that recomputes the verdicts from the
+  raw counts, and AI reviewers who tried to refute code, plan and claims ([docs/REFERENCE_CHECKS.md](docs/REFERENCE_CHECKS.md)). They found real errors, also in
+  earlier versions of this text. But all of them were instances of the same model as the author, so they may share its blind spots. Only libCacheSim is
+  independent.
 * The environment in which the work was done forbids naming the model in files; the last lines of the commit messages name it. Its
   proposals can be replayed from the archives, but the calls cannot be repeated exactly.
 
@@ -398,7 +407,8 @@ make finalists
 * `make finalists` downloads the test traffic, replays the frozen finalists, compares every count with the stored ones and rebuilds the reports. It
   streams about 7.5 GB, needs 4 GB of disk and about 4 hours on four cores.
 * After that, every other report can be repeated with the command in its first lines; the third test, the fourth and the checks under other assumptions first
-  need `python -m rq2.prepare third`, `python -m rq2.fourth prepare` (streams about 80 GB, needs 22 GB of disk) and `python -m rq2.prepare sensitivity`.
+  need `python -m rq2.prepare third`, `python -m rq2.fourth prepare` (streams about 80 GB, needs 22 GB of disk), `python scripts/reviewers_draw.py prepare` and
+  `python -m rq2.prepare sensitivity`.
 * `python -m rq2.prepare development` and `python -m rq2.search gp-mixed 1 40` repeat a search on real traffic.
 * Random seeds: the number of the run in the searches, 101 for validation, 201 to 205 for the tests (in the last two only 201). How logs become traces:
   [docs/DATA.md](docs/DATA.md).
@@ -414,5 +424,6 @@ make finalists
 | `data/` | splits, file identities, checksums and budgets of every trace, number of model calls |
 | `frozen/` | the finalists, committed before the test |
 | `results/<study>/` | `pilot`, `development` (the main study), `extension`, `followup` (second test), `third`, `fourth`: reports with all tables and figures |
+| `results/cache-sizes/`, `results/*.md` | larger caches, disks that belong together, and other single checks |
 | `results/<study>/<method>/run-*.json` | every attempt: rule, parents, reason, prediction, raw counts, tokens; prompts next to them |
 | `results/<study>/test/`, `raw/` | raw counts of the one test and of later replays |

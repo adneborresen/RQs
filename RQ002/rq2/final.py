@@ -3,6 +3,7 @@
     python -m rq2.final pilot
     python -m rq2.final development
     python -m rq2.final extension
+    python -m rq2.final smaller
 
 Reads frozen/*.json and nothing else about the search. The files have to be committed
 first, so that git shows the finalists were fixed before the test traffic was opened. The
@@ -23,8 +24,9 @@ SEEDS = (201, 202, 203, 204, 205)  # sampling seeds; the finalist of each run us
 TEST = {"pilot": {"synthetic": lambda: suites.pilot("test")},
         "development": {"twitter": lambda: suites.twitter("test"), "transfer": lambda: suites.split("transfer")},
         "extension": {"reserve": lambda: suites.split("reserve")}}
+TEST["smaller"] = TEST["development"]  # opened long before, see docs/SMALLER_MODEL.md
 # Every study replays the finalists it needs from these files.
-NEEDS = {"pilot": ("pilot",), "development": ("development", "tuned"), "extension": ("extension", "development", "tuned", "tuned-extension")}
+NEEDS = {"pilot": ("pilot",), "development": ("development", "tuned"), "extension": ("extension", "development", "tuned", "tuned-extension"), "smaller": ("smaller",)}
 
 
 def frozen_commits(study: str) -> dict[str, str] | None:

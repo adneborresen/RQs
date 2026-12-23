@@ -109,7 +109,7 @@ but not in blocks. We had first counted it as held, because the script checked i
   versions](REFERENCE_CHECKS.md#the-converter-of-the-fourth-test)). Two files of CloudPhysics have a false start, which the program skips
   ([DATA.md](DATA.md#the-disk-logs-with-operations-and-true-lengths)).
 * **One replay was not planned.** The rule from the PolicySmith paper had far more misses than GDSF in the third test and fewer on the reads of the new volumes. So we replayed it once more on the
-  old logs without their writes. There, too, it has fewer misses than GDSF ([RESULTS.md](RESULTS.md#policysmith)).
+  old logs without their writes. There, too, it has fewer misses than GDSF. We noticed only through a review that on reads it is also about as good as the program ([RESULTS.md](RESULTS.md#policysmith)).
 
 ## D. The same reads in two more readings
 
@@ -130,3 +130,7 @@ This decides nothing.
 16. In blocks it has fewer misses than GDSF, with an interval above zero, but not fewer than S3-FIFO.
 17. In blocks the rule of the main study has fewer misses than GDSF.
 18. With true lengths the program has fewer misses than the PolicySmith rule, but the interval includes zero.
+
+**What came of it** (added after the replays; [all numbers](../results/fourth/report.md#the-same-reads-in-two-more-readings)). All four predictions came true. With the true lengths the lead over
+GDSF is 5.3% [4.3, 6.4], practically the same as in part A, so the suspicion was wrong. But in blocks the program has 3.8% more misses than S3-FIFO [3.0, 4.7] and more than GDSP, too: 0.9%
+[0.3, 1.5]. We had expected S3-FIFO to be ahead, but not by that much; with reads and writes together it had been 0.6%.

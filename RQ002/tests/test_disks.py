@@ -139,6 +139,19 @@ def test_the_log_as_it_was_replayed_with_its_operations(tmp_path):
     assert (tmp_path / "operations").read_text() == "wrrw?wr" and reads == [(0, 20480), (1, 100), (0, 20480)]
 
 
+def test_the_places_of_the_reads(tmp_path):
+    files(tmp_path, [(1, 8, 4096, W), (2, 24, 10240, R), (3, 800, 512, R), (4, 24, 4096, R), (5, 8, 4096, R)], unit=512)
+    where = tmp_path / "places"
+    whole = run(tmp_path, "--places", str(where), unit=512)
+    assert list(struct.iter_unpack("<QQ", where.read_bytes())) == [(12288, 3), (409600, 1), (12288, 1), (4096, 1)]
+    assert whole == run(tmp_path, unit=512)
+    files(tmp_path, [(i, 8192 * (i % 40), 8192, R if i % 4 == 0 else W) for i in range(400)])
+    only = ["--lcs", str(tmp_path / "lcs"), "--log", str(tmp_path / "log"), "--unit", "1", "--places", str(where)]
+    for limits, reads, passed in ((("--requests", "50"), 50, 197), (("--requests", "50", "--most", "120"), 30, 120)):
+        found = json.loads(subprocess.run([str(engine.BUILD / "disks"), *only, *limits], capture_output=True, text=True, check=True).stdout)
+        assert (where.stat().st_size, found["reads_found"], found["passed_for_reads"]) == (16 * reads, reads, passed)
+
+
 def test_limits(tmp_path):
     requests = [(i, 8192 * (i % 40), 8192, R if i % 4 == 0 else W) for i in range(400)]
     files(tmp_path, requests)

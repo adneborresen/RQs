@@ -1,7 +1,7 @@
 // Reads the two published forms of a disk log side by side: one has every request, the other its operation and its true length.
 //
 //   disks --lcs FILE --log FILE --unit BYTES [--base B] [--skip K] [--requests N] [--most M]
-//         [--reads OUT] [--lengths OUT] [--blocks OUT] [--read-lengths OUT] [--read-blocks OUT] [--all OUT] [--operations OUT]
+//         [--reads OUT] [--lengths OUT] [--blocks OUT] [--read-lengths OUT] [--read-blocks OUT] [--all OUT] [--operations OUT] [--places OUT]
 //
 // --log   the file that the tests used (oracleGeneral): a record per request {u32 time, u64 address, u32 length, i64 next}. An address
 //         counts --unit bytes: 512 in the CloudPhysics logs, 1 in all others. There is no operation in it, and in some logs an
@@ -23,6 +23,7 @@
 //   --read-lengths, --read-blocks   the same two without the writes: the reads of --reads, and the first N blocks read
 //   --all, --operations   the first N requests as the tests replayed them (every address with the published length of its first request),
 //              and next to it a file with one letter for each: r, w, or ? for other commands
+//   --places   no trace: for each of the first N reads two u64, its address in bytes and its blocks (scripts/related_disks.py)
 // The summary counts what the first N requests are, and how far the search for reads went.
 #include <zstd.h>
 
@@ -331,8 +332,9 @@ struct Counts {
 }  // namespace
 
 int main(int argc, char** argv) {
-  std::string lcs, published, operations, letters;
+  std::string lcs, published, operations, letters, places;
   Reading reads, lengths, in_blocks, read_lengths, read_blocks, as_tested;
+  std::vector<u64> place;
   u64 unit = 0, base = ~0ull, skip = 0, limit = 5'000'000, most = 60'000'000;
   for (int i = 1; i + 1 < argc; i += 2) {
     const std::string a = argv[i], v = argv[i + 1];
@@ -350,6 +352,7 @@ int main(int argc, char** argv) {
     else if (a == "--read-blocks") read_blocks.path = v;
     else if (a == "--all") as_tested.path = v;
     else if (a == "--operations") operations = v;
+    else if (a == "--places") places = v;
     else die(__FILE__, __LINE__, "unknown option %s", a.c_str());
   }
   RQ_CHECK(argc % 2 == 1 && !lcs.empty() && !published.empty() && unit, "--lcs, --log and --unit are required");
@@ -372,7 +375,7 @@ int main(int argc, char** argv) {
     }
   };
   const auto wanted = [&] {
-    return n < limit || open(in_blocks) || (n < most && (open(reads) || open(read_lengths) || open(read_blocks)));
+    return n < limit || open(in_blocks) || (n < most && (open(reads) || open(read_lengths) || open(read_blocks) || (!places.empty() && n_reads < limit)));
   };
   const auto name = [](const Request& r, u64 k) { return (r.address + 1) * 0xD6E8FEB86659FD93ull + k; };  // two of 5 million collide with probability 1e-6
   for (Share s; wanted() && dealer.next(s); ++n) {
@@ -404,6 +407,7 @@ int main(int argc, char** argv) {
       ++n_reads;
       if (!reads.path.empty()) reads.add(r.address, bytes);
       if (!read_lengths.path.empty()) read_lengths.add(name(r, s.blocks), bytes);
+      if (!places.empty()) place.insert(place.end(), {r.address * unit, s.blocks});
     }
     pass(s.blocks);
   }
@@ -411,10 +415,13 @@ int main(int argc, char** argv) {
   for (; ended && blocks.at(passed); ++extra) pass(1);
   RQ_CHECK(extra <= passed / 1000, "the two files do not hold the same requests: %llu of %llu blocks belong to none", (unsigned long long)extra, (unsigned long long)passed);
   for (const Reading* r : {&reads, &lengths, &in_blocks, &read_lengths, &read_blocks, &as_tested}) r->write();
-  if (!operations.empty()) {
-    std::FILE* f = std::fopen(operations.c_str(), "wb");
-    RQ_CHECK(f && std::fwrite(letters.data(), 1, letters.size(), f) == letters.size() && std::fclose(f) == 0, "cannot write %s", operations.c_str());
-  }
+  const auto write = [](const std::string& path, const void* data, std::size_t bytes) {
+    if (path.empty()) return;
+    std::FILE* f = std::fopen(path.c_str(), "wb");
+    RQ_CHECK(f && std::fwrite(data, 1, bytes, f) == bytes && std::fclose(f) == 0, "cannot write %s", path.c_str());
+  };
+  write(operations, letters.data(), letters.size());
+  write(places, place.data(), 8 * place.size());
   const std::pair<const char*, u64> found[] = {
       {"requests", all.requests}, {"other_commands", all.other}, {"reads", all.reads}, {"blocks", all.blocks}, {"blocks_read", all.blocks_read}, {"other_length", all.other_length},
       {"reads_of_other_length", all.reads_of_other_length}, {"addresses", first_length.size()}, {"passed_for_reads", n}, {"reads_found", n_reads}, {"other_commands_on_the_way", other},

@@ -57,6 +57,20 @@ def test_improvement_interval_covers_the_truth():
     assert 0.89 <= hits / n <= 0.985
 
 
+def test_drawing_families():
+    rng = np.random.default_rng(3)
+    b = {"x": rng.uniform(0.3, 0.9, 12), "y": rng.uniform(0.3, 0.9, 7)}
+    a = {s: v * rng.uniform(0.85, 1.05, len(v)) for s, v in b.items()}
+    single = {s: [str(i) for i in range(len(v))] for s, v in b.items()}
+    same = lambda p, q: np.allclose((p.value, p.low, p.high), (q.value, q.low, q.high), rtol=0, atol=1e-12)  # noqa: E731
+    assert same(stats.by_family(a, b, single), stats.improvement(a, b))
+    double = lambda d: {s: np.concatenate([v, v]) for s, v in d.items()}  # noqa: E731
+    twins = stats.by_family(double(a), double(b), {s: v + v for s, v in single.items()})
+    assert same(twins, stats.improvement(a, b))  # a copy of every trace adds nothing
+    apart = stats.improvement(double(a), double(b))
+    assert apart.high - apart.low < 0.8 * (twins.high - twins.low)  # but it seems to
+
+
 def test_studentised_interval_is_the_t_interval_when_the_baseline_is_fixed():
     x = np.random.default_rng(8).normal(0.4, 0.05, 40)
     r = stats.studentised({"s": x}, {"s": np.full(40, 0.5)})

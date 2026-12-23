@@ -55,6 +55,24 @@ def improvement(candidate: Mapping[str, np.ndarray], baseline: Mapping[str, np.n
     return _interval(1 - top / bottom, 1 - top_b / bottom_b)
 
 
+def by_family(candidate: Mapping[str, np.ndarray], baseline: Mapping[str, np.ndarray], family: Mapping[str, Sequence[str]], *,
+              samples: int = BOOTSTRAPS, seed: int = 1) -> Interval:
+    """Like `improvement`, but whole families of traces are drawn. `family` has one label per trace. Decides nothing."""
+    rng = np.random.default_rng(seed)
+    top = bottom = 0.0
+    top_b, bottom_b = np.zeros(samples), np.zeros(samples)
+    for source in candidate:
+        c, b = np.asarray(candidate[source], float), np.asarray(baseline[source], float)
+        labels = list(dict.fromkeys(family[source]))
+        member = np.array([[x == f for x in family[source]] for f in labels], float)  # families x traces
+        size, cs, bs = member.sum(1), member @ c, member @ b
+        pick = rng.integers(0, len(labels), (samples, len(labels)))
+        top, bottom = top + c.mean(), bottom + b.mean()
+        top_b += cs[pick].sum(1) / size[pick].sum(1)
+        bottom_b += bs[pick].sum(1) / size[pick].sum(1)
+    return _interval(1 - top / bottom, 1 - top_b / bottom_b)
+
+
 def studentised(candidate: Mapping[str, np.ndarray], baseline: Mapping[str, np.ndarray], *,
                 samples: int = BOOTSTRAPS, seed: int = 1) -> Interval:
     """The same quantity and resampling as `improvement`, as a bootstrap-t interval: every resample is scaled by

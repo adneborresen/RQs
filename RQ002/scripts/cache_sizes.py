@@ -41,12 +41,14 @@ SHOWN = {third.PROGRAM: "**the program**", third.CONTROL: "control, best of 40 s
 def logs() -> tuple[dict[str, list[suites.Cell]], dict[str, dict]]:
     """One cell per log of each group of tests, and the facts about all logs."""
     drawn = json.loads(fourth.CHOICE.read_text())["new"]
-    found = {"first and second test": [c for n in ("reserve", "test") for c in suites.split(n, followup.CONFIRMATORY).cells],
+    found = {"first and second test": [c for n in ("reserve", "test", "transfer") for c in suites.split(n, followup.CONFIRMATORY).cells],
              "third test": suites.split("third", third.DECIDE).cells,
              "fourth test": fourth.suite("reads", [(s, w) for s in fourth.NEW for w in drawn[s]]).cells}
     old, new = (json.loads(f.read_text()) for f in (suites.MANIFEST, fourth.MANIFEST))
     facts = {c.trace: new[c.trace]["reads"] if g == "fourth test" else old[c.trace] for g, cells in found.items() for c in cells}
-    return {g: list({c.trace: c for c in cells}.values()) for g, cells in found.items()}, facts
+    found = {g: list({c.trace: c for c in cells}.values()) for g, cells in found.items()}
+    assert [len(cells) for cells in found.values()] == [89, 104, 74]
+    return found, facts
 
 
 def of_size(d: dict, k: int) -> dict:

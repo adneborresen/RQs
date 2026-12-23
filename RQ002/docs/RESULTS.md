@@ -108,8 +108,8 @@ bytes than GDSP [1.4, 2.7].
 * **Without sizes it is no better than S3-FIFO.** If we make all objects equally large, the program has 2.9% fewer misses than GDSF [2.3, 3.5]. But then it has
   0.4% more than S3-FIFO [0.0, 0.7] and only 0.3% fewer than ARC [0.0, 0.6]; both intervals just include zero. The larger the cache, the better S3-FIFO: against
   it the program has 0.4% fewer misses in the smallest cache, 0.4% more in the middle one and 1.3% more in the largest [0.7, 1.9]. So its large lead over these
-  two comes from the sizes. A cache of equal blocks has no reason to prefer it. (This and the last point were [tried after the
-  test](../results/third/readings.md).)
+  two comes from the sizes. For a cache of equal blocks S3-FIFO is in fact better ([below](#a-fourth-test-that-counts-only-reads)). (This and the last point
+  were [tried after the test](../results/third/readings.md).)
 
 ### A fourth test that counts only reads
 

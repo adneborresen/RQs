@@ -157,9 +157,9 @@ With only reads 31, 45, 57 and 45 systems remain, in the third test only 8 of th
   1.4% fewer misses than GDSF on these disks [1.0, 1.9], but 1.9% more than S3-FIFO [1.5, 2.3].
 * **If writes share the cache and only missed reads count,** the program has 6.5% fewer of them than GDSF on the new volumes [4.7, 8.5] and 5.3% fewer on the
   earlier logs [3.8, 6.9], as far as they have enough reads (53 of 80 and 102 of 164 systems; [all numbers](../results/fourth/read-misses.md)). We had expected
-  less than over all requests, and it is more. But the program cannot tell reads from writes and sometimes trades one for the other: it misses more reads than GDSF
-  on 6 of the 53 and 8 of the 102. On Tencent volume 4851 it has 17% fewer misses than GDSF, but 22% more missed reads: 1.7 instead of 1.4% of them. On volume 1746
-  it has 16% more, 5.3 instead of 4.6%. The control is worse there, with 40 and 17% more.
+  less than over all requests, and it is more (certain only on the earlier logs). But the program cannot tell reads from writes and sometimes trades one for the
+  other: it misses more reads than GDSF on 6 of the 53 and 8 of the 102. On Tencent volume 4851 it has 17% fewer misses than GDSF, but 22% more missed reads:
+  1.7 instead of 1.4% of them. On volume 1746 it has 16% more, 5.3 instead of 4.6%. The control is worse there, with 40 and 17% more.
 
 **The reads of the new volumes in two more readings.** A reviewer of this text suspected that the lead of 5.4% would shrink with the true lengths, and noted
 that blocks had only been tried together with writes. So we added both to the [plan](FOURTH_TEST.md#d-the-same-reads-in-two-more-readings), again with

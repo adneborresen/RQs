@@ -1,6 +1,7 @@
 """Replays the systems of all four tests with a second simulator and tries two things that the first cannot do.
 
     python scripts/second_simulator.py
+    python scripts/second_simulator.py readings      the disk logs in the other readings of the fourth test (parts B and D); writes nothing
 
 tests/second_simulator.cpp replays LRU, GDSF, GDSP, the frozen program of the extension and its control. An AI reviewer wrote it from
 the documents alone; the control was added last. This script
@@ -98,6 +99,19 @@ def differences(block: dict, again: dict) -> tuple[int, list[str]]:
     return len(again["policies"]) * len(block["suite"]["cells"]), bad
 
 
+def readings() -> None:
+    total = 0
+    for r in ("reads", "lengths", "blocks", "read-lengths", "read-blocks"):
+        FOLDER[r] = f"readings/{r}"
+        block = json.loads((fourth.OUT / "raw" / f"{r}.json").read_text())
+        n, wrong = differences(block, replay_all(block, test=r))
+        print(f"{r}: {len({c['trace'] for c in block['suite']['cells']})} logs, {n} results, {len(wrong)} different", wrong[:3], flush=True)
+        if wrong:
+            raise SystemExit("the two simulators DISAGREE")
+        total += n
+    print(f"all {total:,} results agree")
+
+
 def next_to(block: dict, dear: dict) -> dict:
     """The stored policies and the dearer ones."""
     return dear | {"policies": {n: block["policies"][n] for n in (PROGRAM, BASE, PAPER, CONTROL)}
@@ -107,6 +121,8 @@ def next_to(block: dict, dear: dict) -> dict:
 def main() -> None:
     global PROGRAM_FILE
     PROGRAM_FILE = build()
+    if sys.argv[1:] == ["readings"]:
+        return readings()
     known, count, saved, dear = tests(), [], {}, {}
     for test, blocks in known.items():
         compared, bad, logs = 0, [], 0

@@ -165,11 +165,12 @@ fault](docs/RESULTS.md#two-faults-in-the-meta-cdn-logs)).
 | first, decides | 10 Twitter, 30 CloudPhysics | **3.1% fewer** [2.1, 4.0] | 38 of 40 | 1.1% fewer [0.5, 1.8] |
 | second | 19 Twitter, 30 CloudPhysics | 3.1% fewer [2.2, 4.1] | 45 of 49 | 1.4% fewer [0.8, 2.1] |
 | third, logs that nobody here had opened | 45 CloudPhysics, 30 Alibaba, 29 Tencent | 4.1% fewer [3.4, 4.9] | 101 of 104 | 2.1% fewer [1.7, 2.5] |
-| fourth, only reads, volumes that read much, logs that nobody here had opened | 38 Alibaba, 36 Tencent | 5.4% fewer [4.5, 6.4] | 72 of 74 | 2.4% fewer [1.8, 3.0] |
+| fourth, likewise, but only the reads of volumes that read much | 38 Alibaba, 36 Tencent | 5.4% fewer [4.5, 6.4] | 72 of 74 | 2.4% fewer [1.8, 3.0] |
 
 ![Program of the extension against GDSF in all four tests, by source](results/fourth/all-tests.png)
 
-*One pale dot per system or log. Right of the dashed line the program has fewer misses than GDSF. Meta CDN corrected.*
+*One pale dot per system or log. Right of the dashed line the program has fewer misses than GDSF. Meta CDN corrected. That the lead grows from test to test is
+no trend: the sources change.*
 
 | condition of the plan | main study | extension |
 |---|---|---|
@@ -271,9 +272,9 @@ if only the reads are replayed. There it is about as good as our program. We had
 **What a GDSF cache could adopt.** Use `value = L + min(count + 0.5, 16) / (size + 40)`; `count` is 0 for a new object. Remember the key and the count of one
 evicted object per object in the cache. Let an object that returns start with half its old count plus 2, rounded down. This is the control of the extension. It
 saves 2.3% in the first two tests together [1.8, 2.9], 2.7% in the third [2.2, 3.4] and 3.2% in the fourth [2.6, 3.9], and wins on 248 of 267 systems; at worst
-it has 6.3% more misses. It takes 1.23 times the CPU time of GDSF, the full program 1.21 in the same measurement. All this assumes 8 bytes for every remembered
-object, three of them for the key. With the whole key, 20 bytes, the gain on the 29 Twitter clusters falls from 2.6 to 1.6% [0.5, 2.8]; on disks nothing
-changes.
+it has 6.3% more misses. (If writes share the cache and only missed reads count, 40% more on one volume, Tencent 4851.) It takes 1.23 times the CPU time of
+GDSF, the full program 1.21 in the same measurement. All this assumes 8 bytes for every remembered object, three of them for the key. With the whole key, 20
+bytes, the gain on the 29 Twitter clusters falls from 2.6 to 1.6% [0.5, 2.8]; on disks nothing changes.
 
 ## Two short sequences
 
@@ -397,7 +398,7 @@ make finalists
 * `make finalists` downloads the test traffic, replays the frozen finalists, compares every count with the stored ones and rebuilds the reports. It
   streams about 7.5 GB, needs 4 GB of disk and about 4 hours on four cores.
 * After that, every other report can be repeated with the command in its first lines; the third test, the fourth and the checks under other assumptions first
-  need `python -m rq2.prepare third`, `python -m rq2.fourth prepare` and `python -m rq2.prepare sensitivity`.
+  need `python -m rq2.prepare third`, `python -m rq2.fourth prepare` (streams about 80 GB, needs 22 GB of disk) and `python -m rq2.prepare sensitivity`.
 * `python -m rq2.prepare development` and `python -m rq2.search gp-mixed 1 40` repeat a search on real traffic.
 * Random seeds: the number of the run in the searches, 101 for validation, 201 to 205 for the tests (in the last two only 201). How logs become traces:
   [docs/DATA.md](docs/DATA.md).

@@ -429,6 +429,7 @@ def test_fourth_test():
         for cell, other in zip(cells, (base, paper, smith, "S3-FIFO", "ARC"), strict=True):
             signed(cell, followup.fewer(x, program, other, sources=new))
     lengths_only, block_reads = same_reads[1:]
+    found_reads = {t: e["found"]["reads_found"] for t, e in json.loads(fourth.MANIFEST.read_text()).items() if t in s.traces}
     each_size = [100 * stats.improvement(*({n: np.array([block_reads.cell[x][i][k] for i in np.where(block_reads.source == n)[0]]) for n in new} for x in (program, "S3-FIFO"))).value for k in range(3)]
     assert all(-4.5 < x < -3.5 for x in each_size) and block_reads.mean("S3-FIFO", new) == min(block_reads.mean(n, new) for n in block_reads.cell)  # "at every cache size, by about 4%"
     share = {n: [100 * e["reads"] / e["requests"] for c in dict.fromkeys(c["trace"] for c in of_third["suite"]["cells"] if c["source"] == n) for e in [json.loads(fourth.MANIFEST.read_text())[c]["found"]]] for n in three}
@@ -463,6 +464,10 @@ def test_fourth_test():
         (r"The rule of the main study beats GDSF there \((\S+) and (\S+)%\), but not S3-FIFO", 1, [less(x, rule.format(8), base, q)[0] for x, q in ((cut, three), (block_reads, new))]),
         (r"it beats the program on (\d+) of (\d+) volumes and at every cache size, by about 4%", 1, [int((block_reads.per_trace("S3-FIFO") < block_reads.per_trace(program)).sum()), len(block_reads.traces)]),
         (r"The rule of the main study has (\S+)% fewer misses than GDSF there \[(.*?)\], but that only shows", 1, less(block_reads, rule.format(8), base)),
+        (r"only missed reads count, (\S+)% more on one volume, Tencent 4851", 1, [change(fresh, worst, control)]),
+        (r"Only (\d+) of the volumes have 5 million reads in their first 60 million requests; the middle one has (\S+) million at Alibaba and (\S+) million at Tencent", 1,
+         [sum(x == 5_000_000 for x in found_reads.values()), *(statistics.median(x / 1e6 for t, x in found_reads.items() if t.startswith(n)) for n in new)]),
+        (r"into 22 statements, of which (\d+) came true", 1, [held[:12].count("yes") + held[18:].count("yes")]),
         (r"With the true lengths the lead over GDSF is (\S+)% \[(.*?)\], practically", 1, less(lengths_only, program, base)),
         (r"in blocks the program has (\S+)% more misses than S3-FIFO \[(.*?)\] and more than GDSP, too: (\S+)% \[(.*?)\]", 1, more(block_reads, program, "S3-FIFO") + more(block_reads, program, paper)),
         (r"The rule of the main study has (\S+)% fewer misses than GDSF on these disks \[(.*?)\], but (\S+)% more than S3-FIFO \[(.*?)\]", 1, less(cut, rule.format(8), base, three) + more(cut, rule.format(8), "S3-FIFO", three)),

@@ -86,7 +86,8 @@ nothing there concerns GDSF or a policy of ours.
 Added after the replays, on 2026-12-23. Nothing above was changed.
 
 **A. Every condition of the verdict is met** ([all numbers](../results/fourth/report.md)). Six of the 80 volumes have fewer than 500,000 reads and dropped out; 38 of Alibaba and 36 of
-Tencent remain. The program has 5.4% fewer misses than GDSF [4.5, 6.4] and wins on 72 volumes. Its byte miss ratio is 2.3 points lower, and it is ahead on both sources.
+Tencent remain. The program has 5.4% fewer misses than GDSF [4.5, 6.4] and wins on 72 volumes. Its byte miss ratio is 2.3 points lower, and it is ahead on both sources. Only 20 of the volumes have
+5 million reads in their first 60 million requests; the middle one has 2.5 million at Alibaba and 1.6 million at Tencent.
 
 **B. The program stays ahead of GDSF in every reading** ([all numbers](../results/fourth/readings.md)). With reads only it has 3.3, 3.1 and 4.7% fewer misses in its three tests, about as much as
 with the writes on the same logs (3.3, 3.2 and 4.1%). True lengths change nothing on CloudPhysics; in the third test, where Alibaba and Tencent count, too, they bring the lead from 4.1 to 3.4%.
@@ -100,7 +101,7 @@ instead of 1.4% of them.
 **Predictions.** Nine of the 14 came true. Four failed because the program did better than we had thought. Its lead is above the 1 to 5% of prediction 1; it is not smaller than on the same
 two sources in the third test (5.4 and 5.3%, prediction 2); it is 2.3% ahead of the control, not less than 1.5% (prediction 5); and it is larger for reads than for all requests, not smaller
 (prediction 14; on the new volumes the difference is not certain). Only the third of these is a clear miss. Prediction 9 names no reading. It holds with reads only and with true lengths,
-but not in blocks. We had first counted it as held, because the script checked it with reads only; a reviewer pointed that out.
+but not in blocks. We had first counted it as held, because the script checked it with reads only; a reviewer pointed that out. (The reports split the 14 predictions into 22 statements, of which 17 came true.)
 
 **What else happened**
 
@@ -131,6 +132,6 @@ This decides nothing.
 17. In blocks the rule of the main study has fewer misses than GDSF.
 18. With true lengths the program has fewer misses than the PolicySmith rule, but the interval includes zero.
 
-**What came of it** (added after the replays; [all numbers](../results/fourth/report.md#the-same-reads-in-two-more-readings)). All four predictions came true. With the true lengths the lead over
+**What came of it** (added after the replays; [all numbers](../results/fourth/report.md#the-same-reads-in-two-more-readings)). All four predictions came true (six statements in the report). With the true lengths the lead over
 GDSF is 5.3% [4.3, 6.4], practically the same as in part A, so the suspicion was wrong. But in blocks the program has 3.8% more misses than S3-FIFO [3.0, 4.7] and more than GDSP, too: 0.9%
 [0.3, 1.5]. We had expected S3-FIFO to be ahead, but not by that much; with reads and writes together it had been 0.6%.

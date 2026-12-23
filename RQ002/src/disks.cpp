@@ -1,7 +1,7 @@
 // Reads the two published forms of a disk log side by side: one has every request, the other its operation and its true length.
 //
 //   disks --lcs FILE --log FILE --unit BYTES [--base B] [--skip K] [--requests N] [--most M]
-//         [--reads OUT] [--lengths OUT] [--blocks OUT] [--all OUT] [--operations OUT]
+//         [--reads OUT] [--lengths OUT] [--blocks OUT] [--read-lengths OUT] [--read-blocks OUT] [--all OUT] [--operations OUT]
 //
 // --log   the file that the tests used (oracleGeneral): a record per request {u32 time, u64 address, u32 length, i64 next}. An address
 //         counts --unit bytes: 512 in the CloudPhysics logs, 1 in all others. There is no operation in it, and in some logs an
@@ -20,6 +20,7 @@
 //   --reads    the first N reads among the first M requests, no writes; an address keeps the length of its first read
 //   --lengths  the first N requests, reads and writes; address and number of blocks together name the object
 //   --blocks   the first N blocks of 4,096 bytes, reads and writes
+//   --read-lengths, --read-blocks   the same two without the writes: the reads of --reads, and the first N blocks read
 //   --all, --operations   the first N requests as the tests replayed them (every address with the published length of its first request),
 //              and next to it a file with one letter for each: r, w, or ? for other commands
 // The summary counts what the first N requests are, and how far the search for reads went.
@@ -331,7 +332,7 @@ struct Counts {
 
 int main(int argc, char** argv) {
   std::string lcs, published, operations, letters;
-  Reading reads, lengths, in_blocks, as_tested;
+  Reading reads, lengths, in_blocks, read_lengths, read_blocks, as_tested;
   u64 unit = 0, base = ~0ull, skip = 0, limit = 5'000'000, most = 60'000'000;
   for (int i = 1; i + 1 < argc; i += 2) {
     const std::string a = argv[i], v = argv[i + 1];
@@ -345,6 +346,8 @@ int main(int argc, char** argv) {
     else if (a == "--reads") reads.path = v;
     else if (a == "--lengths") lengths.path = v;
     else if (a == "--blocks") in_blocks.path = v;
+    else if (a == "--read-lengths") read_lengths.path = v;
+    else if (a == "--read-blocks") read_blocks.path = v;
     else if (a == "--all") as_tested.path = v;
     else if (a == "--operations") operations = v;
     else die(__FILE__, __LINE__, "unknown option %s", a.c_str());
@@ -359,16 +362,19 @@ int main(int argc, char** argv) {
   Counts all;                                      // of the first `limit` requests
   std::unordered_map<u64, u32, Mix> first_length;  // blocks of the first request to an address
   u64 n = 0, n_reads = 0, other = 0, extra = 0, passed = 0, read_passed = 0;
+  const auto open = [&](const Reading& r) { return !r.path.empty() && r.reqs.size() < limit; };
   const auto pass = [&](u64 k) {  // these blocks are done
     for (; k; --k, ++passed) {
       const Block* b = blocks.at(passed);
       read_passed += b->op == READ;
-      if (!in_blocks.path.empty() && in_blocks.reqs.size() < limit) in_blocks.add(b->number, BLOCK);
+      if (open(in_blocks)) in_blocks.add(b->number, BLOCK);
+      if (b->op == READ && n < most && open(read_blocks)) read_blocks.add(b->number, BLOCK);
     }
   };
   const auto wanted = [&] {
-    return n < limit || (!in_blocks.path.empty() && in_blocks.reqs.size() < limit) || (!reads.path.empty() && n_reads < limit && n < most);
+    return n < limit || open(in_blocks) || (n < most && (open(reads) || open(read_lengths) || open(read_blocks)));
   };
+  const auto name = [](const Request& r, u64 k) { return (r.address + 1) * 0xD6E8FEB86659FD93ull + k; };  // two of 5 million collide with probability 1e-6
   for (Share s; wanted() && dealer.next(s); ++n) {
     const Request& r = s.request;
     const bool counted = n < limit;
@@ -392,18 +398,19 @@ int main(int argc, char** argv) {
       all.blocks_read += read ? s.blocks : 0;
       all.other_length += another;
       all.reads_of_other_length += read && another;
-      if (!lengths.path.empty()) lengths.add((r.address + 1) * 0xD6E8FEB86659FD93ull + s.blocks, bytes);  // two of 5 million collide with probability 1e-6
+      if (!lengths.path.empty()) lengths.add(name(r, s.blocks), bytes);
     }
     if (read && n_reads < limit) {
       ++n_reads;
       if (!reads.path.empty()) reads.add(r.address, bytes);
+      if (!read_lengths.path.empty()) read_lengths.add(name(r, s.blocks), bytes);
     }
     pass(s.blocks);
   }
   const bool ended = !dealer.more();
   for (; ended && blocks.at(passed); ++extra) pass(1);
   RQ_CHECK(extra <= passed / 1000, "the two files do not hold the same requests: %llu of %llu blocks belong to none", (unsigned long long)extra, (unsigned long long)passed);
-  for (const Reading* r : {&reads, &lengths, &in_blocks, &as_tested}) r->write();
+  for (const Reading* r : {&reads, &lengths, &in_blocks, &read_lengths, &read_blocks, &as_tested}) r->write();
   if (!operations.empty()) {
     std::FILE* f = std::fopen(operations.c_str(), "wb");
     RQ_CHECK(f && std::fwrite(letters.data(), 1, letters.size(), f) == letters.size() && std::fclose(f) == 0, "cannot write %s", operations.c_str());

@@ -1,7 +1,7 @@
 """Fourth test: only the reads of disk logs, on volumes that nobody here had opened. And the disk logs of the earlier tests in other readings.
 
     python -m rq2.fourth choose       draws the volumes of part A and pins all files, once
-    python -m rq2.fourth prepare      downloads and converts, part A and part B
+    python -m rq2.fourth prepare      downloads and converts, for all parts of the plan
     python -m rq2.fourth              replays and writes results/fourth/
 
 Plan and predictions: docs/FOURTH_TEST.md, committed before the draw. Counts that are already stored are compared and never overwritten.
@@ -123,6 +123,11 @@ def choose() -> None:
 
 
 # ------------------------------------------------------------------ download and conversion
+def made_of(source: str, new: bool) -> tuple[str, ...]:
+    """The readings of a log, besides the one with reads and writes for part C."""
+    return ("reads", "read-lengths", "read-blocks") if new else ("reads", "blocks", *(("lengths",) if source in ("cloudphysics", "msr") else ()))
+
+
 def convert(source: str, which, new: bool) -> str:
     """Both forms of one log, streamed through build/disks."""
     name = suites.trace_name(source, which)
@@ -132,7 +137,7 @@ def convert(source: str, which, new: bool) -> str:
             raise RuntimeError(f"{name}: the published file changed: {pinned[f]['url']}")
     old = None if new else json.loads(suites.MANIFEST.read_text())[name]
     # A log whose header counts too few blocks cannot have enough reads. The other readings need no more than the first requests.
-    wanted = [r for r in (("reads",) if new else ("reads", "blocks", *(("lengths",) if source in ("cloudphysics", "msr") else ()))) if r != "reads" or pinned["blocks_read"] >= prepare.MIN_READS]
+    wanted = [r for r in made_of(source, new) if r != "reads" or pinned["blocks_read"] >= prepare.MIN_READS]
     READINGS.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=READINGS) as d:
         curls = [subprocess.Popen(["curl", "-sS", "--fail", "--retry", "5", pinned[f]["url"]], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) for f in ("lcs", "log")]
@@ -151,10 +156,10 @@ def convert(source: str, which, new: bool) -> str:
         if found["ended"] and (found["blocks_passed"], found["blocks_read_passed"]) != (pinned["blocks"], pinned["blocks_read"]):
             raise RuntimeError(f"{name}: the download broke off, or the header is wrong: {found} {pinned}")
         entry = {"found": found}
-        for r in ("reads", "blocks", "lengths"):
-            if r == "reads" and (r not in wanted or found["reads_found"] < prepare.MIN_READS):
+        for r in made_of(source, new):
+            if r.startswith("read") and (r not in wanted or found["reads_found"] < prepare.MIN_READS):
                 entry[r] = {"excluded": f"only {found['reads_found']:,} reads in {found['passed_for_reads']:,} requests" if r in wanted else f"only {pinned['blocks_read']:,} blocks read in the whole log"}
-            elif r in wanted:
+            else:
                 e = prepare.describe(Path(d) / r)
                 entry[r] = e | ({"excluded": why} if (why := suites.excluded(e)) else {})
                 if "excluded" not in entry[r]:
@@ -163,10 +168,11 @@ def convert(source: str, which, new: bool) -> str:
         entry["mixed"] = mixed(name, Path(d), found, old)
     with prepare._lock:
         m = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
-        if m.setdefault(name, entry) != entry:
+        if any(entry.get(k) != v for k, v in m.get(name, {}).items()):
             raise RuntimeError(f"{name}: DIFFERENT from {MANIFEST.relative_to(ROOT)}")
+        m[name] = entry
         MANIFEST.write_text("{\n" + ",\n".join(f' "{k}": {json.dumps(v)}' for k, v in sorted(m.items())) + "\n}\n")
-    return f"{name}: {found['reads'] / found['requests']:.0%} reads, " + ", ".join(f"{r} {entry[r].get('excluded', 'ok')}" for r in ("reads", "blocks", "lengths") if r in entry)
+    return f"{name}: {found['reads'] / found['requests']:.0%} reads, " + ", ".join(f"{r} {entry[r].get('excluded', 'ok')}" for r in made_of(source, new))
 
 
 def mixed(name: str, d: Path, found: dict, old: dict | None) -> dict:
@@ -184,10 +190,10 @@ def mixed(name: str, d: Path, found: dict, old: dict | None) -> dict:
     return e
 
 
-def complete(name: str) -> bool:
-    e = (json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}).get(name)
+def complete(source: str, which, new: bool) -> bool:
+    e = (json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}).get(name := suites.trace_name(source, which), {})
     there = lambda r: (READINGS / r / f"{name}.{'operations' if r == 'mixed' else 'rqt'}").exists()  # noqa: E731
-    return bool(e) and all("excluded" in e[r] or there(r) for r in ("reads", "blocks", "lengths", "mixed") if r in e)
+    return all(r in e and ("excluded" in e[r] or there(r)) for r in (*made_of(source, new), "mixed"))
 
 
 def fetch() -> None:
@@ -197,7 +203,7 @@ def fetch() -> None:
     subprocess.run(["make", "-s", "-C", str(ROOT), "all", f"BUILD={engine.BUILD}"], check=True)
     drawn = json.loads(CHOICE.read_text())["new"]
     logs = [(s, w, True) for s in NEW for w in drawn[s]] + [(*x, False) for x in known()]
-    logs = [x for x in logs if not complete(suites.trace_name(*x[:2]))]
+    logs = [x for x in logs if not complete(*x)]
     failed = []
 
     def one(x) -> None:
@@ -260,6 +266,30 @@ def names(s: report.Scores, sources) -> dict[str, str]:
 def left_out(reading: str, logs) -> list[list[str]]:
     manifest = json.loads(MANIFEST.read_text())
     return [[n, e["excluded"]] for x in logs if "excluded" in (e := manifest[n := suites.trace_name(*x)].get(reading, {}))]
+
+
+def dropped(out: list[list[str]]) -> str:
+    few = sum(why.startswith("only") for _, why in out)
+    reasons = [f"{few} with too few reads"] * (few > 0) + [f"{len(out) - few} with 95% first-time requests"] * (len(out) > few)
+    return f"Left out: {len(out)} logs, {' and '.join(reasons)}." if out else "No log dropped out."
+
+
+def same_reads(d: dict, more: dict[str, dict]) -> list[str]:
+    """Part D: the reads of the new volumes with their true lengths and in blocks."""
+    drawn, s = json.loads(CHOICE.read_text())["new"], {r: report.Scores([x]) for r, x in more.items()}
+    less = lambda r, a, b: followup.fewer(s[r], a, b, sources=NEW)  # noqa: E731
+    text = ["## The same reads in two more readings", "", "Part D of the plan, added after all other results. It decides nothing.", ""]
+    for r, title in (("read-lengths", "Address and number of blocks together name the object"), ("read-blocks", "Blocks of 4 KB, the first 5 million blocks read")):
+        text += [f"### {title}", "", followup.comparison(s[r], names(s[r], NEW), BASE, sources=NEW), "", dropped(left_out(r, [(n, w) for n in NEW for w in drawn[n]])), ""]
+    before, true, cut = followup.fewer(report.Scores([d]), PROGRAM, BASE, sources=NEW), less("read-lengths", PROGRAM, BASE), less("read-blocks", PROGRAM, BASE)
+    fifo, rule, smith = less("read-blocks", PROGRAM, "S3-FIFO"), less("read-blocks", RULE, BASE), less("read-lengths", PROGRAM, third.SMITH)
+    held = [("15. with true lengths the program has fewer misses than GDSF, interval above zero", span(true), true.low > 0),
+            ("... its lead is smaller than in part A, by at most 1.5 points", f"{100 * true.value:+.1f} against {100 * before.value:+.1f}", 0 < before.value - true.value <= 0.015),
+            ("16. in blocks the program has fewer misses than GDSF, interval above zero", span(cut), cut.low > 0),
+            ("... but not fewer than S3-FIFO", span(fifo), fifo.value <= 0),
+            ("17. in blocks the rule of the main study has fewer misses than GDSF", span(rule), rule.value > 0),
+            ("18. with true lengths the program has fewer misses than the PolicySmith rule, but the interval includes zero", span(smith), smith.value > 0 >= smith.low)]
+    return [*text, "### Predictions", "", table(["prediction", "result", "held"], [[p, r, yes(ok)] for p, r, ok in held], "lrl"), ""]
 
 
 def write_up(d: dict) -> str:
@@ -378,7 +408,7 @@ def readings(raw: dict[str, dict], smith: dict) -> str:
         s = report.Scores(keep_common([d | {"runs": {}} for d in blocks]))
         lead[test, "tested"] = followup.fewer(s, policy, BASE, sources=sources)
         row = [test, span(lead[test, "tested"])]
-        for reading, ds, replaced in (("reads", [raw["reads"]], tuple(UNIT)), ("lengths", [raw["lengths"], only(longer, lambda t, x: x not in ("cloudphysics", "msr"))], tuple(UNIT))):
+        for reading, ds, replaced in (("reads", [raw["reads"]], tuple(UNIT)), ("lengths", [raw["lengths"], only(longer, lambda t, x: x not in ("cloudphysics", "msr"))], tuple(UNIT)), ("blocks", [raw["blocks"]], tuple(UNIT))):
             new, same = with_reading(blocks, ds, replaced)
             lead[test, reading], lead[test, reading, "tested"] = (followup.fewer(x, policy, BASE, sources=sources) for x in (new, same))
             keep = np.isin(new.source, sources)
@@ -390,24 +420,23 @@ def readings(raw: dict[str, dict], smith: dict) -> str:
     for r, title in (("reads", "Reads only"), ("lengths", "Address and number of blocks together name the object"), ("blocks", "Blocks of 4 KB, reads and writes")):
         s, sources = scores[r], tuple(n for n in third.DECIDE if n in scores[r].names())
         order = {k: shown.get(k, k) for k in sorted(s.cell, key=lambda k: s.mean(k, sources))}
-        out = left_out(r, known())
         parts += [f"## {title}", "", followup.comparison(s, order, BASE, sources=sources), "",
-                  f"Average, interval and wins: {', '.join(SOURCE[n] for n in sources)}, each with the same weight. " + (f"Left out: {len(out)} logs." if out else "No log dropped out."), ""]
+                  f"Average, interval and wins: {', '.join(SOURCE[n] for n in sources)}{', each with the same weight' * (len(sources) > 1)}. {dropped(left_out(r, known()))}", ""]
     cp = ("cloudphysics",)
     tested = report.Scores(keep_common([only(d, lambda t, s: s == "cloudphysics") for bs, _, p in tests().values() if p == PROGRAM for d in bs if "cloudphysics" in {c["source"] for c in d["suite"]["cells"]}]))
     as_tested, true = followup.fewer(tested, PROGRAM, BASE, sources=cp), followup.fewer(scores["lengths"], PROGRAM, BASE, sources=cp)
     mean = {n: scores["blocks"].mean(n, third.DECIDE) for n in scores["blocks"].cell}
     ours = [t for t in tests() if t != "main study, its rule"]
     held = [("8. with reads only the program has fewer misses than GDSF in each of its three tests, intervals above zero", "; ".join(span(lead[t, "reads"]) for t in ours), all(lead[t, "reads"].low > 0 for t in ours)),
-            ("9. the rule of the main study has no fewer misses than GDSF", span(lead["main study, its rule", "reads"]), lead["main study, its rule", "reads"].low <= 0),
+            *((what, span(lead["main study, its rule", r]), lead["main study, its rule", r].low <= 0) for r, what in (("reads", "9. the rule of the main study has no fewer misses than GDSF: with reads only"), ("lengths", "... with true lengths"), ("blocks", "... in blocks"))),
             ("10. true lengths change the program's lead on CloudPhysics by at most half a point", f"{span(as_tested)} as tested, {span(true)} so", abs(true.value - as_tested.value) <= 0.005),
             ("11. with blocks the program has fewer misses than GDSF and LRU", f"{pct(mean[PROGRAM])}; GDSF {pct(mean[BASE])}, LRU {pct(mean['LRU'])}", mean[PROGRAM] < min(mean[BASE], mean["LRU"])),
             ("... but not than the better one of S3-FIFO and ARC", f"S3-FIFO {pct(mean['S3-FIFO'])}, ARC {pct(mean['ARC'])}", mean[PROGRAM] >= min(mean["S3-FIFO"], mean["ARC"]))]
     return "\n".join(["# The disk logs of the earlier tests in three other readings", "",
                       "Written by `python -m rq2.fourth` after the tests. It decides nothing. Plan and predictions: docs/FOURTH_TEST.md, part B. Object miss ratios in percent, one sampling seed.", "",
                       "## What is in the logs", "", "The first 5 million requests of each log; the median, and in brackets the range.", "", what_is_in_them(), "",
-                      "## The tests again", "", "Fewer misses than GDSF in percent [95% interval], of the policy that was tested. Twitter counts as tested. With reads only, logs with fewer than 500,000 reads drop out;", "the third column shows the test on the logs that remain.", "",
-                      table(["test", "as tested", "as tested, on the logs that remain", "reads only", "systems won", "true lengths"], rows), "",
+                      "## The tests again", "", "Fewer misses than GDSF in percent [95% interval], of the policy that was tested. Twitter counts as tested. With reads only many logs drop out;", "the third column shows the test on the logs that remain, and \"systems won\" belongs to the fourth.", "",
+                      table(["test", "as tested", "as tested, on the logs that remain", "reads only", "systems won", "true lengths", "blocks of 4 KB"], rows), "",
                       *parts, *printed_rule(raw["reads"], smith), "## Predictions", "", table(["prediction", "result", "held"], [[p, r, yes(ok)] for p, r, ok in held], "lrl"), ""])
 
 
@@ -422,9 +451,10 @@ def main() -> None:
     drawn = json.loads(CHOICE.read_text())["new"]
     every = third.policies()
     d = followup.save("new-volumes", third.measure(suite("reads", [(s, w) for s in NEW for w in drawn[s]]), every, third.finalists()), OUT)
-    (OUT / "report.md").write_text(write_up(d))
-    draw(d)
     few = {n: every[n] for n in (PROGRAM, CONTROL, PAPER, BASE, "S3-FIFO", "ARC", "SIEVE", "LRU", RULE)}
+    more = {r: followup.save(r, third.measure(suite(r, [(s, w) for s in NEW for w in drawn[s]]), few | {third.SMITH: every[third.SMITH]}, {}), OUT) for r in ("read-lengths", "read-blocks")}
+    (OUT / "report.md").write_text("\n".join([write_up(d), *same_reads(d, more)]))
+    draw(d)
     raw = {r: followup.save(r, third.measure(suite(r, known()), few, {}), OUT) for r in ("reads", "lengths", "blocks")}
     smith = followup.save("reads-policysmith", third.measure(suite("reads", known()), {third.SMITH: every[third.SMITH]}, {}), OUT)  # added after the replays
     (OUT / "readings.md").write_text(readings(raw, smith))

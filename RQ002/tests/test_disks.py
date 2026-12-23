@@ -49,6 +49,19 @@ def test_reads_lengths_and_blocks_of_a_small_log(tmp_path):
                      "reads_found": 3, "other_commands_on_the_way": 0, "extra_blocks": 0, "blocks_passed": 10, "blocks_read_passed": 6, "ended": True}
 
 
+def without_writes(tmp_path, *extra):
+    """The other two readings of the reads: address and number of blocks as the name, and the blocks read."""
+    run(tmp_path, "--read-lengths", str(tmp_path / "read-lengths"), "--read-blocks", str(tmp_path / "read-blocks"), *extra)
+    return [list(zip(*(x.tolist() for x in traces.read(tmp_path / r)))) for r in ("read-lengths", "read-blocks")]
+
+
+def test_reads_with_their_lengths_and_in_blocks(tmp_path):
+    files(tmp_path, [(1, 0, 4096, W), (2, 0, 20000, R), (3, 0, 4096, R), (4, 81920, 100, R), (5, 4096, 8192, W), (6, 4096, 8192, R), (7, 0, 4096, R)])
+    lengths, blocks = without_writes(tmp_path)
+    assert lengths == [(0, 20480), (1, 4096), (2, 100), (3, 8192), (1, 4096)]
+    assert blocks == [(i, 4096) for i in (0, 1, 2, 3, 4, 0, 5, 1, 2, 0)]
+
+
 def test_a_first_read_with_another_length_than_the_write_before_it(tmp_path):
     files(tmp_path, [(1, 0, 4096, W), (2, 0, 20000, R), (3, 0, 4096, R), (4, 81920, 100, R)])
     _, reads, lengths, _ = run(tmp_path)
@@ -132,6 +145,8 @@ def test_limits(tmp_path):
     found, reads, lengths, blocks = run(tmp_path, "--requests", "50", "--most", "120")
     assert (len(reads), len(lengths), len(blocks)) == (30, 50, 50) and found["passed_for_reads"] == 120 and not found["ended"]  # no more than 120 requests are searched for reads
     assert found["requests"] == 50 and found["reads"] == 13 and found["blocks"] == 100
+    assert [len(x) for x in without_writes(tmp_path, "--requests", "50", "--most", "120")] == [30, 50]
+    assert [len(x) for x in without_writes(tmp_path, "--requests", "50", "--most", "81")] == [21, 42]  # the same limit holds for blocks
     found, reads, *_ = run(tmp_path, "--requests", "50")
     assert len(reads) == 50 and found["passed_for_reads"] == 197  # the 50th read is request 196, counted from 0
 
@@ -172,3 +187,9 @@ def test_random_logs_come_back_as_they_were(tmp_path, seed):
     assert [i for i, _ in reads] == [ids.setdefault(a, len(ids)) for _, a, _, op in requests if op == R]
     ids = {}
     assert [i for i, _ in blocks] == [ids.setdefault(a // 4096 + i, len(ids)) for (_, a, _, _), k in zip(requests, n) for i in range(k)]
+    read_lengths, read_blocks = without_writes(tmp_path, "--base", "0")
+    only = [(a, k) for (_, a, _, op), k in zip(requests, n) if op == R]
+    ids = {}
+    assert [i for i, _ in read_lengths] == [ids.setdefault(x, len(ids)) for x in only]
+    ids = {}
+    assert [i for i, _ in read_blocks] == [ids.setdefault(a // 4096 + i, len(ids)) for a, k in only for i in range(k)]

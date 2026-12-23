@@ -113,7 +113,7 @@ but not in blocks. We had first counted it as held, because the script checked i
 
 ## D. The same reads in two more readings
 
-*Added on 2026-12-23 at 02:50 UTC, after all results above and after a review of this text, but before any of these replays.*
+*Added on 2026-12-23 at 02:45 UTC, after all results above and after a review of this text, but before any of these replays.*
 
 In part A an object is an address with the length of its first read. A reviewer suspected that the lead of 5.4% would shrink if the true lengths counted, and noted that blocks had only been
 replayed together with writes. So the reads of the new volumes are replayed twice more:

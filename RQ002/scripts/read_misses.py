@@ -24,7 +24,7 @@ from rq2.report import SOURCE, table  # noqa: E402
 
 PROGRAM, BASE = fourth.PROGRAM, fourth.BASE
 SHOWN = {PROGRAM: "**the program**", fourth.CONTROL: "control, best of 40 settings", fourth.PAPER: "GDSP, first request as in the paper", BASE: "GDSF", "LRU": "LRU"}
-GROUPS = {"new": ("The 80 new volumes", fourth.NEW), "known": ("The disk logs of the earlier tests", third.DECIDE)}
+GROUPS = {"new": ("The new volumes", fourth.NEW), "known": ("The disk logs of the earlier tests", third.DECIDE)}
 
 
 def replay(program: Path, logs, new: bool) -> dict[str, dict]:
@@ -79,7 +79,7 @@ def main() -> None:
             text += [f"## {title}: misses of {what}", "", followup.comparison(x, order, BASE, sources=decide), ""]
         share = np.array(raw[group]["reads"]["requests"]) / np.array(raw[group]["all requests"]["requests"])
         out = fourth.left_out("mixed", [(n, w) for n in fourth.NEW for w in drawn[n]] if group == "new" else fourth.known())
-        text += [f"Reads are {100 * np.median(share):.0f}% of the requests in the middle log. Left out for want of reads: {len(out)} logs. Average, interval and wins: {', '.join(SOURCE[n] for n in decide)}.", ""]
+        text += [f"Reads are {100 * np.median(share):.0f}% of the requests in the middle log. {fourth.dropped(out)} Average, interval and wins: {', '.join(SOURCE[n] for n in decide)}.", ""]
     r = lead["new", "reads"], lead["known", "reads"]
     held = [("12. on the new volumes the program has fewer read misses than GDSF, interval above zero", followup.span(r[0]), r[0].low > 0),
             ("13. the same on the old logs", followup.span(r[1]), r[1].low > 0),

@@ -57,7 +57,7 @@ GDSF.
   too. The rule of the main study beats GDSF there (1.4 and 2.5%), but not S3-FIFO.
 * **Much of the gain was already known.** GDSP saves 1.9, 1.7, 2.1 and 3.1% in the four tests; the program's lead over it is 1.1, 1.4, 2.1 and 2.4%. The rule
   that the PolicySmith paper (2025) prints is far behind GDSF on Twitter and in the third test. But on the reads of the fourth test the program has only 2.2% fewer
-  misses than it (-0.1 to 4.7%), and on the reads of 86 CloudPhysics machines 1.3% more (0.3 to 2.3%).
+  misses than it (-0.1 to 4.7%), on those of the reviewer's 53 volumes 0.1% (-1.4 to 1.7%), and on the reads of 86 CloudPhysics machines 1.3% more (0.3 to 2.3%).
 * **The AI that ran this project wrote the program itself, with a head start over the search runs** (80 attempts instead of 32, and more, see below). But the
   best of 20 ordinary runs of the same model, as judged by validation traffic, does as well: it saves 3.0% in the first two tests together, 4.3% in the third
   and 5.8% in the fourth. The median run saves 1.4, 1.1, 2.0 and 1.9% in the four tests, less than GDSP.

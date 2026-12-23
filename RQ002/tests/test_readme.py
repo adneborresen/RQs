@@ -445,6 +445,7 @@ def test_fourth_test():
     read = [statistics.median(100 * files[t]["blocks_read"] / files[t]["blocks"] for t in ts) for ts in volumes]
     counts = json.loads(fourth.CHOICE.read_text())["drawn from"]
     assert all(0.23 < c["at least 5 million blocks read"] / c["never used, never seen"] < 0.26 for c in counts.values()) and {len(x) for x in drawn.values()} == {40}  # "a quarter of all"
+    drawn_later = report.Scores([stored["reviewers-draw-reads"]])
     prose = " ".join((both_texts() + "\n\n" + "\n\n".join((ROOT / "docs" / n).read_text() for n in ("FOURTH_TEST.md", "THIRD_TEST.md", "DATA.md"))).split())
     for pattern, count, values in (
         (r"Its byte miss ratio is (\S+) points below that of GDSF, but it misses (\S+)% more bytes than GDSP \[(.*?)\]", 1, [100 * (s.mean(base, new, "bmr") - s.mean(program, new, "bmr")), *more(s, program, paper, what="bmr")]),
@@ -495,8 +496,8 @@ def test_fourth_test():
         (r"On these the rule has (\S+)% more misses than GDSF with the writes \[(.*?)\] and (\S+)% fewer without them \[(.*?)\]", 1, more(with_writes, smith, base, three) + less(without, smith, base, three)),
         (r"On the reads of the fourth test it has (\S+)% fewer \[(.*?)\], but up to (\S+)% more", 1, less(s, smith, base) + printed),
         (r"on (\d+) logs of the third test it has (\S+)% more misses than GDSF, but (\S+)% fewer if only the reads are replayed", 1, [len(with_writes.traces), more(with_writes, smith, base, three)[0], less(without, smith, base, three)[0]]),
-        (r"on the reads of the fourth test the program has only (\S+)% fewer misses than it \((.*?)%\), and on the reads of (\d+) CloudPhysics machines (\S+)% more \((.*?)%\)", 1,
-         less(s, program, smith) + [len(machines.traces)] + more(every, program, smith, cp)),
+        (r"on the reads of the fourth test the program has only (\S+)% fewer misses than it \((.*?)%\), on those of the reviewer's (\d+) volumes (\S+)% \((.*?)%\), and on the reads of (\d+) CloudPhysics machines (\S+)% more \((.*?)%\)", 1,
+         less(s, program, smith) + [len(drawn_later.traces), *less(drawn_later, program, smith), len(machines.traces)] + more(every, program, smith, cp)),
         (r"On the new volumes the program has (\S+)% fewer misses than the rule \[(.*?)\] and wins on (\d+) of (\d+)\.", 1, less(s, program, smith) + [ahead(s, new), len(s.traces)]),
         (r"On the earlier logs it has (\S+)% fewer \[(.*?)\] but wins on only (\d+) of (\d+), and on the (\d+) CloudPhysics machines among them it has (\S+)% more \[(.*?)\]\. With the writes it was (\S+)% ahead on the same machines \[(.*?)\]", 1,
          less(every, program, smith, three) + [ahead(every, three), int(np.isin(every.source, three).sum()), len(machines.traces)] + more(every, program, smith, cp) + less(machines, program, smith, cp)),

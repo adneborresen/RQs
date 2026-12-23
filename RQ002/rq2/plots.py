@@ -67,28 +67,34 @@ def progress(curves: dict[str, list[list[float]]], path: Path) -> None:
     _save(fig, path)
 
 
-def two_models(curves: dict[tuple[str, str], list[list[float]]], references: dict[str, float], path: Path) -> None:
+def two_models(curves: dict[tuple[str, str], list[list[float]]], references: dict[str, float], title: str, path: Path) -> None:
     """Median best score after each attempt for two models, with and without feedback. Color: feedback or not. Line style: model."""
-    fig, ax = plt.subplots(figsize=(7.6, 4.4))
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    ends = {}
     for (model, method), runs in curves.items():
         first = model == "first model"
         y = np.median(np.array(runs), axis=0)[8:]
         t = np.arange(8, 8 + len(y))
         ax.step(t, y, where="post", color=COLOR[method], linestyle="-" if first else (0, (4, 1.6)), zorder=3)
         ax.plot(t[-1], y[-1], "o", ms=8, color=COLOR[method] if first else "white", mec=COLOR[method], mew=2, clip_on=False, zorder=5)
-        ax.annotate(f"{model}, {'with' if method == 'LLM-guided' else 'without'} feedback", (t[-1], y[-1]), (10, 0), textcoords="offset points", va="center", fontsize=9)
+        ends[f"{model}, {'with' if method == 'LLM-guided' else 'without'} feedback"] = y[-1]
     for name, y in references.items():
         ax.axhline(y, color=SOFT, linewidth=1.2, linestyle=(0, (1, 2)), zorder=1)
-        ax.annotate(name, (8, y), (2, 4), textcoords="offset points", fontsize=9, color=SOFT)
+        ax.annotate(name, (32, y), (-2, 4), textcoords="offset points", fontsize=9, color=SOFT, ha="right")
     for x in (16, 24):
         ax.axvline(x, color=AXIS, linewidth=0.8, zorder=0)
     ax.set_xlim(8, 32)
     ax.set_xticks((8, 16, 24, 32))
+    ax.margins(y=0.12)
     ax.grid(axis="x", visible=False)
-    ax.yaxis.set_major_formatter(percent)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{100 * v:.1f}%"))
     ax.set_xlabel("attempts (vertical lines: rounds)", loc="left")
-    fig.tight_layout(rect=(0, 0, 0.8, 0.93))
-    _title(fig, "The smaller model starts with plain LRU-SP and learns from the scores", "Best rule on the nine search clusters, object miss ratio. Median of 20 runs, from the end of the first round on.")
+    fig.tight_layout(rect=(0, 0, 0.76, 0.93))
+    apart, last = 0.05 * (ax.get_ylim()[1] - ax.get_ylim()[0]), -np.inf
+    for name, y in sorted(ends.items(), key=lambda e: e[1]):  # labels that would overlap move up
+        last = max(y, last + apart)
+        ax.annotate(name, (32, y), (32.8, last), textcoords="data", va="center", fontsize=9, annotation_clip=False)
+    _title(fig, title, "Best rule on the nine search clusters, share of requests that miss. Median of 20 runs, from the end of round one on.")
     _save(fig, path)
 
 

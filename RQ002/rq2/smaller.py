@@ -14,7 +14,7 @@ import statistics
 
 import numpy as np
 
-from . import dsl, engine, final, report, search, select
+from . import dsl, engine, final, plots, report, search, select
 from .report import pct, table
 
 ROOT = engine.ROOT
@@ -42,10 +42,11 @@ def lru_sp(rule: str) -> tuple[float, float] | None:
     if c < -1e-6:
         return None
     rng, scale = random.Random(1), small / (1000 * (1000 + c) / d)
-    for _ in range(300):
-        age, size, hits = rng.randint(1, 10**6), rng.randint(1, 10**5), rng.choice((0, 1, 2, 3, 5, 10, 40, 300))
+    for _ in range(1000):  # every order of magnitude, so that a rule cannot treat small values differently unseen
+        age, size, more, gap = (round(10 ** rng.uniform(0, top)) for top in (6, 5, 6, 6))
+        hits = rng.choice((0, 1, 2, 3, 5, 10, 40, 300))
         want = scale * age * (size + c) / (hits + d)
-        if abs(score(age, size, hits, age + rng.randint(0, 10**6), rng.randint(1, 10**6)) - want) > 1e-6 * want:
+        if abs(score(age, size, hits, age + (more if hits else 0), gap if hits else age) - want) > 1e-6 * want:
             return None
     return round(c, 3), round(d, 3)
 
@@ -58,6 +59,11 @@ def archives() -> dict[str, list[dict]]:
 def first_with_lru_sp(run: dict) -> int | None:
     """The round that brings LRU-SP or a near copy for the first time."""
     return next((a["round"] for a in run["attempts"] if a["round"] and lru_sp(a["rule"])), None)
+
+
+def refined_at_once(run: dict) -> bool:
+    """Do the first eight proposals contain LRU-SP with a constant other than those of the published formula?"""
+    return any(found not in (None, (0, 1)) for found in (lru_sp(a["rule"]) for a in run["attempts"] if a["round"] == 1))
 
 
 def scores() -> report.Scores:
@@ -76,6 +82,13 @@ def best_rules(method: str) -> list[float]:
     """The best score of every run on the search clusters."""
     own = method.startswith(SMALL(""))
     return [report.curve(d)[-1] for _, d in select.archives("smaller" if own else "development", method.removeprefix(SMALL("")))]
+
+
+def draw(runs: dict[str, list[dict]]) -> None:
+    published = engine.PUBLISHED_SCORES["LRU-SP"].args.split("|")[1]
+    same = [a["omr"] for by in runs.values() for d in by for a in d["attempts"] if a["status"] == "ok" and a["rpn"] == published]
+    plots.two_models({(model, report.METHOD[m]): [report.curve(d) for d in runs[name(m)]] for model, name in (("first model", str), ("smaller model", SMALL)) for m in ARMS},
+                     {"LRU-SP": statistics.fmean(same)}, "The smaller model starts at LRU-SP; with scores it finds the refinements", OUT / "search-progress.png")
 
 
 def gain(run: dict) -> float:
@@ -135,9 +148,9 @@ def write_up() -> str:
             table(["", "Twitter test clusters", "pairs won", "CloudPhysics", "pairs won"],
                   [row(guided, m) for m in (*GP, "random")] + [row(blind, "gp-mixed"), row(early, "gp-mixed"), row(guided, blind), row(guided, early), row("llm-guided", guided), row("llm-no-feedback", blind)], "lrrrr"), "",
             "## What the model brings along, and what the scores add", "",
-            table(["runs", "LRU-SP or a near copy in the first eight proposals", "... in a later round", "... never", "best rule on the search clusters after 8 attempts, median", "improvement by attempts 9 to 32, median, points", "attempts wasted"],
-                  [[label[m], f"{in_first[m]} of {len(x)}", sum(r is not None and r > 1 for r in x), sum(r is None for r in x), pct(statistics.median(report.curve(d)[8] for d in runs[m])), f"{gains[m]:.2f}", f"{100 * wasted(runs[m]):.1f}%"]
-                   for m, x in found.items()], "lrrrrrr"), "",
+            table(["runs", "LRU-SP or a near copy in the first eight proposals", "... with constants of its own", "LRU-SP only in a later round", "never", "best rule on the search clusters after 8 attempts, median", "improvement by attempts 9 to 32, median, points", "attempts wasted"],
+                  [[label[m], f"{in_first[m]} of {len(x)}", sum(map(refined_at_once, runs[m])), sum(r is not None and r > 1 for r in x), sum(r is None for r in x), pct(statistics.median(report.curve(d)[8] for d in runs[m])), f"{gains[m]:.2f}", f"{100 * wasted(runs[m]):.1f}%"]
+                   for m, x in found.items()], "lrrrrrrr"), "",
             "## What we had predicted", "", table(["prediction", "result", "held"], [[a, b, yes[bool(c)]] for a, b, c in held], "lll"), "",
             "## The calls", "", table(["runs", "calls", "output tokens per call", "seconds per call", "other tools used"],
                                        [[label[m], len(c), f"{statistics.fmean(x['output_tokens'] for x in c):,.0f}", f"{statistics.fmean(x['seconds'] for x in c):.0f}", sum(x["tools"] != ["StructuredOutput"] for x in c)] for m, c in calls.items()], "lrrrr"), ""]
@@ -146,6 +159,7 @@ def write_up() -> str:
 
 def main() -> None:
     text = write_up()
+    draw(archives())
     (OUT / "report.md").write_text(text)
     print(text)
 

@@ -2,10 +2,14 @@
 
 *An AI did all of this, from the plan to this text. No person has checked it.*
 
-A cache keeps copies of objects close at hand. A request for an object that is not there is a miss. When the cache is full, a rule
-decides which object has to leave. Here a large language model (LLM) writes such rules, a simulator scores them on logs of real
-requests, and the model sees the scores and tries again. The best rule is then frozen and has to work alone, on systems where no rule
-had run before. The [assignment](docs/BRIEF.md) calls this project RQ006; in this repository it is RQ002.
+A cache keeps copies of objects close at hand. A request for an object that is not there is a miss. When the cache is full, a rule decides which object has to
+leave. Here a large language model (LLM) writes such rules, a simulator scores them on logs of real requests, and the model sees the scores and tries again. The
+best rule is then frozen and has to work alone, on systems where no rule had run before. The [assignment](docs/BRIEF.md) calls this project RQ006; in this
+repository it is RQ002.
+
+**Who the LLM is.** It is the same AI that did everything else here, an online service and not a model on this machine. For the searches it was called afresh 308
+times, and each call saw only its prompt, not the rest of the project. In one [later check](docs/SMALLER_MODEL.md) a smaller model took its place. The simulator,
+genetic programming and the finished rules are ordinary programs without any AI.
 
 Some names to know:
 

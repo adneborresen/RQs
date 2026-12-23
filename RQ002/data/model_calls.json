@@ -1,5 +1,5 @@
 {
- "note": "Calls started for proposals, counted from the journals of the harness. `answered` came back in the required form. The session's own proposals are not separate calls.",
+ "note": "Calls started for proposals, counted from the journals of the harness. `answered` came back in the required form. The session's own proposals are not separate calls. `smaller`: a second, smaller model, see docs/SMALLER_MODEL.md; the two calls that asked what stands in its context are not counted.",
  "pilot": {
   "llm-guided": {
    "started": 12,
@@ -30,8 +30,18 @@
    "answered": 80
   }
  },
+ "smaller": {
+  "llm-guided": {
+   "started": 80,
+   "answered": 80
+  },
+  "llm-no-feedback": {
+   "started": 80,
+   "answered": 80
+  }
+ },
  "effort": "high",
  "repeated": 0,
  "discarded": 0,
- "sampling": "No temperature or other sampling setting was passed, so the defaults of the service applied. The version of the model is not stored either; the last lines of the commit messages name the model."
+ "sampling": "No temperature or other sampling setting was passed, so the defaults of the service applied. The version of the model is not stored either; the last lines of the commit messages name the model. The smaller model is not named there."
 }

@@ -57,7 +57,8 @@ STUDIES = {
                                    "gp-long": 10, "gp-longest": 3}),
     "extension": Study(_real, {"gp": 32, "llm-guided": 32, "llm-guided@8": 8, "session": 80}, {"gp": 20, "llm-guided": 20, "session": 1},
                        programs.charged),
-    "smaller": Study(_real, {"llm-guided": 32, "llm-guided@8": 8, "llm-no-feedback": 32, "llm-no-feedback@8": 8}, {"llm-guided": 20, "llm-no-feedback": 20}),
+    "smaller": Study(_real, {"llm-guided": 32, "llm-guided@8": 8, "llm-no-feedback": 32, "llm-no-feedback@8": 8, "gp-after-llm": 32},
+                     {"llm-guided": 20, "llm-no-feedback": 20, "gp-after-llm": 20}),
 }
 # Everything a comparator may be: the baselines of the brief, a GDSF whose sizes include
 # metadata, and published scores that the rule language can express.

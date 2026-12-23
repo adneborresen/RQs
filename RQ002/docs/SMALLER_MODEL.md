@@ -43,3 +43,23 @@ invalid or repeated earlier decisions.
 
 Prediction 6 is the one that our explanation makes. If 2 fails, the answer to question 2 holds for the first model only. If 5 fails because feedback helps, "seeing the
 results did not help" holds for the first model only.
+
+## Added later: genetic programming from the same start
+
+Written on 2026-12-23, when the runs above had been scored on the search and validation clusters and on the 19 Twitter test clusters, and before genetic programming
+had made any attempt from their first eight proposals.
+
+What was known by then: the smaller model starts with the published formula of LRU-SP and nothing better (39.00% misses on the test clusters after eight attempts,
+median). Without feedback it stays there (38.98%). With feedback all 20 runs improve, and their finalists reach 38.57%, as good as those of the first model. So for
+this model the scores did add something. Would ordinary evolution have found the same from there?
+
+Run *i* takes the first eight proposals of guided run *i* and spends its other 24 attempts with the mixed form of genetic programming, as in the main study
+(`rq2.hybrid`). Selection and test are those of all other runs. After the first model's proposals genetic programming improved only 10 of the 20 runs on the
+search clusters, in the median by less than 0.001 points.
+
+8. On the search clusters genetic programming improves the best rule by less than half as much as the model with feedback does: by less than 0.10 instead of 0.20
+   points (median).
+9. On the test clusters the guided runs have fewer misses than these runs, with an interval above zero.
+
+If 9 holds, the smaller model gets more out of the scores than blind changes do. If it fails, ordinary evolution could take over after the first eight proposals, as
+it could with the first model.

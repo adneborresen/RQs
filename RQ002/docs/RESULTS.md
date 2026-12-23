@@ -318,12 +318,14 @@ rule stands: it takes far too much CPU time. So it has fewer misses, but by the 
   count, both chosen in 40 plain attempts, it accounts for all of it: it has 38.45% misses on the test clusters and beats 16 of the 20 guided runs.
 * **Memory or insight?** Whether the model remembers the formula or works it out remains open. Ten runs with a prompt that hid the subject did as well, but
   six of them named caching anyway.
-* **A smaller model.** We repeated the runs with and without feedback with a smaller model of the same maker ([plan and results](SMALLER_MODEL.md),
-  [all numbers](../results/smaller/report.md)). Its guided runs have 8.2 and 7.2% fewer misses than the two forms of genetic programming, like those of the
-  first model. It starts with the plain formula of LRU-SP (39.00% after eight attempts), and what the scores teach it are the refinements that the first model
-  wrote down at once. Without feedback it stays at 38.98%, with feedback it reaches 38.57%, and if genetic programming goes on from the same first proposals
-  38.93%.
-* **What feedback taught the first model.** One useful thing and one harmful one. In 13 of the 20 guided runs the finalist lets old hits lose their value,
+* **A smaller model.** We repeated the runs with and without feedback with a smaller model of the same maker ([plan and results](SMALLER_MODEL.md), [all
+  numbers](../results/smaller/report.md)). Its guided runs have 8.2 and 7.2% fewer misses than the two forms of genetic programming, like those of the first
+  model. Without feedback it is 7.5 and 6.5%. It starts with the plain formula of LRU-SP (median 39.00% after eight attempts, the first model 38.52%). With
+  feedback its median finalist then reaches 38.57%, without feedback 38.98%, and if genetic programming goes on from the same first proposals 38.93%. What
+  feedback teaches it is how much less a first request should count: without feedback nearly all its proposals of this kind go to the extreme. On CloudPhysics
+  feedback makes no clear difference. What feedback adds is below the 1% that we call negligible, and LRU-SP with two tuned constants is ahead of 16 of these
+  20 runs as well.
+* **What feedback taught the first model.** One useful thing and one harmful one. In 15 of the 20 guided runs the finalist lets old hits lose their value,
   against one of 20 without feedback; in the frozen rule that saves 0.4%. Eight guided finalists spare a new object for a fixed time, seven of them for 1,300 to
   3,000 requests. That saves 8% of the misses on one search cluster and less than 1% on each of the 28 validation and test clusters. As predicted before the
   test, these are the eight worst of the 20, and removing this one term improves each of them, by 0.5 to 1.5% ([table](../results/development/sparing.md)).

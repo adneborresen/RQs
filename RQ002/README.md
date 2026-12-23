@@ -7,9 +7,10 @@ leave. Here a large language model (LLM) writes such rules, a simulator scores t
 best rule is then frozen and has to work alone, on systems where no rule had run before. The [assignment](docs/BRIEF.md) calls this project RQ006; in this
 repository it is RQ002.
 
-**Who the LLM is.** It is the same AI that did everything else here, an online service and not a model on this machine. For the searches it was called afresh 308
-times, and each call saw only its prompt, not the rest of the project. In one [later check](docs/SMALLER_MODEL.md) a smaller model took its place. The simulator,
-genetic programming and the finished rules are ordinary programs without any AI.
+**Who the LLM is.** It is the same AI that did everything else here, an online service and not a model on this machine. For the searches it was called afresh
+308 times. Each call saw its prompt and [general instructions](#ai-generated-work-and-human-checks) of the software around it, but no file and no result of this
+project beyond that. In one [later check](docs/SMALLER_MODEL.md) a smaller model took its place. The simulator, genetic programming and the finished rules are
+ordinary programs without any AI.
 
 Some names to know:
 
@@ -76,10 +77,11 @@ With 32 attempts per run it does. But all or most of the lead comes from the mod
   sees any result of its own, already account for the whole lead. In all 20 runs they contain LRU-SP or a near copy of it.
 * **Seeing the results did not help this model on new systems.** Rules written without any feedback do as well there. With feedback they improved on the nine
   clusters used for searching, and only there.
-* **A smaller model needs the results, and then does as well.** We repeated these runs with a [smaller model](docs/SMALLER_MODEL.md) of the same
-  maker. It has the same lead of 7 to 8% over genetic programming. But at first it writes down the plain formula of LRU-SP, without the refinements that the
-  first model adds at once. The scores lead it to them: with feedback its rules have 0.7% fewer misses on new clusters than without (0.3 to 1.2%), and 0.9%
-  fewer than if genetic programming goes on from the same first eight proposals (0.2 to 1.8%).
+* **With a smaller model the lead is the same, and feedback helps a little.** We repeated these runs with a [smaller model](docs/SMALLER_MODEL.md) of the same
+  maker. It has the same lead of 7 to 8% over genetic programming, and 6.5 to 7.5% without any feedback. It starts with the plain formula of LRU-SP, and after
+  eight attempts the first model has 1.2% fewer misses. With feedback it draws level: its rules have 0.7% fewer misses on new Twitter clusters than without (0.3
+  to 1.2%), and 0.9% fewer than if genetic programming goes on from the same first eight proposals (0.2 to 1.8%). We call less than 1% negligible, and on the
+  CloudPhysics machines feedback makes no clear difference.
 * **Genetic programming had hardly begun.** A quarter of its 32 attempts decide like earlier ones. Ten times as many attempts close 57% of its gap to
   the LLM-guided runs by means and 76% by medians.
 * **When both start from good policies, the lead is small.** That is the extension: its guided runs have 1.1% fewer misses than genetic programming on the 29
@@ -101,8 +103,8 @@ With 32 attempts per run it does. But all or most of the lead comes from the mod
 | [Extension](results/extension/report.md) | a program: a value for every object in the cache, a second chance for the next victim, a starting count for new objects, a memory of evicted objects | the same 9 clusters | 10 further Twitter clusters, 30 further CloudPhysics machines; outside the average 3 Meta CDN and 2 Tencent photo logs |
 | [Second test](results/followup/report.md) | nothing, it replays frozen rules | none | the test systems of the main study for the extension, and the other way round |
 | [Third test](results/third/report.md) | nothing, it replays frozen rules | none | 45 further CloudPhysics machines, 30 disk volumes of Alibaba and 29 of Tencent; outside the average 11 disk volumes of MSR Cambridge and 5 logs of Meta's storage |
-| [Smaller model](results/smaller/report.md) | the rules of the main study once more, only by an LLM and by genetic programming that goes on from it | the same 9 clusters | the test systems of the main study, all known by then |
 | [Fourth test](results/fourth/report.md) | nothing, it replays frozen rules | none | only the reads of 38 more disk volumes of Alibaba and 36 of Tencent, drawn from the quarter of the volumes that read most |
+| [Smaller model](results/smaller/report.md) | the LLM runs of the main study once more with a smaller model, and genetic programming that goes on from its first eight proposals | the same 9 clusters | the test systems of the main study, all known by then |
 
 All logs come from the public [cacheMon collection](https://github.com/cacheMon/cache_dataset) (CC BY 4.0).
 
@@ -206,7 +208,8 @@ no trend: the sources change.*
 * **Predictions.** Of 81 statements committed before the tests and replays 69 came true: 5 of 8 for the first tests ([main study](docs/PREREGISTRATION.md),
   [extension](docs/EXTENSION.md)), all 23 for the [second test and the larger samples](docs/FOLLOWUP.md) (one only because of a fault in the logs), 12 of 13 for
   the [third test](docs/THIRD_TEST.md), 23 of 28 for the [fourth](docs/FOURTH_TEST.md) and 6 of 9 for the [smaller model](docs/SMALLER_MODEL.md). Four of the
-  five misses in the fourth had expected a smaller lead.
+  five misses in the fourth had expected a smaller lead. Not counted are expectations that stand only in the scripts of later checks. Some of these failed as
+  well, two of six for the [larger caches](docs/RESULTS.md#larger-caches) for example.
 * **Other assumptions.** The program also stays ahead with caches of 0.3 and 30% instead of 1 to 10%, with free bookkeeping and with other ways to read the Twitter
   logs, by 1.8 to 3.3% ([tables](docs/RESULTS.md#do-the-results-hold-up)). On Twitter, where objects are small, the price of its memory matters: with 20 instead of 8
   bytes for every evicted object its lead there shrinks from 3.3 to 1.3% in the first test, where it is no longer certain, and from 3.0 to 1.7% in the second
@@ -222,7 +225,7 @@ study](results/development/figures/miss-ratio-curves.png).*
 One finalist per run, scored on Twitter clusters that no search had seen. Textbook genetic programming swaps parts of two rules or replaces
 one part at random; the mixed form has four more kinds of change. Random search draws every rule anew.
 
-| method, 32 attempts per run | runs | search clusters | validation clusters | **test clusters** | misses of the LLM-guided runs against it, test clusters |
+| method, 32 attempts per run | runs | search clusters | validation clusters | **test clusters** | misses of the first model's guided runs against it, test clusters |
 |---|---:|---:|---:|---:|---|
 | LLM-guided | 20 | 39.58 | 56.20 | **38.63** | |
 | LLM without feedback | 20 | 39.78 | 55.82 | **38.47** | 0.4% more [-0.2, 0.9], negligible |
@@ -244,7 +247,8 @@ model](docs/SMALLER_MODEL.md) after all tests. GDSF has 38.32 on the test cluste
 *Lower is better. GP is genetic programming, development traffic the nine search clusters.*
 
 * **Where the lead comes from.** The published formula of LRU-SP already accounts for 87 to 90% of it, and with constants tuned in 40 plain attempts for all of
-  it. On unseen clusters attempts 9 to 32 add nothing, no matter whether the model or genetic programming makes them.
+  it. On unseen clusters attempts 9 to 32 add nothing for this model, no matter whether it or genetic programming makes them. The smaller one saves 1.2% with
+  them if it gets feedback.
 * **What it costs.** A guided run costs $0.46 for our prompts and the answers, and $1.43 with the instructions that the software around the model adds. If an
   hour on a processor core costs 4 cents, genetic programming could test 9,000 to 10,000 more rules even for $0.46. We gave three runs 1,600, and that closed
   about three quarters of the gap.
@@ -367,8 +371,8 @@ runs](docs/RESULTS.md#cost-of-a-search-run).
   may have met results about them in its training.
 * **Replay.** Deletes and expiry are left out, and time is counted in requests. Writes are left out for Twitter, for Meta key-value and in the fourth test;
   everywhere else they count like reads ([docs/DATA.md](docs/DATA.md)).
-* **Two models of one maker.** Twenty runs show how repeatable a model with this prompt is. They are not 20 independent discoveries. Both models end near the
-  38.45% that LRU-SP reaches with two tuned constants, so this task may be too easy to tell them apart.
+* **Two models of one maker.** Twenty runs show how repeatable a model with this prompt is. They are not 20 independent discoveries. With feedback both models
+  end near the 38.45% that LRU-SP reaches with two tuned constants, so the end results may hide how different they are.
 * **Not quite equal conditions.** The model also learns what the search traffic looks like, sees wrong evictions, and may build on all earlier rules. Genetic
   programming gets only scores, takes parents from the four best rules, and wastes 8 of its 32 attempts on rules that decide like earlier ones. The assignment
   asked for the same choice of parents and a common limit on tokens; what we did instead and why: [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md).

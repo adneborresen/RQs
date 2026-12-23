@@ -3,7 +3,7 @@
     python -m rq2.mechanisms development|extension
     python -m rq2.mechanisms development --best      # best rule of every run on development traffic, prints only
 
-Every property is tested by evaluating the formulas at a grid of plausible values. It counts if
+Every property is tested by evaluating the formulas at a grid of states that can occur. It counts if
 it holds at more than half of the points where it can be judged. Reads the frozen finalists and
 writes results/<study>/mechanisms.md. Once the test has run, a second table asks whether guided finalists with
 a property did better or worse on validation and test than those without.
@@ -22,8 +22,13 @@ from . import dsl, engine, programs, report, select
 ROOT = engine.ROOT
 
 # ------------------------------------------------------------------ rules of the main study: the highest score leaves
-RULE_POINTS = [dict(age=0.05 * res, res=res, size=size, gap=0.05 * res, hits=0)
+# An object with three hits. Only states that can occur are compared: an object without a hit has age = res = gap, see never_hit.
+RULE_POINTS = [dict(age=0.05 * res, res=res, size=size, gap=0.95 * res / 3, hits=3)
                for res, size in itertools.product((2e3, 2e4, 2e5, 1e6), (60, 200, 1000, 5000))]
+
+
+def never_hit(age: float) -> dict:
+    return {"hits": 0, "age": age, "res": age, "gap": age}
 
 
 def score(r: dsl.Node, at: dict, **change) -> float | None:
@@ -38,12 +43,19 @@ def times(r: dsl.Node, at: dict, a: dict, b: dict) -> float | None:
 
 
 def shield(r, at, hits: int, idle: float) -> float | None:
-    """How many times lower do hits make the score of an object that was idle for this share of its residence?"""
-    return times(r, at, {"hits": 0, "age": idle * at["res"]}, {"hits": hits, "age": idle * at["res"], "gap": at["res"] / hits})
+    """How many times lower than without a hit is the score of an object with hits that was idle for this share of its residence? Both were idle equally long."""
+    age = idle * at["res"]
+    return times(r, at, never_hit(age), {"hits": hits, "age": age, "gap": (at["res"] - age) / hits})
 
 
 def above(x: float | None, limit: float):
     return None if x is None else x > limit
+
+
+def by_size(r, at, large: float, small: float, holds):
+    """Does the ratio of the scores of two sizes pass a test, for objects with hits and for those without?"""
+    seen = [holds(x) for state in ({}, never_hit(at["age"])) if (x := times(r, at, state | {"size": large}, state | {"size": small})) is not None]
+    return all(seen) if seen else None
 
 
 def fading(r, at):
@@ -57,30 +69,29 @@ def flattens(r, at):
 
 
 RULES = (
-    ("larger objects leave earlier", lambda r, at: above(times(r, at, {"size": 1000}, {"size": 100}), 1.5)),
-    ("among small ones size matters little: 100 bytes score less than 1.7 times as high as 50", lambda r, at: (
-        lambda x: None if x is None else 1 < x < 1.7)(times(r, at, {"size": 100}, {"size": 50}))),
+    ("larger objects leave earlier", lambda r, at: by_size(r, at, 1000, 100, lambda x: x > 1.5)),
+    ("among small ones size matters little: 100 bytes score less than 1.7 times as high as 50", lambda r, at: by_size(r, at, 100, 50, lambda x: 1 < x < 1.7)),
     ("hits protect", lambda r, at: above(shield(r, at, 5, 0.02), 1.5)),
     ("the protection flattens: hits 20 to 40 add less than half as much per hit as the second", flattens),
     ("the protection fades when an object has been idle for long, compared with its time in the cache", fading),
     ("idle time saturates: from 100,000 to 1,000,000 requests the score rises less than threefold", lambda r, at: (
         lambda x: None if x is None else x < 3)(times(r, at, {"age": 1e6, "res": 2e6}, {"age": 1e5, "res": 2e6}))),
     ("an object without hits is spared at first: from 1,000 to 4,000 idle requests the score rises more than fivefold", lambda r, at: above(
-        times(r, at, {"age": 4e3, "res": 4e3, "gap": 4e3}, {"age": 1e3, "res": 1e3, "gap": 1e3}), 5)),
+        times(r, at, never_hit(4e3), never_hit(1e3)), 5)),
 )
 
 # ------------------------------------------------------------------ programs of the extension: the lowest priority leaves
-POINTS = [dict(now=now, clock=clock, prev=clock, size=size, gap=gap, res=3 * gap, past=0, away=0, hit=0, hits=0)
+POINTS = [dict(now=now, clock=clock, prev=clock, size=size, gap=gap, res=min(3 * gap, now), past=0, away=0, hit=0, hits=0)
           for now, clock, size, gap in itertools.product((2e5, 1e6, 5e6), (3e3, 3e4, 3e5), (60, 200, 1000, 5000), (100, 3000, 100000))]
 
 
-def credit(p: programs.Program, at: dict, hits: int, **more) -> float:
-    """What the priority adds to the clock."""
-    return dsl.evaluate(p.parts[0], at | {"hits": hits, "hit": int(hits > 0)} | more) - at["clock"]
+def credit(p: programs.Program, at: dict, hits: int) -> float:
+    """What the priority adds to the clock on a hit, or for a new object if there is none yet."""
+    return dsl.evaluate(p.parts[0], at | {"hits": hits, "hit": int(hits > 0)} | ({} if hits else {"res": 0, "gap": at["now"]})) - at["clock"]
 
 
 def start(p: programs.Program, at: dict, away: float, past: float = 0) -> float:
-    return min(max(dsl.evaluate(p.parts[2], at | {"away": away, "gap": away, "past": past}), 0), 255)
+    return min(max(dsl.evaluate(p.parts[2], at | {"away": away, "gap": away, "past": past, "res": 0}), 0), 255)
 
 
 def saturates(p, at):
@@ -94,7 +105,7 @@ def small_first(p, at):
 
 
 def burst(p, at):
-    short, long = credit(p, at | {"gap": 100}, 20), credit(p, at | {"gap": 100_000}, 20)
+    short, long = (credit(p, at | {"gap": gap, "res": max(gap, at["res"])}, 20) for gap in (100, 100_000))
     return short < 0.8 * long if long > 0 else None
 
 
@@ -109,7 +120,7 @@ def on_clock(p, at):
 
 
 def renews(p, at):
-    return any(dsl.evaluate(p.parts[1], at | {"hits": h, "gap": g, "res": r}) >= 0 for h in (1, 3, 20) for g in (100, 100_000) for r in (100_000, 1_000_000))
+    return any(dsl.evaluate(p.parts[1], at | {"now": max(r, at["now"]), "hits": h, "gap": g, "res": r}) >= 0 for h in (1, 3, 20) for g in (100, 100_000) for r in (100_000, 1_000_000))
 
 
 PROGRAMS = (
@@ -177,7 +188,7 @@ def main() -> None:
     known = parse(known) if isinstance(known, str) else dsl.from_rpn(known.args.split("|")[1])
     rows = [[text, "yes" if has(known, test, points) else "no", *(f"{sum(has(x, test, points) for x in found[m])} of {len(found[m])}" for m in order)]
             for text, test in tests]
-    text = [f"# What the finalists have in common: {a.study}", "", f"Written by `python -m rq2.mechanisms {a.study}`. Every formula was evaluated at a grid of plausible values. A property",
+    text = [f"# What the finalists have in common: {a.study}", "", f"Written by `python -m rq2.mechanisms {a.study}`. Every formula was evaluated at a grid of states that can occur. A property",
             "counts if it holds at more than half of the points where it can be judged. The runs did not see each other's results. But all",
             "proposals of the LLM arms come from one model, so twenty runs with the same idea are not twenty independent discoveries.", "",
             report.table(["property", "LRU-SP" if a.study == "development" else "GDSF", *(report.METHOD.get(m, m) for m in order)], rows), ""]

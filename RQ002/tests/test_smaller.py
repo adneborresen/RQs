@@ -27,11 +27,31 @@ def test_refined_at_once(rules, refined):
 @pytest.mark.parametrize("rule, evened, less, spared", [
     ("age * size / (hits + 1)", 0, 0, 0), ("age * (size + 100) / (hits + 1)", 1, 0, 0), ("age * size / (hits + 0.3)", 0, 1, 0),
     ("age * size * (1 + 8 * (hits < 1)) / (hits + 1)", 0, 1, 0), ("age * (size + 64) / (1 + 8 * hits)", 1, 1, 0),
+    ("if(hits, size * age / (hits + 1), 1000000000 + size)", 0, 1, 0), ("age * res * size / (gap * (hits + 1))", 0, 0, 0),
     ("if((hits < 1) * (age < 2000), 1, age * size / (hits + 1))", 0, 0, 1)])
 def test_with_property(rule, evened, less, spared):
     first, second = smaller.REFINED.values()
     count = lambda *t: smaller.with_property([rule], *t)  # noqa: E731
     assert (count(first), count(second), count(first, second), count(smaller.SPARED)) == (evened, less, max(evened, less), spared)
+
+
+@pytest.mark.parametrize("rule, factor", [
+    ("age * size / (hits + 1)", None), ("age * size / (hits + 0.25)", 5), ("age * size * (1 + 8 * (hits < 1)) / (hits + 1)", 18), ("if(hits, age, 1e9 + age)", 9e3), ("age * size / (hits * hits + 1)", None)])
+def test_discount(rule, factor):
+    """2 in LRU-SP. A higher factor means that an object without a hit leaves earlier than there."""
+    found = smaller.discount(rule)
+    assert found is None if factor is None else found == pytest.approx(factor, rel=0.02) if factor < 1000 else found > smaller.ALWAYS_FIRST
+
+
+def test_discounted():
+    """Counted against LRU-SP with the same sampling seed; starting rules, wasted attempts and other ideas are left out."""
+    attempt = lambda round_, rule, omr, status="ok": {"round": round_, "rule": rule, "omr": omr, "status": status}  # noqa: E731
+    plain, mild, extreme = "age * size / (hits + 1)", "age * size / (hits + 0.25)", "if(hits, age, 1e9 + age)"
+    first = {"seed": 1, "attempts": [attempt(0, mild, 0.1), attempt(1, plain, 0.4), attempt(1, extreme, 0.41), attempt(2, mild, 0.39), attempt(3, mild, 0.4), attempt(4, mild, 0.1, "duplicate")]}
+    second = {"seed": 2, "attempts": [attempt(1, plain, 0.5), attempt(1, "size * age / (hits + 1)", 0.5), attempt(1, "size / (hits + 1) * age", 0.501), attempt(2, extreme, 0.45)]}
+    published = smaller.formula({"a": [first], "b": [second]})
+    assert published == {1: 0.4, 2: 0.5}
+    assert smaller.discounted([first, second], published) == [(True, True, False), (False, False, True), (False, False, False), (False, True, True)]
 
 
 def test_extra_from_feedback():

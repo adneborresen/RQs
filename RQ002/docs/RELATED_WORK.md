@@ -79,6 +79,12 @@ rewrites whole caches; one run hid its metadata from the evaluator.
 [Agentic Architect](https://arxiv.org/abs/2604.25083) works on processor caches and has the
 clearest win on held-out programs. None of them includes genetic programming as a control.
 
+Three more were found on 23 December, after all tests: [ArchAgent](https://arxiv.org/abs/2602.22425) and
+[CacheForge](https://arxiv.org/abs/2610.07668) for processor caches, and [CacheCraft](https://arxiv.org/abs/2608.14555) for the
+key-value cache of language models. None of them compares with a search without a language model, or with the same
+model without feedback, at an equal number of attempts. CacheForge says that its gains come from the feedback loop,
+but shows no run without it.
+
 What this changed here: metadata is charged by the evaluator and cannot be declared by a
 rule; the evaluator owns all state; a test checks that every feature takes the documented
 value; the starting rules and all published scores are reported next to the evolved ones.
@@ -110,6 +116,12 @@ benefit of their feature search came from the initial random phase.
 From this we expected the LLM arms to beat GP at 32 attempts, a small effect of feedback, and
 a contribution of prior knowledge that would need its own control. That is why the study has
 a no-feedback arm, a hidden-domain arm and a GP arm with a much larger budget.
+
+**Does the size of the model matter?** This was read on 23 December, after the [runs with a smaller model](SMALLER_MODEL.md) had been scored, and only in
+part. Zhang et al. compared nine models, from small open ones to large closed ones: those with more capacity "do not necessarily lead to better performance".
+In [CodeEvolve](https://arxiv.org/abs/2510.14150) an open model of 30 billion parameters surpasses the reported scores of a system with larger
+models on some tasks. [Pelleriti et al. 2026](https://arxiv.org/abs/2605.20086) find that the advantage of evolution over independent sampling is "highly sensitive"
+to the set-up. We found no study that asks whether a smaller model gains more from feedback than a larger one.
 
 ## 5. Statistical practice
 

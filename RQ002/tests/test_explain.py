@@ -78,6 +78,13 @@ def test_mechanisms_are_recognised_by_behaviour():
     assert lru_sp == of("development", "size / (hits + 1) * age * 2 + 0 * gap"), "the same rule in other words"
     assert of("development", "age / (age + 20000) * (size + 250) / (min(hits, 2 * res / age) + 0.5)") == [True, True, True, False, True, True, False]
     assert of("development", "age * size / (min(hits, 8) + if(age < 1300, 8, 0.2))") == [True, False, True, True, False, False, True]
+    never_hit_last = of("development", "if(hits, size * age / (hits + 1), 1000000000 + size)")
+    assert not never_hit_last[1], "sizes count in full once there is a hit"
+    assert of("development", "age * age * size / (res * (hits + 1))")[4], "without a hit the age is the residence, so this protection does fade"
+    seen = []
+    mechanisms.has(dsl.parse("age"), lambda r, at: seen.extend([at, mechanisms.never_hit(at["age"])]), mechanisms.RULE_POINTS)
+    for at in seen:  # only states that can occur
+        assert at["age"] == at["res"] == at["gap"] if not at["hits"] else at["age"] + at["hits"] * at["gap"] == pytest.approx(at["res"])
     gdsf = of("extension", "priority: clock + (hits + 1) * 1000000 / size")
     assert gdsf == [True] + [False] * 10
     assert of("extension", PROGRAM) == [True, True, True, False, True, True, True, False, False, False, False]

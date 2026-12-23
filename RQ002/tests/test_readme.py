@@ -8,7 +8,7 @@ import statistics
 import numpy as np
 import pytest
 
-from rq2 import engine, final, followup, fourth, report, select, smaller, stats, third
+from rq2 import engine, final, followup, fourth, mechanisms, report, select, smaller, stats, third
 from test_second_simulator import second
 
 ROOT = engine.ROOT
@@ -671,50 +671,88 @@ def test_smaller_model():
     s, small, frozen = smaller.scores(), smaller.SMALL, frozen_runs()
     guided, blind, early, then_gp = (small(m) for m in ("llm-guided", "llm-no-feedback", "llm-guided@8", "gp-after-llm"))
     runs = smaller.archives((*smaller.ARMS, smaller.HYBRID))
+    published = smaller.formula(runs)
 
-    def fewer(a: str, b: str, source: str = "twitter", leave_out: int = 0) -> tuple[float, float, float]:
+    def fewer(a: str, b: str, source: str = "twitter", runs_out: tuple = (), system_out: int | None = None) -> tuple[float, float, float]:
         """Fewer misses of a than of b in percent, with the interval over runs and systems."""
-        numbers, keep = [i for i in range(1, 21) if i != leave_out], s.source == source
-        d = stats.method_difference(s.matrix(a, numbers)[:, keep], s.matrix(b, numbers)[:, keep], s.source[keep].tolist())["both"]
+        numbers, keep = [i for i in range(1, 21) if i not in runs_out], np.flatnonzero(s.source == source)
+        keep = keep if system_out is None else np.delete(keep, system_out)
+        d = stats.method_difference(s.matrix(a, numbers)[:, keep], s.matrix(b, numbers)[:, keep], s.source[keep].tolist(), samples=stats.BOOTSTRAPS if system_out is None else 100)["both"]
         return -100 * d.value, -100 * d.high, -100 * d.low
 
-    def share(m: str, *tests) -> int:
-        return smaller.with_property([e["rule"] for e in frozen[m].values()], *tests)
-    median = {m: 100 * float(np.median(s.run_means(m, ("twitter",)))) for m in (guided, blind, early, then_gp, "llm-guided")}
+    def finalists(m: str) -> list[str]:
+        return [e["rule"] for _, e in sorted(frozen[m].items(), key=lambda x: int(x[0]))]
+
+    def lead(source: str) -> float:
+        """How much of the lead over the mixed form is there after eight attempts?"""
+        gp, a, b = (s.run_means(m, (source,), range(1, 21)).mean() for m in ("gp-mixed", early, guided))
+        return 100 * (gp - a) / (gp - b)
+    of = {m: 100 * s.run_means(m, ("twitter",)) for m in (guided, blind, early, small("llm-no-feedback@8"), then_gp, "llm-guided", "llm-guided@8")}
+    median = {m: float(np.median(x)) for m, x in of.items()}
     gain = {m: [smaller.gain(d) for d in runs[m]] for m in runs}
-    even, less = smaller.REFINED.values()
-    prose = " ".join((ROOT / "docs/SMALLER_MODEL.md").read_text().split("## Results")[1].split())
+    improved = {m: sum(g > 1e-9 for g in x) for m, x in gain.items()}
+    formula, tuned = 100 * s.mean("LRU-SP", ("twitter",)), 100 * s.mean("tuned LRU-SP", ("twitter",))
+    more_bytes = [x for x, rule in zip(of[guided], finalists(guided)) if (smaller.lru_sp(rule) or (0, 0))[1] == 1]  # only a constant added to the size
+    less = {m: smaller.discounted(runs[m], published) for m in runs}
+    extreme = {m: sum(always for _, always, _ in x) for m, x in less.items()}
     extra = smaller.extra_from_feedback(s)
+    spare = tuple(i for i, rule in enumerate(finalists("llm-guided"), 1) if smaller.with_property([rule], smaller.SPARED))
+    better_at_once = {m: sum(any(a["round"] == 1 and a["status"] == "ok" and a["omr"] < published[d["seed"]] - 1e-9 for a in d["attempts"]) for d in runs[m]) for m in (guided, blind)}
+    disks = sorted((x, m, rule) for m in (guided, blind) for x, rule in zip(s.run_means(m, ("cloudphysics",)), finalists(m)))
+    extreme_disks = sum((smaller.discount(rule) or 0) > smaller.ALWAYS_FIRST for _, _, rule in disks[:5])
+    changed = [a for d in runs[then_gp] for a in d["attempts"] if a["round"] > 1]
+    prose = " ".join((ROOT / "docs/SMALLER_MODEL.md").read_text().split("## Results")[1].split())
     checked(prose, (r"have (.*?)% \[(.*?)\] and (.*?)% \[(.*?)\] fewer misses than the two forms", *fewer(guided, "gp-textbook"), *fewer(guided, "gp-mixed")),
-            (r"first model: (.*?) and (.*?)% misses", median[guided], median["llm-guided"]), (r"on average (.*?)% fewer \[(.*?)\]", *fewer(guided, "llm-guided")),
-            (r"in the first eight proposals of only one of its (\d+) runs", len(runs[guided]) + len(runs[blind])),
-            (r"With feedback the smaller model has (.*?)% \[(.*?)\] fewer", *fewer(guided, blind)), (r"The first model has (.*?)% more", -fewer("llm-guided", "llm-no-feedback")[0]),
-            (r"these two effects is (.*?) percentage points \[(.*?)\]", -100 * extra.value, -100 * extra.high, -100 * extra.low),
-            (r"save the smaller model another (.*?)% \[(.*?)\] on the test clusters and (.*?)% \[(.*?)\] on CloudPhysics", *fewer(guided, early), *fewer(guided, early, "cloudphysics")),
-            (r"(\d+) of its 20 finalists have one of them or both, against (\d+) after", share(guided, even, less), share(early, even, less)),
-            (r"it improves (\d+) of 20 runs, by (.*?) points in the median; the model improves all (\d+), by (.*?) points", sum(g > 1e-9 for g in gain[then_gp]),
-             statistics.median(gain[then_gp]), sum(g > 1e-9 for g in gain[guided]), statistics.median(gain[guided])),
-            (r"(\d+) of its 20 finalists count a first request for less, none evens out", share(then_gp, less)),
-            (r"The guided runs have (.*?)% \[(.*?)\] fewer misses than these on the test clusters and (.*?)% \[(.*?)\] on CloudPhysics", *fewer(guided, then_gp), *fewer(guided, then_gp, "cloudphysics")),
-            (r"Without it the (.*?)% are (.*?)% \[(.*?)\]", fewer(guided, then_gp)[0], *fewer(guided, then_gp, leave_out=11)),
-            (r"bring the smaller model (.*?) points, less than the (.*?) of the first", statistics.median(gain[guided]), statistics.median(gain["llm-guided"])),
+            (r"Without any feedback it is (.*?) and (.*?)%\.", fewer(blind, "gp-textbook")[0], fewer(blind, "gp-mixed")[0]),
+            (r"level with the first one: (.*?) and (.*?)% misses, on average (.*?)% fewer \[(.*?)\]", median[guided], median["llm-guided"], *fewer(guided, "llm-guided")),
+            (r"and in only (\d+) of its (\d+) runs something better", sum(better_at_once.values()), len(runs[guided]) + len(runs[blind])),
+            (r"At that point the first model has (.*?)% \[(.*?)\] fewer", *fewer("llm-guided@8", early)),
+            (r"With feedback the smaller model has (.*?)% \[(.*?)\] fewer", *fewer(guided, blind)),
+            (r"and on CloudPhysics it is (.*?)% \[(.*?)\]", *fewer(guided, blind, "cloudphysics")),
+            (r"Attempts 9 to 32 save (.*?)% \[(.*?)\] with feedback and (.*?)% \[(.*?)\] without; on CloudPhysics (.*?)% \[(.*?)\] and (.*?)% \[(.*?)\]\.", *fewer(guided, early), *fewer(blind, small("llm-no-feedback@8")),
+             *fewer(guided, early, "cloudphysics"), *fewer(blind, small("llm-no-feedback@8"), "cloudphysics")),
+            (r"The first model has (.*?)% \[(.*?)\] more misses with feedback", *(-x for x in (fewer("llm-guided", "llm-no-feedback")[i] for i in (0, 2, 1)))),
+            (r"The two effects differ by (.*?) percentage points \[(.*?)\]", -100 * extra.value, -100 * extra.high, -100 * extra.low),
+            (r"damage to the first model: (\d+) of its runs", len(spare)), (r"The other (\d+) have (.*?)% fewer misses with feedback", 20 - len(spare), fewer("llm-guided", "llm-no-feedback", runs_out=spare)[0]),
+            (r"in (\d+) of (\d+) such proposals objects without a hit always leave first, and none of the (\d+) beats", extreme[blind], len(less[blind]), extreme[blind]),
+            (r"With feedback (\d+) of (\d+) are less extreme, and (\d+) of these beat it", len(less[guided]) - extreme[guided], len(less[guided]), sum(better and not always for _, always, better in less[guided])),
+            (r"only (\d+) of its (\d+) such proposals go to the extreme", extreme["llm-no-feedback"], len(less["llm-no-feedback"])), (r"(\d+) of the (\d+) best finalists on CloudPhysics are", extreme_disks, 5),
+            (r"with nothing else have (.*?) to (.*?)% misses, LRU-SP has (.*?)%\.", min(more_bytes), max(more_bytes), formula),
+            (r"it improves the best rule in (\d+) of 20 runs, by (.*?) points in the median; the model with feedback improves all (\d+), by (.*?) points", improved[then_gp], statistics.median(gain[then_gp]),
+             improved[guided], statistics.median(gain[guided])),
+            (r"the guided runs have (.*?)% \[(.*?)\] fewer misses than these runs, on CloudPhysics (.*?)% \[(.*?)\]", *fewer(guided, then_gp), *fewer(guided, then_gp, "cloudphysics")),
+            (r"without it the (.*?)% are (.*?)% \[(.*?)\]", fewer(guided, then_gp)[0], *fewer(guided, then_gp, runs_out=(11,))),
+            (r"(\d+) of its (\d+) attempts decide like earlier ones, and only (\d+) change", sum(a["status"] == "duplicate" for a in changed), len(changed), sum(a["how"] == "constant mutation" for a in changed)),
+            (r"pairs of constants has (.*?)% misses on the new Twitter clusters, on average (.*?)% \[(.*?)\] fewer than the guided runs of the smaller model, and beats (\d+) of", tuned, *fewer("tuned LRU-SP", guided), int((of[guided] > tuned).sum())),
+            (r"Without feedback it is behind, by (.*?)% \[(.*?)\]", *fewer("llm-no-feedback", blind)),
+            (r"bring the smaller model (.*?) points with feedback, less than the (.*?) of the first", statistics.median(gain[guided]), statistics.median(gain["llm-guided"])),
             (r"only (\d+) of ([\d,]+) attempts were wasted", sum(a["status"] != "ok" for m in (guided, blind) for d in runs[m] for a in d["attempts"] if a["round"]), 40 * 32),
-            (r"score of its own: (\d+)% of it", 100 * (s.run_means("gp-mixed", ("twitter",), range(1, 21)) - s.run_means(early, ("twitter",))).mean()
-             / (s.run_means("gp-mixed", ("twitter",), range(1, 21)) - s.run_means(guided, ("twitter",))).mean()),
-            (r"near the (.*?)% that LRU-SP reaches", 100 * s.mean("tuned LRU-SP", ("twitter",))))
-    assert share(then_gp, even) == 0 and share(guided, smaller.SPARED) == 0 and share("llm-guided", smaller.SPARED) == 8  # "none", "none", "eight"
-    assert sum(map(smaller.refined_at_once, runs[guided] + runs[blind])) == 1 and all(map(smaller.refined_at_once, runs["llm-guided"] + runs["llm-no-feedback"]))
+            (r"(\d+) of the 20 finalists have fewer misses than LRU-SP, against (\d+) after", int((of[blind] < formula - 0.01).sum()), int((of[small("llm-no-feedback@8")] < formula - 0.01).sum())),
+            (r"and (\d+)% of the smaller one's over the mixed form \(CloudPhysics: (\d+)%\)", lead("twitter"), lead("cloudphysics")))
+    assert len(more_bytes) == 3 and not any(better for _, always, better in less[blind] if always)  # "The three guided finalists", "none of the 215"
+    assert improved[guided] == 20 and smaller.with_property(["age * size * (1 + 8 * (hits < 1)) / (hits + 1)"], smaller.REFINED["a first request counts for less"])
+    assert 0.3 < 1 - fewer(guided, blind)[0] / (-100 * extra.value) < 0.4  # "A third of it is damage"
     assert {d["seed"] for d in runs[guided] if smaller.first_with_lru_sp(d) != 1} == {11}
-    for m in ("llm-guided", "llm-no-feedback"):  # no clear difference on CloudPhysics
-        low, high = fewer(guided if m == "llm-guided" else "llm-guided", blind if m == "llm-guided" else "llm-no-feedback", "cloudphysics")[1:]
-        assert low < 0 < high
-    low, high = fewer("llm-guided", "llm-guided@8")[1:]
-    assert low < 0 < high  # "They save the first model nothing."
-    checked(" ".join(TEXTS[0].read_text().split()), (r"with feedback its rules have (.*?)% fewer misses on new clusters than without \((.*?)%\), and (.*?)% fewer than if genetic programming goes on "
-                                                      r"from the same first eight proposals \((.*?)%\)", *fewer(guided, blind), *fewer(guided, then_gp)))
+    for one_less in ([fewer(guided, blind, runs_out=(i,))[0] for i in range(1, 21)], [fewer(guided, blind, system_out=i)[0] for i in range(19)]):
+        assert 0.6 <= round(min(one_less), 1) and round(max(one_less), 1) <= 0.8  # "still 0.6 to 0.8%"
+    assert [m for _, m, _ in disks[:6]] == [blind] * 5 + [guided]  # "The five best of its finalists there"
+    for a, b in ((guided, blind), ("llm-guided", "llm-no-feedback")):  # no clear difference on CloudPhysics
+        assert fewer(a, b, "cloudphysics")[1] < 0 < fewer(a, b, "cloudphysics")[2]
+    assert max(fewer("llm-guided", "llm-guided@8")[0], fewer("llm-no-feedback", "llm-no-feedback@8")[0]) < 0.05  # "all of the first model's lead"
+    tokens = {m: statistics.fmean(a["call"]["output_tokens"] for d in runs[m] for a in d["attempts"] if a.get("call", {}).get("output_tokens")) for m in (guided, blind, "llm-guided", "llm-no-feedback")}
+    assert 2.5 < tokens[guided] / tokens["llm-guided"] < tokens[blind] / tokens["llm-no-feedback"] < 3.5  # "about three times as many"
+    checked(" ".join(TEXTS[0].read_text().split()),
+            (r"With feedback it draws level: its rules have (.*?)% fewer misses on new Twitter clusters than without \((.*?)%\), and (.*?)% fewer than if genetic programming goes on from the same first eight proposals "
+             r"\((.*?)%\)", *fewer(guided, blind), *fewer(guided, then_gp)),
+            (r"lead of 7 to 8% over genetic programming, and (.*?) to (.*?)% without any feedback", fewer(blind, "gp-mixed")[0], fewer(blind, "gp-textbook")[0]),
+            (r"after eight attempts the first model has (.*?)% fewer", fewer("llm-guided@8", early)[0]), (r"The smaller one saves (.*?)% with them if", fewer(guided, early)[0]),
+            (r"both models end near the (.*?)% that LRU-SP reaches", tuned))
     checked(" ".join(TEXTS[1].read_text().split()), (r"Its guided runs have (.*?) and (.*?)% fewer misses than the two forms", fewer(guided, "gp-textbook")[0], fewer(guided, "gp-mixed")[0]),
-            (r"formula of LRU-SP \((.*?)% after eight attempts\)", median[early]), (r"it stays at (.*?)%, with feedback it reaches (.*?)%, and", median[blind], median[guided]),
-            (r"from the same first proposals (.*?)%\.", median[then_gp]))
+            (r"Without feedback it is (.*?) and (.*?)%\.", fewer(blind, "gp-textbook")[0], fewer(blind, "gp-mixed")[0]),
+            (r"\(median (.*?)% after eight attempts, the first model (.*?)%\)", median[early], median["llm-guided@8"]),
+            (r"finalist then reaches (.*?)%, without feedback (.*?)%, and", median[guided], median[blind]), (r"from the same first proposals (.*?)%\.", median[then_gp]),
+            (r"is ahead of (\d+) of these 20 runs", int((of[guided] > tuned).sum())),
+            (r"In (\d+) of the 20 guided runs the finalist lets old hits lose their value, against one", smaller.with_property(finalists("llm-guided"), mechanisms.RULES[4][1])))
 
 
 def test_worst_regression():

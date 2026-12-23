@@ -1,6 +1,6 @@
 # What the finalists have in common: extension
 
-Written by `python -m rq2.mechanisms extension`. Every formula was evaluated at a grid of plausible values. A property
+Written by `python -m rq2.mechanisms extension`. Every formula was evaluated at a grid of states that can occur. A property
 counts if it holds at more than half of the points where it can be judged. The runs did not see each other's results. But all
 proposals of the LLM arms come from one model, so twenty runs with the same idea are not twenty independent discoveries.
 

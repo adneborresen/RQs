@@ -80,6 +80,21 @@ because Tencent had come out low. We converted and replayed the same volumes wit
 Two doubts were serious. We followed them up on all four tests: the lead vanishes in [large caches](RESULTS.md#larger-caches), and [some disks belong
 together](RESULTS.md#disks-that-belong-together).
 
+## The runs with the smaller model
+
+A reviewer, another instance of the author's model that had not taken part, got the finished report on the [runs with a smaller model](SMALLER_MODEL.md) and was
+asked to refute it. With code of its own it recomputed all medians, comparisons and intervals from the raw counts; the ends of the intervals agreed within 0.1.
+It checked that both models got the same first prompt in all 40 pairs of runs, that all 160 calls went to one model and used nothing but the answer form, and by
+the history of commits that every plan came before the runs it describes. It also found errors:
+
+* **States that cannot occur.** The program that counts what rules have in common (`rq2/mechanisms.py`) also compared impossible objects, for example some
+  without a hit that had been idle for a shorter time than they had been in the cache. That is repaired. In the main study old hits fade in 15 instead of 13 of
+  the 20 guided finalists. In the runs of the smaller model without feedback no finalist evens out small sizes; the report had said five.
+* **Conclusions that went too far.** We had written that the smaller model "needs" the results, that they help it "on new systems", and that they lead it to
+  both refinements of the first model. But the effect is below our own limit of 1%, there is none on CloudPhysics, and only one of the two refinements is worth
+  anything.
+* **Order.** The report said that all its predictions were older than the first call. That holds for seven of the nine.
+
 ## Checks against libCacheSim
 
 Two builds were compared with this engine: the cacheMon repository named in the brief

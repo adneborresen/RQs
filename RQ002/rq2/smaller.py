@@ -4,7 +4,8 @@
 
 Plan and predictions: docs/SMALLER_MODEL.md, committed before the first call. The runs are in results/smaller/: `rq2.llm --suite smaller` wrote
 the prompts and scored the answers, `rq2.select smaller` chose the finalists, `rq2.final smaller` replayed them on the test traffic of the main
-study. This writes results/smaller/report.md from the stored counts. It decides nothing.
+study. `rq2.hybrid gp-mixed 1 20 --study smaller` let genetic programming go on from the model's first eight proposals. This writes
+results/smaller/report.md from the stored counts. It decides nothing.
 """
 from __future__ import annotations
 
@@ -14,13 +15,15 @@ import statistics
 
 import numpy as np
 
-from . import dsl, engine, final, plots, report, search, select
+from . import dsl, engine, final, plots, report, search, select, stats
 from .report import pct, table
 
 ROOT = engine.ROOT
 OUT = ROOT / "results" / "smaller"
 ARMS = ("llm-guided", "llm-no-feedback")
-NAME = {"llm-guided": "with feedback", "llm-no-feedback": "without feedback", "llm-guided@8": "with feedback, first 8 attempts", "llm-no-feedback@8": "without feedback, first 8 attempts"}
+HYBRID = "gp-after-llm"  # the first eight proposals of the guided runs, then genetic programming
+NAME = {"llm-guided": "with feedback", "llm-no-feedback": "without feedback", "llm-guided@8": "with feedback, first 8 attempts", "llm-no-feedback@8": "without feedback, first 8 attempts",
+        HYBRID: "with feedback, first 8 attempts, then 24 by genetic programming"}
 SMALL = "smaller {}".format
 TWITTER, DISKS = ("twitter",), ("cloudphysics",)
 GP = ("gp-textbook", "gp-mixed")
@@ -51,9 +54,9 @@ def lru_sp(rule: str) -> tuple[float, float] | None:
     return round(c, 3), round(d, 3)
 
 
-def archives() -> dict[str, list[dict]]:
+def archives(arms: tuple[str, ...] = ARMS) -> dict[str, list[dict]]:
     """The finished runs of both models."""
-    return {name(m): [d for _, d in select.archives(study, m)] for study, name in (("development", str), ("smaller", SMALL)) for m in ARMS}
+    return {name(m): [d for _, d in select.archives(study, m)] for study, name in (("development", str), ("smaller", SMALL)) for m in arms}
 
 
 def first_with_lru_sp(run: dict) -> int | None:
@@ -102,11 +105,26 @@ def wasted(runs: list[dict]) -> float:
     return sum(own) / len(own)
 
 
+def extra_from_feedback(s: report.Scores, sources: tuple[str, ...] = TWITTER, samples: int = stats.BOOTSTRAPS, seed: int = 1) -> stats.Interval:
+    """How much more feedback helps the smaller model than the first one: misses with / without feedback - 1, smaller minus first. Negative: it
+    helps the smaller model more. Runs with the same number and systems are drawn again together for all four arms."""
+    keep = np.isin(s.source, sources)
+    if len(set(s.source[keep].tolist())) != 1:
+        raise ValueError("one source at a time")
+    arms = [s.matrix(m, range(1, report.PAIRED_RUNS + 1))[:, keep] for m in (SMALL(ARMS[0]), SMALL(ARMS[1]), *ARMS)]
+    (n, k), rng = arms[0].shape, np.random.default_rng(seed)
+    runs, traces = (rng.multinomial(x, np.full(x, 1 / x), samples) / x for x in (n, k))
+    a, b, c, d = (((runs @ x) * traces).sum(1) for x in arms)
+    means = [x.mean() for x in arms]
+    low, high = np.quantile(a / b - c / d, (0.025, 0.975))
+    return stats.Interval(float(means[0] / means[1] - means[2] / means[3]), float(low), float(high))
+
+
 def write_up() -> str:
-    s, runs = scores(), archives()
+    s, runs, hybrid = scores(), archives(), archives((HYBRID,))
     frozen = {name(m): e for study, name in (("development", str), ("smaller", SMALL)) for m, e in final.load(study)["runs"].items()}
     label = {m: f"first model, {what}" for m, what in NAME.items()} | {SMALL(m): f"smaller model, {what}" for m, what in NAME.items()} | {m: report.METHOD[m] for m in (*GP, "random")}
-    guided, blind, early = SMALL("llm-guided"), SMALL("llm-no-feedback"), SMALL("llm-guided@8")
+    guided, blind, early, then_gp = SMALL("llm-guided"), SMALL("llm-no-feedback"), SMALL("llm-guided@8"), SMALL(HYBRID)
 
     def versus(a: str, b: str, sources: tuple[str, ...] = TWITTER):
         """Misses of `a` against `b`, pairs of runs with the same number."""
@@ -124,9 +142,10 @@ def write_up() -> str:
     found = {m: [first_with_lru_sp(d) for d in runs[m]] for m in runs}
     in_first = {m: sum(r == 1 for r in x) for m, x in found.items()}
     lead = lambda a, b="gp-mixed": float(np.mean(s.run_means(b, TWITTER, range(1, 21)) - s.run_means(a, TWITTER, range(1, 21))))  # noqa: E731
-    share, gains = lead(early) / lead(guided), {m: statistics.median(map(gain, runs[m])) for m in runs}
+    share, gains = lead(early) / lead(guided), {m: statistics.median(map(gain, x)) for m, x in (runs | hybrid).items()}
     against_gp = [versus(guided, m).difference["both"] for m in GP]
-    models, feedback = versus(guided, "llm-guided").difference["both"], versus(guided, blind).difference["both"]
+    models, feedback, blindly = (versus(guided, m).difference["both"] for m in ("llm-guided", blind, then_gp))
+    extra = {n: extra_from_feedback(s, (n,)) for n in (*TWITTER, *DISKS)}
     yes = {True: "yes", False: "**no**"}
     calls = {m: [a["call"] for d in runs[m] for a in d["attempts"] if a.get("call", {}).get("output_tokens")] for m in runs}
     held = [
@@ -137,7 +156,9 @@ def write_up() -> str:
         ("4. at least 80% of the lead over the mixed form after eight attempts", f"{100 * share:.0f}%", share >= 0.8),
         ("5. with and without feedback less than 1% apart on the test clusters", f"{100 * feedback.value:+.1f}% [{100 * feedback.low:+.1f}, {100 * feedback.high:+.1f}]", abs(feedback.value) < 0.01),
         ("6. attempts 9 to 32 improve the best rule on the search clusters by more than 0.26 points", f"{gains[guided]:.2f} points", gains[guided] > 0.26),
-        ("7. more than 2% of the attempts wasted", f"{100 * wasted(runs[guided] + runs[blind]):.1f}%", wasted(runs[guided] + runs[blind]) > 0.02)]
+        ("7. more than 2% of the attempts wasted", f"{100 * wasted(runs[guided] + runs[blind]):.1f}%", wasted(runs[guided] + runs[blind]) > 0.02),
+        ("8. genetic programming after the first eight proposals improves the best rule on the search clusters by less than 0.10 points", f"{gains[then_gp]:.2f} points", gains[then_gp] < 0.10),
+        ("9. the guided runs have fewer misses than these runs, interval above zero", f"{-100 * blindly.value:.1f}% [{-100 * blindly.high:.1f}, {-100 * blindly.low:.1f}]", blindly.high < 0)]
     text = ["# The LLM runs once more with a smaller model", "", "Written by `python -m rq2.smaller`. Plan and predictions: [docs/SMALLER_MODEL.md](../../docs/SMALLER_MODEL.md), committed before the first call. This decides nothing: the",
             "test traffic had been open since the main study.", "",
             "## Finalists of the runs", "", "Median miss ratios in percent, 20 runs each (genetic programming and random search 40). First column: the best rule of a run on the nine search clusters; then its finalist.", "",
@@ -146,11 +167,17 @@ def write_up() -> str:
                     f"{pct(s.run_means(m, TWITTER).min())} - {pct(s.run_means(m, TWITTER).max())}"] for m in methods], "lrrrrr"), "",
             "## Comparisons", "", "Fewer misses in percent [95% interval over runs and clusters], and how many of the 20 pairs of runs the first one wins. Positive: the first has fewer misses.", "",
             table(["", "Twitter test clusters", "pairs won", "CloudPhysics", "pairs won"],
-                  [row(guided, m) for m in (*GP, "random")] + [row(blind, "gp-mixed"), row(early, "gp-mixed"), row(guided, blind), row(guided, early), row("llm-guided", guided), row("llm-no-feedback", blind)], "lrrrr"), "",
+                  [row(guided, m) for m in (*GP, "random")] + [row(blind, "gp-mixed"), row(early, "gp-mixed"), row(guided, blind), row(guided, early), row(guided, then_gp), row("llm-guided", guided), row("llm-no-feedback", blind)], "lrrrr"), "",
+            f"Not planned: does feedback help the smaller model more than the first? Its effect on the misses of the finalists, smaller model minus first: {100 * extra['twitter'].value:+.1f}% "
+            f"[{100 * extra['twitter'].low:+.1f}, {100 * extra['twitter'].high:+.1f}] on the Twitter test clusters, {100 * extra['cloudphysics'].value:+.1f}% [{100 * extra['cloudphysics'].low:+.1f}, "
+            f"{100 * extra['cloudphysics'].high:+.1f}] on CloudPhysics. Negative: it helps the smaller model more.", "",
             "## What the model brings along, and what the scores add", "",
             table(["runs", "LRU-SP or a near copy in the first eight proposals", "... with constants of its own", "LRU-SP only in a later round", "never", "best rule on the search clusters after 8 attempts, median", "improvement by attempts 9 to 32, median, points", "attempts wasted"],
                   [[label[m], f"{in_first[m]} of {len(x)}", sum(map(refined_at_once, runs[m])), sum(r is not None and r > 1 for r in x), sum(r is None for r in x), pct(statistics.median(report.curve(d)[8] for d in runs[m])), f"{gains[m]:.2f}", f"{100 * wasted(runs[m]):.1f}%"]
                    for m, x in found.items()], "lrrrrrrr"), "",
+            f"Genetic programming, when it goes on from the same first eight proposals, improves the best rule on the search clusters in {sum(gain(d) > 1e-9 for d in hybrid[then_gp])} of 20 runs of the smaller model, "
+            f"by {gains[then_gp]:.2f} points in the median, and in {sum(gain(d) > 1e-9 for d in hybrid[HYBRID])} of 20 runs of the first model, by {gains[HYBRID]:.2f}. With feedback the smaller model "
+            f"improves it in {sum(gain(d) > 1e-9 for d in runs[guided])} runs, without in {sum(gain(d) > 1e-9 for d in runs[blind])}.", "",
             "## What we had predicted", "", table(["prediction", "result", "held"], [[a, b, yes[bool(c)]] for a, b, c in held], "lll"), "",
             "## The calls", "", table(["runs", "calls", "output tokens per call", "seconds per call", "other tools used"],
                                        [[label[m], len(c), f"{statistics.fmean(x['output_tokens'] for x in c):,.0f}", f"{statistics.fmean(x['seconds'] for x in c):.0f}", sum(x["tools"] != ["StructuredOutput"] for x in c)] for m, c in calls.items()], "lrrrr"), ""]

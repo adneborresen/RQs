@@ -10,10 +10,13 @@ it counts the different places that both have, as a share of those of the disk w
 share more than a limit belong to one family, directly or through others. Then the intervals of all tests are computed again, with whole
 families drawn in place of single disks. What two disks share that have nothing to do with each other, pairs of different sources show.
 
-Written after the tests. It decides nothing. Downloads the beginning of 238 logs. Writes results/related-disks.json (all pairs that share more
+The last section asks the same of the 53 volumes that a reviewer drew after the fourth test (scripts/reviewers_draw.py).
+
+Written after the tests. It decides nothing. Downloads the beginning of 291 logs. Writes results/related-disks.json (all pairs that share more
 than 1%) and results/related-disks.md.
 """
 import concurrent.futures as cf
+import functools
 import json
 import os
 import subprocess
@@ -36,6 +39,13 @@ LIMITS = (0.10, 0.02)  # the first is hardly ever reached by chance, see the rep
 OUT = engine.ROOT / "results" / "related-disks"
 PLACES = fourth.READINGS / "places"
 DISKS = ("cloudphysics", "alibaba", "tencentblock")
+LATER = engine.ROOT / "data" / "reviewers-draw.json"
+
+
+@functools.cache
+def files() -> dict[str, dict]:
+    """The published files of every disk, as pinned before they were read."""
+    return {n: f for p in (fourth.CHOICE, LATER) for n, f in json.loads(p.read_text())["files"].items()}
 
 
 def places(source: str, which) -> np.ndarray:
@@ -43,7 +53,7 @@ def places(source: str, which) -> np.ndarray:
     name = suites.trace_name(source, which)
     path = PLACES / name
     if not path.exists():
-        pinned = json.loads(fourth.CHOICE.read_text())["files"][name]
+        pinned = files()[name]
         for f in ("log", "lcs"):
             if prepare.head(pinned[f]["url"].removeprefix(prepare.BUCKET)) != pinned[f]:
                 raise SystemExit(f"{name}: the published file changed: {pinned[f]['url']}")
@@ -68,7 +78,7 @@ def requests(source: str, which) -> np.ndarray:
     name = suites.trace_name(source, which)
     path = PLACES / f"{name}.requests"
     if not path.exists():
-        with urllib.request.urlopen(json.loads(fourth.CHOICE.read_text())["files"][name]["log"]["url"], timeout=60) as r:
+        with urllib.request.urlopen(files()[name]["log"]["url"], timeout=60) as r:
             log = np.frombuffer(zstandard.ZstdDecompressor(max_window_size=2**31).stream_reader(r).read(24 * READS), np.dtype([("time", "<u4"), ("address", "<u8"), ("length", "<u4"), ("next", "<i8")]))
         assert len(log) == READS, name
         np.column_stack([log["address"] * np.uint64(fourth.UNIT[source]), -(-log["length"].astype(np.int64) // 4096)]).astype("<u8").tofile(path)
@@ -154,28 +164,58 @@ def write_up(names: list[str], pairs: list[tuple[str, str, float]], by: dict[str
     return "\n".join(text)
 
 
+def drawn_later(names: list[str], pairs: list[tuple[str, str, float]], old: int, raw: dict) -> str:
+    """The same for the volumes that a reviewer drew after the fourth test: names[old:]."""
+    s, limit = report.Scores([raw]), LIMITS[0]
+    head = families(names, pairs, limit)
+    new, before = names[old:], set(names[:old])
+    kin = {x for a, b, share in pairs if share >= limit for x, y in ((a, b), (b, a)) if x not in before and y in before}
+    each_other = {x for a, b, share in pairs if share >= limit and not {a, b} & before for x in (a, b)}
+    a, b = s.by_source(fourth.PROGRAM), s.by_source(followup.BASE)
+    label = {n: np.array([head[x] for x, y in zip(s.traces, s.source) if y == n]) for n in fourth.NEW}
+    once = [{n: np.array([v[n][label[n] == f].mean() for f in dict.fromkeys(label[n])]) for n in fourth.NEW} for v in (a, b)]
+    assert sorted(s.traces) == sorted(new)
+
+    def part(source: str, related: bool) -> list:
+        """Volumes of one source with or without a relative. One volume alone has no interval."""
+        x = report.Scores([fourth.only(raw, lambda t, n: n == source and (t in kin) == related)])
+        lead = followup.fewer(x, fourth.PROGRAM, followup.BASE, sources=(source,))
+        return [f"{SOURCE[source]}, {'with' if related else 'without'} a relative in the tests", len(x.traces), int((x.per_trace(fourth.PROGRAM) < x.per_trace(followup.BASE)).sum()), followup.span(lead) if len(x.traces) > 1 else f"{100 * lead.value:+.1f}"]
+    return "\n".join([
+        "## The volumes that a reviewer drew", "", f"Of the {len(new)} volumes in [the second draw](fourth/reviewers-draw.md) {len(kin)} share at least {100 * limit:g}% with a disk of the four tests, and {len(each_other)} with each other. They belong to {len(set(head[x] for x in new))} families, counting",
+        "relations through disks of the tests. Fewer misses than GDSF in percent [95% interval]:", "",
+        table(["every volume by itself, as reported", f"families from {100 * limit:g}%, drawn as a whole", "each family counts like one volume"],
+              [[followup.span(stats.improvement(a, b)), followup.span(stats.by_family(a, b, label)), followup.span(stats.improvement(*once))]], "rrr"), "",
+        table(["volumes", "number", "won", "fewer misses than GDSF"], [part(n, related) for n in fourth.NEW for related in (True, False)], "lrrr"), "",
+        "Relatives in the tests: " + (", ".join(sorted(kin, key=names.index)) or "none") + ".", ""])
+
+
 def main() -> None:
     engine.build()
     subprocess.run(["make", "-s", "-C", str(engine.ROOT), "all", f"BUILD={engine.BUILD}"], check=True)
-    raw = json.loads((fourth.OUT / "raw" / "new-volumes.json").read_text())
+    raw, second = (json.loads((fourth.OUT / "raw" / f"{n}.json").read_text()) for n in ("new-volumes", "reviewers-draw-reads"))
     counted = {c["trace"] for b, *_ in fourth.tests().values() for d in b for c in d["suite"]["cells"]} | {c["trace"] for c in raw["suite"]["cells"]}
-    drawn = json.loads(fourth.CHOICE.read_text())["new"]
+    drawn, later = (json.loads(f.read_text())["new"] for f in (fourth.CHOICE, LATER))
     disks = [x for x in [*fourth.known(), *((s, w) for s in fourth.NEW for w in drawn[s])] if x[0] in DISKS and suites.trace_name(*x) in counted]
     disks.sort(key=lambda x: DISKS.index(x[0]))
+    old, usable = len(disks), {c["trace"] for c in second["suite"]["cells"]}
+    disks += [(s, w) for s in fourth.NEW for w in later[s] if suites.trace_name(s, w) in usable]
     names = [suites.trace_name(*x) for x in disks]
-    assert len(set(names)) == len(names) == 238
+    assert len(set(names)) == len(names) and (old, len(names)) == (238, 238 + 53)
     with cf.ThreadPoolExecutor(4) as ex:
         found = {"reads": list(ex.map(lambda x: places(*x), disks)), "requests": list(ex.map(lambda x: requests(*x), disks))}
     by = {what: shares(x) for what, x in found.items()}
     most, source = np.maximum(*by.values()), [s for s, _ in disks]
-    pairs = [(names[i], names[j], round(float(most[i, j]), 4)) for i in range(len(names)) for j in range(i + 1, len(names)) if source[i] == source[j] and most[i, j] > 0.01]
+    every = [(names[i], names[j], round(float(most[i, j]), 4)) for i in range(len(names)) for j in range(i + 1, len(names)) if source[i] == source[j] and most[i, j] > 0.01]
+    pairs = [x for x in every if x[1] in counted]  # the volumes of the reviewer come last
     counts = {n: [len(x[i]) for x in found.values()] for i, n in enumerate(names)}
-    d = {"different places among the first reads and among the first requests": counts, "pairs above 1%": pairs}
+    what = "different places among the first reads and among the first requests"
+    d = {what: {n: counts[n] for n in names[:old]}, "pairs above 1%": pairs, f"{what}, volumes drawn by a reviewer": {n: counts[n] for n in names[old:]}, "their pairs above 1%": [x for x in every if x not in pairs]}
     path = OUT.with_suffix(".json")
     if path.exists() and json.loads(path.read_text()) != json.loads(json.dumps(d)):
         raise SystemExit(f"DIFFERENT from {path.relative_to(engine.ROOT)}")
     path.write_text(select.dump(d))
-    text = write_up(names, pairs, by, counts, raw)
+    text = write_up(names[:old], pairs, {k: m[:old, :old] for k, m in by.items()}, counts, raw) + "\n" + drawn_later(names, every, old, second)
     OUT.with_suffix(".md").write_text(text)
     print(text)
 

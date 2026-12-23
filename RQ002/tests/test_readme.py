@@ -562,7 +562,7 @@ def test_second_draw():
     small = {t: read[t]["objects"] for t in smallest if read[t]["objects"] <= 100_000}
     prose = " ".join("\n\n".join((ROOT / "docs" / f"{n}.md").read_text() for n in ("../README", "RESULTS", "FOURTH_TEST", "REFERENCE_CHECKS")).split())
     checked(prose,
-            (r"A reviewer then drew (\d+) more volumes; there it is (\S+)% \((.*?)%\)", usable, *lead),
+            (r"A reviewer then drew (\d+) more volumes, half of them related to earlier disks; there it is (\S+)% \((.*?)%\)", usable, *lead),
             (r"On the (\d+) with enough reads the program has (\S+)% fewer misses than GDSF \[(.*?)\] and wins on (\d+)\. It has (\S+)% fewer than GDSP \[(.*?)\] and (\S+)% fewer than the control \[(.*?)\]",
              usable, *lead, won, *less(same, program, third.PAPER), *less(same, program, third.CONTROL)),
             (r"On all (\d+) volumes together it is (.*?)%\.", len(both.traces), *(less(both, program, n)[0] for n in (base, third.PAPER, third.CONTROL))),
@@ -612,7 +612,7 @@ def test_larger_caches():
 
 
 def test_related_disks():
-    """The table and the sentences on families of disks, recounted from the stored shares and the raw counts."""
+    """The tables and the sentences on families of disks, recounted from the stored shares and the raw counts."""
     related = script("related_disks")
     stored = json.loads((ROOT / "results/related-disks.json").read_text())
     names, pairs = list(stored["different places among the first reads and among the first requests"]), stored["pairs above 1%"]
@@ -633,6 +633,13 @@ def test_related_disks():
     kin = {x for a, b, share in pairs if share >= 0.1 for x, y in ((a, b), (b, a)) if x in of_fourth and y in of_third}
     others = report.Scores([fourth.only(new, lambda t, _: t not in kin)])
     lead = followup.fewer(others, third.PROGRAM, third.BASE, sources=fourth.NEW)
+    drawn = json.loads((fourth.OUT / "raw" / "reviewers-draw-reads.json").read_text())
+    later = {c["trace"]: c["source"] for c in drawn["suite"]["cells"]}
+    known = {x for a, b, share in stored["their pairs above 1%"] if share >= 0.1 for x, y in ((a, b), (b, a)) if x in later and y in head}
+    tencent = [followup.fewer(report.Scores([fourth.only(drawn, lambda t, n: n == "tencentblock" and (t in known) == r)]), third.PROGRAM, third.BASE, sources=("tencentblock",)) for r in (False, True)]  # noqa: B023
+    count = lambda *w: sum(n in w for n in later.values())  # noqa: E731
+    assert round(100 * tencent[0].value, 1) == round(100 * tencent[1].value, 1)  # "as many as on the 15 that do"
+    assert 0.45 < len(known) / len(later) < 0.55  # "half of them related to earlier disks"
     strangers = [line.split("|") for line in (ROOT / "results/related-disks.md").read_text().splitlines() if "two disks of different sources" in line]
     checked(" ".join(both_texts().split()),
             (r"Of the (\S+) pairs from different sources, which cannot belong together, (\d+) share at least a tenth of the places that they read and (\d+) a tenth of all places",
@@ -641,7 +648,10 @@ def test_related_disks():
              *[n for n, x in size if x == "alibaba"][:2], next(n for n, x in size if x == "tencentblock")),
             (r"if whole families of disks are drawn, the program's lead over GDSF is (\S+) to (\S+)% in the third test and (\S+) to (\S+)% in the fourth", *(100 * v for r in whole[2:] for v in (r.low, r.high))),
             (r"(\d+) of the (\d+) volumes of the fourth share a tenth of their places with a volume of the third\. On the other (\d+) the program has (\S+)% fewer misses than GDSF \[(.*?)\]", len(kin), len(of_fourth),
-             len(others.traces), *(100 * v for v in (lead.value, lead.low, lead.high))))
+             len(others.traces), *(100 * v for v in (lead.value, lead.low, lead.high))),
+            (r"(\d+) of its (\d+) volumes share a tenth of their places with a disk of the four tests, among them (\d+) of the (\d+) from Alibaba\. On the (\d+) volumes of Tencent that do not, the program has (\S+)% fewer misses than GDSF \[(.*?)\], as many as on the (\d+) that do",
+             len(known), len(later), sum(later[x] == "alibaba" for x in known), count("alibaba"), sum(n == "tencentblock" and t not in known for t, n in later.items()),
+             *(100 * v for v in (tencent[0].value, tencent[0].low, tencent[0].high)), sum(later[x] == "tencentblock" for x in known)))
 
 
 def test_worst_regression():

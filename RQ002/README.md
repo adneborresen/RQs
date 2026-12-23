@@ -44,8 +44,8 @@ GDSF.
   and 10 times the CPU time of GDSF; the plan allows 1.25.
 * **Extension: yes.** On the same 40 systems (first test) the frozen program has 3.1% fewer misses than GDSF (2.1 to 4.0%). Three more tests, with predictions
   written down beforehand, confirm it: 3.1% on 49 systems (2.2 to 4.1%), 4.1% on 104 systems whose disk logs nobody here had opened (3.4 to 4.9%), and 5.4% on
-  the reads of 74 more cloud disks (4.5 to 6.4%). In the four tests it wins on 256 of 267 systems. A reviewer then drew 53 more
-  volumes; there it is 4.6% (3.4 to 5.9%).
+  the reads of 74 more cloud disks (4.5 to 6.4%). In the four tests it wins on 256 of 267 systems. A reviewer then drew 53 more volumes, half of them related to
+  earlier disks; there it is 4.6% (3.4 to 5.9%).
 * **In large caches the lead is gone.** The assignment sets the cache sizes, and they are small: about 0.2, 1 and 2% of all data in a log. With 10% of all data the
   program still has 2.2 to 6.3% fewer misses than GDSF, with 50% it is no better ([table](docs/RESULTS.md#larger-caches)).
 * **The lead over GDSF does not come from writes.** The first three tests replayed reads and writes to disks alike, because the published logs do not mark them;

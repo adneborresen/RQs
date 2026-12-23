@@ -67,3 +67,21 @@ Fewer misses than GDSF in percent [95% interval]. Twitter clusters count as unre
 
 35 volumes of the fourth test share at least 10% with a volume of the third: alibaba-24, alibaba-30, alibaba-33, alibaba-46, alibaba-48, alibaba-72, alibaba-76, alibaba-86, alibaba-131, alibaba-170, alibaba-173, alibaba-177, alibaba-221, alibaba-239, alibaba-242, alibaba-261, alibaba-271, alibaba-477, alibaba-507, alibaba-667, alibaba-687, alibaba-725, alibaba-749, tencentblock-1746, tencentblock-4851, tencentblock-9193, tencentblock-9810, tencentblock-11200, tencentblock-12525, tencentblock-12612, tencentblock-15581, tencentblock-17680, tencentblock-18072, tencentblock-23491, tencentblock-25697. Without them the program has +4.9 [+3.7, +6.2]% fewer misses
 than GDSF on the other 39.
+
+## The volumes that a reviewer drew
+
+Of the 53 volumes in [the second draw](fourth/reviewers-draw.md) 26 share at least 10% with a disk of the four tests, and 13 with each other. They belong to 35 families, counting
+relations through disks of the tests. Fewer misses than GDSF in percent [95% interval]:
+
+| every volume by itself, as reported | families from 10%, drawn as a whole | each family counts like one volume |
+|---:|---:|---:|
+| +4.6 [+3.4, +5.9] | +4.6 [+3.6, +6.4] | +5.1 [+3.7, +6.7] |
+
+| volumes | number | won | fewer misses than GDSF |
+|---|---:|---:|---:|
+| Alibaba, with a relative in the tests | 11 | 11 | +5.1 [+2.9, +7.8] |
+| Alibaba, without a relative in the tests | 1 | 1 | +2.5 |
+| Tencent block, with a relative in the tests | 15 | 13 | +4.4 [+2.1, +7.0] |
+| Tencent block, without a relative in the tests | 26 | 25 | +4.4 [+3.0, +6.1] |
+
+Relatives in the tests: alibaba-26, alibaba-44, alibaba-115, alibaba-117, alibaba-118, alibaba-161, alibaba-171, alibaba-250, alibaba-445, alibaba-736, alibaba-759, tencentblock-1591, tencentblock-1911, tencentblock-2737, tencentblock-3367, tencentblock-3622, tencentblock-4253, tencentblock-4858, tencentblock-5206, tencentblock-8546, tencentblock-10198, tencentblock-16072, tencentblock-18581, tencentblock-19120, tencentblock-22313, tencentblock-23519.

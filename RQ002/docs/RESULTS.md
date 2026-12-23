@@ -223,6 +223,9 @@ The lead over GDSF stays certain in every test. But the third and the fourth say
 other: 35 of the 74 volumes of the fourth share a tenth of their places with a volume of the third. On the other 39 the program has 4.9% fewer misses than GDSF
 [3.7, 6.2].
 
+The second draw is not independent either: 26 of its 53 volumes share a tenth of their places with a disk of the four tests, among them 11 of the 12 from Alibaba.
+On the 26 volumes of Tencent that do not, the program has 4.4% fewer misses than GDSF [3.0, 6.1], as many as on the 15 that do.
+
 ### Other assumptions
 
 One random seed, same systems as in the first tests, except for the two rows on 19 Twitter clusters. These replays decide nothing.

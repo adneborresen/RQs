@@ -3,10 +3,11 @@
     python scripts/related_disks.py
 
 The intervals treat every machine and every cloud volume as a system of its own. But one customer can run the same application on several of
-them. A reviewer of the fourth test noticed that eleven volumes of Alibaba read largely the same places. This script takes the first 300,000
-reads of every disk that counts in the four tests, as far as they are among its first 20 million requests: the address on the disk and the
-number of blocks. For every two disks it counts the different places that both read, as a share of the places of the disk with fewer. Disks
-that share more than a limit belong to one family, directly or through others. Then the intervals of all tests are computed again, with whole
+them. A reviewer of the fourth test noticed that eleven volumes of Alibaba read largely the same places. This script takes the places that
+every disk of the four tests asks for: the address on the disk and the number of blocks. It does so for the first 300,000 reads, as far as they
+are among the first 20 million requests, and for the first 300,000 requests of any kind, because some volumes hardly read. For every two disks
+it counts the different places that both have, as a share of those of the disk with fewer; the larger of the two shares counts. Disks that
+share more than a limit belong to one family, directly or through others. Then the intervals of all tests are computed again, with whole
 families drawn in place of single disks. What two disks share that have nothing to do with each other, pairs of different sources show.
 
 Written after the tests. It decides nothing. Downloads the beginning of 238 logs. Writes results/related-disks.json (all pairs that share more
@@ -18,16 +19,20 @@ import os
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from pathlib import Path
 
 import numpy as np
+import zstandard
+from scipy import sparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rq2 import engine, followup, fourth, prepare, report, select, stats, suite as suites  # noqa: E402
 from rq2.report import SOURCE, table  # noqa: E402
 
 READS, MOST = 300_000, 20_000_000
-LIMITS = (0.10, 0.02)
+FEW = 100  # with fewer different places a disk is compared with nobody
+LIMITS = (0.10, 0.02)  # the first is hardly ever reached by chance, see the report; the second links disks that have nothing to do with each other, too
 OUT = engine.ROOT / "results" / "related-disks"
 PLACES = fourth.READINGS / "places"
 DISKS = ("cloudphysics", "alibaba", "tencentblock")
@@ -55,9 +60,36 @@ def places(source: str, which) -> np.ndarray:
             if not (found["reads_found"] == READS or found["passed_for_reads"] == MOST or (found["ended"] and found["blocks_passed"] == pinned["blocks"])):
                 raise SystemExit(f"{name}: the download broke off: {found}")
             os.replace(f"{d}/places", path)
-    x = np.fromfile(path, "<u8").reshape(-1, 2)
+    return different(name, np.fromfile(path, "<u8").reshape(-1, 2))
+
+
+def requests(source: str, which) -> np.ndarray:
+    """The same for the first requests of any kind, which need the published log only."""
+    name = suites.trace_name(source, which)
+    path = PLACES / f"{name}.requests"
+    if not path.exists():
+        with urllib.request.urlopen(json.loads(fourth.CHOICE.read_text())["files"][name]["log"]["url"], timeout=60) as r:
+            log = np.frombuffer(zstandard.ZstdDecompressor(max_window_size=2**31).stream_reader(r).read(24 * READS), np.dtype([("time", "<u4"), ("address", "<u8"), ("length", "<u4"), ("next", "<i8")]))
+        assert len(log) == READS, name
+        np.column_stack([log["address"] * np.uint64(fourth.UNIT[source]), -(-log["length"].astype(np.int64) // 4096)]).astype("<u8").tofile(path)
+    return different(name, np.fromfile(path, "<u8").reshape(-1, 2))
+
+
+def different(name: str, x: np.ndarray) -> np.ndarray:
+    if name.rpartition("-")[0] in fourth.NEW:  # there an address is the number of the volume times 10 TiB, plus the address on the volume
+        volume, x[:, 0] = np.divmod(x[:, 0], np.uint64(10 << 40))
+        assert (volume == int(name.rpartition("-")[2])).all(), name
     assert (x[:, 0] < 1 << 46).all() and (x[:, 1] < 1 << 17).all()
     return np.unique(x[:, 0] << np.uint64(17) | x[:, 1])
+
+
+def shares(found: list[np.ndarray]) -> np.ndarray:
+    """disks x disks: the common places as a share of those of the disk with fewer; 0 if it has very few."""
+    names, column = np.unique(np.concatenate(found), return_inverse=True)
+    row, size = np.repeat(np.arange(len(found)), [len(x) for x in found]), np.array([len(x) for x in found])
+    m = sparse.csr_matrix((np.ones(len(column), np.int32), (row, column)), shape=(len(found), len(names)))
+    common, least = (m @ m.T).toarray(), np.minimum.outer(size, size)
+    return np.where(least < FEW, 0.0, common / np.maximum(least, 1))
 
 
 def families(names: list[str], pairs: list[tuple[str, str, float]], limit: float) -> dict[str, str]:
@@ -75,46 +107,50 @@ def families(names: list[str], pairs: list[tuple[str, str, float]], limit: float
     return {n: find(n) for n in names}
 
 
-def write_up(names: list[str], pairs: list[tuple[str, str, float]], strange: np.ndarray, every: dict[str, np.ndarray], counts: dict[str, int], raw: dict) -> str:
+def write_up(names: list[str], pairs: list[tuple[str, str, float]], by: dict[str, np.ndarray], counts: dict[str, list[int]], raw: dict) -> str:
     short = lambda n: n.rpartition("-")[2]  # noqa: E731
     source = lambda n: n.rpartition("-")[0]  # noqa: E731
-    rows = [[what, len(x), *(f"{100 * v:.2f}" for v in (np.median(x), np.quantile(x, 0.99), x.max())), *(int((x >= limit).sum()) for limit in LIMITS[::-1])]
-            for what, x in [*((f"two disks of {SOURCE[s]}", every[s]) for s in DISKS), ("two disks of different sources", strange)]]
+    of, upper, rows = np.array([source(n) for n in names]), np.triu(np.ones((len(names), len(names)), bool), 1), []
+    for what, m in by.items():
+        for title, x in [*((f"two disks of {SOURCE[s]}", m[upper & np.equal.outer(of, of) & (of == s)]) for s in DISKS), ("two disks of different sources", m[upper & ~np.equal.outer(of, of)])]:
+            rows.append([what, title, len(x), *(f"{100 * v:.2f}" for v in (np.median(x), np.quantile(x, 0.99), x.max())), *(int((x >= limit).sum()) for limit in LIMITS[::-1])])
     share = {frozenset((a, b)): x for a, b, x in pairs}
-    text = ["# Which disks belong together?", "", "Written by `python scripts/related_disks.py` after all tests. It decides nothing. Compared are the different places (address and length) among the first",
-            f"{READS:,} reads of every disk, as a share of those of the disk that has fewer. Share in percent.", "",
-            table(["pairs", "number", "median", "99%", "largest", *(f"pairs with at least {100 * x:g}%" for x in LIMITS[::-1])], rows), ""]
-    few = [n for n in names if counts[n] < 1000]
-    text += [f"{len(few)} disks have fewer than 1,000 different places" + (": " + ", ".join(few) if few else "") + ".", ""]
+    text = ["# Which disks belong together?", "", "Written by `python scripts/related_disks.py` after all tests. It decides nothing. Compared are the different places (address and number of blocks) that two disks",
+            "ask for, as a share of those of the disk that has fewer. Share in percent.", "",
+            table(["first 300,000 of", "pairs", "number", "median", "99%", "largest", *(f"pairs with at least {100 * x:g}%" for x in LIMITS[::-1])], rows, "ll" + "r" * 6), ""]
+    few = [n for n in names if counts[n][0] < FEW]
+    text += [f"{len(few)} disks read fewer than {FEW} different places, so only their requests of any kind are compared: {', '.join(few)}.", ""]
     head = {x: families(names, pairs, x) for x in LIMITS}
-    for limit in LIMITS:
-        groups = {}
-        for n in names:
-            groups.setdefault(head[limit][n], []).append(n)
-        many = sorted((g for g in groups.values() if len(g) > 1), key=lambda g: (DISKS.index(source(g[0])), -len(g)))
-        inside = lambda g: [share.get(frozenset((a, b)), 0.0) for i, a in enumerate(g) for b in g[i + 1:]]  # noqa: E731
-        text += [f"## Families that share at least {100 * limit:g}%", "", table(["source", "disks", "members", "median share within"], [[SOURCE[source(g[0])], len(g), ", ".join(map(short, g)), f"{100 * np.median(inside(g)):.0f}%"] for g in many], "lrlr"), "",
-                 f"{len(names)} disks, {len(groups)} families, {len(names) - len(groups)} fewer.", ""]
-    tests, rows, won = fourth.tests() | {"fourth test": ([raw], fourth.NEW, fourth.PROGRAM)}, [], []
-    scores = {t: (report.Scores(b), q, p) for t, (b, q, p) in tests.items()}
+    groups = {x: {f: [n for n in names if head[x][n] == f] for f in dict.fromkeys(head[x].values())} for x in LIMITS}
+    many = sorted((g for g in groups[LIMITS[0]].values() if len(g) > 1), key=lambda g: (DISKS.index(source(g[0])), -len(g)))
+    inside = lambda g: [share.get(frozenset((a, b)), 0.0) for i, a in enumerate(g) for b in g[i + 1:]]  # noqa: E731
+    strange = [m[upper & ~np.equal.outer(of, of)] for m in by.values()]
+    ten, two = (" and ".join(f"{100 * (x >= limit).mean():.{d}f}" for x in strange) for limit, d in zip(LIMITS, (2, 1)))
+    text += ["## Families", "", f"Of the pairs from different sources, which cannot belong together, {ten}% share at least {100 * LIMITS[0]:g}% (among reads and among requests), and {two}% share at least {100 * LIMITS[1]:g}%.",
+             f"So {100 * LIMITS[0]:g}% is hardly ever chance. With that limit the {len(names)} disks form {len(groups[LIMITS[0]])} families:", "",
+             table(["source", "disks", "members", "median share within"], [[SOURCE[source(g[0])], len(g), ", ".join(map(short, g)), f"{100 * np.median(inside(g)):.0f}%"] for g in many], "lrlr"), "",
+             f"All other disks stand alone. With {100 * LIMITS[1]:g}% they form {len(groups[LIMITS[1]])} families, but there chance links a lot: the largest has {max(map(len, groups[LIMITS[1]].values()))} members, most of which share nothing.", ""]
+    tests = fourth.tests() | {"fourth test": ([raw], fourth.NEW, fourth.PROGRAM)}
+    scores, rows, won = {t: (report.Scores(b), q, p) for t, (b, q, p) in tests.items()}, [], []
     for t, (s, q, p) in scores.items():
         a, b = s.by_source(p, q), s.by_source(followup.BASE, q)
         traces = {n: [x for x, y in zip(s.traces, s.source) if y == n] for n in q}
         line = [t, followup.span(stats.improvement(a, b))]
         for limit in LIMITS:
-            line.append(followup.span(stats.by_family(a, b, {n: [head[limit].get(x, x) for x in traces[n]] for n in q})))
-        label = {n: np.array([head[LIMITS[-1]].get(x, x) for x in traces[n]]) for n in q}
-        once = [{n: np.array([v[n][label[n] == f].mean() for f in dict.fromkeys(label[n])]) for n in q} for v in (a, b)]
-        rows.append([*line, followup.span(stats.improvement(*once))])
-        won.append([t, sum(map(len, traces.values())), sum(int((a[n] < b[n]).sum()) for n in q), sum(len(once[0][n]) for n in q), sum(int((once[0][n] < once[1][n]).sum()) for n in q)])
+            label = {n: np.array([head[limit].get(x, x) for x in traces[n]]) for n in q}
+            once = [{n: np.array([v[n][label[n] == f].mean() for f in dict.fromkeys(label[n])]) for n in q} for v in (a, b)]
+            line += [followup.span(stats.by_family(a, b, label)), followup.span(stats.improvement(*once))]
+            if limit == LIMITS[0]:
+                won.append([t, sum(map(len, traces.values())), sum(int((a[n] < b[n]).sum()) for n in q), sum(len(once[0][n]) for n in q), sum(int((once[0][n] < once[1][n]).sum()) for n in q)])
+        rows.append(line)
     text += ["## The intervals again", "", "Fewer misses than GDSF in percent [95% interval]. Twitter clusters count as unrelated.", "",
-             table(["test", "every disk by itself, as reported", *(f"families from {100 * x:g}% drawn as a whole" for x in LIMITS), f"every family from {100 * LIMITS[-1]:g}% counts like one disk"], rows), "",
-             table(["test", "systems", "with fewer misses than GDSF", f"families from {100 * LIMITS[-1]:g}% and single systems", "with fewer misses than GDSF"], won), ""]
+             table(["test", "every disk by itself, as reported", *(h for x in LIMITS for h in (f"families from {100 * x:g}%, drawn as a whole", f"families from {100 * x:g}%, each counts like one disk"))], rows), "",
+             table(["test", "systems", "with fewer misses than GDSF", f"families from {100 * LIMITS[0]:g}% and single systems", "with fewer misses than GDSF"], won), ""]
     s, q, p = scores["fourth test"]
-    old = {x for t in ("third test",) for x in scores[t][0].traces}
-    kin = sorted({x for a, b, y in pairs if y >= LIMITS[-1] for x, z in ((a, b), (b, a)) if x in s.traces and z in old}, key=names.index)
+    kin = sorted({x for a, b, y in pairs if y >= LIMITS[0] for x, z in ((a, b), (b, a)) if x in s.traces and z in scores["third test"][0].traces}, key=names.index)
     left = report.Scores([fourth.only(raw, lambda t, _: t not in kin)])
-    text += [f"{len(kin)} volumes of the fourth test share at least {100 * LIMITS[-1]:g}% with a volume of the third ({', '.join(kin)}). Without them the program has {followup.span(followup.fewer(left, p, followup.BASE, sources=q))}% fewer misses than GDSF.", ""]
+    text += [f"{len(kin)} volumes of the fourth test share at least {100 * LIMITS[0]:g}% with a volume of the third: {', '.join(kin)}. Without them the program has {followup.span(followup.fewer(left, p, followup.BASE, sources=q))}% fewer misses",
+             f"than GDSF on the other {len(left.traces)}.", ""]
     return "\n".join(text)
 
 
@@ -129,22 +165,17 @@ def main() -> None:
     names = [suites.trace_name(*x) for x in disks]
     assert len(set(names)) == len(names) == 238
     with cf.ThreadPoolExecutor(4) as ex:
-        found = dict(zip(names, ex.map(lambda x: places(*x), disks)))
-    pairs, every, strange = [], {s: [] for s in DISKS}, []
-    for i, a in enumerate(names):
-        for b in names[i + 1:]:
-            share = len(np.intersect1d(found[a], found[b], assume_unique=True)) / min(len(found[a]), len(found[b]))
-            same = a.rpartition("-")[0] == b.rpartition("-")[0]
-            (every[a.rpartition("-")[0]] if same else strange).append(share)
-            if same and share > 0.01:
-                pairs.append((a, b, round(share, 4)))
-    counts = {n: len(x) for n, x in found.items()}
-    d = {"different places": counts, "pairs above 1%": pairs}
+        found = {"reads": list(ex.map(lambda x: places(*x), disks)), "requests": list(ex.map(lambda x: requests(*x), disks))}
+    by = {what: shares(x) for what, x in found.items()}
+    most, source = np.maximum(*by.values()), [s for s, _ in disks]
+    pairs = [(names[i], names[j], round(float(most[i, j]), 4)) for i in range(len(names)) for j in range(i + 1, len(names)) if source[i] == source[j] and most[i, j] > 0.01]
+    counts = {n: [len(x[i]) for x in found.values()] for i, n in enumerate(names)}
+    d = {"different places among the first reads and among the first requests": counts, "pairs above 1%": pairs}
     path = OUT.with_suffix(".json")
     if path.exists() and json.loads(path.read_text()) != json.loads(json.dumps(d)):
         raise SystemExit(f"DIFFERENT from {path.relative_to(engine.ROOT)}")
     path.write_text(select.dump(d))
-    text = write_up(names, pairs, np.array(strange), {s: np.array(x) for s, x in every.items()}, counts, raw)
+    text = write_up(names, pairs, by, counts, raw)
     OUT.with_suffix(".md").write_text(text)
     print(text)
 

@@ -386,19 +386,39 @@ def keep_common(ds: list[dict]) -> list[dict]:
     return [d | {"policies": {n: p for n, p in d["policies"].items() if n in common}} for d in ds]
 
 
+def machines_with_writes(keep) -> report.Scores:
+    """The CloudPhysics machines of all three tests, reads and writes: the program, GDSF and the rule from the PolicySmith paper."""
+    label, ds, runs = "last access updated first, age at eviction since the last access, history entry stays on return, 2 entries per resident", [], tests()
+    for test, raw in (("first test of the program", "extension/raw/policysmith-extension.json"), ("second test", "extension/raw/policysmith-main.json"), ("third test", None)):
+        [ours] = [d for d in runs[test][0] if "cloudphysics" in {c["source"] for c in d["suite"]["cells"]}]
+        ours = only(ours, lambda t, s: s == "cloudphysics" and t in keep)
+        if raw:
+            smith = only(json.loads((ROOT / "results" / raw).read_text()), lambda t, s: s == "cloudphysics" and t in keep)
+            assert [(c["trace"], c["budget"]) for c in smith["suite"]["cells"]] == [(c["trace"], c["budget"]) for c in ours["suite"]["cells"]] and smith["requests"] == ours["requests"]
+            ours["policies"][third.SMITH] = smith["policies"][label]
+        ds.append(ours | {"runs": {}, "policies": {n: ours["policies"][n] for n in (PROGRAM, BASE, third.SMITH)}})
+    return report.Scores(ds)
+
+
 def printed_rule(reads: dict, smith: dict) -> list[str]:
-    """The rule from the PolicySmith paper with writes and without, on the same logs."""
-    remain = {c["trace"] for c in reads["suite"]["cells"]}
+    """The rule from the PolicySmith paper on disk logs with writes and without, against GDSF and against the program."""
+    remain, both, cp = {c["trace"] for c in reads["suite"]["cells"]}, reads | {"policies": reads["policies"] | smith["policies"]}, ("cloudphysics",)
     with_writes = report.Scores([only(json.loads((third.OUT / "raw" / "counts.json").read_text()), lambda t, s: s in third.DECIDE and t in remain)])
-    without = report.Scores([only(reads | {"policies": reads["policies"] | smith["policies"]}, lambda t, s: t in with_writes.traces)])
+    without = report.Scores([only(both, lambda t, s: t in with_writes.traces)])
     new = report.Scores([json.loads((OUT / "raw" / "new-volumes.json").read_text())])
-    rows = []
-    for title, s, sources in (("logs of the third test, reads and writes", with_writes, third.DECIDE), ("the same logs, only reads", without, third.DECIDE), ("new volumes, only reads (part A)", new, NEW)):
-        less, more = lambda *q: span(followup.fewer(s, third.SMITH, BASE, sources=q)), 100 * (s.per_trace(third.SMITH) / s.per_trace(BASE) - 1)  # noqa: E731
-        rows.append([title, len(s.traces), less(*sources), f"{int((more < 0).sum())} of {len(more)}", f"{more.max():+.0f}", *(less(n) if n in sources else "" for n in third.DECIDE)])
+    sets = (("logs of the third test, reads and writes", with_writes, third.DECIDE), ("the same logs, only reads", without, third.DECIDE),
+            ("logs of the first three tests, only reads", report.Scores([only(both, lambda t, s: s in third.DECIDE)]), third.DECIDE),
+            ("the CloudPhysics machines among them, reads and writes", machines_with_writes(remain), cp), ("new volumes, only reads (part A)", new, NEW))
+
+    def against(a: str, b: str) -> str:
+        rows = []
+        for title, s, sources in sets:
+            less, change = lambda *q: span(followup.fewer(s, a, b, sources=q)), 100 * (s.per_trace(a) / s.per_trace(b) - 1)  # noqa: B023, E731
+            rows.append([title, len(s.traces), less(*sources) if len(sources) > 1 else "", f"{int((change < 0).sum())} of {len(change)}", f"{change.max():+.0f}", *(less(n) if n in sources else "" for n in third.DECIDE)])
+        return table(["logs", "number", "average", "systems won", "worst system, % more misses", *(SOURCE[n] for n in third.DECIDE)], rows, "lrrrrrrr")
     return ["## The rule from the PolicySmith paper", "",
             "*Not in the plan.* On the logs of the third test this rule had far more misses than GDSF, on the reads of the new volumes fewer. So we replayed it on the same logs without the writes. Fewer misses than GDSF in percent [95% interval]:", "",
-            table(["logs", "number", "average", "systems won", "worst system, % more misses", *(SOURCE[n] for n in third.DECIDE)], rows, "lrrrrrrr"), ""]
+            against(third.SMITH, BASE), "", "The program against this rule, fewer misses in percent:", "", against(PROGRAM, third.SMITH), ""]
 
 
 def readings(raw: dict[str, dict], smith: dict) -> str:

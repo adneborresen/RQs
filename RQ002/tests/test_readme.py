@@ -237,7 +237,7 @@ def test_second_test():
     vote, median = "best of llm-guided", lambda s: 100 * float(np.median([1 - x for x in s.run_means("llm-guided", BOTH) / s.mean(base, BOTH)]))  # noqa: E731
     fewer_bytes = lambda other: 100 * stats.improvement(both.by_source(program, BOTH, "bmr"), both.by_source(other, BOTH, "bmr")).value  # noqa: E731
     disks = report.compare(both, ("gp",), ("cloudphysics",))["gp"].difference
-    assert gp.difference["both"].high > 0 and report.compare(report.Scores([first]), ("gp",), ("twitter",))["gp"].difference["both"].high > 0  # "in each test alone it is not"
+
     prose = " ".join(both_texts().split())
     for pattern, values in {
         r"Over both tests the program has (.*?) of 89 systems\. Its worst result is (.*?)% more":
@@ -246,8 +246,8 @@ def test_second_test():
         r"as judged by validation traffic, does as well: it saves (\S+)% in the first two tests together": [100 * followup.fewer(both, vote, base).value],
         r"The median run saves (\S+ \S+), \S+ and \S+% in the four tests": [median(report.Scores([first])), median(second)],
         r"In the first two tests together it misses (.*?) than ARC": [fewer_bytes(base), -fewer_bytes("S3-FIFO"), -fewer_bytes("ARC")],
-        r"That is the extension: (.*?)\. On Twitter it is borderline, (.*?)%, and": [-100 * joint.difference["runs"].value, 29, (joint.d < 0).sum(), len(joint.d), -100 * disks["runs"].value, 60,
-                                                                                         -100 * disks["both"].high, -100 * disks["both"].low, -100 * joint.difference["both"].high, -100 * joint.difference["both"].low],
+        r"its guided runs have (\S+)% fewer misses than genetic programming on the (29) Twitter clusters of the first two tests \((.*?)%\), (\S+)% on their (60) CloudPhysics machines \((.*?)%\)":
+            [-100 * joint.difference["runs"].value, 29, -100 * joint.difference["both"].high, -100 * joint.difference["both"].low, -100 * disks["runs"].value, 60, -100 * disks["both"].high, -100 * disks["both"].low],
         r"1\.0% fewer in the second test \[(.*?)\]": against(followup.CONTROL)[1:],
         r"It saves (\S+)% in the first two tests together \[(.*?)\]": percent(followup.fewer(both, followup.CONTROL, base)),
         r"beforehand, confirm it: (\S+)% on 49 systems \((.*?)%\)": against(base),
@@ -311,8 +311,7 @@ def test_third_test():
     bytes_in_third = [100 * stats.improvement(s.by_source(program, three, "bmr"), s.by_source(other, three, "bmr")).value for other in (base, "S3-FIFO", "ARC")]
     for pattern, values in {
         r"in the third (\S+)% fewer than GDSF, (\S+)% more than S3-FIFO and (\S+)% more than ARC": [bytes_in_third[0], -bytes_in_third[1], -bytes_in_third[2]],
-        r"evicted objects, saves (.*?)% in the four tests": [100 * followup.fewer(x, third.PAPER, base, sources=q).value for x, q in tests],
-        r"The program's lead over it is (.*?)%\.": [100 * followup.fewer(x, program, third.PAPER, sources=q).value for x, q in tests],
+        r"GDSP saves (.*?)% in the four tests; the program's lead over it is (.*?)%\.": [100 * followup.fewer(x, a, b, sources=q).value for a, b in ((third.PAPER, base), (program, third.PAPER)) for x, q in tests],
         r"at worst it has (\S+)% more misses": [100 * max((x.per_trace(third.CONTROL) / x.per_trace(base) - 1)[np.isin(x.source, q)].max() for x, q in tests)],
         r"confirm it: 3\.1% on 49 systems \([^)]*\), (.*?) systems whose disk logs nobody here had opened \((.*?)%\), and (.*?) more cloud disks \((.*?)%\)":
             [lead(program)[0], 104, *lead(program)[1:], in_fourth(program)[0], 74, *in_fourth(program)[1:]],
@@ -322,11 +321,11 @@ def test_third_test():
         r"a smaller one than on the same two sources in the third test \((\S+)%\)": lead(program, base, cloud)[:1],
         r"it saves 3\.0% in the first two tests together, (\S+)% in the third and (\S+)% in the fourth": [lead("preferred")[0], in_fourth("preferred")[0]],
         r"The median run saves \S+ \S+, (\S+) and (\S+)% in the four tests": [median(x, q) for x, q in tests[2:]],
-        r"In the third test it is (.*?) and in the fourth (.*?), both in all (\d+) pairs": [*in_words, *in_last, 20],
+        r"on their 60 CloudPhysics machines \([^)]*\), (\S+)% in the third test \((.*?)%\) and (\S+)% in the fourth \((.*?)%\)": [*in_words, *in_last],
         r"in the second test \[0\.6, 1\.4\], (\S+)% fewer in the third \[(.*?)\] and (\S+)% fewer in the fourth \[(.*?)\]": lead(program, third.CONTROL) + in_fourth(program, third.CONTROL),
         r"\[1\.8, 2\.9\], (.*?) in the third (.*?) and (.*?) in the fourth (.*?), and wins on (.*?) systems": [*lead(third.CONTROL), *in_fourth(third.CONTROL), in_all(third.CONTROL), systems],
-        r"In the third test it was (.*?)%, and in the fourth the gain was gone: (\S+)% more and (\S+)% fewer, neither certain":
-            [lead(rule.format(32))[0], lead(rule.format(64))[0], -in_fourth(rule.format(32))[0], in_fourth(rule.format(64))[0]],
+        r"on 40 further systems and (\S+)% fewer on (104) disks, but (\S+)% more on (74) others; with 64 objects \S+ (\S+) and (\S+)% fewer\. The numbers for the 74 are not certain":
+            [lead(rule.format(32))[0], 104, -in_fourth(rule.format(32))[0], 74, lead(rule.format(64))[0], in_fourth(rule.format(64))[0]],
         r"its byte miss ratio, average of all five sources, is (.*?) points below that of GDSF": [-points(None)],
         r"the condition on bytes is easy: (\d+) of the other (\d+) established policies miss fewer bytes than GDSF on the three sources, and (\d+) fewer than the program":
             [bytes_below(base), len(established) - 1, bytes_below(program)],
@@ -360,8 +359,8 @@ def test_third_test():
         found = re.findall(pattern, prose)
         assert len(found) == 1, (pattern, len(found))
         agree(" ".join(found[0]) if isinstance(found[0], tuple) else found[0], *values)
-    assert int((gp_last.d < 0).sum()) == int((gp.d < 0).sum()) == 20  # "both in all 20 pairs"
-    assert all(in_fourth(rule.format(k))[1] < 0 < in_fourth(rule.format(k))[2] for k in (32, 64))  # "neither certain"
+    assert int((gp_last.d < 0).sum()) == int((gp.d < 0).sum()) == 20  # "in 20 of 20 pairs", twice
+    assert all(in_fourth(rule.format(k))[1] < 0 < in_fourth(rule.format(k))[2] for k in (32, 64))  # "not certain"
     assert [third.best_established(s, (n,)) for n in three] == ["GDSF", "GDSF", "GDSF-footprint"]
     assert 0 < followup.fewer(s, "GDSF-footprint", base, sources=("tencentblock",)).value < 0.0001
     assert max(100 * (s.mean(program, (n,)) - s.mean(base, (n,))) for n in s.names()) < 0.3
@@ -390,21 +389,29 @@ def test_fourth_test():
     longer = json.loads((third.OUT / "raw" / "length.json").read_text())
     true = [stored["lengths"], fourth.only(longer, lambda t, x: x not in ("cloudphysics", "msr"))]
     table, tests = rows("| reading of the disk logs |"), fourth.tests()
+    lead = {}
     for column, test in enumerate(("first test of the program", "second test", "third test", "main study, its rule"), 1):
         blocks, sources, policy = tests[test]
         as_tested = report.Scores(fourth.keep_common([d | {"runs": {}} for d in blocks]))
-        for row, x in zip(table, (as_tested, fourth.with_reading(blocks, [stored["reads"]], tuple(fourth.UNIT))[0], fourth.with_reading(blocks, true, tuple(fourth.UNIT))[0]), strict=True):
+        (reads, remaining), (lengths, _), (in_blocks, _) = (fourth.with_reading(blocks, x, tuple(fourth.UNIT)) for x in ([stored["reads"]], true, [stored["blocks"]]))
+        for row, x in zip(table, (as_tested, remaining, reads, lengths, in_blocks), strict=True):
             signed(row[column], followup.fewer(x, policy, base, sources=sources))
+        lead[test] = [100 * followup.fewer(x, policy, base, sources=sources).value for x in (as_tested, remaining, reads, lengths, in_blocks)]
+        lead[test, "systems"] = int(np.isin(reads.source, sources).sum())
+        lead[test, "blocks"] = less(in_blocks, policy, base, sources)
+    ours, left = list(tests)[1:], [lead[t, "systems"] for t in ("first test of the program", "second test", "third test", "main study, its rule")]
     known, dropped = fourth.known(), fourth.left_out("reads", fourth.known())
-    agree(re.search(r"only reads; (.*?) logs have too few", both_texts())[1].replace(" of", ""), len(dropped), len(known))
+    agree(re.search(r"only reads; (.*?) logs drop out", both_texts())[1].replace(" of", ""), len(dropped), len(known))
 
     cut = report.Scores([stored["blocks"]])
     at = lambda label, k: {n: np.array([cut.cell[label][i][k] for i in np.where(cut.source == n)[0]]) for n in three}  # noqa: E731
     size = [[100 * v for v in (lambda r: (r.value, r.low, r.high))(stats.improvement(at(program, k), at("S3-FIFO", k)))] for k in range(3)]
     shared = {g: {w: report.Scores([stored["read-misses"][g][w]]) for w in ("reads", "all requests")} for g in ("new", "known")}
     fresh, old = shared["new"]["reads"], shared["known"]["reads"]
-    worst = fresh.traces.index("tencentblock-4851")
-    change = lambda x, i: 100 * (x.per_trace(program)[i] / x.per_trace(base)[i] - 1)  # noqa: E731
+    worst, next_one = (fresh.traces.index(f"tencentblock-{n}") for n in (4851, 1746))
+    change = lambda x, i, label=program: 100 * (x.per_trace(label)[i] / x.per_trace(base)[i] - 1)  # noqa: E731
+    more_reads = [int((x.per_trace(program) > x.per_trace(base))[np.isin(x.source, q)].sum()) for x, q in ((fresh, new), (old, three))]
+    assert sorted(range(len(fresh.traces)), key=lambda i: -change(fresh, i))[:2] == [worst, next_one]
     assert max(change(x["reads"], i) for x in shared.values() for i in range(len(x["reads"].traces))) == change(fresh, worst)
     everything = shared["new"]["all requests"]
     of_third = json.loads((third.OUT / "raw" / "counts.json").read_text())
@@ -417,34 +424,62 @@ def test_fourth_test():
     held = [line.rsplit("|", 2)[1].strip() for name in ("report", "readings", "read-misses") for line in (fourth.OUT / f"{name}.md").read_text().split("## Predictions")[1].split("\n## ")[0].splitlines()[4:] if line.startswith("|")]
     share = {n: [100 * e["reads"] / e["requests"] for c in dict.fromkeys(c["trace"] for c in of_third["suite"]["cells"] if c["source"] == n) for e in [json.loads(fourth.MANIFEST.read_text())[c]["found"]]] for n in three}
     printed = [100 * (s.per_trace(smith) / s.per_trace(base) - 1).max()]
+    ahead = lambda x, sources: int((x.per_trace(program) < x.per_trace(smith))[np.isin(x.source, sources)].sum())  # noqa: E731
+    every = report.Scores([stored["reads"] | {"policies": stored["reads"]["policies"] | stored["reads-policysmith"]["policies"]}])
+    machines, cp = fourth.machines_with_writes(remain), three[:1]
+    by_size = lambda other: [100 * stats.improvement(*({n: np.array([s.cell[x][i][k] for i in np.where(s.source == n)[0]]) for n in new} for x in (program, other))).value for k in range(3)]  # noqa: E731
+    files, drawn = json.loads(fourth.CHOICE.read_text())["files"], json.loads(fourth.CHOICE.read_text())["new"]
+    volumes = [[fourth.suites.trace_name(n, w) for w in ws] for n, ws in (*drawn.items(), *((n, [w for x, w in known if x == n]) for n in new))]
+    read = [statistics.median(100 * files[t]["blocks_read"] / files[t]["blocks"] for t in ts) for ts in volumes]
+    counts = json.loads(fourth.CHOICE.read_text())["drawn from"]
+    assert all(0.23 < c["at least 5 million blocks read"] / c["never used, never seen"] < 0.26 for c in counts.values()) and {len(x) for x in drawn.values()} == {40}  # "a quarter of all"
     prose = " ".join((both_texts() + "\n\n" + "\n\n".join((ROOT / "docs" / n).read_text() for n in ("FOURTH_TEST.md", "THIRD_TEST.md", "DATA.md"))).split())
     for pattern, count, values in (
         (r"Its byte miss ratio is (\S+) points below that of GDSF, but it misses (\S+)% more bytes than GDSP \[(.*?)\]", 1, [100 * (s.mean(base, new, "bmr") - s.mean(program, new, "bmr")), *more(s, program, paper, what="bmr")]),
         (r"Its worst volume has (\S+)% more misses", 1, [100 * (s.per_trace(program) / s.per_trace(base) - 1).max()]),
-        (r"It is (\S+)% ahead of the control \[(.*?)\], which has (\S+)% fewer misses than GDSF \[(.*?)\]", 1, less(s, program, control) + less(s, control, base)),
+        (r"at most 1\.5% over the control\. It is (\S+)% \[(.*?)\]; the control has (\S+)% fewer misses than GDSF \[(.*?)\]", 1, less(s, program, control) + less(s, control, base)),
+        (r"From the smallest to the largest cache it has (.*?)% fewer misses than GDSF and (.*?)% fewer than GDSP\.", 1, by_size(base) + by_size(paper)),
+        (r"a quarter of all: there (.*?)% of the blocks are read in the middle volume, in the third test it was (.*?)%\.", 1, read),
         (r"is as good as the full one: (\S+)% fewer than GDSF \[(.*?)\]", 1, less(s, next(iter(followup.simpler())), base)),
         (r"The rule of the main study\*\* has (\S+)% more misses than GDSF with eight objects \[([^]]*)\]\. A larger sample", 1, more(s, rule.format(8), base)),
         (r"only draws level here: (\S+)% more with 32 \[(.*?)\], (\S+)% fewer with 64 \[(.*?)\]", 1, more(s, rule.format(32), base) + less(s, rule.format(64), base)),
         (r"against genetic programming:\*\* 2\.0(% fewer) misses \[(.*?)\], in 20 of 20 pairs", 1, in_words[1:]),
         (r"The median guided run has (\S+)% fewer misses than GDSF, the median run of genetic programming (\S+)% fewer\.", 1, [median("llm-guided"), median("gp")]),
-        (r"validation preferred has (\S+)% fewer \[([^]]*)\], (\S+)% fewer than the program", 1, [*less(s, "preferred", base), less(s, "preferred", program)[0]]),
+        (r"validation preferred has (\S+)% fewer \[([^]]*)\], (\S+)% fewer than the program \[(.*?)\]", 1, less(s, "preferred", base) + less(s, "preferred", program)),
         (r"the program then has (\S+)% fewer misses than GDSF \[(.*?)\], but (\S+)% more than S3-FIFO \[(.*?)\]", 1, less(cut, program, base, three) + more(cut, program, "S3-FIFO", three)),
         (r"On the (\d+) disks of CloudPhysics, Alibaba and Tencent the program", 1, [int(np.isin(cut.source, three).sum())]),
         (r"still has (\S+)% fewer than S3-FIFO \[(.*?)\], in the largest (\S+)% more \[(.*?)\]", 1, [*size[0], -size[2][0], -size[2][2], -size[2][1]]),
-        (r"the program still has (\S+)% fewer misses than GDSF, but (\S+)% more than S3-FIFO \((.*?)%\)", 1, [less(cut, program, base, three)[0], *more(cut, program, "S3-FIFO", three)]),
-        (r"it has (\S+)% fewer misses than the program \[(.*?)\]", 1, less(cut, "S3-FIFO", program, three)),
-        (r"With reads only the lead in the first three is (.*?)%\.", 1, [100 * followup.fewer(fourth.with_reading(b, [stored["reads"]], tuple(fourth.UNIT))[0], p, base, sources=q).value for t, (b, q, p) in tests.items() if t != "main study, its rule"]),
-        (r"only missed reads count, it is (\S+)% on the old disk logs and (\S+)% on the new ones", 1, [less(old, program, base, three)[0], less(fresh, program, base)[0]]),
+        (r"the program has (\S+)% fewer misses than GDSF, but (\S+)% more than S3-FIFO \((.*?)%\)", 1, [less(cut, program, base, three)[0], *more(cut, program, "S3-FIFO", three)]),
+        (r"There even the rule of the main study beats GDSF, by (\S+)% \((.*?)%\)", 1, less(cut, rule.format(8), base, three)),
+        (r"The rule of the main study has (\S+)% fewer misses than GDSF on these disks \[(.*?)\], but (\S+)% more than S3-FIFO \[(.*?)\]", 1, less(cut, rule.format(8), base, three) + more(cut, rule.format(8), "S3-FIFO", three)),
+        (r"the rule of the main study has fewer misses than GDSF: (\S+)% on the (\d+) disks \[(.*?)\], (\S+)% on the systems of its own test \[(.*?)\]", 1,
+         [less(cut, rule.format(8), base, three)[0], int(np.isin(cut.source, three).sum()), *less(cut, rule.format(8), base, three)[1:], *lead["main study, its rule", "blocks"]]),
+        (r"S3-FIFO is the best of the nine policies there, with (\S+)% fewer misses than the program \[(.*?)\]", 1, less(cut, "S3-FIFO", program, three)),
+        (r"With reads only the lead in the first three is (.*?)% on the (.*?) systems with enough reads; with the writes it was (.*?)% there", 1, [lead[t][2] for t in ours] + left[:3] + [lead[t][1] for t in ours]),
+        (r"With reads only it has (.*?)% fewer misses in its three tests, about as much as with the writes on the same logs \((.*?)%\)", 1, [lead[t][2] for t in ours] + [lead[t][1] for t in ours]),
+        (r"in the third test, where Alibaba and Tencent count, too, they bring the lead from (\S+) to (\S+)%", 1, [lead["third test"][0], lead["third test"][3]]),
+        (r"and (\S+)% with the true lengths of the CloudPhysics requests", 1, [lead["third test"][3]]),
+        (r"With only reads (.*?) systems remain, in the third test only (\d+) of them from Tencent", 1, [*left, sum(t.startswith("tencentblock") for t in with_writes.traces)]),
+        (r"only missed reads count, it is (\S+)% on (\d+) old disk logs and (\S+)% on (\d+) new ones", 1, [less(old, program, base, three)[0], int(np.isin(old.source, three).sum()), less(fresh, program, base)[0], len(fresh.traces)]),
         (r"the program has (\S+)% fewer of them than GDSF on the new volumes \[(.*?)\] and (\S+)% fewer on the earlier logs \[(.*?)\]", 1, less(fresh, program, base) + less(old, program, base, three)),
-        (r"as far as they have enough reads \((\d+) and (\d+) systems", 1, [len(fresh.traces), int(np.isin(old.source, three).sum())]),
+        (r"as far as they have enough reads \((\d+) of (\d+) and (\d+) of (\d+) systems", 1, [len(fresh.traces), 80, int(np.isin(old.source, three).sum()), sum(n in three for n, _ in known)]),
+        (r"it misses more reads than GDSF on (\d+) of the (\d+) and (\d+) of the (\d+)\.", 1, [more_reads[0], len(fresh.traces), more_reads[1], int(np.isin(old.source, three).sum())]),
+        (r"On volume 1746 it has (\S+)% more, (\S+) instead of (\S+)%\. The control is worse there, with (\S+) and (\S+)% more", 1,
+         [change(fresh, next_one), 100 * fresh.per_trace(program)[next_one], 100 * fresh.per_trace(base)[next_one], change(fresh, worst, control), change(fresh, next_one, control)]),
         (r"it has (\S+)% fewer misses than GDSF, but (\S+)% more missed reads: (\S+) instead of (\S+)% of them", 2,
          [-change(everything, everything.traces.index("tencentblock-4851")), change(fresh, worst), 100 * fresh.per_trace(program)[worst], 100 * fresh.per_trace(base)[worst]]),
-        (r"the program has (\S+)% more of them than GDSF on Tencent volume 4851 \((\S+) instead of (\S+)%\)", 1, [change(fresh, worst), 100 * fresh.per_trace(program)[worst], 100 * fresh.per_trace(base)[worst]]),
+        (r"the program has (\S+)% more of them than GDSF on Tencent volume 4851 \((\S+) instead of (\S+)% of the reads\), and (\S+)% more in the smallest cache", 1,
+         [change(fresh, worst), 100 * fresh.per_trace(program)[worst], 100 * fresh.per_trace(base)[worst], 100 * (fresh.cell[program][worst][0] / fresh.cell[base][worst][0] - 1)]),
         (r"In the third test the rule has (\S+)% more misses than GDSF \[(.*?)\]\. (\d+) of those logs have enough reads", 1, [*more(report.Scores([of_third]), smith, base, three), len(with_writes.traces)]),
         (r"On these the rule has (\S+)% more misses than GDSF with the writes \[(.*?)\] and (\S+)% fewer without them \[(.*?)\]", 1, more(with_writes, smith, base, three) + less(without, smith, base, three)),
         (r"On the reads of the fourth test it has (\S+)% fewer \[(.*?)\], but up to (\S+)% more", 1, less(s, smith, base) + printed),
-        (r"On (\d+) disks of the third test it has (\S+)% more misses than GDSF, but (\S+)% fewer if one leaves out the writes", 1, [len(with_writes.traces), more(with_writes, smith, base, three)[0], less(without, smith, base, three)[0]]),
-        (r"in the middle cloud disk of the third test (\S+) to (\S+)% of the requests are writes", 1, [100 - statistics.median(share["tencentblock"]), 100 - statistics.median(share["alibaba"])]),
+        (r"on (\d+) logs of the third test it has (\S+)% more misses than GDSF, but (\S+)% fewer if only the reads are replayed", 1, [len(with_writes.traces), more(with_writes, smith, base, three)[0], less(without, smith, base, three)[0]]),
+        (r"on the reads of the fourth test the program has only (\S+)% fewer misses than it \((.*?)%\), and on the reads of (\d+) CloudPhysics machines (\S+)% more \((.*?)%\)", 1,
+         less(s, program, smith) + [len(machines.traces)] + more(every, program, smith, cp)),
+        (r"On the new volumes the program has (\S+)% fewer misses than the rule \[(.*?)\] and wins on (\d+) of (\d+)\.", 1, less(s, program, smith) + [ahead(s, new), len(s.traces)]),
+        (r"On the earlier logs it has (\S+)% fewer \[(.*?)\] but wins on only (\d+) of (\d+), and on the (\d+) CloudPhysics machines among them it has (\S+)% more \[(.*?)\]\. With the writes it was (\S+)% ahead on the same machines \[(.*?)\]", 1,
+         less(every, program, smith, three) + [ahead(every, three), int(np.isin(every.source, three).sum()), len(machines.traces)] + more(every, program, smith, cp) + less(machines, program, smith, cp)),
+        (r"in the middle Alibaba and Tencent volume of the third test (\S+) and (\S+)% of the requests are writes", 1, [100 - statistics.median(share[n]) for n in new]),
         (r"in the middle volume of Alibaba only (\S+)% of the requests are reads, at Tencent (\S+)%", 1, [statistics.median(share[n]) for n in new]),
         (r"of (\d+) before the fourth (\d+)\.", 1, [len(held), held.count("yes")]),
         (r"The program has (\S+)% fewer misses than GDSF \[(.*?)\] and wins on (\d+) volumes\. Its byte miss ratio is (\S+) points lower", 1,
@@ -464,7 +499,7 @@ def test_fourth_test():
 def test_worst_regression():
     row = next(r for r in rows("## Answers") if r[0] == "Worst regression")[1]
     main, ext, corrected = scores("development"), scores("extension"), report.Scores(followup.repaired())
-    better = [corrected, *(report.Scores(followup.repaired(r)) for r in READINGS)]
+
     more = lambda s, label, trace: 100 * (s.per_trace(label) / s.per_trace("GDSF") - 1)[s.traces.index(trace)]  # noqa: E731
     points = lambda s, label, n: 100 * (s.by_source(label)[n].mean() - s.by_source("GDSF")[n].mean())  # noqa: E731
     second = report.Scores(raw("twitter", "transfer"))
@@ -479,12 +514,12 @@ def test_worst_regression():
     assert points(last, eight, "alibaba") > max(points(s, x, n) for s, x in ((main, "candidate"), (disks, eight), (corrected, rule)) for n in s.names())
     single = [max(at_one_size(main, "candidate"), at_one_size(ext, rule), at_one_size(corrected, rule), at_one_size(disks, eight), at_one_size(last, eight)),
               max(at_one_size(s, "candidate") for s in (ext, corrected, second, disks, last))]
-    on_cdn = [points(s, rule, "metacdn") for s in better]
-    assert max(on_cdn) == points(corrected, rule, "metacdn") and "CloudPhysics machine 35 and on volume prxy_0" in row
+
+    assert "on two disks of the third test, CloudPhysics machine 35 and volume prxy_0" in row
     assert single[0][1] == "alibaba-477" and more(ext, "candidate", "twitter-09") == max(100 * (s.per_trace("candidate") / s.per_trace("GDSF") - 1).max() for s in (ext, second, disks, last))
-    row = re.sub(r" If only missed reads count .*", "", row)  # test_fourth_test has the numbers of this sentence
-    agree(row.replace("prxy_0", ""), more(disks, eight, "cloudphysics-35"), 35, more(main, "candidate", "cloudphysics-75"), 75, points(main, "candidate", "wikimedia"), points(last, eight, "alibaba"),
-          min(on_cdn), max(on_cdn), points(ext, rule, "metacdn"), more(ext, "candidate", "twitter-09"), 9, single[0][0], 477, single[1][0], int(single[1][1].rsplit("-", 1)[1]))
+    row = re.sub(r" If writes share the cache .*", "", row)  # test_fourth_test has the numbers of this sentence
+    agree(row.replace("prxy_0", ""), more(disks, eight, "cloudphysics-35"), 35, 2, points(main, "candidate", "wikimedia"), points(last, eight, "alibaba"),
+          more(ext, "candidate", "twitter-09"), 9, single[0][0], 477, single[1][0], int(single[1][1].rsplit("-", 1)[1]))
 
 
 def test_other_assumptions():
@@ -535,8 +570,8 @@ def test_larger_sample():
     percent = lambda a, b: [100 * x for x in (lambda r: (r.value, r.low, r.high))(followup.fewer(new, a, b))]  # noqa: E731
     big, prose = "the rule, 64 objects", " ".join(both_texts().split())
     for pattern, values in {
-        r"When it compares 32 random objects, it has (.*?)%\), with 64": percent("the rule, 32 objects", "GDSF"), r", with 64 objects (.*?)%\), as predicted": percent(big, "GDSF"),
-        r"It also needs (.*?) times the CPU time of GDSF": [cpu[32], cpu[64]],
+        r"When it compares 32 objects, it has (\S+)% fewer misses than GDSF on 40 further systems": percent("the rule, 32 objects", "GDSF")[:1], r"others; with 64 objects (\S+), \S+ and \S+% fewer": percent(big, "GDSF")[:1],
+        r"It needs (.*?) times the CPU time of GDSF; the plan allows": [cpu[32], cpu[64]],
         r"With 64 objects each, the evolved rule has (.*?)\]": percent(big, "LRU-SP, 64 objects"),
         r"Without it the rule with 64 objects has (.*?)\]": percent("the rule without its hit count, 64 objects", "GDSF")}.items():
         found = re.findall(pattern, prose)
@@ -587,18 +622,18 @@ def test_unknown_sizes():
     changed = max(abs(100 * (later.mean(n, cdn, w) - after.mean(n, cdn, w))) for n in later.cell for w in ("omr", "bmr"))
     prose = " ".join((both_texts() + " " + " ".join((ROOT / f"docs/{n}.md").read_text() for n in ("DATA", "FOLLOWUP", "EXTENSION"))).split())
     for pattern, values in {
-        r"And (\d+ to \d+)% of the requests there ask only for a part": in_parts, r"leave out: (\d+ to \d+)% of the requests ask only": in_parts, r"And (\d+ to \d+)% of the requests ask only": in_parts,
+        r"leave out: (\d+ to \d+)% of the requests ask only": in_parts, r"And (\d+ to \d+)% of the requests ask only": in_parts,
         r"for parts of files\.\*\* (.*?)% of the requests ask": in_parts, r"for another part for a hit\. (.*?)% of the bytes that it counted come": their_bytes, r"Such requests make up (.*?)% of": their_bytes,
         r"come from such requests: (\S+) TB, where (\S+) TB were asked": terabytes, r"largest object has 236 MB\. (.*?)% of the objects without a size": sized_later,
-        r"Where they count as parts, the program has (.*?)% fewer misses than GDSF\. No": [fewer(parts, program), fewer(pieces, program)],
+
         r"On the Meta CDN logs it misses (.*?)% more bytes than LRU, if": [100 * (times(s, program) - 1) for s in (pieces, parts)],
         r"it would just miss this condition: (\S+) points above": [100 * (by_gdsp.mean(program, None, "bmr") - by_gdsp.mean(followup.PAPER, None, "bmr"))],
-        r"in the published logs of this source (.*?)% of the objects carry": [min(of_objects), max(of_objects)], r"They are only (.*?)% of the objects, but": [min(of_objects), max(of_objects)],
+        r"corrected:\* (.*?)% of the objects in these logs carry": [min(of_objects), max(of_objects)], r"They are only (.*?)% of the objects, but": [min(of_objects), max(of_objects)],
         r"The original text logs give (.*?)% of the objects": [min(of_objects), max(of_objects)], r"but (\d+)% of all bytes, so the caches": [min(of_bytes)], r"make up (\d+)% of all bytes, so the budgets": [min(of_bytes)],
         r"of these logs were (.*?) times larger": [min(larger), max(larger)], r"three logs were (.*?) times too large": [min(larger), max(larger)],
         r"No other log has an object larger than (\d+) MB": [max(largest) / 1e6], r"In all other logs the largest object has (\d+) MB": [max(largest) / 1e6],
         r"all (\S+) records of 4,294,967,295 bytes have -1": [sum(o["4,294,967,295 bytes"] for o in origin)],
-        r"As tested, the program has (\S+), GDSF (\S+) and the rule of the main study (\S+)\. And": [100 * before.mean(n, cdn) for n in (program, base, rule)],
+        r"As tested, the rule of the main study was (\S+) points above GDSF there, corrected it is (\S+)\.": [points(before, rule), points(after, rule)],
         r"yes: (\S+) points below \((.*?) in better readings": [f(x) for f, x in ((max, [-points(before, program, "bmr", None)]), (min, below), (max, below))],
         r"On Meta CDN it gains only (.*?)%, and over all four sources of the first test (\S+)%\.": [min(gains), max(gains), fewer(after, program, sources=None)],
         r"photo and (\S+)% on Meta CDN \((\S+)% ": [fewer(after, program), fewer(before, program)], r"With all four sources weighted equally that makes (\S+)%\. From": [fewer(after, program, sources=None)],

@@ -103,7 +103,8 @@ bytes than GDSP [1.4, 2.7].
   as a hit ([DATA.md](DATA.md)). We noticed this after the test.
 * **What counts as an object.** In the logs of the three sources that decide an object is an address, and it keeps the length of the first request to it. At
   Alibaba and Tencent about a quarter of the requests have another length. If address and length together name the object, the program has 3.5% fewer misses
-  than GDSF [2.8, 4.3]. If a request that is longer than the cached copy counts as a miss, it has 3.4% fewer [2.7, 4.2].
+  than GDSF [2.8, 4.3], and 3.4% with the true lengths of the CloudPhysics requests, which we found later (table
+  [below](#a-fourth-test-that-counts-only-reads)). If a request that is longer than the cached copy counts as a miss, it has 3.4% fewer [2.7, 4.2].
 * **Without sizes it is no better than S3-FIFO.** If we make all objects equally large, the program has 2.9% fewer misses than GDSF [2.3, 3.5]. But then it has
   0.4% more than S3-FIFO [0.0, 0.7] and only 0.3% fewer than ARC [0.0, 0.6]; both intervals just include zero. The larger the cache, the better S3-FIFO: against
   it the program has 0.4% fewer misses in the smallest cache, 0.4% more in the middle one and 1.3% more in the largest [0.7, 1.9]. So its large lead over these
@@ -116,7 +117,8 @@ The published files of the disk logs do not say which requests write. So the fir
 same logs in a second format that has the operation, and saw what we had measured there: in the middle volume of Alibaba only 1.7% of the requests are reads, at
 Tencent 3.2%, on the middle CloudPhysics machine half ([DATA.md](DATA.md#the-disk-logs-with-operations-and-true-lengths)). For most uses a missed read matters
 more than a missed write. So we wrote another [plan](FOURTH_TEST.md) with predictions, drew 40 more volumes each of Alibaba and Tencent, and replayed only their
-reads. Six volumes have too few of them ([all numbers](../results/fourth/report.md)).
+reads ([all numbers](../results/fourth/report.md)). Most volumes read too little for that. So the draw was limited to those with at least 5 million blocks read, a
+quarter of all: there 32 and 45% of the blocks are read in the middle volume, in the third test it was 5 and 6%. Six of the 80 still had too few reads.
 
 | source | volumes | program | GDSP (2000) | GDSF | program against GDSF | volumes won |
 |---|---:|---:|---:|---:|---|---:|
@@ -125,31 +127,39 @@ reads. Six volumes have too few of them ([all numbers](../results/fourth/report.
 | **average** | 74 | 60.5 | 62.0 | 64.0 | **5.4% fewer** [4.5, 6.4] | 72 |
 
 The program meets every condition once more, again without a measurement of CPU time. Its byte miss ratio is 2.3 points below that of GDSF, but it misses 2.0%
-more bytes than GDSP [1.3, 2.9]. Its worst volume has 0.5% more misses.
+more bytes than GDSP [1.3, 2.9]. Its worst volume has 0.5% more misses. From the smallest to the largest cache it has 3.5, 5.3 and 8.1% fewer misses than GDSF and
+0.9, 3.1 and 3.5% fewer than GDSP.
 
-* **The predictions were too modest.** We had expected a lead of at most 5%, a smaller one than on the same two sources in the third test (5.3%), and at most
-  1.5% over the control. It is 2.3% ahead of the control [1.8, 2.8], which has 3.2% fewer misses than GDSF [2.6, 3.9]. The simpler program (below) is as good as
-  the full one: 5.5% fewer than GDSF [4.5, 6.5].
+* **Three predictions failed, one of them clearly.** We had expected at most 1.5% over the control. It is 2.3% [1.8, 2.8]; the control has 3.2% fewer misses than
+  GDSF [2.6, 3.9]. We had also expected a lead of at most 5% over GDSF, and a smaller one than on the same two sources in the third test (5.3%). Both misses are
+  within chance. The simpler program (below) is as good as the full one: 5.5% fewer than GDSF [4.5, 6.5].
 * **The rule of the main study** has 4.5% more misses than GDSF with eight objects [3.0, 6.4]. A larger sample only draws level here: 0.4% more with 32 [-0.3, 1.2],
   0.4% fewer with 64 [-0.2, 1.0].
 * **LLM-guided runs against genetic programming:** 2.0% fewer misses [1.2, 2.8], in 20 of 20 pairs. The median guided run has 1.9% fewer misses than GDSF, the
-  median run of genetic programming 0.03% fewer. The guided run that validation preferred has 5.8% fewer [4.9, 6.8], 0.4% fewer than the program.
+  median run of genetic programming 0.03% fewer. The guided run that validation preferred has 5.8% fewer [4.9, 6.8], 0.4% fewer than the program [0.0, 0.9].
 
-**The disk logs of the earlier tests, read in other ways.** This decides nothing, and it changes little ([all numbers](../results/fourth/readings.md)).
+**The disk logs of the earlier tests, read in other ways.** This decides nothing. The program's lead over GDSF stays, but in blocks the answer of the main study
+turns around ([all numbers](../results/fourth/readings.md)).
 
 | reading of the disk logs | first test: program against GDSF | second test | third test | main study: rule against GDSF |
 |---|---|---|---|---|
 | as tested | 3.1% fewer [2.1, 4.0] | 3.1% fewer [2.2, 4.1] | 4.1% fewer [3.4, 4.9] | 1.7% more [0.7, 2.7] |
-| only reads; 61 of 175 logs have too few | 3.3% fewer [2.2, 4.6] | 3.1% fewer [2.1, 4.3] | 4.7% fewer [3.4, 6.3] | 1.1% more [0.2, 2.2] |
-| address and length together name the object | 3.0% fewer [2.1, 4.0] | 3.2% fewer [2.2, 4.3] | 3.4% fewer [2.7, 4.2] | 1.6% more [0.7, 2.6] |
+| the same, on the logs of the next row | 3.3% fewer [2.3, 4.3] | 3.2% fewer [2.2, 4.2] | 4.1% fewer [3.2, 5.2] | 1.7% more [0.7, 2.8] |
+| only reads; 61 of 175 logs drop out | 3.3% fewer [2.2, 4.6] | 3.1% fewer [2.1, 4.3] | 4.7% fewer [3.4, 6.3] | 1.1% more [0.2, 2.2] |
+| address and true length together name the object | 3.0% fewer [2.1, 4.0] | 3.2% fewer [2.2, 4.3] | 3.4% fewer [2.7, 4.2] | 1.6% more [0.7, 2.6] |
+| blocks of 4 KB | 1.9% fewer [1.2, 2.7] | 1.9% fewer [1.3, 2.6] | 2.7% fewer [1.9, 3.5] | 0.6% fewer [0.0, 1.3] |
 
-* **In blocks of 4 KB S3-FIFO is better.** If every request is cut into blocks, as the page cache of an operating system does it, all objects are equally large.
-  On the 153 disks of CloudPhysics, Alibaba and Tencent the program then has 2.6% fewer misses than GDSF [2.0, 3.5], but 0.6% more than S3-FIFO [0.1, 1.1]. In
-  the smallest cache it still has 0.9% fewer than S3-FIFO [0.3, 1.7], in the largest 2.8% more [2.0, 3.6].
+With only reads 31, 45, 57 and 45 systems remain, in the third test only 8 of them from Tencent. Twitter counts as tested in every row.
+
+* **In blocks of 4 KB the program has no advantage over S3-FIFO.** If every request is cut into blocks, as the page cache of an operating system does it, all
+  objects are equally large. On the 153 disks of CloudPhysics, Alibaba and Tencent the program then has 2.6% fewer misses than GDSF [2.0, 3.5], but 0.6% more than
+  S3-FIFO [0.1, 1.1]. In the smallest cache it still has 0.9% fewer than S3-FIFO [0.3, 1.7], in the largest 2.8% more [2.0, 3.6]. The rule of the main study has
+  1.4% fewer misses than GDSF on these disks [1.0, 1.9], but 1.9% more than S3-FIFO [1.5, 2.3].
 * **If writes share the cache and only missed reads count,** the program has 6.5% fewer of them than GDSF on the new volumes [4.7, 8.5] and 5.3% fewer on the
-  earlier logs [3.8, 6.9], as far as they have enough reads (53 and 102 systems; [all numbers](../results/fourth/read-misses.md)). We had expected less than
-  over all requests, and it is more. But the program cannot tell reads from writes and sometimes trades one for the other. On Tencent volume 4851 it has 17%
-  fewer misses than GDSF, but 22% more missed reads: 1.7 instead of 1.4% of them.
+  earlier logs [3.8, 6.9], as far as they have enough reads (53 of 80 and 102 of 164 systems; [all numbers](../results/fourth/read-misses.md)). We had expected
+  less than over all requests, and it is more. But the program cannot tell reads from writes and sometimes trades one for the other: it misses more reads than GDSF
+  on 6 of the 53 and 8 of the 102. On Tencent volume 4851 it has 17% fewer misses than GDSF, but 22% more missed reads: 1.7 instead of 1.4% of them. On volume 1746
+  it has 16% more, 5.3 instead of 4.6%. The control is worse there, with 40 and 17% more.
 
 ### Other assumptions
 
@@ -165,8 +175,9 @@ One random seed, same systems as in the first tests, except for the two rows on 
 | the published Twitter files instead of the raw logs, 19 clusters | 2.0% fewer [0.8, 3.7] | 1.3% more [-2.3, 7.1] |
 | all operations instead of reads only, 19 Twitter clusters | 1.9% fewer [0.4, 3.7] | 0.6% fewer [-1.0, 2.6] |
 
-The program stays ahead of GDSF under every assumption, by 1.8 to 3.3%. The rule of the main study never gets clearly ahead. The two rows on 19 Twitter clusters
-compare with the usual setting on the same clusters: 3.0% fewer misses for the program, 0.2% fewer for the rule.
+The program stays ahead of GDSF under every assumption, by 1.8 to 3.3%. The rule of the main study never gets clearly ahead here; in blocks of 4 KB it does
+([above](#a-fourth-test-that-counts-only-reads)). The two rows on 19 Twitter clusters compare with the usual setting on the same clusters: 3.0% fewer misses for
+the program, 0.2% fewer for the rule.
 
 **What the program's memory costs** matters on Twitter. Every evicted object that it remembers is charged 8 bytes: time, count and three bytes of the key, as in
 our native cache. The whole key and a link would take 20. At that price the program's lead over GDSF on Twitter shrinks from 3.3 to 1.3% in the first test
@@ -342,8 +353,13 @@ one disk log need not carry over to Twitter. That is no verdict on PolicySmith, 
 **On disks it depends on the writes.** In the third test the rule has 13.5% more misses than GDSF [9.1, 18.6]. 57 of those logs have enough reads to be
 replayed without their writes. On these the rule has 7.2% more misses than GDSF with the writes [3.4, 11.2] and 3.6% fewer without them [1.3, 5.9]. On the reads
 of the fourth test it has 3.2% fewer [0.9, 5.5], but up to 40% more on single volumes
-([table](../results/fourth/readings.md#the-rule-from-the-policysmith-paper)). We had not planned this comparison. Leaving the writes out also changes the
-cache sizes and makes five million requests cover a longer time. But it shows how much a ranking of policies on disk logs can depend on what is replayed.
+([table](../results/fourth/readings.md#the-rule-from-the-policysmith-paper)). Leaving the writes out also changes the cache sizes and makes five million requests
+cover a longer time. But it shows how much a ranking of policies on disk logs can depend on what is replayed.
+
+**On reads it is also a match for our program.** On the new volumes the program has 2.2% fewer misses than the rule [-0.1, 4.7] and wins on 41 of 74. On the earlier
+logs it has 0.9% fewer [-1.6, 3.9] but wins on only 38 of 104, and on the 86 CloudPhysics machines among them it has 1.3% more [0.3, 2.3]. With the writes it was
+4.5% ahead on the same machines [2.9, 6.3]. We had planned neither comparison. The rule gets its percentiles free of charge here, and one of the 86 machines, number
+89, is the one it was made for; that changes little.
 
 ## Cost of a search run
 

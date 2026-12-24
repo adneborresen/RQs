@@ -1,0 +1,518 @@
+{
+ "note": "Winners of grids of 40 configurations. See rq2/tuned.py.",
+ "families": {
+  "S3-FIFO": {
+   "winner": {
+    "name": "S3-FIFO, small 0.2, ghost 0.9, promote at 2",
+    "kind": "s3fifo",
+    "args": "0.2,0.9,2,0",
+    "validation": 0.5758729300411523,
+    "validation_bmr": 0.5327359487606793
+   },
+   "development": [
+    {
+     "name": "S3-FIFO, small 0.2, ghost 0.9, promote at 2",
+     "omr": 0.41400538271604936
+    },
+    {
+     "name": "S3-FIFO, small 0.2, ghost 2, promote at 2",
+     "omr": 0.41447903703703703
+    },
+    {
+     "name": "S3-FIFO, small 0.2, ghost 0.9, promote at 1",
+     "omr": 0.4152587407407407
+    },
+    {
+     "name": "S3-FIFO, small 0.2, ghost 2, promote at 1",
+     "omr": 0.4161077283950617
+    },
+    {
+     "name": "S3-FIFO, small 0.1, ghost 0.9, promote at 2",
+     "omr": 0.4162687901234568
+    },
+    {
+     "name": "S3-FIFO, small 0.2, ghost 0.25, promote at 1",
+     "omr": 0.41647256790123455
+    },
+    {
+     "name": "S3-FIFO, small 0.1, ghost 0.9, promote at 1",
+     "omr": 0.4165949135802469
+    },
+    {
+     "name": "S3-FIFO, small 0.2, ghost 0.25, promote at 2",
+     "omr": 0.4190892839506173
+    },
+    {
+     "name": "S3-FIFO, small 0.1, ghost 0.25, promote at 1",
+     "omr": 0.41975604938271605
+    },
+    {
+     "name": "S3-FIFO, small 0.05, ghost 0.9, promote at 1",
+     "omr": 0.4233275061728395
+    },
+    {
+     "name": "S3-FIFO, small 0.1, ghost 0.25, promote at 2",
+     "omr": 0.4235138024691358
+    },
+    {
+     "name": "S3-FIFO, small 0.1, ghost 2, promote at 1",
+     "omr": 0.42363607407407405
+    },
+    {
+     "name": "S3-FIFO, small 0.1, ghost 2, promote at 2",
+     "omr": 0.4237849135802469
+    },
+    {
+     "name": "S3-FIFO, small 0.2, ghost 4, promote at 2",
+     "omr": 0.42424360493827157
+    },
+    {
+     "name": "S3-FIFO, small 0.2, ghost 4, promote at 1",
+     "omr": 0.4249257530864197
+    },
+    {
+     "name": "S3-FIFO, small 0.05, ghost 0.25, promote at 1",
+     "omr": 0.42579014814814814
+    },
+    {
+     "name": "S3-FIFO, small 0.05, ghost 0.9, promote at 2",
+     "omr": 0.4258080987654321
+    },
+    {
+     "name": "S3-FIFO, small 0.1, ghost 4, promote at 1",
+     "omr": 0.4289977777777778
+    },
+    {
+     "name": "S3-FIFO, small 0.1, ghost 4, promote at 2",
+     "omr": 0.42964516049382717
+    },
+    {
+     "name": "S3-FIFO, small 0.05, ghost 2, promote at 1",
+     "omr": 0.4307263950617284
+    },
+    {
+     "name": "S3-FIFO, small 0.05, ghost 0.25, promote at 2",
+     "omr": 0.431992024691358
+    },
+    {
+     "name": "S3-FIFO, small 0.03, ghost 0.25, promote at 1",
+     "omr": 0.4322958518518518
+    },
+    {
+     "name": "S3-FIFO, small 0.05, ghost 2, promote at 2",
+     "omr": 0.433661061728395
+    },
+    {
+     "name": "S3-FIFO, small 0.03, ghost 0.9, promote at 1",
+     "omr": 0.4345907407407407
+    },
+    {
+     "name": "S3-FIFO, small 0.05, ghost 4, promote at 1",
+     "omr": 0.4383043950617284
+    },
+    {
+     "name": "S3-FIFO, small 0.03, ghost 2, promote at 1",
+     "omr": 0.43849676543209876
+    },
+    {
+     "name": "S3-FIFO, small 0.03, ghost 0.9, promote at 2",
+     "omr": 0.4386542222222223
+    },
+    {
+     "name": "S3-FIFO, small 0.03, ghost 0.25, promote at 2",
+     "omr": 0.4393164444444444
+    },
+    {
+     "name": "S3-FIFO, small 0.05, ghost 4, promote at 2",
+     "omr": 0.4415304938271605
+    },
+    {
+     "name": "S3-FIFO, small 0.03, ghost 2, promote at 2",
+     "omr": 0.4427265185185185
+    },
+    {
+     "name": "S3-FIFO, small 0.01, ghost 0.25, promote at 1",
+     "omr": 0.45114387654320987
+    },
+    {
+     "name": "S3-FIFO, small 0.03, ghost 4, promote at 1",
+     "omr": 0.4513821481481481
+    },
+    {
+     "name": "S3-FIFO, small 0.01, ghost 0.9, promote at 1",
+     "omr": 0.4517181975308642
+    },
+    {
+     "name": "S3-FIFO, small 0.01, ghost 0.9, promote at 2",
+     "omr": 0.45392387654320987
+    },
+    {
+     "name": "S3-FIFO, small 0.03, ghost 4, promote at 2",
+     "omr": 0.4549189135802469
+    },
+    {
+     "name": "S3-FIFO, small 0.01, ghost 2, promote at 1",
+     "omr": 0.45640303703703705
+    },
+    {
+     "name": "S3-FIFO, small 0.01, ghost 0.25, promote at 2",
+     "omr": 0.4570348148148148
+    },
+    {
+     "name": "S3-FIFO, small 0.01, ghost 2, promote at 2",
+     "omr": 0.45735575308641974
+    },
+    {
+     "name": "S3-FIFO, small 0.01, ghost 4, promote at 1",
+     "omr": 0.45984469135802475
+    },
+    {
+     "name": "S3-FIFO, small 0.01, ghost 4, promote at 2",
+     "omr": 0.4604634814814815
+    }
+   ]
+  },
+  "LRU-SP": {
+   "winner": {
+    "name": "age * (size + 32) / (hits + 0.2)",
+    "kind": "rule",
+    "args": "8|age size 32.0 + * hits 0.2 + /",
+    "validation": 0.5580100576131687,
+    "validation_bmr": 0.5635320807672888
+   },
+   "development": [
+    {
+     "name": "age * (size + 100) / (hits + 0.5)",
+     "omr": 0.39793520987654324
+    },
+    {
+     "name": "age * (size + 200) / (hits + 0.5)",
+     "omr": 0.3980077037037037
+    },
+    {
+     "name": "age * (size + 32) / (hits + 0.2)",
+     "omr": 0.3981138518518519
+    },
+    {
+     "name": "age * (size + 100) / (hits + 0.2)",
+     "omr": 0.39814024691358024
+    },
+    {
+     "name": "age * (size + 200) / (hits + 1)",
+     "omr": 0.39829985185185185
+    },
+    {
+     "name": "age * (size + 10) / (hits + 0.2)",
+     "omr": 0.39832953086419753
+    },
+    {
+     "name": "age * (size + 32) / (hits + 0.5)",
+     "omr": 0.3983705925925926
+    },
+    {
+     "name": "age * (size + 200) / (hits + 0.2)",
+     "omr": 0.39844753086419754
+    },
+    {
+     "name": "age * (size + 100) / (hits + 1)",
+     "omr": 0.3984773086419753
+    },
+    {
+     "name": "age * (size + 0) / (hits + 0.2)",
+     "omr": 0.3985040740740741
+    },
+    {
+     "name": "age * (size + 400) / (hits + 0.5)",
+     "omr": 0.39855814814814816
+    },
+    {
+     "name": "age * (size + 10) / (hits + 0.5)",
+     "omr": 0.398659012345679
+    },
+    {
+     "name": "age * (size + 32) / (hits + 0.1)",
+     "omr": 0.39867943209876544
+    },
+    {
+     "name": "age * (size + 10) / (hits + 0.1)",
+     "omr": 0.39871412345679014
+    },
+    {
+     "name": "age * (size + 400) / (hits + 1)",
+     "omr": 0.39871498765432095
+    },
+    {
+     "name": "age * (size + 0) / (hits + 0.1)",
+     "omr": 0.39878896296296296
+    },
+    {
+     "name": "age * (size + 100) / (hits + 0.1)",
+     "omr": 0.39882572839506175
+    },
+    {
+     "name": "age * (size + 0) / (hits + 0.5)",
+     "omr": 0.3989544938271605
+    },
+    {
+     "name": "age * (size + 32) / (hits + 1)",
+     "omr": 0.3990577037037037
+    },
+    {
+     "name": "age * (size + 400) / (hits + 0.2)",
+     "omr": 0.3992
+    },
+    {
+     "name": "age * (size + 200) / (hits + 2)",
+     "omr": 0.3992306666666667
+    },
+    {
+     "name": "age * (size + 200) / (hits + 0.1)",
+     "omr": 0.39928535802469134
+    },
+    {
+     "name": "age * (size + 400) / (hits + 2)",
+     "omr": 0.39937214814814814
+    },
+    {
+     "name": "age * (size + 100) / (hits + 2)",
+     "omr": 0.3994292098765432
+    },
+    {
+     "name": "age * (size + 10) / (hits + 1)",
+     "omr": 0.39953086419753087
+    },
+    {
+     "name": "age * (size + 0) / (hits + 1)",
+     "omr": 0.39993424691358026
+    },
+    {
+     "name": "age * (size + 1000) / (hits + 1)",
+     "omr": 0.4001332839506173
+    },
+    {
+     "name": "age * (size + 32) / (hits + 2)",
+     "omr": 0.4002365432098765
+    },
+    {
+     "name": "age * (size + 400) / (hits + 0.1)",
+     "omr": 0.400255950617284
+    },
+    {
+     "name": "age * (size + 1000) / (hits + 0.5)",
+     "omr": 0.4003178765432099
+    },
+    {
+     "name": "age * (size + 1000) / (hits + 2)",
+     "omr": 0.4006688888888889
+    },
+    {
+     "name": "age * (size + 10) / (hits + 2)",
+     "omr": 0.40091279012345676
+    },
+    {
+     "name": "age * (size + 1000) / (hits + 0.2)",
+     "omr": 0.40130980246913583
+    },
+    {
+     "name": "age * (size + 0) / (hits + 2)",
+     "omr": 0.40131822222222224
+    },
+    {
+     "name": "age * (size + 1000) / (hits + 0.1)",
+     "omr": 0.40247380246913583
+    },
+    {
+     "name": "age * (size + 3000) / (hits + 1)",
+     "omr": 0.40362792592592595
+    },
+    {
+     "name": "age * (size + 3000) / (hits + 2)",
+     "omr": 0.4039784197530864
+    },
+    {
+     "name": "age * (size + 3000) / (hits + 0.5)",
+     "omr": 0.4039909382716049
+    },
+    {
+     "name": "age * (size + 3000) / (hits + 0.2)",
+     "omr": 0.40510553086419754
+    },
+    {
+     "name": "age * (size + 3000) / (hits + 0.1)",
+     "omr": 0.4064670617283951
+    }
+   ]
+  },
+  "GreedyDual without a clock": {
+   "winner": {
+    "name": "age - 3000000 * (hits + 1) / (size + 100)",
+    "kind": "rule",
+    "args": "8|age 3000000.0 hits 1.0 + * size 100.0 + / -",
+    "validation": 0.5658487160493828,
+    "validation_bmr": 0.5820996049154046
+   },
+   "development": [
+    {
+     "name": "age - 3000000 * (hits + 1) / (size + 300)",
+     "omr": 0.4089828148148148
+    },
+    {
+     "name": "age - 3000000 * (hits + 1) / (size + 100)",
+     "omr": 0.40961879012345676
+    },
+    {
+     "name": "age - 1000000 * (hits + 1) / (size + 300)",
+     "omr": 0.41021009876543213
+    },
+    {
+     "name": "age - 10000000 * (hits + 1) / (size + 300)",
+     "omr": 0.41022671604938277
+    },
+    {
+     "name": "age - 1000000 * (hits + 1) / (size + 100)",
+     "omr": 0.4102306666666667
+    },
+    {
+     "name": "age - 1000000 * (hits + 1) / (size + 40)",
+     "omr": 0.41063237037037037
+    },
+    {
+     "name": "age - 3000000 * (hits + 1) / (size + 40)",
+     "omr": 0.4108583209876543
+    },
+    {
+     "name": "age - 10000000 * (hits + 1) / (size + 100)",
+     "omr": 0.4111354320987654
+    },
+    {
+     "name": "age - 1000000 * (hits + 1) / (size + 20)",
+     "omr": 0.41115723456790126
+    },
+    {
+     "name": "age - 30000000 * (hits + 1) / (size + 300)",
+     "omr": 0.4116618271604938
+    },
+    {
+     "name": "age - 300000 * (hits + 1) / (size + 40)",
+     "omr": 0.4116964197530864
+    },
+    {
+     "name": "age - 30000000 * (hits + 1) / (size + 100)",
+     "omr": 0.4117677037037037
+    },
+    {
+     "name": "age - 3000000 * (hits + 1) / (size + 20)",
+     "omr": 0.41180577777777777
+    },
+    {
+     "name": "age - 300000000 * (hits + 1) / (size + 100)",
+     "omr": 0.4118620987654321
+    },
+    {
+     "name": "age - 100000000 * (hits + 1) / (size + 100)",
+     "omr": 0.41187849382716046
+    },
+    {
+     "name": "age - 300000 * (hits + 1) / (size + 100)",
+     "omr": 0.4119150617283951
+    },
+    {
+     "name": "age - 300000 * (hits + 1) / (size + 20)",
+     "omr": 0.4120195802469136
+    },
+    {
+     "name": "age - 100000000 * (hits + 1) / (size + 300)",
+     "omr": 0.41212432098765434
+    },
+    {
+     "name": "age - 10000000 * (hits + 1) / (size + 40)",
+     "omr": 0.4121361234567901
+    },
+    {
+     "name": "age - 300000000 * (hits + 1) / (size + 300)",
+     "omr": 0.41214812345679014
+    },
+    {
+     "name": "age - 300000000 * (hits + 1) / (size + 40)",
+     "omr": 0.4122160740740741
+    },
+    {
+     "name": "age - 1000000 * (hits + 1) / (size + 0)",
+     "omr": 0.4122562469135802
+    },
+    {
+     "name": "age - 300000 * (hits + 1) / (size + 0)",
+     "omr": 0.41237985185185183
+    },
+    {
+     "name": "age - 100000000 * (hits + 1) / (size + 40)",
+     "omr": 0.4124658765432099
+    },
+    {
+     "name": "age - 30000000 * (hits + 1) / (size + 40)",
+     "omr": 0.41248392592592587
+    },
+    {
+     "name": "age - 300000000 * (hits + 1) / (size + 20)",
+     "omr": 0.41298362962962964
+    },
+    {
+     "name": "age - 10000000 * (hits + 1) / (size + 20)",
+     "omr": 0.41298930864197536
+    },
+    {
+     "name": "age - 100000000 * (hits + 1) / (size + 20)",
+     "omr": 0.4130025925925926
+    },
+    {
+     "name": "age - 3000000 * (hits + 1) / (size + 0)",
+     "omr": 0.4131768395061728
+    },
+    {
+     "name": "age - 30000000 * (hits + 1) / (size + 20)",
+     "omr": 0.41354308641975307
+    },
+    {
+     "name": "age - 300000 * (hits + 1) / (size + 300)",
+     "omr": 0.4142812098765432
+    },
+    {
+     "name": "age - 10000000 * (hits + 1) / (size + 0)",
+     "omr": 0.41443503703703705
+    },
+    {
+     "name": "age - 100000000 * (hits + 1) / (size + 0)",
+     "omr": 0.41472192592592594
+    },
+    {
+     "name": "age - 30000000 * (hits + 1) / (size + 0)",
+     "omr": 0.41481817283950617
+    },
+    {
+     "name": "age - 300000000 * (hits + 1) / (size + 0)",
+     "omr": 0.41486567901234567
+    },
+    {
+     "name": "age - 100000 * (hits + 1) / (size + 0)",
+     "omr": 0.4168974814814815
+    },
+    {
+     "name": "age - 100000 * (hits + 1) / (size + 20)",
+     "omr": 0.41747165432098765
+    },
+    {
+     "name": "age - 100000 * (hits + 1) / (size + 40)",
+     "omr": 0.4180967901234568
+    },
+    {
+     "name": "age - 100000 * (hits + 1) / (size + 100)",
+     "omr": 0.41975429629629635
+    },
+    {
+     "name": "age - 100000 * (hits + 1) / (size + 300)",
+     "omr": 0.4239675061728395
+    }
+   ]
+  }
+ }
+}

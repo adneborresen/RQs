@@ -1,0 +1,20 @@
+{
+ "metacdn-reag": {
+  "records": 1000000,
+  "without a row in the text": 0,
+  "4,294,967,295 bytes": 4308,
+  "of these -1 in the text": 4308
+ },
+ "metacdn-rnha": {
+  "records": 1000000,
+  "without a row in the text": 0,
+  "4,294,967,295 bytes": 6519,
+  "of these -1 in the text": 6519
+ },
+ "metacdn-rprn": {
+  "records": 1000000,
+  "without a row in the text": 0,
+  "4,294,967,295 bytes": 7808,
+  "of these -1 in the text": 7808
+ }
+}

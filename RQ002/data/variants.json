@@ -1,0 +1,182 @@
+{
+ "development": [
+  {
+   "what": "the candidate",
+   "rule": "age * (size + 30) / (min(hits, 3 * (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "hits never fade",
+   "rule": "age * (size + 30) / (hits + 0.1)"
+  },
+  {
+   "what": "hits fade ten times later",
+   "rule": "age * (size + 30) / (min(hits, 30 * (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "hits fade at the published point, factor 1 instead of 3",
+   "rule": "age * (size + 30) / (min(hits, (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "no count, only the ratio of active to idle time",
+   "rule": "age * (size + 30) / (3 * (res - age) / age + 0.1)"
+  },
+  {
+   "what": "never hit counts 0.5 instead of 0.1",
+   "rule": "age * (size + 30) / (min(hits, 3 * (res - age) / age) + 0.5)"
+  },
+  {
+   "what": "never hit counts 1",
+   "rule": "age * (size + 30) / (min(hits, 3 * (res - age) / age) + 1)"
+  },
+  {
+   "what": "30 bytes of metadata not added",
+   "rule": "age * size / (min(hits, 3 * (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "100 bytes added instead of 30",
+   "rule": "age * (size + 100) / (min(hits, 3 * (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "without size",
+   "rule": "age / (min(hits, 3 * (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "without the factor idle time",
+   "rule": "(size + 30) / (min(hits, 3 * (res - age) / age) + 0.1)"
+  },
+  {
+   "what": "without hits: idle time x size",
+   "rule": "age * (size + 30)"
+  },
+  {
+   "what": "LRU-SP (2000)",
+   "rule": "LRU-SP"
+  },
+  {
+   "what": "LRU-SP, constants tuned on 40 settings (row corrected after the test, to the constants frozen before it)",
+   "rule": "age * (size + 32) / (hits + 0.2)"
+  },
+  {
+   "what": "the patent's formula (2011) per byte",
+   "rule": "age * size / min(hits + 1, (res - age) / age)"
+  },
+  {
+   "what": "GDSF, the comparator",
+   "rule": "GDSF"
+  },
+  {
+   "what": "best rule of the runs in which GP continued the model's first batch",
+   "rule": "age * (size + 3290) / (res + 1.7)",
+   "later": true
+  }
+ ],
+ "extension": [
+  {
+   "what": "the candidate",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "an object never hit gets 1 credit instead of 0.5",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 1) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "credit without limit",
+   "rule": "priority: clock + if(hits, hits + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "credit with a hard limit of 17",
+   "rule": "priority: clock + if(hits, min(hits, 16) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "no memory of evicted objects",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0"
+  },
+  {
+   "what": "on return only the bonus, old count forgotten",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "on return only half the old count, no bonus",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2; ghosts: 1.5"
+  },
+  {
+   "what": "on return the full old count, no bonus",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past; ghosts: 1.5"
+  },
+  {
+   "what": "constant bonus of 2",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 2; ghosts: 1.5"
+  },
+  {
+   "what": "constant bonus of 4",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 4; ghosts: 1.5"
+  },
+  {
+   "what": "bonus of 6 only if one more hit would have kept the object",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 * (away * clock / now * (size + 40) < 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "bonus graded by requests, not by the clock",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away / 300000); ghosts: 1.5"
+  },
+  {
+   "what": "memory of 0.5 evicted keys per resident",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 0.5"
+  },
+  {
+   "what": "memory of 3 evicted keys per resident",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 3"
+  },
+  {
+   "what": "only the memory: plain GDSF count",
+   "rule": "priority: clock + (hits + 1) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5"
+  },
+  {
+   "what": "GDSF with 40 bytes of metadata added to the size",
+   "rule": "GDSF-footprint"
+  },
+  {
+   "what": "GDSF",
+   "rule": "GDSF"
+  },
+  {
+   "what": "the grid setting that led on development traffic: count capped at 16, old count halved plus 2, memory 2",
+   "rule": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 2"
+  },
+  {
+   "what": "the frozen grid setting, chosen by validation: the same with memory 1",
+   "rule": "priority: clock + min(hits + 0.5, 16) * 1000000 / (size + 40); renew: -1; start: if(away, past * 0.5 + 2, 0); ghosts: 1",
+   "later": true
+  },
+  {
+   "what": "simplified: credit without limit, bonus of 6 only if one more hit would have kept the object",
+   "rule": "priority: clock + if(hits, hits + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 * (away * clock / now * (size + 40) < 1000000); ghosts: 1.5",
+   "later": true
+  },
+  {
+   "what": "simplified further: the old count forgotten as well",
+   "rule": "priority: clock + if(hits, hits + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: (away > 0) * 6 * (away * clock / now * (size + 40) < 1000000); ghosts: 1.5",
+   "later": true
+  },
+  {
+   "what": "without the clock L",
+   "rule": "priority: if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / (size + 40); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * (size + 40) / 1000000); ghosts: 1.5",
+   "later": true
+  },
+  {
+   "what": "without the size",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5); renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now); ghosts: 1.5",
+   "later": true
+  },
+  {
+   "what": "without the count of hits and the memory of evicted objects, which feeds it",
+   "rule": "priority: clock + 1000000 / (size + 40); renew: -1; start: 0; ghosts: 0",
+   "later": true
+  },
+  {
+   "what": "the 40 bytes of metadata not added to the size",
+   "rule": "priority: clock + if(hits, hits * 25 / (hits + 25) + 1, 0.5) * 1000000 / size; renew: -1; start: past / 2 + (away > 0) * 6 / (1 + away * clock / now * size / 1000000); ghosts: 1.5",
+   "later": true
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+  "note": "Drawn with Python's random.Random. Twitter: seed 20261221, before any policy was run on any real trace. Clusters 12 and 26 had been opened to learn the file format, so they were forced into development. CloudPhysics: seed 20261222, before any policy was run on a CloudPhysics trace. A cluster, server or virtual machine is never split. Third test: all 46 CloudPhysics machines that were left, all volumes of MSR Cambridge and all periods of Meta storage in the collection; Alibaba and Tencent block volumes drawn with seed 20261223 from the sorted names of all volumes with more than 100,000 objects, which the collection keeps in the folder 1M and at the top (603 and 3,611 volumes), before any of these files was opened.",
+  "twitter": {
+    "development": [12, 19, 25, 26, 29, 32, 33, 34, 49, 51],
+    "validation": [1, 8, 11, 13, 21, 37, 40, 44, 47, 48],
+    "test": [2, 3, 6, 7, 10, 15, 18, 20, 22, 23, 24, 27, 28, 30, 35, 36, 39, 41, 42, 43, 45, 50],
+    "reserve": [4, 5, 9, 14, 16, 17, 31, 38, 46, 52, 53, 54]
+  },
+  "cloudphysics": {
+    "transfer": [8, 9, 17, 18, 19, 24, 26, 29, 38, 39, 40, 42, 46, 48, 52, 53, 54, 58, 59, 63, 66, 73, 74, 75, 76, 80, 91, 93, 96, 106],
+    "reserve": [3, 7, 27, 31, 32, 33, 34, 36, 37, 43, 45, 47, 49, 51, 57, 60, 68, 69, 71, 72, 82, 84, 86, 89, 92, 97, 98, 99, 100, 105],
+    "third": [1, 2, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 25, 28, 30, 35, 41, 44, 50, 55, 56, 61, 62, 64, 65, 67, 70, 77, 78, 79, 81, 83, 85, 87, 88, 90, 94, 95, 101, 102, 103, 104]
+  },
+  "alibaba": {
+    "third": ["alibabaBlock_5", "alibabaBlock_20", "alibabaBlock_36", "alibabaBlock_47", "alibabaBlock_62", "1M/alibabaBlock_80", "1M/alibabaBlock_81", "1M/alibabaBlock_168", "1M/alibabaBlock_179", "1M/alibabaBlock_203", "1M/alibabaBlock_217", "1M/alibabaBlock_272", "1M/alibabaBlock_282", "1M/alibabaBlock_284", "1M/alibabaBlock_334", "1M/alibabaBlock_337", "1M/alibabaBlock_366", "alibabaBlock_430", "alibabaBlock_434", "1M/alibabaBlock_457", "alibabaBlock_460", "1M/alibabaBlock_474", "1M/alibabaBlock_606", "1M/alibabaBlock_643", "1M/alibabaBlock_672", "1M/alibabaBlock_692", "1M/alibabaBlock_707", "alibabaBlock_726", "alibabaBlock_731", "alibabaBlock_737"]
+  },
+  "tencentblock": {
+    "third": ["1M/tencentBlock_1223", "1M/tencentBlock_1727", "1M/tencentBlock_2554", "tencentBlock_3104", "tencentBlock_5390", "1M/tencentBlock_5543", "1M/tencentBlock_5756", "1M/tencentBlock_6164", "1M/tencentBlock_6279", "1M/tencentBlock_7574", "1M/tencentBlock_8222", "1M/tencentBlock_9959", "1M/tencentBlock_10947", "1M/tencentBlock_11261", "1M/tencentBlock_11429", "1M/tencentBlock_12474", "1M/tencentBlock_13093", "1M/tencentBlock_13132", "1M/tencentBlock_13495", "1M/tencentBlock_14748", "1M/tencentBlock_17860", "1M/tencentBlock_18907", "1M/tencentBlock_22724", "1M/tencentBlock_23130", "1M/tencentBlock_23140", "1M/tencentBlock_23279", "1M/tencentBlock_23324", "1M/tencentBlock_23398", "1M/tencentBlock_25641", "1M/tencentBlock_25788"]
+  },
+  "msr": {
+    "third": ["hm_0", "prn_0", "prn_1", "proj_0", "proj_1", "proj_2", "proj_4", "prxy_0", "prxy_1", "src1_0", "src1_1", "usr_1", "usr_2", "web_2"]
+  },
+  "metastorage": {
+    "third": [1, 2, 3, 4, 5]
+  },
+  "wikimedia": {
+    "transfer": ["2019t", "2019u", "2016u"]
+  },
+  "metakv": {
+    "transfer": ["202206", "202210", "202401"]
+  },
+  "metacdn": {
+    "reserve": ["reag", "rnha", "rprn"]
+  },
+  "tencentphoto": {
+    "reserve": [1, 2]
+  }
+}

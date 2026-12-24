@@ -138,6 +138,21 @@ def draw(runs: dict[str, list[dict]]) -> None:
                      {"LRU-SP": statistics.fmean(formula(runs).values())}, "The smaller model starts at LRU-SP; with feedback it improves by 0.2 points", OUT / "search-progress.png")
 
 
+def draw_lead(s: report.Scores) -> None:
+    """How far everybody is ahead of the better form of genetic programming on the new Twitter clusters. Stands at the top of the README."""
+    def lead(method: str) -> stats.Interval:
+        d = report.compare(s, ("gp-mixed",), TWITTER, method)["gp-mixed"].difference["both"]
+        return stats.Interval(-d.value, -d.high, -d.low)
+    rows = []
+    for heading, name in (("The larger model", str), ("The smaller model", SMALL)):
+        rows += [(heading, None), *((text, {"rules written by an LLM": lead(name(m))}) for text, m in (
+            ("sees how its rules do, 32 attempts", "llm-guided"), ("sees no scores, 32 attempts", "llm-no-feedback"), ("only the first 8 attempts", "llm-guided@8")))]
+    rows += [("No LLM", None), *((text, {"without an LLM": lead(m)}) for text, m in (
+        ("random search, 32 attempts", "random"), ("LRU-SP, published in 2000", "LRU-SP"), ("LRU-SP, two constants tuned", TUNED)))]
+    plots.leads(rows, {"rules written by an LLM": plots.CANDIDATE, "without an LLM": plots.SOFT}, "ordinary evolution", "The LLM is about as far ahead without feedback, or after eight attempts",
+                "Compared with genetic programming, on 19 Twitter clusters that no search had used. 95% intervals.", OUT / "lead.png")
+
+
 def gain(run: dict) -> float:
     """By how much attempts 9 to 32 improve the best rule on the search clusters, in points."""
     curve = report.curve(run)
@@ -249,6 +264,7 @@ def write_up() -> str:
 def main() -> None:
     text = write_up()
     draw(archives((*ARMS, HYBRID)))
+    draw_lead(scores())
     (OUT / "report.md").write_text(text)
     print(text)
 

@@ -183,7 +183,7 @@ Near the end the branch was cloned from GitHub into an empty folder, with its ow
 logs itself. Every command ended without an error, and no stored file changed:
 
 * At commits 12451f5 and 20c13ff the commands of the README: `make test`, `make pilot`, `make finalists`, `python3 -m rq2.third`. After 20c13ff only texts
-  changed, and two patterns in the tests that compare the README with the data.
+  changed, the tests that compare them with the data, and two figures were added for the README.
 * At commit 598cd7e the fourth test and what followed it: `python3 -m rq2.fourth prepare` (streamed about 79 GB, took 21.5 GB of disk), `python3 -m rq2.fourth`,
   and in `scripts/` `read_misses.py`, `cache_sizes.py`, `reviewers_draw.py`, `related_disks.py` and `second_simulator.py readings`.
 * At commit 7eb1390 the runs of the smaller model: all 60 archives with `python3 -m rq2.replay`, then `python3 -m rq2.final smaller` and `python3 -m rq2.smaller`.

@@ -7,6 +7,44 @@ leave. Here a large language model (LLM) writes such rules, a simulator scores t
 best rule is then frozen and has to work alone, on systems where no rule had run before. The [assignment](docs/BRIEF.md) calls this project RQ006; in this
 repository it is RQ002.
 
+## In short
+
+**A slightly better one, yes. But hardly by evolving it.**
+
+**Is the best rule better than the known ones?** A little. With the same memory and 1.2 times the CPU time, the best program has 3 to 5% fewer misses than GDSF
+(1998), the best of 17 known policies when we chose the opponent. It wins on 256 of 267 systems that no search had used. But more than half of this gain was
+already known: GDSP (2000) gets it, too. The simpler kind of rule that the assignment describes, which compares only eight random objects, has 1.7% more misses
+than GDSF.
+
+![Fewer misses than GDSF in the four tests: the best program 3.1 to 5.4%, GDSP 1.7 to 3.1%](results/fourth/four-tests.png)
+
+**Does the LLM search better than ordinary evolution?** With 32 attempts each, its rules have 7 to 8% fewer misses on new Twitter clusters. But most or all of
+this lead is there after its first eight proposals, before it has seen how any of its own rules did. These proposals nearly always contain LRU-SP (2000) or a
+near copy, and that formula alone gets almost as far.
+
+![Lead over genetic programming: 6.0 to 7.4% for two models, with and without scores or after eight attempts; LRU-SP 6.2%, random search none](results/smaller/lead.png)
+
+*Genetic programming in the better of its two forms; 20 runs of every search.*
+
+**What to be careful about**
+
+* **Only AI has checked this.** Other instances of the same AI tried to refute it and found real errors, which are corrected. A second simulator, written from
+  the documents alone, gives the same counts for the rules in the first chart.
+* **32 attempts are few for ordinary evolution.** With so few it is not clearly better than random search on new clusters. With ten times as many it closes more
+  than half of the gap.
+* **Everything is simulated, with small caches.** In a cache that holds half of all data nothing is left of the gain. And if a disk cache keeps its data in
+  equal blocks, S3-FIFO (2023) is better.
+* **It is one task, with two models of one maker.**
+
+**What may be new.** We found no other project in which an LLM writes cache policies and ordinary evolutionary search is the control. On other tasks some
+studies also found that evolving adds little, others that it helps ([related work](docs/RELATED_WORK.md)).
+
+**A fault in public data.** In the public Meta CDN logs some objects carry a false size of 4 GB ([details](docs/RESULTS.md#two-faults-in-the-meta-cdn-logs)).
+
+The rest of this page explains the words, gives both answers in full and says how to repeat everything.
+
+## Words and set-up
+
 **Who the LLM is.** It is the same AI that did everything else here, an online service and not a model on this machine. For the searches it was called afresh
 308 times. Each call saw its prompt and [general instructions](#ai-generated-work-and-human-checks) of the software around it, but no file and no result of this
 project beyond that. In one [later check](docs/SMALLER_MODEL.md) a smaller model took its place. The simulator, genetic programming and the finished rules are
@@ -26,7 +64,7 @@ Some names to know:
 
 The **miss ratio** is the share of requests that miss. If it falls from 47.3 to 45.9%, we write "3% fewer misses" or "1.4 points".
 
-**The test in short.** There are two studies. In the **main study** a rule scores eight randomly drawn objects, and one of them leaves; that is what the
+**The test.** There are two studies. In the **main study** a rule scores eight randomly drawn objects, and one of them leaves; that is what the
 assignment asks for. In the **extension** a program ranks the whole cache and remembers some of the objects it evicted. A **run** is one search with 32
 attempts. The best rule of each study was chosen on other Twitter clusters (**validation**), frozen, and then tested on systems that no search had used; the
 program of the extension was tested four times. A **95% interval**, often in brackets, shows how much a result depends on which systems happened to be tested.

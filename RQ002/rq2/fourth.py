@@ -357,6 +357,15 @@ def draw(d: dict) -> None:
     order = ("twitter", "cloudphysics", "alibaba", "tencentblock", *(f"{n}, reads" for n in NEW), "msr", "metastorage", "metakv", "wikimedia", "metacdn", "tencentphoto")
     plots.by_source([rows[n] for n in order], "Fewer misses than GDSF in all four tests", f"Frozen program of the extension; one dot for each of the {len(every.traces)} systems and logs",
                     OUT / "all-tests.png")
+    # The average of every test, next to the best rule that was known before. Stands at the top of the README.
+    series = {"the best program": plots.CANDIDATE, "GDSP, published in 2000": plots.SOFT}
+    found = [(blocks, sources) for blocks, sources, policy in tests().values() if policy == PROGRAM] + [([d], NEW)]
+    what = ("First test: {} systems", "Second test: {} systems", "Third test: {} disk logs", "Fourth test: reads of {} disks")
+    means = []
+    for text, (blocks, sources) in zip(what, found, strict=True):
+        s = report.Scores(keep_common([b | {"runs": {}} for b in blocks]))
+        means.append((text.format(np.isin(s.source, sources).sum()), {name: followup.fewer(s, p, BASE, sources=sources) for name, p in zip(series, (PROGRAM, PAPER))}))
+    plots.leads(means, series, "GDSF", "More than half of the gain over GDSF was already known", "Fewer misses than GDSF on systems that no search had used. 95% intervals.", OUT / "four-tests.png")
 
 
 # ------------------------------------------------------------------ part B: the logs of the earlier tests

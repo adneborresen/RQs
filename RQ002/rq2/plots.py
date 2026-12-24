@@ -168,6 +168,36 @@ def by_source(rows: list[tuple[str, np.ndarray, float, float | None, float | Non
     _save(fig, path)
 
 
+def leads(rows: list[tuple[str, dict | None]], series: dict[str, str], rival: str, title: str, subtitle: str, path: Path) -> None:
+    """Fewer misses than one rival, averages with 95% intervals. Per row its name and an interval for each series it has, or None if the row is a heading."""
+    most = max(len(found or ()) for _, found in rows)
+    fig, ax = plt.subplots(figsize=(7.6, (0.12 + 0.16 * most) * len(rows) + 1.4))
+    for y, (_, found) in enumerate(rows[::-1]):
+        for k, (name, r) in enumerate((found or {}).items()):
+            at = y + 0.4 * ((len(found) - 1) / 2 - k)
+            ax.plot([r.low, r.high], [at, at], color=series[name], linewidth=2, zorder=3)
+            ax.plot(r.value, at, "o", ms=9, color=series[name], mec="white", mew=2, zorder=4)
+            ax.annotate(f"{100 * r.value:.1f}%", (r.high, at), (7, 0), textcoords="offset points", va="center", fontsize=9, color=INK)
+    ax.axvline(0, color=SOFT, linewidth=1.5, linestyle=(0, (4, 2.7)), zorder=1)
+    ends = [x for _, found in rows for r in (found or {}).values() for x in (r.low, r.high)]
+    ax.set_xlim(min(ends) - 0.004 if min(ends) < 0 else -0.001, max(ends) + 0.008)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.grid(axis="y", visible=False)
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{100 * v:+g}%" if abs(v) > 1e-9 else "0%"))
+    ax.set_yticks(range(len(rows)), [name for name, _ in rows[::-1]], color=INK)
+    for label, (_, found) in zip(ax.get_yticklabels(), rows[::-1]):
+        label.set(ha="left", fontweight="semibold" if found is None else "normal")
+    ax.tick_params(axis="y", pad=8 + 72 / fig.dpi * max(label.get_window_extent(fig.canvas.get_renderer()).width for label in ax.get_yticklabels()))
+    ax.set_xlabel(" ")  # keeps the room; the two halves of the label meet at zero
+    for text, dx, side in (("← more misses", -8, "right"),) * (min(ends) < 0) + ((f"fewer misses than {rival} →", 8, "left"),):
+        ax.annotate(text, (0, 0), xycoords=("data", "axes fraction"), xytext=(dx, -30), textcoords="offset points", ha=side, color=SOFT)
+    fig.tight_layout(rect=(0, 0.3 / fig.get_figheight(), 1, 1 - 0.3 / fig.get_figheight()))
+    handles = [plt.Line2D([], [], color=c, lw=2, marker="o", ms=9, mec="white", mew=2, label=name) for name, c in series.items()]
+    fig.legend(handles=handles, loc="lower left", ncols=len(series), bbox_to_anchor=(0.0, -0.02), labelcolor=INK)
+    _title(fig, title, subtitle)
+    _save(fig, path)
+
+
 def budgets(values: dict[int, np.ndarray], references: dict[str, float], title: str, path: Path) -> None:
     """Test score of evolutionary runs by the number of attempts they were given."""
     fig, ax = plt.subplots(figsize=(7.6, 4.2))

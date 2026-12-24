@@ -755,6 +755,30 @@ def test_smaller_model():
             (r"In (\d+) of the 20 guided runs the finalist lets old hits lose their value, against one", smaller.with_property(finalists("llm-guided"), mechanisms.RULES[4][1])))
 
 
+def test_in_short():
+    """The short version at the top of the README."""
+    prose = " ".join((ROOT / "README.md").read_text().split("## In short")[1].split("\n## ")[0].split())
+    program, base, paper = third.PROGRAM, third.BASE, third.PAPER
+    of = [(blocks, sources) for blocks, sources, policy in fourth.tests().values() if policy == program] + [([json.loads((fourth.OUT / "raw" / "new-volumes.json").read_text())], fourth.NEW)]
+    found = [(report.Scores(fourth.keep_common([b | {"runs": {}} for b in blocks])), sources) for blocks, sources in of]
+    lead, known = ([100 * followup.fewer(s, label, base, sources=q).value for s, q in found] for label in (program, paper))
+    won = [(s.per_trace(program) < s.per_trace(base))[np.isin(s.source, q)] for s, q in found]
+    s, main = smaller.scores(), report.stored("development")
+    ahead = lambda a, b: (lambda d: [-100 * d.value, -100 * d.high, -100 * d.low])(report.compare(s, (b,), ("twitter",), a)[b].difference["both"])  # noqa: E731
+    models = [ahead(name(m), "gp-mixed")[0] for name in (str, smaller.SMALL) for m in ("llm-guided", "llm-no-feedback", "llm-guided@8")]
+    cpu = report.cpu_ratio(json.loads((ROOT / "results/extension/native-reserve.json").read_text())["timings"], "candidate", "GDSF")
+    checked(prose, (r"and (\S+) times the CPU time, the best program has (\d) to (\d)% fewer misses than GDSF", cpu, min(lead), max(lead)),
+            (r"wins on (\d+) of (\d+) systems", sum(map(sum, won)), sum(map(len, won))), (r"eight random objects, has (\S+)% more", -100 * followup.fewer(main, "candidate", base).value),
+            (r"the best program (\S+) to (\S+)%, GDSP (\S+) to (\S+)%\]", min(lead), max(lead), min(known), max(known)),
+            (r"its rules have (\d) to (\d)% fewer misses on new Twitter clusters", ahead("llm-guided", "gp-mixed")[0], ahead("llm-guided", "gp-textbook")[0]),
+            (r"programming: (\S+) to (\S+)% for two models", min(models), max(models)), (r"LRU-SP (\S+)%, random search none", ahead("LRU-SP", "gp-mixed")[0]))
+    assert all(old > new / 2 for old, new in zip(known, lead))  # "more than half of this gain was already known"
+    assert models[2] > models[0] and models[5] > 0.8 * models[3]  # "most or all of this lead is there after its first eight proposals"
+    runs = [d for by in smaller.archives().values() for d in by]
+    assert len(runs) == 80 and sum(smaller.first_with_lru_sp(d) == 1 for d in runs) == 77  # "nearly always"
+    assert all(low < 0 < high for _, low, high in (ahead("random", m) for m in smaller.GP))  # "not clearly better than random search"
+
+
 def test_worst_regression():
     row = next(r for r in rows("## Answers") if r[0] == "Worst regression")[1]
     main, ext, corrected = scores("development"), scores("extension"), report.Scores(followup.repaired())
